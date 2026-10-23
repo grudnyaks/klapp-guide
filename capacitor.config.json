@@ -1,0 +1,9 @@
+{
+  "appId": "ru.klapp.guide",
+  "appName": "KLAPP Гид",
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force",
+    "backgroundColor": "#ffffff"
+  }
+}
