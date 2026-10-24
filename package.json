@@ -1,0 +1,17 @@
+{
+  "name": "klapp-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KLAPP — гид по ассортименту (офлайн-справочник)",
+  "scripts": {
+    "sync": "cap sync android",
+    "build:apk": "cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.9",
+    "@capacitor/core": "7.6.9"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.9"
+  }
+}
