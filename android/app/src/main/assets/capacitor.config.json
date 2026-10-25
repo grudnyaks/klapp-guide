@@ -4,6 +4,12 @@
 	"webDir": "www",
 	"android": {
 		"adjustMarginsForEdgeToEdge": "force",
-		"backgroundColor": "#ffffff"
+		"backgroundColor": "#ff4438"
+	},
+	"plugins": {
+		"LocalNotifications": {
+			"smallIcon": "ic_stat_klapp",
+			"iconColor": "#FF4438"
+		}
 	}
 }

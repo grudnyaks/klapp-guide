@@ -9,8 +9,9 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // Системная заставка: белый экран без значка, затем сразу анимация логотипа внутри приложения
+        // Системная заставка: фирменный красный экран без значка, затем анимация слайда внутри приложения
         SplashScreen.installSplashScreen(this);
+        registerPlugin(SystemBarsPlugin.class);
         super.onCreate(savedInstanceState);
         // Системная кнопка «Назад»: шаг назад внутри справочника, на главном экране — выход
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
