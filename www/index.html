@@ -276,6 +276,22 @@ mark{background:transparent;color:var(--red);font-weight:500}
 .top .icons svg{width:22px;height:22px}
 .tabs i.b{width:auto;height:auto;min-width:16px;padding:0 4px;background:var(--red);color:#fff;font-style:normal;font-size:10px;line-height:16px;font-family:"Roboto Mono",monospace;position:absolute;transform:translate(13px,-2px)}
 .tabs button{position:relative}
+/* order */
+.actrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}.actrow .cmpbtn{margin:0}
+.ordbox{display:flex;flex-direction:column;gap:6px}.ovar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ovl{font-family:"Roboto Mono",monospace;font-size:12px;color:var(--muted);min-width:0}
+.btn.ordbtn{background:var(--hl);color:var(--hl-ink)}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;flex:none}
+.qty button{width:34px;height:32px;font-size:18px;line-height:1}.qty b{min-width:26px;text-align:center;font-family:"Roboto Mono",monospace;font-weight:400}
+.oin{font-size:12px;color:var(--muted)}
+.kitord{margin:8px 0 14px}.kitord .ovl{font-size:13px;color:var(--dark-chip-ink);background:var(--dark-chip);padding:4px 10px;border-radius:7px}
+.ocard{display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:0 20px 12px;padding:14px 16px;text-align:left;background:var(--hl);color:var(--hl-ink);border-radius:14px}
+.ocard .tx{flex:1}.ocard b{display:block;font-weight:600;font-size:16px}.ocard span span,.ocard .tx>span{display:block;font-size:13px;opacity:.85}
+.ocard i{font-style:normal;font-family:"Roboto Mono",monospace;background:var(--ink);color:var(--paper);border-radius:999px;padding:2px 9px;font-size:13px}
+.ocard svg{width:18px;height:18px}
+.orow{display:flex;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+.orow .tx{flex:1;min-width:0}.orow .nm{display:block;text-align:left;font-family:"Roboto Mono",monospace;font-size:14px;margin-top:4px;overflow-wrap:anywhere}.orow .sb{display:block;font-size:12.5px;color:var(--muted);margin:2px 0 4px}
+.osum{padding:4px 20px 8px;font-size:14px;color:var(--muted)}.osum b{color:var(--ink);font-family:"Roboto Mono",monospace;font-weight:400}
 /* protocols */
 .pstep{padding:12px 20px;border-bottom:1px solid var(--line)}
 .psh{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}.psh .no{font-family:"Roboto Mono",monospace;color:var(--red)}.psh b{font-weight:500}
@@ -448,6 +464,8 @@ mark{background:transparent;color:var(--red);font-weight:500}
 .incibox.mini .inci,.incibox.mini .lg{padding-left:12px;padding-right:12px}
 .comp li.cinci{display:block;border-bottom:1px solid var(--line);padding:0 0 10px}
 .comp li.cinci .incibox{margin:0}
+.comp li.cinci span{white-space:normal;font-size:inherit}
+.inci,.inci .il{overflow-wrap:anywhere;word-break:normal}
 .acts .ga{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--line)}
 .acts .ga .tx{flex:1}
 .acts .ga svg{width:16px;height:16px;flex:none;margin-top:4px;color:var(--red)}
@@ -495,6 +513,35 @@ mark{background:transparent;color:var(--red);font-weight:500}
 .sgrp{padding:22px 20px 6px;font-family:"Roboto Mono",monospace;font-size:18px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media (min-width:600px){.intro h1{font-size:32px}.lhead h1,.phead h1{font-size:32px}}
+
+/* ---- мягкая геометрия (2.1): скругления; квадратные фирменные маркеры сохранены ---- */
+:root{--r:14px;--rm:10px;--rs:7px}
+.btn,.fbtn,.sbox input,.gsearch input,.field input,.field select,.field textarea,.pin,.padd select,.psh .pcat,.qd textarea{border-radius:var(--rm)}
+.btn.sm{border-radius:9px}
+.chips span,.tags span,.gchips button,.gchips span,.cz,.step ul li,.syms button,.hint button,.cl-due,.xtag{border-radius:999px}
+.chips span{padding:5px 11px}.tags span,.card .tags span{padding:3px 9px}
+.art{border-radius:var(--rs)}
+.pph{margin:12px 16px 0;border-radius:20px}
+.pth{border-radius:var(--rm);overflow:hidden}.cimg{border-radius:var(--rm)}
+.redbox,.warn,.notice,.incibox,.qopt,.qex,.qhero,.twin,.calc,.privacy,.howinci,.tgc,.qdl,.cinci,.parts,.trio{border-radius:var(--r)}
+.redbox,.notice,.twin,.calc,.qhero,.tgc{overflow:hidden}
+.warn{border-left-width:4px}
+.qex{border-left-width:4px}
+.trio{border:1px solid var(--line);overflow:hidden}.trio div{padding-left:12px}
+.rec .add{border-radius:50%}
+.toast{border-radius:999px}
+.cmpbar{border-radius:18px 18px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.06)}
+.qline i{border-radius:3px}
+.ctag{border-radius:6px}
+.incibox.mini{border-radius:var(--rm)}
+.qd.on{border-radius:0 var(--rm) var(--rm) 0}
+.stats,.kap,.acts,.clusters{border-radius:0}
+.tabs button[aria-current="page"] i{border-radius:2px}
+.lhead .btn,.phead .btn{border-radius:var(--rm)}
+.pctl button,.cx,.top .act,.back,.top .icons button{border-radius:50%}
+.prow,.row,.card{transition:background .15s}
+.founder img,.photo img{border-radius:var(--r)}
+.cl img{border-radius:8px}
 </style>
 </head>
 <body>
@@ -720,7 +767,7 @@ VIEWS.item=function(s){
     <h1>${nice(p.name)}</h1>
     ${p.en?`<p class="full mono" style="margin:-4px 0 8px;color:var(--muted);font-weight:300">${esc(p.en)}</p>`:''}
     <div class="chips"><span class="k">арт. ${esc(p.art)}</span>${p.vol?`<span>${esc(p.vol)}</span>`:''}${p.ph?`<span>pH ${esc(p.ph)}</span>`:''}</div>
-    <button class="btn ghost sm cmpbtn" data-cmptoggle="${esc(p._id)}" aria-pressed="${CMP.includes(p._id)}">⇄ <span>${CMP.includes(p._id)?'В сравнении':'Сравнить'}</span></button>
+    <div class="actrow"><button class="btn ghost sm cmpbtn" data-cmptoggle="${esc(p._id)}" aria-pressed="${CMP.includes(p._id)}">⇄ <span>${CMP.includes(p._id)?'В сравнении':'Сравнить'}</span></button>${ordCtl(p)}</div>
     <p class="lead">${nice(p.desc)}</p>
   </section>
   ${p.ideal?`<section class="sec"><h2>Идеальный клиент</h2><p>${nice(p.ideal)}</p></section>`:''}
@@ -742,7 +789,7 @@ function kitView(k){
     <p class="lbl">${esc(grpName(L.group))} · <button data-line="${L.id}">${esc(L.name)}</button></p>
     <h1>${esc(k.title)}<br>«${esc(k.sub)}»</h1>
     <p class="lbl" style="color:var(--red)">${esc(k.tags)}</p>
-    <div class="chips">${k.arts.map(a=>`<span class="k">${esc(a)}</span>`).join('')}</div>
+    <div class="kitord">${ordCtl(k)}</div>
     ${(D.kitvid||{})[k.art]?`<a class="btn red sm vbtn" href="${esc(D.kitvid[k.art])}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Видеопротокол</a>`:''}
     <p class="lead">${nice(k.intro)}</p>
     ${k.bullets.length?`<ul class="bul" style="margin-top:8px">${k.bullets.map(b=>`<li>${nice(b)}</li>`).join('')}</ul>`:''}
@@ -999,13 +1046,14 @@ VIEWS.cab=function(s){
   const list=CAB.clients.filter(c=>!q||norm(c.name+' '+(c.phone||'')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
   const dueBy={}; due.forEach(x=>dueBy[x.c.id]=(dueBy[x.c.id]||0)+1);
   return `<section class="intro"><h1>Кабинет косметолога</h1><p>Карты клиентов, назначения и напоминания о повторной покупке. Все данные хранятся только на этом устройстве.</p></section>
+  <button class="ocard" data-oopen><span class="tx"><b>Мой заказ</b><span>${ORD.items.length?`${ordCount()} ${plural(ordCount(),'позиция','позиции','позиций')} · ${ordUnits()} шт. — отправить менеджеру`:'Соберите список позиций для менеджера'}</span></span>${ORD.items.length?`<i>${ordCount()}</i>`:''}${I.go}</button>
   <div class="cbtns"><button class="btn red" data-cnew>${I.plus} Новый клиент</button></div>
   ${due.length?`<div class="grp">Пора напомнить · ${due.length}</div>`+due.map(x=>planRow(x.c,x.pl,x.k,true)).join(''):''}
   <div class="grp">Клиенты · ${CAB.clients.length}</div>
   ${CAB.clients.length>5?`<div class="gsearch"><input id="cq" type="search" autocomplete="off" placeholder="Найти клиента" value="${esc(s.cq||'')}" aria-label="Поиск клиента"></div>`:''}
   <div id="clist">${clientRows(list,dueBy)}</div>
   <div class="grp">Резервная копия</div>
-  <p class="snote" style="padding:0 20px">В копию входят карты клиентов, авторские протоколы, избранное и результаты тестов. Сохраните её перед сменой телефона или переустановкой приложения — без неё эти данные не восстановить.</p>
+  <p class="snote" style="padding:0 20px">В копию входят карты клиентов, авторские протоколы, заказ, избранное и результаты тестов. Сохраните её перед сменой телефона или переустановкой приложения — без неё эти данные не восстановить.</p>
   <div class="cbtns"><button class="btn ghost sm" data-cexport>Сохранить копию</button><label class="btn ghost sm" style="cursor:pointer">Загрузить из файла<input type="file" accept="application/json,.json" data-cimport hidden></label></div>
   <div class="privacy">Перед внесением данных получите согласие клиента на их обработку. Резервный файл содержит персональные данные — не пересылайте его в общие чаты.</div>
   ${cabStoreOk?'':'<div class="warn">Не удалось сохранить данные на устройстве. Проверьте свободную память.</div>'}`;
@@ -1022,7 +1070,7 @@ function planRow(c,pl,k,withClient){
   return `<div class="plan"><div class="hd"><span class="art">${esc(k.p.art)}</span><span class="tx"><button class="nm" style="text-align:left" data-item="${esc(k.p._id)}">${nice(k.p.name)}</button><div class="sb">${withClient?`<b style="color:var(--ink);font-weight:500">${esc(c.name)}</b> · `:''}${esc(k.p._l.name)} · ${esc(freqName(pl.fpd))}${pl.rebuy?' · повторных покупок: '+pl.rebuy:''}</div></span></div>
    <div class="bar"><i class="${k.due?'due':''}" style="width:${Math.round(k.used*100)}%"></i></div>
    <div class="meta"><span>с ${fD(pl.start)} · хватит на ${k.days} ${plural(k.days,'день','дня','дней')}</span><b class="${k.due?'due':''}">${left}</b></div>
-   <div class="acts2"><button class="btn sm ${k.due?'red':''}" data-rebuy="${c.id}|${pl.id}">${I.check} Докупил</button><button class="btn ghost sm" data-pedit="${c.id}|${pl.id}">Изменить</button>${withClient?`<button class="btn ghost sm" data-cl="${c.id}">Карта клиента</button>`:''}</div></div>`;
+   <div class="acts2"><button class="btn sm ${k.due?'red':''}" data-rebuy="${c.id}|${pl.id}">${I.check} Докупил</button><button class="btn ghost sm" data-pedit="${c.id}|${pl.id}">Изменить</button><button class="btn ghost sm" data-oq="${esc(k.p._id)}|${esc(k.p.art.split(' ')[0])}|1">＋ В заказ</button>${withClient?`<button class="btn ghost sm" data-cl="${c.id}">Карта клиента</button>`:''}</div></div>`;
 }
 VIEWS.cclient=function(s){
   const c=cById(s.id); if(!c) return VIEWS.cab({});
@@ -1137,7 +1185,7 @@ async function doShare(text){
   try{await navigator.clipboard.writeText(text);toast('Назначение скопировано');}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Назначение скопировано');}catch(_){}t.remove();}
 }
 async function doExport(){
-  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,favorites:favs,tests:QZS},null,1);
+  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,favorites:favs,tests:QZS,order:ORD},null,1);
   const name='klapp-guide-backup-'+todayS()+'.json';
   const cap=await window.__cap;
   if(cap&&cap.FS&&cap.SH){try{const r=await cap.FS.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});await cap.SH.share({title:'Резервная копия KLAPP Гида',files:[r.uri]});return;}catch(e){console.warn(e);}}
@@ -1152,6 +1200,7 @@ function doImport(file){
       if(np){o.protocols.forEach(p=>{if(!p||!p.id||!Array.isArray(p.steps))return;p.steps.forEach(x=>{if(x.type==='custom')x.step=0;});const i=PROTOS.findIndex(x=>x.id===p.id);if(i>=0)PROTOS[i]=p;else PROTOS.push(p);});prSave();}
       if(Array.isArray(o.favorites)){o.favorites.forEach(id=>{if(itemById[id]&&!favs.includes(id))favs.push(id);});saveFavs();}
       if(o.tests&&Array.isArray(o.tests.att)){const ids=new Set(QZS.att.map(x=>x.id));o.tests.att.forEach(a=>{if(a&&a.id&&!ids.has(a.id))QZS.att.push(a);});QZS.att.sort((a,b)=>a.date<b.date?-1:1);if(!QZS.name&&o.tests.name)QZS.name=o.tests.name;qzSave();}
+      if(o.order&&Array.isArray(o.order.items)&&!ORD.items.length){ORD=o.order;ORD.items=ORD.items.filter(x=>itemById[x.id]);ordSave();}
       cabSave(); render(true); toast('Копия загружена');
     }catch(e){alert('Это не файл резервной копии KLAPP Гида.');}};
   r.readAsText(file);
@@ -1645,6 +1694,59 @@ function protoChange(e){
   return false;
 }
 
+/* ---------- мой заказ ---------- */
+const ORD_KEY='klapp-order-v1';
+let ORD={items:[],comment:''};
+try{const o=JSON.parse(localStorage.getItem(ORD_KEY)||'null'); if(o&&Array.isArray(o.items)) ORD=o;}catch(e){}
+ORD.items=ORD.items.filter(x=>itemById[x.id]);
+const ordSave=()=>{try{localStorage.setItem(ORD_KEY,JSON.stringify(ORD));}catch(e){}};
+function variants(p){
+  if(p._f==='kit') return p.arts.map(a=>{const m=a.replace(/^арт\.\s*/,'').split('·');return {art:m[0].trim(),label:(m[1]||'').trim()};});
+  return p.art.split(/\s*\/\s*/).map(a=>({art:a.trim(),label:p.vol||''}));
+}
+const oKey=(id,art)=>id+'|'+art;
+const oFind=(id,art)=>ORD.items.find(x=>x.id===id&&x.art===art);
+const ordCount=()=>ORD.items.length, ordUnits=()=>ORD.items.reduce((a,x)=>a+x.qty,0);
+function ordAdd(id,art,dq){let x=oFind(id,art); if(!x){if(dq<=0)return 0;x={id,art,qty:0};ORD.items.push(x);} x.qty+=dq; if(x.qty<=0){ORD.items=ORD.items.filter(y=>y!==x);ordSave();return 0;} ordSave(); return x.qty;}
+function ordCtl(p){
+  return `<div class="ordbox">${variants(p).map(v=>{const x=oFind(p._id,v.art);const lab=variants(p).length>1?`<span class="ovl">арт. ${esc(v.art)}${v.label?' · '+esc(v.label):''}</span>`:'';
+    return `<div class="ovar">${lab}${x?`<div class="qty"><button data-oq="${esc(p._id)}|${esc(v.art)}|-1" aria-label="Меньше">−</button><b>${x.qty}</b><button data-oq="${esc(p._id)}|${esc(v.art)}|1" aria-label="Больше">+</button></div><span class="oin">в заказе</span>`
+      :`<button class="btn sm ordbtn" data-oq="${esc(p._id)}|${esc(v.art)}|1">＋ В заказ</button>`}</div>`;}).join('')}</div>`;
+}
+function orderText(){
+  const d=new Date().toLocaleDateString('ru-RU');
+  const rows=ORD.items.map((x,i)=>{const p=itemById[x.id];return `${i+1}. арт. ${x.art} — ${p._f==='kit'?'Набор «'+p.sub+'»':p.name} (${p._l.name}${p._f!=='kit'&&p.vol?', '+p.vol:''}) — ${x.qty} шт.`;});
+  return `Заказ KLAPP · ${d}${QZS.name?'\nОт: '+QZS.name:''}\n\n${rows.join('\n')}\n\nИтого: ${ordCount()} ${plural(ordCount(),'позиция','позиции','позиций')}, ${ordUnits()} шт.${ORD.comment?'\nКомментарий: '+ORD.comment:''}`;
+}
+VIEWS.order=function(s){
+  setTop('Мой заказ',true);
+  const rows=ORD.items.map(x=>{const p=itemById[x.id];return `<div class="orow">${thumb(p._id)}<div class="tx"><span class="art">${esc(x.art)}</span><button class="nm" data-item="${esc(p._id)}">${p._f==='kit'?'Набор «'+esc(p.sub)+'»':nice(p.name)}</button><span class="sb">${esc(p._l.name)}${p._f==='kit'?'':' · '+esc(p.vol||'')}</span></div>
+     <div class="qty"><button data-oq="${esc(x.id)}|${esc(x.art)}|-1" aria-label="Меньше">−</button><b>${x.qty}</b><button data-oq="${esc(x.id)}|${esc(x.art)}|1" aria-label="Больше">+</button></div></div>`;}).join('');
+  return `<section class="intro" style="padding-bottom:6px"><h1>Мой заказ</h1><p>Соберите список позиций с количеством и отправьте менеджеру — он получит артикулы и количество в одном сообщении.</p></section>
+   ${ORD.items.length?`<div class="osum"><b>${ordCount()}</b> ${plural(ordCount(),'позиция','позиции','позиций')} · <b>${ordUnits()}</b> шт.</div>${rows}
+   <label class="field" style="margin-top:8px"><span>Комментарий к заказу</span><textarea id="o-com" placeholder="Сроки, адрес доставки, пожелания">${esc(ORD.comment||'')}</textarea></label>
+   <div class="cbtns" style="padding-top:10px"><button class="btn red" data-osend>Отправить менеджеру</button><button class="btn ghost" data-oclear>Очистить</button></div>`
+   :'<p class="empty">Заказ пока пуст. Добавляйте позиции кнопкой «＋ В заказ» в карточках препаратов и наборов или найдите их ниже.</p>'}
+   <div class="grp">Добавить позицию</div>
+   <div class="gsearch"><input id="oq" type="search" autocomplete="off" placeholder="Название или артикул" value="${esc(s.oq||'')}" aria-label="Найти позицию"></div><div id="ores">${oResults(s.oq||'')}</div>
+   ${QZS.name?'':'<p class="snote" style="padding:12px 20px 0">Чтобы менеджер видел, от кого заказ, укажите имя на вкладке «Тесты».</p>'}`;
+};
+function oResults(q){q=norm(q).trim(); if(q.length<2) return '';
+  return ITEMS.filter(i=>norm(i.art+' '+(i.arts||[]).join(' ')+' '+(i.name||'')+' '+(i.sub||'')+' '+i._l.name).includes(q)).slice(0,12).map(i=>`<div class="orow">${thumb(i._id)}<div class="tx"><span class="nm">${i._f==='kit'?'Набор «'+esc(i.sub)+'»':nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='pro'?'кабинет':i._f==='kit'?'набор':'дом'}</span>${ordCtl(i)}</div></div>`).join('')||'<p class="empty">Ничего не найдено.</p>';}
+function orderClick(d,b){
+  if(d.oq){const parts=d.oq.split('|');const dq=+parts.pop();const art=parts.pop();const id=parts.join('|');const q=ordAdd(id,art,dq);
+    if(dq>0&&q===1) toast('Добавлено в заказ'); render(false); return true;}
+  if('oopen' in d){go({view:'order',tab:'cab'});return true;}
+  if('osend' in d){const c=$('#o-com'); if(c){ORD.comment=c.value.trim();ordSave();} doShare(orderText()); return true;}
+  if('oclear' in d){if(confirm('Очистить заказ?')){ORD.items=[];ORD.comment='';ordSave();render(false);} return true;}
+  return false;
+}
+function orderInput(e){
+  if(e.target.id==='oq'){state.oq=e.target.value;history.replaceState(state,'');$('#ores').innerHTML=oResults(e.target.value);return true;}
+  if(e.target.id==='o-com'){ORD.comment=e.target.value;ordSave();return true;}
+  return false;
+}
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-line],.il[data-c],[data-qstart]'); if(!b) return;
@@ -1654,6 +1756,7 @@ document.addEventListener('click',e=>{
   if(cabClick(d,b)) return;
   if(cmpClick(d,b)) return;
   if(protoClick(d,b)) return;
+  if(orderClick(d,b)) return;
   if(quizClick(d,b)) return;
   if(d.tab){ if(state.tab===d.tab&&state.view===d.tab){main.scrollTo({top:0,behavior:'smooth'});return;} go({tab:d.tab,view:d.tab}); return; }
     if(d.jump){const el=document.getElementById(d.jump)||document.getElementById('L-'+d.jump); if(el){const rail=b.closest('.rail');const off=(rail?rail.offsetHeight:40)+2;main.scrollTo({top:el.getBoundingClientRect().top-main.getBoundingClientRect().top+main.scrollTop-off,behavior:'smooth'});} return;}
@@ -1675,7 +1778,7 @@ document.addEventListener('click',e=>{
 });
 let qt;
 function onQ(v){state.q=v;history.replaceState(state,'');$('#res').innerHTML=results(v);}
-document.addEventListener('input',e=>{ if(protoInput(e)) return; if(e.target.id==='cmpq'){state.q=e.target.value;history.replaceState(state,'');$('#cmpres').innerHTML=cmpResults(e.target.value);return;} if(e.target.id==='cq2'){const v=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{state.cq2=v;history.replaceState(state,'');$('#clist2').innerHTML=compList(v);},120);return;} if(e.target.id==='qz-name'){QZS.name=e.target.value.trim();qzSave();return;} if(e.target.dataset&&e.target.dataset.qdc){const [id,i]=e.target.dataset.qdc.split('|');const a=QZS.att.find(x=>x.id===id);if(a&&a.disp){a.disp[i]=e.target.value;qzSave();}return;} if(cabInput(e)) return; if(e.target.id==='q'){clearTimeout(qt);const v=e.target.value;qt=setTimeout(()=>onQ(v),120);}
+document.addEventListener('input',e=>{ if(orderInput(e)) return; if(protoInput(e)) return; if(e.target.id==='cmpq'){state.q=e.target.value;history.replaceState(state,'');$('#cmpres').innerHTML=cmpResults(e.target.value);return;} if(e.target.id==='cq2'){const v=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{state.cq2=v;history.replaceState(state,'');$('#clist2').innerHTML=compList(v);},120);return;} if(e.target.id==='qz-name'){QZS.name=e.target.value.trim();qzSave();return;} if(e.target.dataset&&e.target.dataset.qdc){const [id,i]=e.target.dataset.qdc.split('|');const a=QZS.att.find(x=>x.id===id);if(a&&a.disp){a.disp[i]=e.target.value;qzSave();}return;} if(cabInput(e)) return; if(e.target.id==='q'){clearTimeout(qt);const v=e.target.value;qt=setTimeout(()=>onQ(v),120);}
   if(e.target.id==='gq'){clearTimeout(qt);const v=e.target.value;qt=setTimeout(()=>{state.gq=v;history.replaceState(state,'');const tmp=document.createElement('div');tmp.innerHTML=VIEWS.gloss(state);$('#glist').replaceWith(tmp.querySelector('#glist'));},120);} });
 document.addEventListener('change',e=>{ if(protoChange(e)) return; if(e.target.matches&&e.target.matches('[data-cimport]')&&e.target.files[0]){doImport(e.target.files[0]);e.target.value='';return;} if(['p-fpd','p-area','p-start'].includes(e.target.id)) cabInput(e); });
 document.addEventListener('keydown',e=>{ if(e.target.id==='q'&&e.key==='Enter'){e.target.blur();} if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('il')){e.target.click();} });
