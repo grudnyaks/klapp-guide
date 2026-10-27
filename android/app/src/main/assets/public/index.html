@@ -692,6 +692,7 @@ a.btn{text-decoration:none}
 .psel{padding:4px 20px 8px}.psr{margin:8px -20px 0}
 .plan .hd .pth{width:44px;height:44px}
 .qa .qimg{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--plate);margin-bottom:2px}.qa .qimg img{max-width:30px;max-height:30px;object-fit:contain}
+.psel{margin:12px 20px 4px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r)}.psel summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px 0;cursor:pointer;font-weight:500}.psel summary::-webkit-details-marker{display:none}.psel summary svg{width:16px;height:16px;transition:transform .2s}.psel[open] summary svg{transform:rotate(45deg)}.psel .psr{margin:8px -14px 0}
 </style>
 </head>
 <body>
@@ -833,9 +834,10 @@ function render(fresh){
   const due=cabDueCount();
   const curTab=TABMAP[state.tab]||state.tab;
   tabsEl.innerHTML=TABS.map(([k,l,ic])=>`<button data-tab="${k}" ${curTab===k?'aria-current="page"':''}>${ic}${k==='cab'&&due?`<i class="b">${due}</i>`:''}<span>${l}</span><i></i></button>`).join('');
+  const key=JSON.stringify(state), same=!fresh&&render._last===key, keepY=main.scrollTop;
   const v=VIEWS[state.view]||VIEWS.lines; main.innerHTML=v(state);
-  const key=JSON.stringify(state);
-  main.scrollTop=(!fresh&&scrolls[key])?scrolls[key]:0;
+  main.scrollTop=same?keepY:((!fresh&&scrolls[key])?scrolls[key]:0);
+  render._last=key;
   if(state.view==='qres') requestAnimationFrame(animateResult);
   cmpBar();
   if(state.view==='csearch'&&fresh){const ci=$('#csq');if(ci&&!state.q)setTimeout(()=>ci.focus(),60);}
@@ -972,8 +974,8 @@ VIEWS.pick=function(s){
   const mode=s.mode||'spec';
   let body='';
   if(mode==='spec'){
-    body=`<div class="psel"><p class="sublbl" style="margin:0 0 6px">Подбор по состоянию кожи</p><div class="syms" style="padding:0">${(D.symptoms||[]).map(x=>`<button data-psym="${x.id}" aria-pressed="${PSYM.includes(x.id)}">${esc(x.n)}</button>`).join('')}</div><div id="psres">${psymRes()}</div></div><div class="grp">Задачи и линии</div>`+D.specs.map((sp,i)=>{const ls=LINES.filter(L=>L.spec===sp.n).sort((a,b)=>a.order-b.order);
-      return `<div class="card"><button class="cardh" data-spec="${i}"><div class="hd"><span class="no">${i+1}</span><h3>${esc(sp.n)}</h3></div><p>${esc(sp.d)}</p></button><div class="tags">${ls.map(L=>`<button data-lineh="${L.id}">${esc(L.name)}</button>`).join('')}</div></div>`}).join('');
+    body=D.specs.map((sp,i)=>{const ls=LINES.filter(L=>L.spec===sp.n).sort((a,b)=>a.order-b.order);
+      return `<div class="card"><button class="cardh" data-spec="${i}"><div class="hd"><span class="no">${i+1}</span><h3>${esc(sp.n)}</h3></div><p>${esc(sp.d)}</p></button><div class="tags">${ls.map(L=>`<button data-lineh="${L.id}">${esc(L.name)}</button>`).join('')}</div></div>`}).join('')+`<details class="psel" ${PSYM.length?'open':''}><summary>Подбор по состоянию кожи${PSYM.length?' · '+PSYM.length:''}${I.plus}</summary><div class="syms" style="padding:4px 0 0">${(D.symptoms||[]).map(x=>`<button data-psym="${x.id}" aria-pressed="${PSYM.includes(x.id)}">${esc(x.n)}</button>`).join('')}</div><div id="psres">${psymRes()}</div></details>`;
   } else if(mode==='schemes'){
     body=`<section class="sec"><p>Каждая схема — рутина (каждый день, утром и вечером) и расширение (курсами и по графику). Начните с рутины; когда клиент привыкнет к ежедневному уходу, добавляйте расширение по одному средству.</p></section>`+
    `<div class="filters" role="group" aria-label="Тип схем" style="padding-top:4px">${[['task','По задаче'],['type','По типу кожи'],['age','По возрасту']].map(([k,l])=>`<button class="fbtn" data-sgrp="${k}" aria-pressed="${(s.sg||'task')===k}">${l}</button>`).join('')}</div>`+
