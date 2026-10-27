@@ -2,6 +2,12 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KLAPP Гид">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>KLAPP · Гид по ассортименту</title>
@@ -723,7 +729,7 @@ a.btn{text-decoration:none}
 window.__cap=new Promise(function(res){
   if(!window.androidBridge&&!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.bridge)){res(null);return;}
   var sc=document.createElement('script');sc.src='capacitor.js';
-  sc.onload=function(){try{var C=window.Capacitor;res({SB:C.registerPlugin('SystemBars'),LN:C.registerPlugin('LocalNotifications'),FS:C.registerPlugin('Filesystem'),SH:C.registerPlugin('Share')});}catch(e){res(null);}};
+  sc.onload=function(){try{var C=window.Capacitor;var o={SB:C.registerPlugin('SystemBars'),LN:C.registerPlugin('LocalNotifications'),FS:C.registerPlugin('Filesystem'),SH:C.registerPlugin('Share'),HP:C.registerPlugin('Haptics')};window.__capv=o;res(o);}catch(e){res(null);}};
   sc.onerror=function(){res(null);};document.head.appendChild(sc);
 });
 window.__klappBars=function(color,dark){window.__cap.then(function(c){if(c&&c.SB){c.SB.setColor({color:color,lightIcons:!!dark}).catch(function(){});}});};
@@ -2201,7 +2207,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-celok]');i
 
 /* ---------- 3.0: навигация, главная, академия, UX-утилиты ---------- */
 const TABMAP={lines:'catalog',gloss:'catalog',catalog:'catalog',tests:'home',brand:'home',academy:'home',home:'home',pick:'pick',cab:'cab'};
-function buzz(p){try{navigator.vibrate&&navigator.vibrate(p||12);}catch(e){}}
+function buzz(p){p=p||12;const c=window.__capv;
+  if(c&&c.HP){try{if(Array.isArray(p))c.HP.notification({type:'ERROR'}).catch(()=>{});else c.HP.impact({style:p>=18?'MEDIUM':'LIGHT'}).catch(()=>{});return;}catch(e){}}
+  try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
 let RECENT=[];try{RECENT=JSON.parse(localStorage.getItem('klapp-recent')||'[]').filter(id=>itemById[id]);}catch(e){}
 function pushRecent(id){RECENT=[id].concat(RECENT.filter(x=>x!==id)).slice(0,10);try{localStorage.setItem('klapp-recent',JSON.stringify(RECENT));}catch(e){}}
 let RSRCH=[];try{RSRCH=JSON.parse(localStorage.getItem('klapp-rsearch')||'[]');}catch(e){}
@@ -2331,6 +2339,7 @@ document.addEventListener('change',e=>{ if(e.target.id==='v-proto'&&VDRAFT){VDRA
 document.addEventListener('keydown',e=>{ if(e.target.id==='q'&&e.key==='Enter'){e.target.blur();} if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('il')){e.target.click();} });
 render(true);
 setTimeout(loadPhotos,40);
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.androidBridge&&!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.bridge)&&!/claude\.ai|claudeusercontent/.test(location.host)){navigator.serviceWorker.register('sw.js').catch(()=>{});}}catch(e){}
 })();
 </script>
 </body>
