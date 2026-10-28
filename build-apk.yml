@@ -1,0 +1,54 @@
+name: Сборка APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Поиск проекта в репозитории
+        id: proj
+        run: |
+          if [ -f package.json ]; then
+            dir="."
+          else
+            found=$(find . -maxdepth 3 -name package.json -not -path '*/node_modules/*' | head -n 1)
+            if [ -z "$found" ]; then echo "Не найден package.json — проверьте, что файлы проекта загружены"; exit 1; fi
+            dir=$(dirname "$found")
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "Проект найден в: $dir"
+
+      - name: Установка зависимостей
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: npm install
+
+      - name: Копирование справочника в Android-проект
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: npx cap sync android
+
+      - name: Сборка APK
+        working-directory: ${{ steps.proj.outputs.dir }}/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Выгрузка APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KLAPP-Gid-apk
+          path: ${{ steps.proj.outputs.dir }}/android/app/build/outputs/apk/debug/app-debug.apk
