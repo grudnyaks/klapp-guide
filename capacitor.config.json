@@ -1,19 +1,19 @@
 {
-	"appId": "ru.klapp.guide",
-	"appName": "KLAPP Гид",
-	"webDir": "www",
-	"android": {
-		"adjustMarginsForEdgeToEdge": "force",
-		"backgroundColor": "#ff4438"
-	},
-	"plugins": {
-		"LocalNotifications": {
-			"smallIcon": "ic_stat_klapp",
-			"iconColor": "#FF4438"
-		}
-	},
-	"ios": {
-		"backgroundColor": "#ff4438",
-		"contentInset": "never"
-	}
+  "appId": "ru.klapp.guide",
+  "appName": "KLAPP Гид",
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force",
+    "backgroundColor": "#ff4438"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_klapp",
+      "iconColor": "#FF4438"
+    }
+  },
+  "ios": {
+    "backgroundColor": "#ff4438",
+    "contentInset": "never"
+  }
 }
