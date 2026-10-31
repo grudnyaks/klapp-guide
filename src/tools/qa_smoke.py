@@ -8,7 +8,8 @@ V=[{'tab':'home','view':'home'},{'tab':'home','view':'search'},{'tab':'home','vi
    {'tab':'catalog','view':'catalog'},{'tab':'catalog','view':'catalog','cs':'act'},{'tab':'catalog','view':'catalog','cs':'inci'},
    {'tab':'pick','view':'pick'},{'tab':'cab','view':'cab'},{'tab':'cab','view':'order'},
    {'tab':'academy','view':'academy','am':'tests'},{'tab':'academy','view':'academy','am':'cards'},{'tab':'academy','view':'academy','am':'coll'},
-   {'view':'settings'},{'view':'help'}]
+   {'view':'settings'},{'view':'help'},
+   {'tab':'cab','view':'cclient','id':'c1'},{'tab':'cab','view':'cquick','cid':'c1'}]
 bad=[]
 def chk(name,cond,extra=''):
     if not cond: bad.append(f'{name} {extra}'.strip())

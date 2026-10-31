@@ -29,7 +29,7 @@ function planCalc(pl){
   return {p,days:Math.round(days),end,remind,left,used,due:pl.status==='active'&&todayS()>=remind};
 }
 function cabDue(){const out=[];CAB.clients.forEach(c=>(c.plans||[]).forEach(pl=>{if(pl.status!=='active')return;const k=planCalc(pl);if(k&&k.due)out.push({c,pl,k});}));return out.sort((a,b)=>a.k.end<b.k.end?-1:1);}
-function cabDueCount(){try{return cabDue().length;}catch(e){return 0;}}
+function cabDueCount(){try{return cabDue().length+cabInvite().length;}catch(e){return 0;}}
 function age(y){y=+y;return y>1900?(new Date().getFullYear()-y):null;}
 function toast(t){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el);}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200);}
 function defaultPlan(item,start){const p=itemById[item];const cm=p.cm||{};return {id:uid(),item,start:start||todayS(),dose:cm.dose||0.5,fpd:cm.fpd||1,area:cm.cat==='serum'?'fn':'',packs:1,status:'active',rebuy:0};}
@@ -52,11 +52,13 @@ function syncNotifs(){clearTimeout(notifTimer);notifTimer=setTimeout(async()=>{
     const plans=[];CAB.clients.forEach(c=>(c.plans||[]).forEach(pl=>{if(pl.status!=='active')return;const k=planCalc(pl);if(!k)return;const at=pD(k.remind);at.setHours(10,0,0,0);if(at>new Date())plans.push({c,pl,k,at});}));
     if(CAB.nids.length) await cap.LN.cancel({notifications:CAB.nids.map(id=>({id}))}).catch(()=>{});
     CAB.nids=[];
-    if(!plans.length){try{localStorage.setItem(CAB_KEY,JSON.stringify(CAB));}catch(e){} return;}
+    const inv=inviteNotifs();
+    if(!plans.length&&!inv.length){try{localStorage.setItem(CAB_KEY,JSON.stringify(CAB));}catch(e){} return;}
     let perm=await cap.LN.checkPermissions(); if(perm.display!=='granted') perm=await cap.LN.requestPermissions();
     if(perm.display!=='granted') return;
     const list=plans.slice(0,60).map((x,i)=>{const id=(Math.abs([...x.pl.id].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7))%2000000000)+1;CAB.nids.push(id);
       return {id,title:'Пора напомнить: '+x.c.name,body:'Заканчивается «'+x.k.p.name+'» ('+x.k.p._l.name+') — примерно '+fD(x.k.end)+'.',schedule:{at:x.at,allowWhileIdle:true},extra:{client:x.c.id}};});
+    inv.forEach(n=>{CAB.nids.push(n.id);list.push(n);});
     await cap.LN.schedule({notifications:list});
     try{localStorage.setItem(CAB_KEY,JSON.stringify(CAB));}catch(e){}
   }catch(e){console.warn(e);}
@@ -74,6 +76,7 @@ VIEWS.cab=function(s){
   ${CAB.clients.length?hint('cab','С чего начать','Откройте клиента → «Визит и диагностика». Назначения из визита сами напомнят, когда клиенту пора докупить уход.'):''}
   <button class="ocard" data-oopen><span class="tx"><b>Мой заказ</b><span>${ORD.items.length?`${ordCount()} ${plural(ordCount(),'позиция','позиции','позиций')} · ${ordUnits()} шт. — отправить менеджеру`:'Соберите список позиций для менеджера'}</span></span>${ORD.items.length?`<i>${ordCount()}</i>`:''}${I.go}</button>
   <div class="cbtns"><button class="btn red" data-cnew>${I.plus} Новый клиент</button></div>
+  ${(()=>{const inv=cabInvite();return inv.length?`<div class="grp">Пора пригласить на процедуру · ${inv.length}</div>`+inv.map(inviteRow).join(''):'';})()}
   ${due.length?`<div class="grp">Пора напомнить · ${due.length}</div>`+due.map(x=>planRow(x.c,x.pl,x.k,true)).join(''):''}
   <div class="grp">Клиенты · ${CAB.clients.length}</div>
   <div style="padding:0 20px 8px"><button class="hsearch" data-csearch>${I.search}<span>Клиент, телефон, препарат или протокол</span></button></div>
@@ -131,7 +134,8 @@ VIEWS.cclient=function(s){
    ${c.note?`<p class="snote">${esc(c.note)}</p>`:''}
    ${c.consent?`<p class="snote">✓ Согласие на обработку данных получено${c.consentDate?' '+fD(c.consentDate):''}</p>`:'<p class="snote" style="color:var(--red)">Согласие на обработку данных не отмечено</p>'}
   </section>
-  <div class="cbtns" style="padding-top:14px"><button class="btn red" data-vnew="${c.id}">${I.plus} Визит и диагностика</button><button class="btn ghost" data-pnew="${c.id}">${I.plus} Назначение</button></div>
+  ${cardSummary(c)}
+  <div class="cbtns" style="padding-top:14px"><button class="btn ${(c.visits||[]).length?'ghost':'red'}" data-vnew="${c.id}">${I.plus} ${(c.visits||[]).length?'Новый визит с диагностикой':'Визит и диагностика'}</button><button class="btn ghost" data-pnew="${c.id}">${I.plus} Назначение</button></div>
   ${w.map(x=>`<div class="warn">${esc(x)}</div>`).join('')}
   <div class="grp">Назначения · ${act.length}</div>
   ${act.length?act.map(pl=>planRow(c,pl)).join(''):'<p class="empty">Активных назначений нет. Добавьте их после диагностики или вручную.</p>'}

@@ -1,0 +1,19 @@
+/* 4.3: сводка карты клиента, быстрый визит, «Пора пригласить» (префиксы cs-, cq-) */
+.cs-sum{margin:14px 16px 0;padding:6px 16px 14px;border-radius:16px;border:1px solid var(--line);background:var(--paper)}
+.cs-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cs-row:last-of-type{border-bottom:0}
+.cs-k{flex:none;width:112px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.cs-v{flex:1;min-width:0;font-size:15px;line-height:1.4;color:var(--ink)}
+.cs-sub{font-size:13px;color:var(--muted)}
+.cs-late{color:var(--red);font-weight:500}
+.cs-imp{margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--red) 9%,transparent);color:var(--ink);font-size:14px;line-height:1.45;border-left:3px solid var(--red)}
+.cs-btns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.cs-btns .btn{width:100%}
+.cs-inv .sb b{font-weight:500}
+.cq-date{margin:6px 16px 0}
+.cq-blk{margin:12px 16px 0;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--paper)}
+.cq-blk p{margin:6px 0 0;font-size:15px;line-height:1.4}
+.cq-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cq-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cq-chips span{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--chip);color:var(--chip-ink)}
+@media (max-width:360px){.cs-row{flex-direction:column;gap:2px}.cs-k{width:auto}}

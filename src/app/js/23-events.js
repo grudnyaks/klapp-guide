@@ -11,6 +11,7 @@ document.addEventListener('click',e=>{
   const d=b.dataset;
   if('back' in d){history.back();return;}
   if(d.open){go({view:d.open});return;}
+  if(quickClick(d)) return;
   if(cabClick(d,b)) return;
   if(d.fmt){runFormat(d.fmt);return;}
   if(d.recsh){recAsk(d.recsh);return;}
