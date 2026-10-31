@@ -1,0 +1,139 @@
+name: Выпуск
+
+# Запускается сам при каждой загрузке в main. Порядок:
+#   1) «Сборка и проверки» — собирает приложение из src/ и проверяет его. Если проверка красная — дальше ничего не выходит.
+#   2) «APK для Android» и «Сайт для iPhone» — параллельно, только после зелёных проверок.
+#   3) «iOS» — только при ручном запуске с галочкой (сборка на Mac дорогая по минутам GitHub).
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      ios:
+        description: 'Собрать и iOS (проверка / TestFlight)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Сборка и проверки
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Проверка структуры репозитория
+        run: |
+          for f in version.json src/app.html src/assemble.py src/data3.json package.json android/app/build.gradle; do
+            if [ ! -f "$f" ]; then echo "::error::Нет файла $f — проект загружен не в корень репозитория или не полностью. См. INSTRUKCIYA.md"; exit 1; fi
+          done
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Номер версии (из version.json)
+        run: python3 src/tools/set_version.py .
+
+      - name: Проверка базы
+        working-directory: src
+        run: python3 tools/qa_data.py
+
+      - name: Сборка приложения и сайта
+        working-directory: src
+        env:
+          KLAPP_GRADLE: ../android/app/build.gradle
+          KLAPP_WWW: ../www
+          KLAPP_OUT: ../_out
+        run: python3 assemble.py
+
+      - name: Браузер для проверок
+        run: |
+          pip install playwright==1.48.0
+          python3 -m playwright install --with-deps chromium
+
+      - name: Проверка экранов, процедур, тестов, «Моей рекомендации»
+        working-directory: src
+        run: python3 tools/qa_smoke.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
+
+      - name: Проверка нажатий в каталоге
+        working-directory: src
+        run: python3 tools/qa_clicks.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
+
+      - name: Проверка оформления (3 дизайна × 2 темы)
+        working-directory: src
+        run: python3 tools/qa_themes.py "$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
+
+      - name: Готовое приложение (для APK и iOS)
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-build
+          path: |
+            www/
+            pwa/
+            android/app/build.gradle
+            ios/App/App.xcodeproj/project.pbxproj
+          retention-days: 3
+
+      - name: Готовый сайт
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: _out/web/
+          retention-days: 3
+
+      - name: Онлайн-версия для Claude (один файл)
+        uses: actions/upload-artifact@v4
+        with:
+          name: klapp-guide-html
+          path: _out/klapp-guide.html
+          retention-days: 14
+
+  apk:
+    name: APK для Android
+    needs: build
+    uses: ./.github/workflows/build-apk.yml
+
+  site:
+    name: Сайт для iPhone
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site
+
+      - name: Публикация в репозиторий сайта
+        env:
+          TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
+          REPO: ${{ vars.WEB_REPO || 'grudnyaks/klapp-guide_web' }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::Ключ WEB_DEPLOY_TOKEN не задан — сайт НЕ обновлён. Инструкция: INSTRUKCIYA.md, «Ключ для сайта»."
+            exit 0
+          fi
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" web || { echo "::error::Не удалось открыть репозиторий $REPO — проверьте ключ и название репозитория"; exit 1; }
+          rsync -a --delete --exclude '.git' --exclude '.github' --exclude 'CNAME' --exclude '.nojekyll' --exclude 'README.md' site/ web/
+          cd web
+          git config user.name "KLAPP Гид — выпуск"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Сайт уже актуален — изменений нет"; exit 0; fi
+          VER=$(grep -o "v' + '[^']*" sw.js | head -1 | sed "s/v' + '//")
+          git commit -m "Выпуск $VER · ${GITHUB_SHA::7}"
+          git push
+          echo "### Сайт обновлён: версия $VER" >> "$GITHUB_STEP_SUMMARY"
+
+  ios:
+    name: iOS
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.ios
+    uses: ./.github/workflows/build-ios.yml
+    secrets: inherit

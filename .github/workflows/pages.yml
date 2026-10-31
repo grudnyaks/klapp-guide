@@ -1,0 +1,35 @@
+name: Публикация на сайт (установка на iPhone)
+
+# Устарел: сайт публикуется в репозиторий klapp-guide_web из «Выпуска». Оставлен только для ручного запуска.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Сборка сайта
+        run: |
+          root=$( [ -f package.json ] && echo "." || dirname "$(find . -maxdepth 3 -name package.json -not -path '*/node_modules/*' | head -n 1)" )
+          mkdir -p site
+          cp "$root/www/index.html" site/index.html
+          cp "$root"/pwa/* site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

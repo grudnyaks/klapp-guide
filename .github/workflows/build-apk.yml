@@ -1,8 +1,8 @@
 name: Сборка APK
 
+# Вызывается из «Выпуска» после проверок. Ручной запуск — соберёт из того, что лежит в репозитории.
 on:
-  push:
-    branches: [ main, master ]
+  workflow_call:
   workflow_dispatch:
 
 jobs:
@@ -10,6 +10,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+
+      - name: Свежая сборка из «Выпуска»
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: app-build
+          path: .
 
       - uses: actions/setup-node@v4
         with:
@@ -33,6 +40,21 @@ jobs:
           echo "dir=$dir" >> "$GITHUB_OUTPUT"
           echo "Проект найден в: $dir"
 
+      - name: Проверка фото препаратов
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: |
+          need=$(grep -o 'content/ph/[0-9a-f]*\.webp' www/index.html | sort -u)
+          total=$(echo "$need" | grep -c . || true)
+          miss=0
+          for f in $need; do
+            if [ ! -f "www/$f" ]; then echo "Нет файла: www/$f"; miss=$((miss+1)); fi
+          done
+          echo "Фото по списку: $total, не хватает: $miss"
+          if [ "$miss" -gt 0 ]; then
+            echo "::error::В репозитории не хватает $miss фото в www/content/ph — догрузите все части архива с фото и запустите сборку снова"
+            exit 1
+          fi
+
       - name: Установка зависимостей
         working-directory: ${{ steps.proj.outputs.dir }}
         run: npm install
@@ -47,8 +69,16 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      - name: Имя файла с версией
+        id: ver
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: |
+          VER=$(grep -m1 versionName android/app/build.gradle | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "KLAPP-Gid-v$VER.apk"
+
       - name: Выгрузка APK
         uses: actions/upload-artifact@v4
         with:
-          name: KLAPP-Gid-apk
-          path: ${{ steps.proj.outputs.dir }}/android/app/build/outputs/apk/debug/app-debug.apk
+          name: KLAPP-Gid-v${{ steps.ver.outputs.ver }}
+          path: ${{ steps.proj.outputs.dir }}/KLAPP-Gid-v${{ steps.ver.outputs.ver }}.apk

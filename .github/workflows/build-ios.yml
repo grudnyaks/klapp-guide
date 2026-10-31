@@ -1,0 +1,87 @@
+name: Сборка iOS
+
+# Вызывается из «Выпуска» после проверок. Ручной запуск — соберёт из того, что лежит в репозитории.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  ios:
+    runs-on: macos-15
+    env:
+      HAS_SIGNING: ${{ secrets.IOS_P12_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Свежая сборка из «Выпуска»
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: app-build
+          path: .
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Поиск проекта в репозитории
+        id: proj
+        run: |
+          if [ -f package.json ]; then dir="."; else
+            found=$(find . -maxdepth 3 -name package.json -not -path '*/node_modules/*' | head -n 1); dir=$(dirname "$found"); fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+
+      - name: Установка зависимостей и копирование справочника
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: |
+          npm install
+          npx cap sync ios
+
+      # 1) Проверочная сборка без подписи — всегда. Подтверждает, что проект собирается.
+      - name: Проверочная сборка (симулятор, без подписи)
+        working-directory: ${{ steps.proj.outputs.dir }}/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 30
+
+      # 2) Подписанная сборка и отправка в TestFlight — только если заданы секреты Apple
+      - name: Подпись и отправка в TestFlight
+        if: env.HAS_SIGNING == 'true'
+        env:
+          IOS_P12_BASE64: ${{ secrets.IOS_P12_BASE64 }}
+          IOS_P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
+          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        working-directory: ${{ steps.proj.outputs.dir }}/ios/App
+        run: |
+          KC=$RUNNER_TEMP/build.keychain; KP=$(openssl rand -hex 12)
+          echo "$IOS_P12_BASE64" | base64 --decode > $RUNNER_TEMP/cert.p12
+          security create-keychain -p "$KP" $KC; security set-keychain-settings -lut 21600 $KC; security unlock-keychain -p "$KP" $KC
+          security import $RUNNER_TEMP/cert.p12 -P "$IOS_P12_PASSWORD" -A -t cert -f pkcs12 -k $KC
+          security list-keychain -d user -s $KC
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          echo "$IOS_PROFILE_BASE64" | base64 --decode > $RUNNER_TEMP/p.mobileprovision
+          UUID=$(security cms -D -i $RUNNER_TEMP/p.mobileprovision | plutil -extract UUID raw -)
+          NAME=$(security cms -D -i $RUNNER_TEMP/p.mobileprovision | plutil -extract Name raw -)
+          cp $RUNNER_TEMP/p.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/$UUID.mobileprovision
+          cat > ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$IOS_TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>provisioningProfiles</key><dict><key>ru.klapp.guide</key><string>$NAME</string></dict>
+          </dict></plist>
+          PLIST
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -archivePath $RUNNER_TEMP/App.xcarchive \
+            -destination 'generic/platform=iOS' DEVELOPMENT_TEAM=$IOS_TEAM_ID CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Apple Distribution" PROVISIONING_PROFILE_SPECIFIER="$NAME" archive | tail -n 30
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath $RUNNER_TEMP/out
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "$ASC_KEY_P8_BASE64" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          xcrun altool --upload-app -f $RUNNER_TEMP/out/*.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
