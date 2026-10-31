@@ -1,0 +1,77 @@
+</style>
+<script>
+(function(){var r=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+ function get(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
+ function apply(t,u){if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');
+  if(u&&u!=='classic')r.setAttribute('data-ui',u);else r.removeAttribute('data-ui');
+  var d=t==='dark'||(t!=='light'&&!!(mq&&mq.matches));
+  var c=(u&&u!=='classic')?(d?'#141217':(u==='aurora'?'#f1f2f8':'#f8f1ef')):(d?'#121212':'#ffffff');
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',c);
+  window.__klappLookBar={c:c,d:d};
+  if(window.__klappBars&&!document.getElementById('intro'))window.__klappBars(c,d);}
+ window.__klappApplyLook=function(t,u){window.__klappLookTU=[t,u];apply(t,u);};
+ window.__klappApplyLook(get('klapp-theme','auto'),get('klapp-ui','classic'));
+ if(mq&&mq.addEventListener)mq.addEventListener('change',function(){var a=window.__klappLookTU;apply(a[0],a[1]);});
+})();
+</script>
+</head>
+<body>
+<div id="intro" aria-hidden="true"><div class="stage">
+<div class="lg"><div class="sq"></div><div class="word"><i><b style="animation-delay:0.85s">K</b></i><i><b style="animation-delay:0.92s">L</b></i><i><b style="animation-delay:0.99s">A</b></i><i><b style="animation-delay:1.06s">P</b></i><i><b style="animation-delay:1.13s">P</b></i></div><div class="sub">SKIN CARE SCIENCE</div></div>
+<div class="pats"><span style="animation-delay:1.55s;background-image:url(__PAT_purify__)"></span><span style="animation-delay:1.64s;background-image:url(__PAT_balance__)"></span><span style="animation-delay:1.73s;background-image:url(__PAT_resist__)"></span><span style="animation-delay:1.82s;background-image:url(__PAT_calm__)"></span><span style="animation-delay:1.91s;background-image:url(__PAT_recharge__)"></span><span style="animation-delay:2.00s;background-image:url(__PAT_protect__)"></span><span style="animation-delay:2.09s;background-image:url(__PAT_skinboost__)"></span></div>
+<p class="sl"><span><b style="animation-delay:2.35s">У вашей кожи много талантов.</b></span><span><b style="animation-delay:2.55s">Мы раскроем их.</b></span></p>
+</div><div class="tick"><div><em>PURIFY</em><em>BALANCE</em><em>RESIST AGING</em><em>CALM</em><em>RECHARGE</em><em>PROTECT</em><em>SKIN BOOST</em><em>PURIFY</em><em>BALANCE</em><em>RESIST AGING</em><em>CALM</em><em>RECHARGE</em><em>PROTECT</em><em>SKIN BOOST</em></div></div><span class="skip">ПРОПУСТИТЬ</span></div>
+<script>
+(function(){
+  var el=document.getElementById('intro'),seen=false;
+  try{var td=new Date().toISOString().slice(0,10);seen=sessionStorage.getItem('klapp-intro')==='1'||localStorage.getItem('klapp-intro-day')===td;sessionStorage.setItem('klapp-intro','1');localStorage.setItem('klapp-intro-day',td);}catch(e){}
+  function bars(){try{var lb=window.__klappLookBar,dark=lb?lb.d:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);window.__klappBars&&window.__klappBars(lb?lb.c:(dark?'#121212':'#ffffff'),dark);}catch(e){}}
+  window.__klappIntroBars=bars;
+  function done(){if(!el||el.classList.contains('out'))return;el.classList.add('out');bars();setTimeout(function(){el&&el.parentNode&&el.parentNode.removeChild(el);},700);}
+  if(seen){el.parentNode.removeChild(el);el=null;setTimeout(bars,50);return;}
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.addEventListener('click',done);setTimeout(done,reduce?1600:3900);
+})();
+</script>
+<div class="app">
+  <header class="top" id="top"></header>
+  <main id="main" tabindex="-1"></main>
+  <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
+</div>
+<script>
+/* Capacitor: в приложении подключаем ядро плагинов; в браузере — ничего */
+window.__cap=new Promise(function(res){
+  if(!window.androidBridge&&!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.bridge)){res(null);return;}
+  var sc=document.createElement('script');sc.src='capacitor.js';
+  sc.onload=function(){try{var C=window.Capacitor;var o={SB:C.registerPlugin('SystemBars'),LN:C.registerPlugin('LocalNotifications'),FS:C.registerPlugin('Filesystem'),SH:C.registerPlugin('Share'),HP:C.registerPlugin('Haptics')};window.__capv=o;res(o);}catch(e){res(null);}};
+  sc.onerror=function(){res(null);};document.head.appendChild(sc);
+});
+window.__klappBars=function(color,dark){window.__cap.then(function(c){if(c&&c.SB){c.SB.setColor({color:color,lightIcons:!!dark}).catch(function(){});}});};
+</script>
+<script id="data" type="application/json">__DATA__</script>
+<script id="photos" type="application/json">__PHOTOS__</script>
+<script>
+/* ---------- обновление базы без пересборки: загрузчик (с 3.6) ----------
+   Скачанная база хранится в IndexedDB «klapp-content»: content = {cv,date,notes,data}, photos = {id:{h,u}}.
+   Используется, только если она новее встроенной и не помечена как сбойная. */
+window.__KC={url:'__CONTENT_URL__',cv:'__CV__',date:'__CDATE__',app:'__VER__',phh:__PHH__};
+window.__kcDB=function(){return new Promise(function(res,rej){try{var r=indexedDB.open('klapp-content',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};}catch(e){rej(e);}});};
+window.__kcGet=function(k){return window.__kcDB().then(function(db){return new Promise(function(res,rej){var t=db.transaction('kv','readonly').objectStore('kv').get(k);t.onsuccess=function(){res(t.result);};t.onerror=function(){rej(t.error);};});});};
+window.__kcSet=function(k,v){return window.__kcDB().then(function(db){return new Promise(function(res,rej){var tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=function(){res();};tx.onerror=function(){rej(tx.error);};});});};
+window.__kcDel=function(k){return window.__kcDB().then(function(db){return new Promise(function(res){var tx=db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=function(){res();};tx.onerror=function(){res();};});});};
+window.__klappBoot=new Promise(function(res){
+  var done=false;function fin(v){if(!done){done=true;res(v);}}
+  setTimeout(function(){fin(null);},1500);
+  try{if(!window.indexedDB){fin(null);return;}
+   Promise.all([window.__kcGet('content'),window.__kcGet('photos')]).then(function(a){
+    var c=a[0],ph=a[1]||{},bad=null;try{bad=localStorage.getItem('klapp-content-bad');}catch(e){}
+    if(c&&c.cv&&c.data&&c.cv>window.__KC.cv&&c.cv!==bad){fin({cv:c.cv,date:c.date,notes:c.notes||'',data:c.data,ph:ph});return;}
+    if(c&&c.cv&&c.cv<=window.__KC.cv){window.__kcDel('content');}
+    fin({cv:null,ph:ph});
+   }).catch(function(){fin(null);});
+  }catch(e){fin(null);}
+});
+</script>
+<script>
+function __klappMain(BOOT){
+"use strict";

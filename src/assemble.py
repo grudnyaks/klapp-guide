@@ -13,7 +13,15 @@ for fam,dir_,ws in [('Jost','jost',[300,400,500,600]),('Roboto Mono','roboto-mon
 import re as _re
 _gr=os.environ.get('KLAPP_GRADLE','../klapp-guide-android/android/app/build.gradle')
 _ver=_re.search(r'versionName "([^"]+)"',open(_gr).read()).group(1) if os.path.exists(_gr) else os.environ.get('KLAPP_VER','3.4')
-tpl=open('app.html').read().replace('/*FONTS*/',css).replace('__VER__',_ver)
+def _load_app():
+    # с 4.1: приложение собирается из частей src/app/ по списку order.txt (порядок важен)
+    if os.path.exists('app/order.txt'):
+        names=[l.strip() for l in open('app/order.txt',encoding='utf-8') if l.strip() and not l.startswith('#')]
+        for n in names:
+            if not os.path.exists('app/'+n): raise SystemExit('Нет части приложения: app/'+n)
+        return ''.join(open('app/'+n,encoding='utf-8').read() for n in names)
+    return open('app.html',encoding='utf-8').read()
+tpl=_load_app().replace('/*FONTS*/',css).replace('__VER__',_ver)
 PF=json.load(open('photo_files.json'))
 # ---------- обновление базы без пересборки (с 3.6) ----------
 import hashlib,datetime

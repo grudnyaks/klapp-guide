@@ -22,7 +22,7 @@ def ff(fam,w,f): return f"@font-face{{font-family:'{fam}';font-weight:{w};src:ur
 css=''.join(ff('Jost',w,f'jost/jost-{s}-{w}-normal.woff2') for w in (300,400,500,600) for s in ('latin','cyrillic'))
 css+="@font-face{font-family:'Great Vibes';font-weight:400;src:url('"+json.load(open('imgs.json'))['promo']['font_gv']+"')}"
 css+=''.join(ff('Roboto Mono',400,f'roboto-mono/{f}') for f in os.listdir('fonts/roboto-mono') if '400' in f)
-html=f"<html><head><style>{css}</style></head><body><span style=\"font:300 10px Jost\">аA</span><span style=\"font:400 10px Jost\">аA</span><span style=\"font:500 10px Jost\">аA</span><span style=\"font:600 10px Jost\">аA</span><span style=\"font:400 10px 'Roboto Mono'\">аA</span><span style=\"font:400 10px 'Great Vibes'\">Lg</span><script>{open('tools/rec_card.js').read()}</script></body></html>"
+html=f"<html><head><style>{css}</style></head><body><span style=\"font:300 10px Jost\">аA</span><span style=\"font:400 10px Jost\">аA</span><span style=\"font:500 10px Jost\">аA</span><span style=\"font:600 10px Jost\">аA</span><span style=\"font:400 10px 'Roboto Mono'\">аA</span><span style=\"font:400 10px 'Great Vibes'\">Lg</span><script>{open('app/js/11-recommend-card.js',encoding='utf-8').read()}</script></body></html>"
 open('/tmp/rec.html','w').write(html)
 async def main():
     os.makedirs(OUT,exist_ok=True)

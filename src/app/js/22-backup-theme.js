@@ -1,0 +1,51 @@
+/* ---------- 3.9: копия данных, менеджер, подпись косметолога ---------- */
+let BK=LS('klapp-backup',{last:0,snooze:0});
+const bkDays=()=>BK.last?Math.floor((Date.now()-BK.last)/864e5):null;
+const bkNeed=()=>CAB.clients.length>0&&(!BK.last||bkDays()>=7)&&Date.now()>(BK.snooze||0);
+function bkLine(){const d=bkDays();return BK.last?`Последняя копия: ${new Date(BK.last).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} · ${d===0?'сегодня':d+' '+plural(d,'день','дня','дней')+' назад'}`:'Копию ещё не сохраняли';}
+function bkCard(){if(!bkNeed())return '';return `<div class="bkcard"><span class="hic">${I.safe}</span><span class="tx"><b>Сохраните копию клиентов</b><span>${esc(bkLine())}. Карты клиентов хранятся только в этом телефоне — сохраните копию в Google Диск, iCloud или «Избранное» в Telegram.</span><span class="bkb"><button class="btn red sm" data-cexport>Сохранить копию</button><button class="btn ghost sm" data-bksnooze>Позже</button></span></span></div>`;}
+let MGR=LS('klapp-mgr',{n:'',ch:'wa',c:''});
+const mgrOk=()=>!!(MGR.c&&MGR.c.trim());
+const MGRCH={wa:'WhatsApp',tg:'Telegram',max:'MAX'};
+const mgrCh=()=>MGRCH[MGR.ch]||'WhatsApp';
+function mgrUrl(text){const c=MGR.c.trim();
+  if(MGR.ch==='max'){let u=c.replace(/^https?:\/\//,'').replace(/^(web\.)?max\.ru\//,'').replace(/^@/,'').replace(/[\s?#].*$/,'');return 'https://max.ru/'+u;}
+  if(MGR.ch==='tg'){const u=c.replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'').replace(/[^\w]/g,'');return 'https://t.me/'+u+'?text='+encodeURIComponent(text);}
+  let d=c.replace(/\D/g,'');if(d.length===11&&d[0]==='8')d='7'+d.slice(1);if(d.length===10)d='7'+d;return 'https://wa.me/'+d+'?text='+encodeURIComponent(text);}
+function openExt(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
+let PRO=LS('klapp-pro',{salon:'',phone:'',link:''});
+const proSign=()=>[QZS.name?'Ваш косметолог: '+QZS.name:'',PRO.salon,PRO.phone,PRO.link].map(x=>(x||'').trim()).filter(Boolean).join(' · ');
+const proFoot=t=>{const s=proSign();return (s?s+'. ':'')+t;};
+function settings39(){const ch=MGR.ch;const ph=ch==='tg'?'@username в Telegram':ch==='max'?'Ссылка на профиль, например https://max.ru/…':'Телефон с WhatsApp, например +7 916 123-45-67';
+  return `<div class="grp">Мой менеджер</div><p class="snote" style="padding:0 20px 8px">Укажите один раз — и «Мой заказ» будет уходить менеджеру в одно касание.</p>
+  <div class="vgrid" style="padding:0 20px"><label class="vf"><span>Имя</span><input id="mgr-n" value="${esc(MGR.n||'')}" placeholder="Например, Анна"></label><label class="vf"><span>Мессенджер</span><select id="mgr-ch"><option value="max" ${ch==='max'?'selected':''}>MAX</option><option value="tg" ${ch==='tg'?'selected':''}>Telegram</option><option value="wa" ${ch!=='tg'&&ch!=='max'?'selected':''}>WhatsApp</option></select></label></div>
+  <label class="vf" style="padding:0 20px"><span>${ch==='tg'?'Имя пользователя':ch==='max'?'Ссылка на профиль в MAX':'Телефон'}</span><input id="mgr-c" value="${esc(MGR.c||'')}" placeholder="${ph}" inputmode="${ch==='wa'||!ch?'tel':ch==='max'?'url':'text'}"></label>${ch==='max'?'<p class="snote" style="padding:0 20px 8px">Ссылку менеджер найдёт в MAX: свой профиль → «Поделиться». Текст заказа скопируется — в чате останется вставить его и отправить.</p>':''}
+  <div class="grp">Мои контакты для клиентов</div><p class="snote" style="padding:0 20px 8px">Появятся внизу шпаргалки по уходу и итогов визита — клиент будет знать, куда написать.</p>
+  <label class="vf" style="padding:0 20px"><span>Салон или кабинет</span><input id="pro-salon" value="${esc(PRO.salon||'')}" placeholder="Например, Студия «Лаванда»"></label>
+  <div class="vgrid" style="padding:0 20px"><label class="vf"><span>Телефон</span><input id="pro-phone" value="${esc(PRO.phone||'')}" placeholder="+7 …" inputmode="tel"></label><label class="vf"><span>Соцсети или сайт</span><input id="pro-link" value="${esc(PRO.link||'')}" placeholder="@lavanda"></label></div>
+  <div class="signprev"><small>Так подпись увидят клиенты</small><span id="signprev">${esc(proSign()||'Заполните имя и контакты')}</span></div>
+  <div class="prophoto"><span class="pav">${PROPH?`<img src="${PROPH}" alt="Ваше фото">`:I.cam}</span><span class="tx"><b>Ваше фото</b><small>По желанию. Появится внизу «Моей рекомендации», шпаргалки клиенту и результата теста — рядом с контактами.</small><span class="pbtns"><label class="btn ghost sm">${PROPH?'Заменить':'Добавить фото'}<input type="file" accept="image/*" id="pro-photo-in" hidden></label>${PROPH?'<button class="btn ghost sm" data-prophdel>Убрать</button>':''}</span></span></div>
+  <div class="grp">Резервная копия</div><p class="snote" style="padding:0 20px">${esc(bkLine())}. В копию входят клиенты, протоколы, заказ, обучение, ваши контакты и фото.</p>
+  <div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-cexport>Сохранить копию</button></div>`;}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;
+  if(t.id==='pro-photo-in'){proPhotoSet(t.files&&t.files[0]);t.value='';return;}
+  if(t.id.startsWith('mgr-')){MGR[t.id.slice(4)]=t.value.trim();LSset('klapp-mgr',MGR);if(t.id==='mgr-ch')render(false);else toast('Менеджер сохранён');}
+  if(t.id.startsWith('pro-')){PRO[t.id.slice(4)]=t.value.trim();LSset('klapp-pro',PRO);const p=$('#signprev');if(p)p.textContent=proSign()||'Заполните имя и контакты';toast('Сохранено');}});
+function v39Click(d,b){
+  if('bksnooze' in d){BK.snooze=Date.now()+3*864e5;LSset('klapp-backup',BK);render(false);return true;}
+  if('osend2' in d){const c=$('#o-com');if(c){ORD.comment=c.value.trim();ordSave();}const t=orderText();try{navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});}catch(e){}openExt(mgrUrl(t));if(MGR.ch==='max')toast('Текст заказа скопирован — вставьте его в чат MAX и отправьте');else if(MGR.ch==='tg')toast('Текст заказа скопирован — если не подставился, вставьте его в чат');return true;}
+  return false;}
+
+/* --- тема и дизайн интерфейса --- */
+let TH=LS('klapp-theme','auto'), UIX=LS('klapp-ui','classic');
+function setLook(t,u){if(t)TH=t;if(u)UIX=u;LSset('klapp-theme',TH);LSset('klapp-ui',UIX);window.__klappApplyLook&&window.__klappApplyLook(TH,UIX);}
+const UIS=[['classic','Классика','Белый, строгий'],['glass','Стекло','Тёплые тона KLAPP'],['aurora','Аврора','Холодное сияние']];
+function lookHTML(){return `<div class="grp">Оформление</div><p class="lkh">Тема</p>
+  <div class="fsz">${[['auto','Как в системе'],['light','Светлая'],['dark','Тёмная']].map(([v,l])=>`<button data-thm="${v}" aria-pressed="${TH===v}">${l}</button>`).join('')}</div>
+  <p class="lkh">Дизайн <em>эксперимент</em></p>
+  <div class="uis">${UIS.map(([v,l,sb])=>`<button data-uiset="${v}" aria-pressed="${UIX===v}"><span class="uip uip-${v}" aria-hidden="true"><i></i><i></i><i></i><u></u></span><b>${l}</b><small>${sb}</small></button>`).join('')}</div>`;}
+/* --- размер шрифта --- */
+let FS=LS('klapp-fs',1);
+function setFont(v){FS=v;LSset('klapp-fs',v);main.style.zoom=v;}
+function fontHTML(){return `<div class="grp">Размер текста</div><div class="fsz">${[[1,'Обычный'],[1.12,'Крупный'],[1.25,'Очень крупный']].map(([v,l])=>`<button data-fs="${v}" aria-pressed="${FS===v}">${l}</button>`).join('')}</div>`;}
+

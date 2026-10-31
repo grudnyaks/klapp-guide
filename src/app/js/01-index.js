@@ -1,0 +1,51 @@
+const D0=JSON.parse(document.getElementById('data').textContent);
+const D=(BOOT&&BOOT.cv&&BOOT.data)?Object.assign({},BOOT.data,{img:Object.assign({},D0.img,BOOT.data.img||{})}):D0;
+const $=s=>document.querySelector(s);
+const main=$('#main'), top=$('#top'), tabsEl=$('#tabs');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nice=s=>esc(s).replace(/(^|[\s(«])"(\S)/g,'$1“$2').replace(/(\S)"/g,'$1”').replace(/'/g,'’');
+const norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[«»"“”]/g,'');
+
+/* ---------- index ---------- */
+const LINES=D.lines; const byId={};
+const ITEMS=[]; // searchable products/kits
+LINES.forEach(L=>{
+  byId[L.id]=L;
+  L.pro.forEach(p=>{p._f='pro';p._l=L;p._id='pro:'+p.art;ITEMS.push(p);});
+  L.home.forEach(p=>{p._f='home';p._l=L;p._id='home:'+p.art;ITEMS.push(p);});
+  L.kits.forEach(k=>{k._f='kit';k._l=L;k.art=(k.arts[0]||'').replace(/^арт\.\s*/,'').split(' ')[0];k._id='kit:'+k.art;ITEMS.push(k);});
+});
+const itemById={}; ITEMS.forEach(i=>itemById[i._id]=i);
+const GL=D.gloss, gById={}; GL.forEach(g=>{g._key=new Set();g._inci=new Set();g._direct=new Set();g._via={};gById[g.id]=g;});
+const proByArt={}; LINES.forEach(L=>L.pro.forEach(p=>proByArt[p.art]=p));
+function gAdd(g,set,id){const e=gById[g]; if(!e) return; e[set].add(id); if(set==='_key') e._direct.add(id); (e.comp||[]).forEach(c=>{const x=gById[c]; if(!x) return; x[set].add(id); if(set==='_key'&&!x._via[id]) x._via[id]=e.n;});}
+ITEMS.forEach(i=>{
+  (i.actives||[]).forEach(a=>(a.g||[]).forEach(g=>gAdd(g,'_key',i._id)));
+  (i.steps||[]).forEach(st=>st.actives.forEach(a=>(a.g||[]).forEach(g=>gAdd(g,'_key',i._id))));
+  (i.gi||[]).forEach(g=>{if(gById[g]) gById[g]._inci.add(i._id);});
+});
+GL.forEach(g=>{g._s=norm(g.n+' '+g.d);});
+const COMPS=D.comps||[], compById={}; COMPS.forEach(c=>{compById[c.id]=c; c._s=norm(c.n+' '+((D.roles[c.r]||{}).n||'')+' '+(c.g&&gById[c.g]?gById[c.g].n:''));});
+GL.forEach(g=>{g._comps=COMPS.filter(c=>c.g===g.id);});
+const keySet=acts=>{const s=new Set();(acts||[]).forEach(a=>(a.g||[]).forEach(g=>{s.add(g);(gById[g]&&gById[g].comp||[]).forEach(c=>s.add(c));}));return s;};
+if(D.steps&&D.steps[6]) D.steps[6].n='Финишное средство';
+const CATNAME=n=>({1:'Поверхностное очищение',2:'Тонизация',3:'Глубокое очищение',4:'Маска',5:'Сыворотка / концентрат',6:'Крем для век',7:'Финишное средство'})[n]||'';
+const PH={}; const KPH=(BOOT&&BOOT.ph)||{}; const PH_KEYS=(()=>{try{return new Set(Object.keys(JSON.parse(document.getElementById('photos').textContent.replace(/"data:[^"]*"/g,'0'))).concat(Object.keys(KPH)));}catch(e){return new Set(Object.keys(KPH));}})();
+function loadPhotos(){try{const el=document.getElementById('photos');if(el&&!loadPhotos.done){loadPhotos.done=1;Object.assign(PH,JSON.parse(el.textContent));Object.keys(KPH).forEach(id=>{if(KPH[id]&&KPH[id].u)PH[id]=KPH[id].u;});render(false);}}catch(e){}}
+const photo=(id,cls)=>PH[id]?`<figure class="${cls||'pph'}"><img src="${PH[id]}" alt="" loading="lazy" decoding="async"></figure>`:'';
+const thumb=id=>PH[id]?`<span class="pth"><img src="${PH[id]}" alt="" loading="lazy" decoding="async"></span>`:'';
+const homeByArt={}; LINES.forEach(L=>L.home.forEach(p=>homeByArt[p.art.split(' ')[0]]=p));
+function twin(p){
+  const L=p._l, a=p.art;
+  if(p._f==='pro'){
+    const c=[a.replace(/P$/,''),'1'+a,a];
+    return L.home.find(h=>c.includes(h.art.split(' ')[0]));
+  }
+  if(p._f==='home'){
+    return L.pro.find(q=>{const c=[q.art.replace(/P$/,''),'1'+q.art,q.art];return c.includes(a.split(' ')[0]);});
+  }
+}
+ITEMS.forEach(i=>{
+  i._s=norm([i.name||i.title,i.sub,i.art,(i.arts||[]).join(' '),i.desc||i.intro,(i.actives||[]).map(a=>a.n?a.n+' '+a.t:a).join(' '),(i.effects||[]).join(' '),i.ideal&&[].concat(i.ideal).join(' '),i._l.name,i._l.full,(i.steps||[]).map(s=>s.name+' '+s.actives.map(a=>a.n).join(' ')).join(' ')].join(' '));
+});
+

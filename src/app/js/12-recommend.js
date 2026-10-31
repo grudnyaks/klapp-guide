@@ -1,0 +1,30 @@
+let PROPH=(()=>{try{return JSON.parse(localStorage.getItem('klapp-pro-photo')||'""')||'';}catch(e){return '';}})(),PROPH_IMG=null;
+async function proPhotoImg(){if(!PROPH)return null;if(PROPH_IMG&&PROPH_IMG._src===PROPH)return PROPH_IMG;try{const im=new Image();im.src=PROPH;await im.decode();im._src=PROPH;PROPH_IMG=im;return im;}catch(e){return null;}}
+function proPhotoSet(f){if(!f)return;const u=URL.createObjectURL(f);const im=new Image();
+  im.onload=()=>{const S=Math.min(im.naturalWidth,im.naturalHeight),D=360,c=document.createElement('canvas');c.width=c.height=D;const x=c.getContext('2d');
+    x.drawImage(im,(im.naturalWidth-S)/2,(im.naturalHeight-S)/2,S,S,0,0,D,D);URL.revokeObjectURL(u);
+    try{PROPH=c.toDataURL('image/jpeg',0.86);localStorage.setItem('klapp-pro-photo',JSON.stringify(PROPH));PROPH_IMG=null;render(false);toast('Фото добавлено');}catch(e){toast('Не удалось сохранить фото');}};
+  im.onerror=()=>{URL.revokeObjectURL(u);toast('Не удалось открыть фото');};im.src=u;}
+const recName=p=>p._f==='gift'?p._set.name:p._f==='kit'?'Набор «'+p.sub+'»':p.name;
+function recData(id){const p=itemById[id];if(!p)return null;
+  if(p._f==='gift'){const st=p._set;return {kind:'glow',line:PROMO.name,coll:PROMO.title,name:st.name,lab:st.lab||'',box:st.box||'',art:st.art,desc:st.desc||'',items:(st.items||[]).map(i=>({t:i.t,v:i.v||''})),how:st.use||'',arg:st.arg||''};}
+  if(p._f==='kit')return {kind:'kit',line:p._l.name,name:p.title,sub:p.sub||'',art:p.art,kit:{time:p.time||'',course:p.course||'',freq:p.freq||'',intro:p.intro||'',bullets:p.bullets||[],ideal:p.ideal||[]}};
+  if(p._f==='home')return {kind:'home',line:p._l.name,name:p.name,vol:p.vol||'',art:p.art,when:p.when||'',desc:p.desc||'',how:p.how||'',nb:p.nb||'',effects:p.effects||[],actives:(p.actives||[]).filter(a=>!a.x&&a.n).map(a=>({n:a.n,t:a.t||''}))};
+  return null;}
+async function recCanvas(id,o){await fontsReady();if(id.startsWith('gift:'))glowFont();const R=recData(id);if(!R)return null;
+  if(PH[id]){try{const im=new Image();im.src=PH[id];await im.decode();R.img=im;}catch(e){}}
+  R.sign={name:QZS.name||'',salon:PRO.salon||'',phone:PRO.phone||'',link:PRO.link||''};R.photo=await proPhotoImg();R.forName=(o&&o.forName)||'';R.note=(o&&o.note)||'';
+  return drawRec(R);}
+function recAsk(id){const p=itemById[id];if(!p||!recData(id))return;
+  sheet(`<b>Моя рекомендация</b><p class="snote" style="margin:-6px 0 2px">${esc(recName(p))} — фирменная карточка для клиента.</p>
+  <div class="recpv" id="recpv"><span>Готовлю превью…</span></div>
+  <label class="vf"><span>Кому · по желанию</span><input id="rec-for" placeholder="Например: Марии" autocomplete="off" maxlength="40"></label>
+  <label class="vf"><span>Ваш комментарий · по желанию</span><textarea id="rec-note" rows="3" maxlength="300" placeholder="Например: утром и вечером, через 4 недели — контрольный визит"></textarea></label>
+  ${!proSign()&&!PROPH?'<p class="snote">Подпись и фото для карточки — в Настройках, «Мои контакты для клиентов».</p>':''}
+  <button class="btn red" data-recgo="png|${esc(id)}">Отправить картинкой</button><button class="btn" data-recgo="pdf|${esc(id)}">Отправить PDF</button><button class="cx2" data-fmt="x">Отмена</button>`);
+  const fc=document.querySelector('#fmtm .fmtc');if(fc)fc.classList.add('recs');
+  let t=0;const upd=()=>{clearTimeout(t);t=setTimeout(()=>recPreview(id),450);};['rec-for','rec-note'].forEach(k=>{const el=$('#'+k);if(el)el.addEventListener('input',upd);});recPreview(id);}
+const recOpts=()=>({forName:(($('#rec-for')||{}).value||'').trim(),note:(($('#rec-note')||{}).value||'').trim()});
+async function recPreview(id){const box=$('#recpv');if(!box)return;const c=await recCanvas(id,recOpts());if(!c||!$('#recpv'))return;const u=c.toDataURL('image/jpeg',0.8);$('#recpv').innerHTML=`<img src="${u}" alt="Превью карточки">`;}
+function recGo(v){const [f,id]=v.split('|');const p=itemById[id];if(!p)return;const o=recOpts();
+  SHEET_JOB={title:'Моя рекомендация',file:'KLAPP-rekomendaciya-'+String(p.art||'').replace(/[^\w-]+/g,''),short:recName(p),canvas:()=>recCanvas(id,o)};runFormat(f);}

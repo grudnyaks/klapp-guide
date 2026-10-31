@@ -1,3 +1,4 @@
+/* ---------- 3.11: «Моя рекомендация» — фирменная карточка клиенту ---------- */
 /* KLAPP Гид — карточка «Моя рекомендация» (1080 px, высота от 1350, по содержимому).
    R = {kind:'home'|'pro'|'kit', line, name, sub, vol, art, when, desc, how, nb, effects[], actives[{n,t}],
         kit:{time,course,freq,intro,bullets[],ideal[]}, img:HTMLImageElement, forName, note,
@@ -122,3 +123,4 @@ async function drawRec(R){
   setF('500 20px Jost');LS('4px');x.fillStyle='#8a8a84';x.textAlign='right';x.fillText('KLAPP',W-P,H-44);x.textAlign='left';LS('0px');
   return c;
 }
+

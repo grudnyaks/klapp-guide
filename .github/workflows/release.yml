@@ -30,7 +30,7 @@ jobs:
 
       - name: Проверка структуры репозитория
         run: |
-          for f in version.json src/app.html src/assemble.py src/data3.json package.json android/app/build.gradle; do
+          for f in version.json src/app/order.txt src/assemble.py src/data3.json package.json android/app/build.gradle; do
             if [ ! -f "$f" ]; then echo "::error::Нет файла $f — проект загружен не в корень репозитория или не полностью. См. INSTRUKCIYA.md"; exit 1; fi
           done
 
@@ -44,6 +44,10 @@ jobs:
       - name: Проверка базы
         working-directory: src
         run: python3 tools/qa_data.py
+
+      - name: Проверка стилей (конфликты имён между модулями)
+        working-directory: src
+        run: python3 tools/qa_css.py
 
       - name: Сборка приложения и сайта
         working-directory: src

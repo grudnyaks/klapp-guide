@@ -1,0 +1,53 @@
+/* ---------- мой заказ ---------- */
+const ORD_KEY='klapp-order-v1';
+let ORD={items:[],comment:''};
+try{const o=JSON.parse(localStorage.getItem(ORD_KEY)||'null'); if(o&&Array.isArray(o.items)) ORD=o;}catch(e){}
+ORD.items=ORD.items.filter(x=>itemById[x.id]);
+const ordSave=()=>{try{localStorage.setItem(ORD_KEY,JSON.stringify(ORD));}catch(e){}};
+function variants(p){
+  if(p._f==='kit') return p.arts.map(a=>{const m=a.replace(/^арт\.\s*/,'').split('·');return {art:m[0].trim(),label:(m[1]||'').trim()};});
+  return p.art.split(/\s*\/\s*/).map(a=>({art:a.trim(),label:p.vol||''}));
+}
+const oKey=(id,art)=>id+'|'+art;
+const oFind=(id,art)=>ORD.items.find(x=>x.id===id&&x.art===art);
+const ordCount=()=>ORD.items.length, ordUnits=()=>ORD.items.reduce((a,x)=>a+x.qty,0);
+function ordAdd(id,art,dq){let x=oFind(id,art); if(!x){if(dq<=0)return 0;x={id,art,qty:0};ORD.items.push(x);} x.qty+=dq; if(x.qty<=0){ORD.items=ORD.items.filter(y=>y!==x);ordSave();return 0;} ordSave(); return x.qty;}
+function ordCtl(p){
+  return `<div class="ordbox">${variants(p).map(v=>{const x=oFind(p._id,v.art);const lab=variants(p).length>1?`<span class="ovl">арт. ${esc(v.art)}${v.label?' · '+esc(v.label):''}</span>`:'';
+    return `<div class="ovar">${lab}${x?`<div class="qty"><button data-oq="${esc(p._id)}|${esc(v.art)}|-1" aria-label="Меньше">−</button><b>${x.qty}</b><button data-oq="${esc(p._id)}|${esc(v.art)}|1" aria-label="Больше">+</button></div><span class="oin">в заказе</span>`
+      :`<button class="btn sm ordbtn" data-oq="${esc(p._id)}|${esc(v.art)}|1">＋ В заказ</button>`}</div>`;}).join('')}</div>`;
+}
+function orderText(){
+  const d=new Date().toLocaleDateString('ru-RU');
+  const rows=ORD.items.map((x,i)=>{const p=itemById[x.id];return `${i+1}. арт. ${x.art} — ${p._f==='kit'?'Набор «'+p.sub+'»':p.name} (${p._l.name}${p._f!=='kit'&&p.vol?', '+p.vol:''}) — ${x.qty} шт.`;});
+  return `Заказ KLAPP · ${d}${QZS.name?'\nОт: '+QZS.name:''}\n\n${rows.join('\n')}\n\nИтого: ${ordCount()} ${plural(ordCount(),'позиция','позиции','позиций')}, ${ordUnits()} шт.${ORD.comment?'\nКомментарий: '+ORD.comment:''}`;
+}
+VIEWS.order=function(s){
+  setTop('Мой заказ',true);
+  const rows=ORD.items.map(x=>{const p=itemById[x.id];return `<div class="orow">${thumb(p._id)}<div class="tx"><span class="art">${esc(x.art)}</span><button class="nm" data-item="${esc(p._id)}">${p._f==='kit'?'Набор «'+esc(p.sub)+'»':nice(p.name)}</button><span class="sb">${esc(p._l.name)}${p._f==='kit'?'':' · '+esc(p.vol||'')}</span></div>
+     <div class="qty"><button data-oq="${esc(x.id)}|${esc(x.art)}|-1" aria-label="Меньше">−</button><b>${x.qty}</b><button data-oq="${esc(x.id)}|${esc(x.art)}|1" aria-label="Больше">+</button></div></div>`;}).join('');
+  return `<section class="intro" style="padding-bottom:6px"><h1>Мой заказ</h1><p>Соберите список позиций с количеством и отправьте менеджеру — он получит артикулы и количество в одном сообщении.</p></section>
+   ${ORD.items.length?`<div class="osum"><b>${ordCount()}</b> ${plural(ordCount(),'позиция','позиции','позиций')} · <b>${ordUnits()}</b> шт.</div>${rows}
+   <label class="field" style="margin-top:8px"><span>Комментарий к заказу</span><textarea id="o-com" placeholder="Сроки, адрес доставки, пожелания">${esc(ORD.comment||'')}</textarea></label>
+   <div class="cbtns" style="padding-top:10px">${mgrOk()?`<button class="btn red" data-osend2>Отправить: ${esc(MGR.n||'менеджеру')} · ${mgrCh()}</button><button class="btn ghost" data-osend>Другим способом</button>`:'<button class="btn red" data-osend>Отправить менеджеру</button>'}<button class="btn ghost" data-oclear>Очистить</button></div>`
+   :'<p class="empty">Заказ пока пуст. Добавляйте позиции кнопкой «＋ В заказ» в карточках препаратов и наборов или найдите их ниже.</p>'}
+   <div class="grp">Добавить позицию</div>
+   <div class="gsearch"><input id="oq" type="search" autocomplete="off" placeholder="Название или артикул" value="${esc(s.oq||'')}" aria-label="Найти позицию"></div><div id="ores">${oResults(s.oq||'')}</div>
+   ${mgrOk()?'':'<p class="snote" style="padding:12px 20px 0">Укажите своего менеджера в <button class="lnk" data-open="settings">Настройках</button> — и заказ будет уходить ему в одно касание.</p>'}${QZS.name?'':'<p class="snote" style="padding:8px 20px 0">Чтобы менеджер видел, от кого заказ, укажите имя в <button class="lnk" data-open="settings">Настройках</button>.</p>'}`;
+};
+function oResults(q){q=norm(q).trim(); if(q.length<2) return '';
+  return (promoOn()?ITEMS.concat(GIFTS):ITEMS).filter(i=>norm(i.art+' '+(i.arts||[]).join(' ')+' '+(i.name||'')+' '+(i.sub||'')+' '+i._l.name).includes(q)).slice(0,12).map(i=>`<div class="orow">${thumb(i._id)}<div class="tx"><span class="nm">${i._f==='kit'?'Набор «'+esc(i.sub)+'»':nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='pro'?'кабинет':i._f==='kit'?'набор':'дом'}</span>${ordCtl(i)}</div></div>`).join('')||'<p class="empty">Ничего не найдено.</p>';}
+function orderClick(d,b){
+  if(d.oq){const parts=d.oq.split('|');const dq=+parts.pop();const art=parts.pop();const id=parts.join('|');const q=ordAdd(id,art,dq);
+    buzz(dq>0?14:8); if(dq>0&&q===1) toast('Добавлено в заказ'); render(false); return true;}
+  if('oopen' in d){go({view:'order',tab:'cab'});return true;}
+  if('osend' in d){const c=$('#o-com'); if(c){ORD.comment=c.value.trim();ordSave();} doShare(orderText()); return true;}
+  if('oclear' in d){const old=JSON.parse(JSON.stringify(ORD));ORD.items=[];ORD.comment='';ordSave();render(false);undoToast('Заказ очищен',()=>{ORD=old;ordSave();render(false);});return true;}
+  return false;
+}
+function orderInput(e){
+  if(e.target.id==='oq'){state.oq=e.target.value;history.replaceState(state,'');$('#ores').innerHTML=oResults(e.target.value);return true;}
+  if(e.target.id==='o-com'){ORD.comment=e.target.value;ordSave();return true;}
+  return false;
+}
+
