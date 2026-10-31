@@ -74,6 +74,13 @@ jobs:
         working-directory: src
         run: python3 tools/qa_themes.py "$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
 
+      - name: Подпись обновления кода для телефонов
+        env:
+          OTA_SIGN_KEY: ${{ secrets.OTA_SIGN_KEY }}
+        run: |
+          pip install cryptography==43.0.3
+          python3 src/tools/ota_sign.py
+
       - name: Готовое приложение (для APK и iOS)
         uses: actions/upload-artifact@v4
         with:

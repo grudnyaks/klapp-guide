@@ -32,6 +32,7 @@ js/17-gamification.js
 js/18-procedure-feedback.js
 js/19-glow.js
 js/20-content-update.js
+js/20b-code-update.js
 js/21-settings-help.js
 js/22-backup-theme.js
 js/23-events.js

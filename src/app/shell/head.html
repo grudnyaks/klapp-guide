@@ -11,4 +11,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>KLAPP · Гид по ассортименту</title>
+<script>
+/* 4.2: обновление кода по сети — только приложение Android.
+   Встроенная (из APK) версия при запуске переключается на скачанную, если та новее, проверена подписью и не помечена плохой.
+   Скачанная обязана подтвердить нормальный запуск (__otaOk) за 12 с, иначе — пометка «плохая» и мгновенный возврат на встроенную.
+   Жёсткий сбой без подтверждения: после 2 попыток версия помечается плохой. Новый APK сам отменяет скачанное (Capacitor сбрасывает путь). */
+(function(){var W=window,ls,ss;try{ls=W.localStorage;ss=W.sessionStorage;}catch(e){return;}
+ var BV='__VER__',K='klapp-ota';
+ function cmp(a,b){a=String(a).split('.').map(Number);b=String(b).split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x!==y)return x>y?1:-1;}return 0;}
+ function get(){try{return JSON.parse(ls.getItem(K)||'null');}catch(e){return null;}}
+ function put(o){try{ls.setItem(K,JSON.stringify(o));}catch(e){}}
+ function nat(m,o){return W.Capacitor.nativePromise('WebView',m,o);}
+ W.__OTA={on:false,base:BV};W.__otaOk=function(){};W.__otaFail=function(){return false;};
+ if(!W.androidBridge||!W.Capacitor||!W.Capacitor.nativePromise)return;
+ var on=ss.getItem('klapp-ota-on');
+ if(on){
+   W.__OTA={on:true,ver:on,base:ss.getItem('klapp-ota-base')||''};
+   var done=false;
+   W.__otaOk=function(){done=true;var o=get();if(o&&o.ver===on&&o.state!=='good'){o.state='good';o.tries=0;put(o);}};
+   W.__otaFail=function(){if(done)return false;done=true;var o=get();if(o&&o.ver===on){o.state='bad';put(o);}
+     ss.removeItem('klapp-ota-on');ss.setItem('klapp-ota-skip','1');nat('setServerAssetPath',{path:'public'}).catch(function(){});return true;};
+   setTimeout(function(){if(!done)W.__otaFail();},12000);
+   return;}
+ try{ls.setItem('klapp-apk-ver',BV);}catch(e){}
+ if(ss.getItem('klapp-ota-skip'))return;
+ var o=get();if(!o||!o.ver||!o.dir||o.state==='bad')return;
+ if(cmp(o.ver,BV)<=0)return;
+ if(o.apk&&cmp(BV,o.apk)<0)return;
+ if(o.state==='trying'){o.tries=(o.tries||0)+1;if(o.tries>=2){o.state='bad';put(o);return;}}
+ else if(o.state!=='good'){o.state='trying';o.tries=0;}
+ put(o);ss.setItem('klapp-ota-on',o.ver);ss.setItem('klapp-ota-base',BV);
+ var de=document.documentElement;de.style.visibility='hidden';setTimeout(function(){de.style.visibility='';},5000);
+ nat('setServerBasePath',{path:o.dir}).catch(function(){ss.removeItem('klapp-ota-on');de.style.visibility='';});
+})();
+</script>
 <style>

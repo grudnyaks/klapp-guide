@@ -60,7 +60,7 @@ function contentHTML(){return `<div class="grp">База препаратов</d
   <div class="cver"><span>Версия от <b>${esc(cDate(CDATE_ON))}</b>${C_LOADED?' · загружена по сети':' · встроенная'}</span>${C_LOADED&&BOOT.notes?`<small>${esc(BOOT.notes)}</small>`:''}</div>
   <div class="cbtns" style="padding:4px 20px 6px"><button class="btn ghost sm" data-ccheck>Проверить обновления</button>${C_LOADED?`<button class="btn ghost sm" data-creset>Вернуть встроенную</button>`:''}</div>`;}
 function contentClick(d){
-  if('ccheck' in d){contentCheck(true);return true;}
+  if('ccheck' in d){contentCheck(true);if(typeof codeCheck==='function')codeCheck(true);return true;}
   if('capply' in d){location.reload();return true;}
   if('creset' in d){if(!confirm('Вернуть базу, встроенную в приложение? Скачанное обновление будет удалено; при следующей проверке оно загрузится снова.'))return true;
     Promise.all([window.__kcDel('content'),window.__kcDel('photos')]).then(()=>{LSset('klapp-content-check',Date.now());location.reload();});return true;}
