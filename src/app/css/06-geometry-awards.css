@@ -13,7 +13,7 @@
 .qex{border-left-width:4px}
 .trio{border:1px solid var(--line);overflow:hidden}.trio div{padding-left:12px}
 .rec .add{border-radius:50%}
-.toast{border-radius:999px}
+.toast{border-radius:20px}
 .cmpbar{border-radius:18px 18px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.06)}
 .qline i{border-radius:3px}
 .ctag{border-radius:6px}
