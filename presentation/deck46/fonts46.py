@@ -7,7 +7,8 @@ from fontTools.ttLib import TTFont
 
 src, dst = sys.argv[1], sys.argv[2]
 FD = next((a for a in sys.argv[3:] if not a.startswith('--')), os.path.expanduser('~/.fonts'))
-EMBED = [('Jost Light', FD + '/Jost-300.ttf'), ('Roboto Mono', FD + '/RobotoMono-400.ttf')] if '--embed' in sys.argv else []
+LIGHT = '--light' in sys.argv
+EMBED = [('Jost Light' if LIGHT else 'Jost', FD + ('/Jost-300.ttf' if LIGHT else '/Jost-400.ttf')), ('Roboto Mono', FD + '/RobotoMono-400.ttf')] if '--embed' in sys.argv else []
 # --embed: встроить шрифты (EOT по спецификации; в LibreOffice проверить нельзя — не проверено в PowerPoint)
 
 
@@ -30,7 +31,7 @@ def eot(path):
 
 
 def fix_runs(x):
-    x = re.sub(r'typeface="Jost"', 'typeface="Jost Light"', x)
+    if LIGHT: x = re.sub(r'typeface="Jost"', 'typeface="Jost Light"', x)   # --light; с 4.8 по умолчанию Jost Regular (Light плохо читается на слайдах)
     # «≈» нет в фирменных шрифтах — без подмены чужим шрифтом
     x = x.replace('>≈300<', '>~300<').replace('≈ 30 дней', 'около 30 дней').replace('около трёхсот', 'около трёхсот')
     # Roboto Mono без сжатия → spc = −0,045 × кегль (в сотых пункта)

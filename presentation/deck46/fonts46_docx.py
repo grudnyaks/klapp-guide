@@ -22,8 +22,10 @@ for it in zin.infolist():
     if fn.startswith('word/fonts/klapp'): continue
     if fn in ('word/document.xml', 'word/styles.xml', 'word/numbering.xml', 'word/theme/theme1.xml') or re.match(r'word/(header|footer)\d*\.xml', fn):
         x = b.decode('utf-8')
-        x = re.sub(r'(w:(?:ascii|hAnsi|cs|eastAsia))="Jost"', r'\1="Jost Light"', x)
-        x = x.replace('typeface="Jost"', 'typeface="Jost Light"'); b = x.encode('utf-8')
+        if '--light' in sys.argv:
+            x = re.sub(r'(w:(?:ascii|hAnsi|cs|eastAsia))="Jost"', r'\1="Jost Light"', x)
+            x = x.replace('typeface="Jost"', 'typeface="Jost Light"')
+        b = x.encode('utf-8')
     elif fn == 'word/fontTable.xml' and EMBED:
         x = b.decode('utf-8')
         for n, *_ in EMBED: x = re.sub(r'<w:font w:name="%s">.*?</w:font>' % re.escape(n), '', x, flags=re.S)
