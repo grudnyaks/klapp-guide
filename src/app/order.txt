@@ -13,6 +13,7 @@ css/10-onboarding-settings.css
 css/11-recent.css
 css/12-cabinet-course.css
 css/13-pick-free.css
+css/14-game.css
 shell/boot.html
 js/01-index.js
 js/02-storage-icons-router.js
@@ -35,6 +36,7 @@ js/16-home-navigation.js
 js/17-gamification.js
 js/18-procedure-feedback.js
 js/19-glow.js
+js/19b-game.js
 js/20-content-update.js
 js/20b-code-update.js
 js/21-settings-help.js

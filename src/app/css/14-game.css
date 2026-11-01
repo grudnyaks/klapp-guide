@@ -1,0 +1,57 @@
+/* 4.6: секретная игра «Путь к Exo|Gen» (js/19b-game.js). Префикс gm-. Свой постоянный дизайн — не зависит от темы. */
+[data-gmh]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .9s ease,filter .9s ease}
+[data-gmh].gm-hold{transform:scale(1.05);filter:drop-shadow(0 0 12px rgba(242,193,78,.85))}
+html.gm-on body{overflow:hidden}
+.gm{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;background:#F6F2EC;color:#1d1d1b;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);transition:background-color .7s ease,opacity .3s;overflow:hidden;-webkit-user-select:none;user-select:none}
+.gm.gm-intro{background:#0c0e13}
+.gm.gm-out{opacity:0}
+.gm button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.gm-warp{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity .5s}
+.gm-menu .gm-warp{opacity:0}
+.gm-fly{position:absolute;left:50%;top:50%;width:22vmin;height:22vmin;margin:-11vmin 0 0 -11vmin;object-fit:contain;opacity:0;animation:gmFly 1.05s cubic-bezier(.55,0,.9,.45) var(--dl) both;will-change:transform,opacity}
+@keyframes gmFly{0%{transform:translate(0,0) scale(.04) rotate(0deg);opacity:0}18%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(2.6) rotate(var(--rt));opacity:0}}
+.gm-title{position:relative;margin:auto;max-width:380px;padding:24px 28px;text-align:center;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;pointer-events:none}
+.gm-menu .gm-title{opacity:1;transform:none;pointer-events:auto}
+.gm-k{margin:0 0 6px;font-family:"Roboto Mono",monospace;letter-spacing:var(--mono-ls,0);font-size:12px;text-transform:uppercase;color:#FF4438}
+.gm-title h2{margin:0 0 12px;font-size:36px;font-weight:400;line-height:1.05}
+.gm-d{margin:0 0 14px;font-size:15px;line-height:1.45;color:#6b6b66}
+.gm-rec{margin:0 0 14px;font-size:15px}
+.gm-rec b{font-family:"Roboto Mono",monospace;font-weight:400}
+.gm-title .btn{width:100%;margin-bottom:4px}
+.gm-lnk{display:block;margin:10px auto 0;padding:4px 8px;font-size:14px;color:#6b6b66!important;text-decoration:underline;text-underline-offset:3px}
+.gm-game{flex:1;display:flex;flex-direction:column;min-height:0;padding:0 12px 6px}
+.gm-game[hidden]{display:none}
+.gm-bar{display:flex;align-items:center;gap:10px;padding:8px 0}
+.gm-ic{flex:none;width:40px;height:40px;border-radius:50%;background:rgba(29,29,27,.07)!important;font-size:15px;display:flex;align-items:center;justify-content:center}
+.gm-sc{flex:1;display:flex;flex-direction:column;min-width:0}
+.gm-sc small,.gm-nx small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a8a84}
+.gm-sc b{font-family:"Roboto Mono",monospace;font-weight:400;font-size:20px;letter-spacing:var(--mono-ls,0)}
+.gm-nx{display:flex;flex-direction:column;align-items:center}
+.gm-nx canvas{width:36px;height:36px}
+.gm-box{position:relative;flex:1;min-height:0;display:flex;align-items:flex-end;touch-action:none}
+#gm-c{display:block;touch-action:none;background:#fff;border-radius:18px;box-shadow:inset 0 0 0 1.5px rgba(29,29,27,.08),0 6px 24px rgba(29,29,27,.06)}
+.gm-msg{position:absolute;left:50%;top:22%;transform:translate(-50%,8px);width:max-content;max-width:86%;padding:9px 14px;border-radius:16px;background:rgba(29,29,27,.86);color:#fff;font-size:14px;line-height:1.35;text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+.gm-msg.in{opacity:1;transform:translate(-50%,0)}
+.gm-msg b{font-weight:500}
+.gm-strip{display:flex;gap:3px;justify-content:space-between;width:100%;padding:8px 0 2px}
+.gm-strip i{flex:1;max-width:30px;aspect-ratio:1;border-radius:50%;background:#e8e5df;display:flex;align-items:center;justify-content:center;overflow:hidden;font-style:normal;font-size:10px;color:#b0aea8}
+.gm-strip i.on{background:var(--bg)}
+.gm-strip img{width:82%;height:82%;object-fit:contain}
+.gm-strip i.gm-new{animation:gmPulse 1s ease 2}
+@keyframes gmPulse{50%{transform:scale(1.35);box-shadow:0 0 0 3px #FF4438}}
+.gm-sheet{position:absolute;left:0;right:0;bottom:0;max-height:82%;overflow:auto;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);padding:6px 20px calc(16px + env(safe-area-inset-bottom,0px));z-index:3;animation:gmUp .3s ease}
+@keyframes gmUp{from{transform:translateY(40px);opacity:0}}
+.gm-sh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:10px 0;background:#fff;font-size:18px}
+.gm-sheet ol{list-style:none;margin:0;padding:0}
+.gm-sheet li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #eeebe6;font-size:15px;line-height:1.3}
+.gm-sheet li small{display:block;font-size:12px;color:#8a8a84}
+.gm-sheet li.off{opacity:.45}
+.gm-cc{flex:none;width:46px;height:46px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--rg);display:flex;align-items:center;justify-content:center;overflow:hidden;color:#b0aea8}
+.gm-cc img{width:80%;height:80%;object-fit:contain}
+.gm-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px;text-align:center;background:rgba(246,242,236,.93);animation:gmUp .35s ease}
+.gm-end h3{margin:0;font-family:"Roboto Mono",monospace;font-weight:400;font-size:56px;letter-spacing:var(--mono-ls,0)}
+.gm-end p{margin:0 0 4px}
+.gm-end .btn{min-width:200px;margin-top:10px}
+/* «Золотой Герхард» */
+.celeb.cel-au{background:radial-gradient(circle at 50% 40%,#4a3608,#120d03 70%)}
+.awt.sec.gold{background:linear-gradient(160deg,#3a2a06,#b8861b)}

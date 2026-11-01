@@ -13,6 +13,7 @@ document.addEventListener('click',e=>{
   if(d.open){go({view:d.open});return;}
   if(quickClick(d)) return;
   if(pfClick(d)) return;
+  if(gmClick(d)) return;
   if(cabClick(d,b)) return;
   if(d.fmt){runFormat(d.fmt);return;}
   if(d.recsh){recAsk(d.recsh);return;}
