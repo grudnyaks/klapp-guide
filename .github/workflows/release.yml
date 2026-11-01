@@ -4,11 +4,17 @@ name: Выпуск
 #   1) «Сборка и проверки» — собирает приложение из src/ и проверяет его. Если проверка красная — дальше ничего не выходит.
 #   2) «APK для Android» и «Сайт для iPhone» — параллельно, только после зелёных проверок.
 #   3) «iOS» — только при ручном запуске с галочкой (сборка на Mac дорогая по минутам GitHub).
+# Ручной запуск с галочкой «Взять базу из Google-таблицы» — база берётся из таблицы (адрес — переменная SHEET_URL),
+# проходит те же проверки и, если всё зелёное, сохраняется в репозиторий и уходит на телефоны по сети.
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
     inputs:
+      tablica:
+        description: 'Взять базу из Google-таблицы'
+        type: boolean
+        default: false
       ios:
         description: 'Собрать и iOS (проверка / TestFlight)'
         type: boolean
@@ -25,6 +31,8 @@ jobs:
   build:
     name: Сборка и проверки
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # только чтобы сохранить базу из таблицы обратно в репозиторий
     steps:
       - uses: actions/checkout@v4
 
@@ -40,6 +48,22 @@ jobs:
 
       - name: Номер версии (из version.json)
         run: python3 src/tools/set_version.py .
+
+      - name: База из Google-таблицы
+        if: github.event_name == 'workflow_dispatch' && inputs.tablica
+        working-directory: src
+        env:
+          SHEET_URL: ${{ vars.SHEET_URL }}
+        run: |
+          if [ -z "$SHEET_URL" ]; then
+            echo "::error::Не задан адрес таблицы: Settings → Secrets and variables → Actions → Variables → SHEET_URL"; exit 1
+          fi
+          pip install openpyxl==3.1.5
+          set -o pipefail
+          python3 tools/sheet_base.py import "$SHEET_URL" --write | tee /tmp/tablica.txt || {
+            { echo "### База из таблицы: ошибки — база НЕ изменена"; echo '```'; cat /tmp/tablica.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::В таблице ошибки — подробности в отчёте (Summary) этого запуска"; exit 1; }
+          { echo "### База из таблицы"; echo '```'; cat /tmp/tablica.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Проверка базы
         working-directory: src
@@ -80,6 +104,16 @@ jobs:
         run: |
           pip install cryptography==43.0.3
           python3 src/tools/ota_sign.py
+
+      - name: Сохранить базу из таблицы в репозиторий
+        if: github.event_name == 'workflow_dispatch' && inputs.tablica
+        run: |
+          git config user.name "KLAPP Гид — база из таблицы"
+          git config user.email "actions@users.noreply.github.com"
+          git add src/data3.json src/edu.json src/content_state.json
+          if git diff --cached --quiet; then echo "База не изменилась"; exit 0; fi
+          git commit -m "База из таблицы · $(date -u +%Y-%m-%d\ %H:%M) UTC"
+          git push || { echo "::error::Не удалось сохранить базу: в main появились новые изменения. Сделайте Fetch/Pull в GitHub Desktop и запустите ещё раз."; exit 1; }
 
       - name: Готовое приложение (для APK и iOS)
         uses: actions/upload-artifact@v4

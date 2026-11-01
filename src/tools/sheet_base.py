@@ -1,0 +1,617 @@
+#!/usr/bin/env python3
+"""База KLAPP Гид ⇄ таблица (Google-таблица / xlsx).
+
+  python3 tools/sheet_base.py export OUT.xlsx           выгрузить текущую базу в таблицу
+  python3 tools/sheet_base.py import IN.xlsx            показать, что изменится (ничего не пишет)
+  python3 tools/sheet_base.py import IN.xlsx --write    записать data3.json и edu.json
+  python3 tools/sheet_base.py import URL --write        то же, таблица по ссылке (выгрузка xlsx из Google)
+
+Запуск из папки src. Код выхода 1 — ошибки в таблице (база не меняется).
+
+Принцип: в таблице только тексты, которые правит человек. У каждой строки ключ
+(ID линии; формат + артикул препарата; артикул набора; номер шага; ID тренера).
+Всё вычисляемое (INCI и его разбор, связи с глоссарием, органолептика, нормы
+расхода, составы шагов) берётся из текущей базы по ключу и в таблицу не выходит.
+Этап 1: препараты, наборы и шаги можно править, но не добавлять/удалять
+(для нового препарата нужен состав — это через конвейер). Активы, семинары,
+направления и тренеров можно добавлять, удалять и переставлять свободно.
+"""
+import json, re, sys, os, io, copy, urllib.request
+
+DATA, EDU = 'data3.json', 'edu.json'
+FMT_RU = {'pro': 'Кабинет', 'home': 'Дом'}
+FMT_KEY = {v.lower(): k for k, v in FMT_RU.items()}
+YES = {'да', 'yes', '1', 'true', '+', 'x', 'х'}
+
+# ---------- описание листов ----------
+# (заголовок, ключ в JSON, тип) ; типы: s — строка (всегда есть), so — строка (ключ только если заполнено),
+# i — целое, l — список строк по строке в ячейке, key — ключ строки (менять нельзя)
+LINES = [('ID линии', 'id', 'key'), ('Порядок', 'order', 'i'), ('Название', 'name', 's'), ('Полное название', 'full', 's'),
+         ('Группа', 'group', 's'), ('Задача', 'task', 's'), ('Специализация', 'spec', 's'), ('Слоган', 'tagline', 's'),
+         ('Скоро в продаже', 'soon', 'so')]
+PRODS = [('ID линии', None, 'key'), ('Формат', None, 'key'), ('Артикул', 'art', 'key'),
+         ('Шаг №', 'step', 'i'), ('Шаг', 'stepName', 's'), ('Когда', 'when', 's'),
+         ('Название', 'name', 's'), ('Название (англ.)', 'en', 'so'), ('Объём', 'vol', 's'), ('pH', 'ph', 's'),
+         ('Описание', 'desc', 's'), ('Применение', 'how', 's'), ('Важно', 'nb', 's'), ('Эффекты', 'effects', 'l'),
+         ('Идеально для', 'ideal', 's')]
+PRO_ONLY, HOME_ONLY = {'step', 'stepName', 'ideal'}, {'when'}
+ACTS = [('Где', None, 'key'), ('Артикул', None, 'key'), ('Шаг №', None, 'key'),
+        ('Актив', 'n', 's'), ('Действие', 't', 'so'), ('Глоссарий', 'g', 'g'), ('Второстепенный', 'x', 'b')]
+KITS = [('ID линии', None, 'key'), ('Артикул', None, 'key'), ('Название', 'title', 's'), ('Подзаголовок', 'sub', 's'),
+        ('Метки', 'tags', 's'), ('Артикулы и упаковки', 'arts', 'l'), ('Время', 'time', 's'), ('Курс', 'course', 's'),
+        ('Частота', 'freq', 's'), ('Состав набора', 'composition', 'l'), ('Вступление', 'intro', 's'),
+        ('Преимущества', 'bullets', 'l'), ('Особенность', 'feature', 's'), ('Идеально для', 'ideal', 'l')]
+STEPS = [('Набор (артикул)', None, 'key'), ('Шаг №', None, 'key'), ('Название', 'name', 's'), ('Дозировка', 'dose', 's'),
+         ('Метки', 'tags', 's'), ('Как выполнять', 'how', 's')]
+SEMS = [('Направление №', 'd', 'i'), ('Название', 't', 's'), ('Кратко', 's', 's'), ('Для кого', 'who', 'l'),
+        ('Формат', 'fmt', 's'), ('Программа', 'prog', 'p'), ('Практика', 'prac', 'l'), ('Метка', 'b', 'so'),
+        ('Тренер (ID)', 'tr', 'so')]
+DIRS = [('№', None, 'n'), ('Название', 'n', 's'), ('Описание', 'd', 's'), ('Для кого', 'who', 's')]
+TRS = [('ID', 'id', 'key'), ('Имя', 'n', 's'), ('Роль', 'r', 's'), ('Стаж', 'y', 's'), ('Любимый препарат', 'fav', 's'),
+       ('Девиз', 'm', 's'), ('О тренере', 'd', 's'), ('Темы', 'topics', 's')]
+
+SHEETS = ['Как заполнять', 'Линии', 'Препараты', 'Активы', 'Наборы', 'Шаги процедур', 'Семинары', 'Направления',
+          'Тренеры', 'Глоссарий (справка)']
+
+HELP = [
+    'KLAPP Гид — база препаратов. Правки отсюда попадают в приложение после кнопки «База из таблицы» на GitHub.',
+    '',
+    'ГЛАВНОЕ',
+    '• Серые столбцы — ключи (ID линии, формат, артикул, номер шага). Их не меняйте: по ним приложение находит препарат.',
+    '• Списки (Эффекты, Для кого, Состав набора и т. п.) — по одному пункту на строку внутри ячейки. Новая строка в ячейке: Ctrl+Enter (на Mac — Cmd+Enter).',
+    '• Программа семинара — по строке на тему: «Тема — описание» (через длинное тире с пробелами).',
+    '• Порядок строк = порядок в приложении. Строки можно переставлять внутри линии.',
+    '• Пустая ячейка = пусто в приложении. Для «Название (англ.)», «Скоро в продаже», «Метка», «Тренер», «Действие» — поле просто не показывается.',
+    '',
+    'ЧТО МОЖНО',
+    '• Править любые тексты препаратов, наборов, шагов процедур, линий.',
+    '• Добавлять, удалять и переставлять активы препаратов (лист «Активы»), семинары, направления, тренеров.',
+    '• Глоссарий в листе «Активы» — ID из листа «Глоссарий (справка)», через запятую; так актив связывается со статьёй глоссария.',
+    '',
+    'ЧЕГО ПОКА НЕЛЬЗЯ (будет ошибка, база не изменится)',
+    '• Добавлять и удалять препараты, наборы и шаги процедур, переносить препарат в другую линию — нужен состав INCI, это делается отдельно.',
+    '• Менять составы INCI и глоссарий — они в базе и здесь не показываются.',
+    '',
+    'ЕСЛИ ОШИБКА',
+    'Проверка напишет лист, строку и что не так. Пока ошибка не исправлена, у пользователей остаётся прежняя база — ничего не сломается.',
+]
+
+
+# ---------- общие ----------
+def load():
+    return json.load(open(DATA, encoding='utf-8')), json.load(open(EDU, encoding='utf-8'))
+
+
+def kit_art(k):
+    m = re.match(r'арт\.\s*(\S+)', (k.get('arts') or [''])[0])
+    return m.group(1) if m else k['title']
+
+
+def prog_cell(prog):
+    return '\n'.join(a + ' — ' + b for a, b in prog)
+
+
+def to_cell(v, t):
+    if t in ('s', 'so', 'key'):
+        return v if v is not None else ''
+    if t == 'i':
+        return v
+    if t == 'l':
+        return '\n'.join(v or [])
+    if t == 'g':
+        return ', '.join(v or [])
+    if t == 'b':
+        return 'да' if v else ''
+    if t == 'p':
+        return prog_cell(v or [])
+    raise ValueError(t)
+
+
+# ---------- выгрузка ----------
+def export(out):
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment
+    from openpyxl.utils import get_column_letter
+    d, e = load()
+    wb = Workbook()
+    wb.remove(wb.active)
+    KEYF = PatternFill('solid', fgColor='E6E6E3')
+    OFF = PatternFill('solid', fgColor='F4F4F2')
+    HEAD = PatternFill('solid', fgColor='FF4438')
+
+    def sheet(name, cols, rows, widths=None, off=None):
+        ws = wb.create_sheet(name)
+        ws.append([c[0] for c in cols])
+        for i, c in enumerate(cols, 1):
+            h = ws.cell(1, i)
+            h.font = Font(bold=True, color='FFFFFF')
+            h.fill = HEAD
+            h.alignment = Alignment(wrap_text=True, vertical='top')
+        for r in rows:
+            ws.append(r)
+        for ri in range(2, ws.max_row + 1):
+            for ci, c in enumerate(cols, 1):
+                cell = ws.cell(ri, ci)
+                cell.number_format = '@' if c[2] != 'i' else '0'
+                cell.alignment = Alignment(wrap_text=True, vertical='top')
+                if c[2] == 'key':
+                    cell.fill = KEYF
+                if off and off(ri - 2, c):
+                    cell.fill = OFF
+        for i, c in enumerate(cols, 1):
+            w = (widths or {}).get(c[0]) or (12 if c[2] in ('key', 'i', 'b') else 30)
+            ws.column_dimensions[get_column_letter(i)].width = w
+        ws.freeze_panes = 'A2' if cols[0][2] != 'key' else ('C2' if len([c for c in cols if c[2] == 'key']) > 1 else 'B2')
+        ws.auto_filter.ref = ws.dimensions
+        return ws
+
+    ws = wb.create_sheet('Как заполнять')
+    for line in HELP:
+        ws.append([line])
+    ws.column_dimensions['A'].width = 140
+    for r in ws.iter_rows():
+        r[0].alignment = Alignment(wrap_text=True)
+        if r[0].value and r[0].value.isupper():
+            r[0].font = Font(bold=True)
+
+    sheet('Линии', LINES, [[to_cell(L.get(k), t) for _, k, t in LINES] for L in d['lines']],
+          {'Слоган': 50, 'Скоро в продаже': 40})
+
+    rows, kinds = [], []
+    for L in d['lines']:
+        for f in ('pro', 'home'):
+            for p in L[f]:
+                r = []
+                for h, k, t in PRODS:
+                    if h == 'ID линии': r.append(L['id'])
+                    elif h == 'Формат': r.append(FMT_RU[f])
+                    elif (f == 'pro' and k in HOME_ONLY) or (f == 'home' and k in PRO_ONLY): r.append(None)
+                    else: r.append(to_cell(p.get(k, '' if t != 'i' else None), t))
+                rows.append(r); kinds.append(f)
+    sheet('Препараты', PRODS, rows, {'Название': 32, 'Описание': 60, 'Применение': 50, 'Важно': 40, 'Эффекты': 34,
+                                    'Идеально для': 40, 'Шаг': 16, 'Когда': 12},
+          off=lambda i, c: (kinds[i] == 'pro' and c[1] in HOME_ONLY) or (kinds[i] == 'home' and c[1] in PRO_ONLY))
+
+    rows = []
+    for L in d['lines']:
+        for f in ('pro', 'home'):
+            for p in L[f]:
+                for a in p['actives']:
+                    rows.append([FMT_RU[f], p['art'], None] + [to_cell(a.get(k), t) for _, k, t in ACTS[3:]])
+        for k in L['kits']:
+            for si, s in enumerate(k['steps'], 1):
+                for a in s['actives']:
+                    rows.append(['Набор', kit_art(k), si] + [to_cell(a.get(kk), t) for _, kk, t in ACTS[3:]])
+    sheet('Активы', ACTS, rows, {'Где': 10, 'Актив': 40, 'Действие': 55, 'Глоссарий': 28, 'Второстепенный': 14})
+
+    sheet('Наборы', KITS, [[L['id'], kit_art(k)] + [to_cell(k.get(kk), t) for _, kk, t in KITS[2:]]
+                           for L in d['lines'] for k in L['kits']],
+          {'Вступление': 45, 'Преимущества': 45, 'Идеально для': 45, 'Состав набора': 36})
+    sheet('Шаги процедур', STEPS, [[kit_art(k), si] + [to_cell(s.get(kk), t) for _, kk, t in STEPS[2:]]
+                                   for L in d['lines'] for k in L['kits'] for si, s in enumerate(k['steps'], 1)],
+          {'Как выполнять': 80, 'Метки': 40})
+    sheet('Семинары', SEMS, [[to_cell(s.get(k), t) for _, k, t in SEMS] for s in e['sem']],
+          {'Название': 40, 'Программа': 70, 'Для кого': 45, 'Практика': 45, 'Кратко': 40})
+    sheet('Направления', DIRS, [[i] + [to_cell(x.get(k), t) for _, k, t in DIRS[1:]] for i, x in enumerate(e['dirs'], 1)],
+          {'Описание': 70, 'Для кого': 45})
+    sheet('Тренеры', TRS, [[to_cell(x.get(k), t) for _, k, t in TRS] for x in e['tr']], {'О тренере': 80, 'Роль': 50})
+    gl = sheet('Глоссарий (справка)', [('ID', None, 'key'), ('Название', None, 's')],
+               [[g['id'], g['n']] for g in d['gloss']], {'Название': 50})
+    gl.sheet_properties.tabColor = '999999'
+    wb.save(out)
+    print('выгружено:', out)
+
+
+# ---------- загрузка ----------
+class Err(Exception):
+    pass
+
+
+def norm_str(v):
+    if v is None:
+        return ''
+    if isinstance(v, float) and v.is_integer():
+        v = int(v)
+    s = str(v).replace('\r\n', '\n').replace('\r', '\n').replace(' ', ' ')
+    return '\n'.join(re.sub(r'[ \t]+', ' ', x).strip() for x in s.split('\n')).strip()
+
+
+def norm_int(v, where):
+    s = norm_str(v)
+    if s == '':
+        return None
+    try:
+        f = float(s.replace(',', '.'))
+    except ValueError:
+        raise Err(f'{where}: нужно число, а там «{s}»')
+    if not f.is_integer():
+        raise Err(f'{where}: нужно целое число, а там «{s}»')
+    return int(f)
+
+
+def read_book(src):
+    from openpyxl import load_workbook
+    if re.match(r'https?://', src):
+        url = src
+        m = re.search(r'/spreadsheets/d/([\w-]+)', src)
+        if m and 'export' not in src:
+            url = f'https://docs.google.com/spreadsheets/d/{m.group(1)}/export?format=xlsx'
+        raw = urllib.request.urlopen(url, timeout=60).read()
+        if raw[:2] != b'PK':
+            raise Err('по ссылке пришла не таблица. Проверьте доступ: «Все, у кого есть ссылка» → «Читатель».')
+        wb = load_workbook(io.BytesIO(raw), data_only=True)
+    else:
+        wb = load_workbook(src, data_only=True)
+    out = {}
+    for name in SHEETS[1:-1]:
+        if name not in wb.sheetnames:
+            raise Err(f'нет листа «{name}»')
+        ws = wb[name]
+        rows = list(ws.iter_rows(values_only=True))
+        head = [norm_str(h) for h in rows[0]]
+        recs = []
+        for i, r in enumerate(rows[1:], 2):
+            if all(norm_str(v) == '' for v in r):
+                continue
+            recs.append((i, {h: (r[j] if j < len(r) else None) for j, h in enumerate(head) if h}))
+        out[name] = (head, recs)
+    return out
+
+
+def cols_check(book, name, cols, errs):
+    head = book[name][0]
+    miss = [c[0] for c in cols if c[0] not in head]
+    if miss:
+        errs.append(f'«{name}»: нет столбцов {", ".join("«"+m+"»" for m in miss)} (переименованы или удалены)')
+        return False
+    return True
+
+
+def cell_val(rec, h, k, t, where, errs, gloss=None):
+    v = rec.get(h)
+    try:
+        if t in ('s', 'so', 'key'):
+            return norm_str(v)
+        if t == 'i':
+            return norm_int(v, where + f', «{h}»')
+        if t == 'l':
+            return [x for x in norm_str(v).split('\n') if x]
+        if t == 'b':
+            return 1 if norm_str(v).lower() in YES else None
+        if t == 'g':
+            ids = [x.strip() for x in re.split(r'[,;\n]', norm_str(v)) if x.strip()]
+            bad = [x for x in ids if gloss is not None and x not in gloss]
+            if bad:
+                errs.append(f'{where}, «{h}»: нет в глоссарии: {", ".join(bad)} (см. лист «Глоссарий (справка)»)')
+            return ids
+        if t == 'p':
+            out = []
+            for x in [x for x in norm_str(v).split('\n') if x]:
+                m = re.split(r'\s+[—–-]\s+', x, maxsplit=1)
+                if len(m) != 2:
+                    errs.append(f'{where}, «{h}»: строка «{x[:50]}» — нужно «Тема — описание»')
+                    continue
+                out.append([m[0], m[1]])
+            return out
+    except Err as ex:
+        errs.append(str(ex))
+        return None
+    raise ValueError(t)
+
+
+def put(obj, k, t, v):
+    """Записать значение по правилам типа (so — убрать ключ, если пусто)."""
+    if t == 'so' or t == 'b':
+        if v in ('', None):
+            obj.pop(k, None)
+        else:
+            obj[k] = v
+    elif t == 'i' and v is None:
+        obj.pop(k, None)
+    else:
+        obj[k] = v
+
+
+def apply(book, d0, e0):
+    d, e = copy.deepcopy(d0), copy.deepcopy(e0)
+    errs = []
+    gloss = {g['id'] for g in d['gloss']}
+    for name, cols in (('Линии', LINES), ('Препараты', PRODS), ('Активы', ACTS), ('Наборы', KITS),
+                       ('Шаги процедур', STEPS), ('Семинары', SEMS), ('Направления', DIRS), ('Тренеры', TRS)):
+        cols_check(book, name, cols, errs)
+    if errs:
+        return None, None, errs
+
+    # --- линии
+    LB = {L['id']: L for L in d['lines']}
+    seen = []
+    for i, r in book['Линии'][1]:
+        w = f'«Линии», строка {i}'
+        lid = norm_str(r.get('ID линии'))
+        if lid not in LB:
+            errs.append(f'{w}: неизвестный ID линии «{lid}» (добавлять линии пока нельзя)'); continue
+        if lid in seen:
+            errs.append(f'{w}: линия «{lid}» повторяется'); continue
+        seen.append(lid)
+        for h, k, t in LINES[1:]:
+            v = cell_val(r, h, k, t, w, errs)
+            if t == 'i' and v is None:
+                errs.append(f'{w}: пустой «{h}»'); continue
+            put(LB[lid], k, t, v)
+    for lid in LB:
+        if lid not in seen:
+            errs.append(f'«Линии»: пропала линия «{lid}» (удалять линии нельзя)')
+    if not errs:
+        d['lines'] = [LB[x] for x in seen]
+
+    # --- препараты
+    PB = {(L['id'], f, p['art']): p for L in d['lines'] for f in ('pro', 'home') for p in L[f]}
+    byart = {(f, p['art']): L['id'] for (L_id, f, a), p in PB.items() for L in [LB[L_id]]}
+    neworder = {(L['id'], f): [] for L in d['lines'] for f in ('pro', 'home')}
+    seenp = set()
+    for i, r in book['Препараты'][1]:
+        w = f'«Препараты», строка {i}'
+        lid, fr, art = norm_str(r.get('ID линии')), norm_str(r.get('Формат')).lower(), norm_str(r.get('Артикул'))
+        f = FMT_KEY.get(fr)
+        if not f:
+            errs.append(f'{w}: «Формат» должен быть «Кабинет» или «Дом», а там «{r.get("Формат")}»'); continue
+        key = (lid, f, art)
+        if key not in PB:
+            if (f, art) in byart:
+                errs.append(f'{w}: {FMT_RU[f].lower()} {art} — в линии «{byart[(f, art)]}», а указана «{lid}» (переносить нельзя)')
+            else:
+                errs.append(f'{w}: нет препарата «{FMT_RU[f]} {art}» в базе (добавлять препараты пока нельзя)')
+            continue
+        if key in seenp:
+            errs.append(f'{w}: {FMT_RU[f].lower()} {art} повторяется'); continue
+        seenp.add(key)
+        p = PB[key]
+        wp = f'{w} ({art})'
+        for h, k, t in PRODS[3:]:
+            v = cell_val(r, h, k, t, wp, errs)
+            if (f == 'pro' and k in HOME_ONLY) or (f == 'home' and k in PRO_ONLY):
+                if v not in ('', None, []):
+                    errs.append(f'{wp}: «{h}» заполняется только для {"домашнего ухода" if k in HOME_ONLY else "кабинетных"}')
+                continue
+            if t == 'i' and v is None:
+                errs.append(f'{wp}: пустой «{h}»'); continue
+            put(p, k, t, v)
+        if not p.get('name'):
+            errs.append(f'{wp}: пустое «Название»')
+        neworder[(lid, f)].append(p)
+    for key, p in PB.items():
+        if key not in seenp:
+            errs.append(f'«Препараты»: пропал {FMT_RU[key[1]].lower()} {key[2]} «{p["name"]}» (удалять препараты пока нельзя)')
+
+    # --- наборы и шаги
+    KB = {}
+    for L in d['lines']:
+        for k in L['kits']:
+            KB[kit_art(k)] = (L['id'], k)
+    kitorder = {L['id']: [] for L in d['lines']}
+    seenk = set()
+    for i, r in book['Наборы'][1]:
+        w = f'«Наборы», строка {i}'
+        lid, ka = norm_str(r.get('ID линии')), norm_str(r.get('Артикул'))
+        if ka not in KB:
+            errs.append(f'{w}: нет набора «{ka}» в базе (добавлять наборы пока нельзя)'); continue
+        if KB[ka][0] != lid:
+            errs.append(f'{w}: набор {ka} — в линии «{KB[ka][0]}», а указана «{lid}»'); continue
+        if ka in seenk:
+            errs.append(f'{w}: набор {ka} повторяется'); continue
+        seenk.add(ka)
+        k = KB[ka][1]
+        for h, kk, t in KITS[2:]:
+            put(k, kk, t, cell_val(r, h, kk, t, f'{w} ({ka})', errs))
+        if kit_art(k) != ka:
+            errs.append(f'{w}: первая строка «Артикулы и упаковки» должна начинаться с «арт. {ka}»')
+        kitorder[lid].append(k)
+    for ka in KB:
+        if ka not in seenk:
+            errs.append(f'«Наборы»: пропал набор {ka} (удалять наборы пока нельзя)')
+    seens = set()
+    for i, r in book['Шаги процедур'][1]:
+        w = f'«Шаги процедур», строка {i}'
+        ka = norm_str(r.get('Набор (артикул)'))
+        try:
+            n = norm_int(r.get('Шаг №'), w + ', «Шаг №»')
+        except Err as ex:
+            errs.append(str(ex)); continue
+        if ka not in KB or not n or n > len(KB[ka][1]['steps']):
+            errs.append(f'{w}: нет шага {n} у набора «{ka}» (добавлять шаги пока нельзя)'); continue
+        if (ka, n) in seens:
+            errs.append(f'{w}: шаг {n} набора {ka} повторяется'); continue
+        seens.add((ka, n))
+        s = KB[ka][1]['steps'][n - 1]
+        for h, kk, t in STEPS[2:]:
+            put(s, kk, t, cell_val(r, h, kk, t, f'{w} ({ka}, шаг {n})', errs))
+    for ka, (_, k) in KB.items():
+        for n in range(1, len(k['steps']) + 1):
+            if (ka, n) not in seens:
+                errs.append(f'«Шаги процедур»: пропал шаг {n} набора {ka}')
+
+    # --- активы (свободно): собираем заново по владельцам
+    acts = {}
+    for i, r in book['Активы'][1]:
+        w = f'«Активы», строка {i}'
+        where, art = norm_str(r.get('Где')).lower(), norm_str(r.get('Артикул'))
+        if where == 'набор':
+            try:
+                n = norm_int(r.get('Шаг №'), w + ', «Шаг №»')
+            except Err as ex:
+                errs.append(str(ex)); continue
+            if art not in KB or not n or n > len(KB[art][1]['steps']):
+                errs.append(f'{w}: нет шага {n} у набора «{art}»'); continue
+            owner = ('kit', art, n)
+        elif where in FMT_KEY:
+            f = FMT_KEY[where]
+            if (f, art) not in byart:
+                errs.append(f'{w}: нет препарата «{FMT_RU[f]} {art}»'); continue
+            owner = (f, art)
+        else:
+            errs.append(f'{w}: «Где» — «Кабинет», «Дом» или «Набор», а там «{r.get("Где")}»'); continue
+        a = {}
+        for h, k, t in ACTS[3:]:
+            v = cell_val(r, h, k, t, w, errs, gloss)
+            if k == 'g':
+                a[k] = v
+            else:
+                put(a, k, t, v)
+        if not a.get('n'):
+            errs.append(f'{w}: пустое «Актив»'); continue
+        acts.setdefault(owner, []).append(a)
+
+    def new_acts(owner, old):
+        new = acts.get(owner, [])
+        # порядок ключей как в базе: n, t, g, x
+        new = [{k: a[k] for k in ('n', 't', 'g', 'x') if k in a} for a in new]
+        return new
+
+    if not errs:
+        for L in d['lines']:
+            for f in ('pro', 'home'):
+                L[f] = neworder[(L['id'], f)]
+                for p in L[f]:
+                    old_g = {x for a in p['actives'] for x in a.get('g', [])}
+                    p['actives'] = new_acts((f, p['art']), p['actives'])
+                    added = {x for a in p['actives'] for x in a.get('g', [])} - old_g
+                    if added:
+                        p['gi'] = sorted(set(p['gi']) | added)
+            L['kits'] = kitorder[L['id']]
+            for k in L['kits']:
+                for n, s in enumerate(k['steps'], 1):
+                    s['actives'] = [{kk: a[kk] for kk in ('n', 'g') if kk in a} | ({'t': a['t']} if 't' in a else {})
+                                    for a in acts.get(('kit', kit_art(k), n), [])]
+
+    # --- семинары, направления, тренеры (свободно)
+    dirs = []
+    for i, r in book['Направления'][1]:
+        w = f'«Направления», строка {i}'
+        x = {}
+        for h, k, t in DIRS[1:]:
+            put(x, k, t, cell_val(r, h, k, t, w, errs))
+        dirs.append(x)
+    trs, trids = [], set()
+    for i, r in book['Тренеры'][1]:
+        w = f'«Тренеры», строка {i}'
+        x = {}
+        for h, k, t in TRS:
+            put(x, k, t, cell_val(r, h, k, t, w, errs))
+        if not x.get('id'):
+            errs.append(f'{w}: пустой «ID»'); continue
+        if x['id'] in trids:
+            errs.append(f'{w}: ID «{x["id"]}» повторяется'); continue
+        trids.add(x['id'])
+        old = next((t for t in e['tr'] if t['id'] == x['id']), None)
+        if old:  # прочие поля тренера (если появятся) — из базы
+            x = {**{k: v for k, v in old.items()}, **x}
+        trs.append(x)
+    sems = []
+    for i, r in book['Семинары'][1]:
+        w = f'«Семинары», строка {i}'
+        x = {}
+        for h, k, t in SEMS:
+            put(x, k, t, cell_val(r, h, k, t, w, errs))
+        if not x.get('t'):
+            errs.append(f'{w}: пустое «Название»'); continue
+        if x.get('d') is None or not (1 <= x['d'] <= len(dirs)):
+            errs.append(f'{w}: «Направление №» — от 1 до {len(dirs)} (лист «Направления»)')
+        if x.get('tr') and x['tr'] not in trids:
+            errs.append(f'{w}: нет тренера «{x["tr"]}» (лист «Тренеры», столбец ID)')
+        sems.append(x)
+    e['dirs'], e['tr'], e['sem'] = dirs, trs, sems
+    return d, e, errs
+
+
+# ---------- отчёт об изменениях ----------
+def diff_report(d0, e0, d, e):
+    out = []
+    def P(L): return {(f, p['art']): p for x in L for f in ('pro', 'home') for p in x[f]}
+    names = {k: h for cols in (LINES, PRODS, KITS, STEPS, ACTS) for h, k, t in cols if k}
+    if [L['id'] for L in d0['lines']] != [L['id'] for L in d['lines']]:
+        out.append('Линии: изменён порядок строк')
+    L0 = {L['id']: L for L in d0['lines']}
+    for L in d['lines']:
+        ch = [names[k] for _, k, _ in LINES[1:] if L0[L['id']].get(k) != L.get(k)]
+        if ch: out.append(f'Линия {L["name"]}: {", ".join(ch)}')
+        for f in ('pro', 'home'):
+            if [p['art'] for p in L0[L['id']][f]] != [p['art'] for p in L[f]]:
+                out.append(f'Линия {L["name"]}: изменён порядок ({FMT_RU[f].lower()})')
+    p0, p1 = P(d0['lines']), P(d['lines'])
+    for key, p in p1.items():
+        q = p0[key]
+        ch = [names[k] for _, k, _ in PRODS[3:] if q.get(k) != p.get(k)]
+        if q['actives'] != p['actives']: ch.append('активы')
+        if ch: out.append(f'{FMT_RU[key[0]]} {key[1]} «{p["name"]}»: {", ".join(ch)}')
+    k0 = {kit_art(k): k for L in d0['lines'] for k in L['kits']}
+    for L in d['lines']:
+        for k in L['kits']:
+            q = k0[kit_art(k)]
+            ch = [names[kk] for _, kk, _ in KITS[2:] if q.get(kk) != k.get(kk)]
+            for n, (a, b) in enumerate(zip(q['steps'], k['steps']), 1):
+                if a != b: ch.append(f'шаг {n}')
+            if ch: out.append(f'Набор {kit_art(k)} «{k["title"]}»: {", ".join(ch)}')
+    for key, lbl, nk in (('sem', 'Семинар', 't'), ('dirs', 'Направление', 'n'), ('tr', 'Тренер', 'n')):
+        a, b = e0[key], e[key]
+        if a == b:
+            continue
+        ta, tb = [x.get(nk) for x in a], [x.get(nk) for x in b]
+        for x in b:
+            if x.get(nk) not in ta: out.append(f'{lbl} добавлен: «{x.get(nk)}»')
+        for x in a:
+            if x.get(nk) not in tb: out.append(f'{lbl} удалён: «{x.get(nk)}»')
+        A = {x.get(nk): x for x in a}
+        for x in b:
+            if x.get(nk) in A and A[x.get(nk)] != x: out.append(f'{lbl} изменён: «{x.get(nk)}»')
+        common = [t for t in tb if t in ta]
+        if common != [t for t in ta if t in tb]:
+            out.append(f'{lbl}ы: изменён порядок')
+    return out
+
+
+def write_json(path, obj, like_d3):
+    if like_d3:
+        s = json.dumps(obj, ensure_ascii=False, indent=1)
+    else:
+        s = json.dumps(obj, ensure_ascii=False, indent=1)
+    open(path, 'w', encoding='utf-8').write(s)
+
+
+def do_import(src, write):
+    d0, e0 = load()
+    try:
+        book = read_book(src)
+    except Err as ex:
+        print('ОШИБКА:', ex); return 1
+    d, e, errs = apply(book, d0, e0)
+    if errs:
+        print(f'ОШИБКИ В ТАБЛИЦЕ ({len(errs)}). База не изменена.')
+        for x in errs[:60]:
+            print(' •', x)
+        if len(errs) > 60:
+            print(f' … и ещё {len(errs) - 60}')
+        return 1
+    rep = diff_report(d0, e0, d, e)
+    if not rep:
+        print('Изменений нет: таблица совпадает с базой.')
+        return 0
+    print(f'ИЗМЕНЕНИЯ ({len(rep)}):')
+    for x in rep:
+        print(' •', x)
+    if write:
+        if d != d0: write_json(DATA, d, True)
+        if e != e0: write_json(EDU, e, False)
+        print('записано:', ', '.join(f for f, a, b in ((DATA, d, d0), (EDU, e, e0)) if a != b))
+    else:
+        print('(проверка; чтобы записать — добавьте --write)')
+    return 0
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if len(a) >= 2 and a[0] == 'export':
+        export(a[1])
+    elif len(a) >= 2 and a[0] == 'import':
+        sys.exit(do_import(a[1], '--write' in a))
+    else:
+        print(__doc__); sys.exit(2)
