@@ -131,7 +131,7 @@ VIEWS.pick=function(s){
   const mode=s.mode||'sym';
   let body='';
   if(mode==='sym'){
-    body=`<div class="syms" style="padding:6px 20px 0">${(D.symptoms||[]).map(x=>`<button data-psym="${x.id}" aria-pressed="${PSYM.includes(x.id)}">${esc(x.n)}</button>`).join('')}</div><div id="psres">${psymRes()}</div>`;
+    body=pfBox()+`<div class="syms" style="padding:6px 20px 0">${(D.symptoms||[]).map(x=>`<button data-psym="${x.id}" aria-pressed="${PSYM.includes(x.id)}">${esc(x.n)}</button>`).join('')}</div><div id="psres">${psymRes()}</div>`;
   } else if(mode==='spec'){
     body=D.specs.map((sp,i)=>{const ls=LINES.filter(L=>L.spec===sp.n).sort((a,b)=>a.order-b.order);
       return `<div class="card"><button class="cardh" data-spec="${i}"><div class="hd"><span class="no">${i+1}</span><h3>${esc(sp.n)}</h3></div><p>${esc(sp.d)}</p></button><div class="tags">${ls.map(L=>`<button data-lineh="${L.id}">${esc(L.name)}</button>`).join('')}</div></div>`}).join('');
@@ -147,7 +147,7 @@ VIEWS.pick=function(s){
     const all=ITEMS.filter(i=>i._f==='kit');
     body=all.map(k=>`<button class="prow" data-item="${esc(k._id)}">${thumb(k._id)}<span class="art">${esc(k.art)}</span><span class="tx"><span class="nm">${esc(k._l.name)} «${esc(k.sub)}»</span><span class="sb">${esc(k.ideal.slice(0,2).join('; '))}</span></span><span class="vol">${esc(k.time)}</span></button>`).join('');
   }
-  return `<section class="intro"><h1>Подбор</h1><p>${mode==='sym'?'Что беспокоит клиента? Отметьте одно или несколько состояний — подберём домашний уход и процедуру в кабинете.':mode==='schemes'?'Готовые схемы домашнего ухода по задаче, типу кожи и возрасту.':mode==='spec'?'Девять задач кожи — и линии домашнего ухода, которые их решают.':mode==='step'?'Кабинетные препараты по категориям — и ваши авторские протоколы.':'Процедурные наборы: всё для одной процедуры в индивидуальной упаковке.'}</p></section>
+  return `<section class="intro"><h1>Подбор</h1><p>${mode==='sym'?'Что беспокоит клиента? Опишите своими словами или отметьте состояния — подберём домашний уход и процедуру в кабинете.':mode==='schemes'?'Готовые схемы домашнего ухода по задаче, типу кожи и возрасту.':mode==='spec'?'Девять задач кожи — и линии домашнего ухода, которые их решают.':mode==='step'?'Кабинетные препараты по категориям — и ваши авторские протоколы.':'Процедурные наборы: всё для одной процедуры в индивидуальной упаковке.'}</p></section>
    <div class="seg stk" role="tablist">${[['sym','Состояние'],['spec','Дом'],['step','Кабинет'],['kits','Набор'],['schemes','Схемы']].map(([k,l])=>`<button role="tab" aria-selected="${mode===k}" data-mode="${k}">${l}</button>`).join('')}</div>${body}`;
 };
 VIEWS.spec=function(s){
@@ -190,6 +190,7 @@ function results(q){
   if(items.length) out+=`<div class="grp">Препараты и наборы · ${items.length}</div>`+items.slice(0,80).map(irow).join('');
   if(gl.length) out+=`<div class="grp">Энциклопедия ингредиентов</div>`+gl.map(g=>`<button class="row" data-g="${g.id}"><span class="tx"><span class="nm">${hl(g.n,q)}</span><span class="sb">${esc(D.gcats[g.c])}</span></span></button>`).join('');
   if(cps.length) out+=`<div class="grp">Компоненты INCI</div>`+cps.map(c=>`<button class="row" data-c="${c.id}"><span class="tx"><span class="nm">${hl(c.n,q)}</span><span class="sb">${esc((D.roles[c.r]||{}).n||'')}</span></span></button>`).join('');
+  {const pc=pfSearchCard(raw);if(pc)out=pc+out;}
   if(out) return out;
   const pool=ITEMS.map(i=>({t:i._f==='kit'?i.sub:i.name,i})).concat(GL.map(g=>({t:g.n,g})),LINES.map(L=>({t:L.name,L})));
   const sug=pool.map(o=>({o,s:Math.max(...variants.map(v=>simil(v,o.t)))})).filter(x=>x.s>.35).sort((a,b)=>b.s-a.s).slice(0,6);

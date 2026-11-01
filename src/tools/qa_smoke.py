@@ -66,6 +66,17 @@ with sync_playwright() as p:
     e0=len(errs);pg.locator('[data-recsh]').first.tap();pg.wait_for_timeout(2500)
     chk('«Моя рекомендация»: превью',pg.locator('#recpv img').count()==1 and len(errs)==e0,str(errs[e0:][:1]))
   else: chk('«Моя рекомендация»: кнопка',False)
+  # 4.5: «Подбор» своими словами — распознавание и экран
+  PF=[('сухость и шелушение',['dry','flaky']),('акне и пятна после акне',['acne','postacne']),('кожа не шелушится, но тусклая',['dull']),('ce[jcnm',['dry']),('хочу хороший крем',[])]
+  for t,want in PF:
+    got=[x for x in pg.evaluate('t=>window.__klappPf(t)',t) if x!='WARN'];chk(f'подбор словами «{t}»',got==want,str(got))
+  pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
+  e0=len(errs);pg.evaluate(NAV,{'tab':'pick','view':'pick','mode':'sym'});pg.wait_for_timeout(200)
+  pg.locator('#pfq').fill('покраснение, сухость');pg.wait_for_timeout(600)
+  on=pg.evaluate("()=>[...document.querySelectorAll('[data-psym][aria-pressed=true]')].map(b=>b.dataset.psym).sort()")
+  chk('подбор словами: экран',on==['dry','rosacea'] and pg.locator('#psres .prow').count()>=3 and pg.locator('.pf-got').count()==1 and len(errs)==e0,f'{on} {errs[e0:][:1]}')
+  chk('подбор словами: без сдвига вбок',pg.evaluate("()=>{const m=document.querySelector('#main');return m.scrollWidth<=m.clientWidth}"))
+  pg.locator('[data-pfclr]').first.tap();pg.wait_for_timeout(200)
   print(f'экранов: {len(V)}, наборов: {nk}, ошибок JS: {len(errs)}')
   for x in bad[:20]: print('  ✗',x)
   print('ИТОГ:','всё чисто' if not bad else f'{len(bad)} проблем');b.close()
