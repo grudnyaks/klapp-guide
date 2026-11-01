@@ -47,7 +47,7 @@ def swap_pic(s, name, path):
     """Заменить снимок экрана: та же высота и центр, новая картинка."""
     old = [sh for sh in s.shapes if sh.name == name][0]
     im = Image.open(path); h = old.height; w = int(h * im.width / im.height); cx = old.left + old.width // 2
-    new = s.shapes.add_picture(path, cx - w // 2, old.top, w, h); new.name = name
+    new = s.shapes.add_picture(path, cx - w // 2, old.top, w, h); new.name = name; new.rotation = old.rotation
     old._element.addprevious(new._element); old._element.getparent().remove(old._element)
 
 
@@ -114,8 +114,9 @@ for sh in ach.shapes:
         if t in TH: set_par(sh, 0, TH[t])
         elif t == '5 уровней специалиста': set_par(sh, 0, '5 статусов специалиста · до 5 000 XP')
 swap_pic(ach, 'Экран honors', M + 'honors48.png')
+swap_pic(ach, 'Изображение img_honors', '/tmp/deck48/shots/honors_card.png')   # доска почёта по правилам 4.8
 tf = ach.notes_slide.notes_text_frame
-tf.text = tf.text.rstrip() + (' С версии 4.8 статус всегда виден сверху в Академии, и с ростом меняется его материал — от жемчуга до чёрного золота. '
+tf.text = tf.text.rstrip() + (' С версии 4.8 статус специалиста — на экране «Награды», и с ростом меняется его материал — от жемчуга до чёрного золота. '
                               'Амбассадору нужно 5 000 опыта, а за каждый тест засчитывается только лучший результат.')
 
 # ===== Академия: коллекция с новой плашкой =====

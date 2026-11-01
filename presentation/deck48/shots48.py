@@ -21,7 +21,13 @@ def run(p,name,state,ui='classic',theme='light',hue=None,js=None,scroll=None):
   pg.evaluate(NAV,state);pg.wait_for_timeout(700)
   if js: pg.evaluate(js);pg.wait_for_timeout(500)
   if scroll: pg.evaluate(scroll);pg.wait_for_timeout(400)
-  pg.screenshot(path=OUT+name+'.png');b.close()
+  pg.screenshot(path=OUT+name+'.png')
+  if name=='honors48':   # картинка «Доска почёта» — та же, что уходит менеджеру
+    pg.evaluate("()=>{navigator.share=undefined;navigator.canShare=undefined;}")
+    pg.click('[data-hsend]');pg.wait_for_timeout(300)
+    with pg.expect_download() as d: pg.click('[data-fmt="png"]')
+    d.value.save_as(OUT+'honors_card.png')
+  b.close()
 with sync_playwright() as p:
   run(p,'honors48',{'tab':'academy','view':'academy','am':'honors'})
   run(p,'coll48',{'tab':'academy','view':'academy','am':'coll'})

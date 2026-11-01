@@ -1,14 +1,8 @@
-/* 4.8: плашка статуса специалиста (js/17-gamification.js). Префикс st-. Материалы постоянные — не зависят от темы. */
-.st-wrap{position:sticky;top:var(--segh,0px);z-index:4;padding:10px 14px 6px;pointer-events:none;background:linear-gradient(var(--st-strip,var(--paper)) 10px,transparent 10px)}
-:root[data-ui] .st-wrap{--st-strip:var(--g-bg)}
-.st{pointer-events:auto;position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:22px;text-align:left;overflow:hidden;isolation:isolate;
- color:var(--st-ink);background:var(--st-bg);border:1px solid var(--st-line);
- box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 26px -8px var(--st-sh),0 2px 6px rgba(0,0,0,.06);transition:transform .2s ease}
-.st:active{transform:scale(.985)}
-.st::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,var(--st-sheen,.0)) 45%,transparent 60%);background-size:250% 100%;animation:stSheen 6s ease-in-out infinite}
-@keyframes stSheen{0%,55%{background-position:120% 0}100%{background-position:-120% 0}}
-@media (prefers-reduced-motion:reduce){.st::after{animation:none}}
-.st-gem{flex:none;width:38px;height:38px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.15))}
+/* 4.8: плашка статуса специалиста (js/17-gamification.js). Префикс st-. Материалы постоянные — не зависят от темы.
+   4.8.2: плашка «приземлена» — полоса на всю ширину под разделами «Наград», без скруглений, теней, закрепления и анимаций (объём — градиентом). */
+.st-wrap{margin:0}
+.st{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:14px 20px;border-radius:0;text-align:left;color:var(--st-ink);background:var(--st-bg);border:0;box-shadow:none}
+.st-gem{flex:none;width:38px;height:38px}
 .st-tx{flex:none;display:flex;flex-direction:column;min-width:0}
 .st-tx small{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.72}
 .st-tx b{font-family:"Roboto Mono",monospace;font-weight:400;font-size:17px;letter-spacing:var(--mono-ls);white-space:nowrap}

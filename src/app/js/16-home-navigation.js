@@ -163,7 +163,7 @@ VIEWS.academy=function(s){
   const am=s.am||'tests';
   let body;
   if(am==='tests') body=VIEWS.tests(s); else if(am==='honors') body=VIEWS.honors(s); else if(am==='cards') body=VIEWS.cards(s); else if(am==='coll') body=VIEWS.coll(s); else body=VIEWS.brand(Object.assign({},s,{mode:am,embed:1}));
-  const lvl=['tests','cards','coll','honors'].includes(am)?levelHTML():'';
+  const lvl=am==='honors'?levelHTML():'';   /* 4.8.2: статус — только на экране «Награды» */
   if(state.tab==='academy') setTop('',false); else setTop('Академия',true);
   setTimeout(()=>{const sg=document.querySelector('.aseg'),a=sg&&sg.querySelector('[aria-selected="true"]');if(a)sg.scrollLeft=Math.max(0,a.offsetLeft-(sg.clientWidth-a.offsetWidth)/2);},0);
   const segs=`<div class="seg stk aseg" role="tablist">${[['tests','Тесты'],['cards','Карточки'],['coll','Коллекция'],['honors','Награды'],['edu','Обучение'],['team','Тренеры'],['brand','Бренд'],['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${am===k}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;

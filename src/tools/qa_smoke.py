@@ -85,10 +85,16 @@ with sync_playwright() as p:
   # 4.8: плашка статуса и «Как растёт статус»; в тесте кнопка «Следующий вопрос» видна после ответа
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();document.querySelectorAll('.celeb').forEach(e=>e.remove())}")
   e0=len(errs);pg.evaluate(NAV,{'tab':'academy','view':'academy','am':'tests'});pg.wait_for_timeout(300)
-  chk('статус: плашка',pg.locator('.st-wrap .st').count()==1)
+  chk('статус: только на «Наградах»',pg.locator('.st').count()==0)
+  pg.evaluate(NAV,{'tab':'academy','view':'academy','am':'honors'});pg.wait_for_timeout(300)
+  chk('статус: плашка на «Наградах»',pg.locator('.st-wrap .st').count()==1)
   pg.locator('[data-stinfo]').tap();pg.wait_for_timeout(400)
   chk('статус: «Как растёт статус»',pg.locator('.st-ladder .st-step').count()==5 and len(errs)==e0,str(errs[e0:][:1]))
+  # 4.8.2: окно не выше экрана, начало видно, содержимое прокручивается
+  fit=pg.evaluate("()=>{const c=document.querySelector('.fmtc');const r=c.getBoundingClientRect();return {top:r.top,h:r.height,vh:innerHeight,sc:c.scrollHeight>c.clientHeight}}")
+  chk('окно «Как растёт статус» в экране',fit['top']>=0 and fit['h']<=fit['vh'],str(fit))
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
+  pg.evaluate(NAV,{'tab':'academy','view':'academy','am':'tests'});pg.wait_for_timeout(300)
   pg.locator('[data-qstart]').first.tap();pg.wait_for_timeout(400)
   vis=[]
   for k in range(4):
