@@ -127,3 +127,5 @@
 .errlink{display:block;margin:14px auto 0;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .fsz{display:flex;gap:8px;padding:4px 20px 8px}.fsz button{flex:1;padding:10px 6px;border-radius:12px;border:1.5px solid var(--line);font-size:13.5px}.fsz button[aria-pressed="true"]{border-color:var(--ink);background:var(--dark-chip);color:var(--dark-chip-ink)}
 .advc svg,.season svg:last-child{width:20px;height:20px;flex:none}
+/* результаты «Подбор → Состояние»: .psr рассчитан на отступы .psel; здесь отступов нет — без выноса за край экрана */
+#psres .psr{margin:0}

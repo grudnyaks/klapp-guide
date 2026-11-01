@@ -21,14 +21,14 @@ html.gm-on body{overflow:hidden}
 .gm-lnk{display:block;margin:10px auto 0;padding:4px 8px;font-size:14px;color:#6b6b66!important;text-decoration:underline;text-underline-offset:3px}
 .gm-game{flex:1;display:flex;flex-direction:column;min-height:0;padding:0 12px 6px}
 .gm-game[hidden]{display:none}
-.gm-bar{display:flex;align-items:center;gap:10px;padding:8px 0}
+.gm-bar{display:flex;align-items:center;gap:10px;padding:8px 0 6px}
 .gm-ic{flex:none;width:40px;height:40px;border-radius:50%;background:rgba(29,29,27,.07)!important;font-size:15px;display:flex;align-items:center;justify-content:center}
 .gm-sc{flex:1;display:flex;flex-direction:column;min-width:0}
 .gm-sc small,.gm-nx small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a8a84}
 .gm-sc b{font-family:"Roboto Mono",monospace;font-weight:400;font-size:20px;letter-spacing:var(--mono-ls,0)}
 .gm-nx{display:flex;flex-direction:column;align-items:center}
 .gm-nx canvas{width:36px;height:36px}
-.gm-box{position:relative;flex:1;min-height:0;display:flex;align-items:flex-end;touch-action:none}
+.gm-box{position:relative;flex:1;min-height:0;touch-action:none}
 #gm-c{display:block;touch-action:none;background:#fff;border-radius:18px;box-shadow:inset 0 0 0 1.5px rgba(29,29,27,.08),0 6px 24px rgba(29,29,27,.06)}
 .gm-msg{position:absolute;left:50%;top:22%;transform:translate(-50%,8px);width:max-content;max-width:86%;padding:9px 14px;border-radius:16px;background:rgba(29,29,27,.86);color:#fff;font-size:14px;line-height:1.35;text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
 .gm-msg.in{opacity:1;transform:translate(-50%,0)}
