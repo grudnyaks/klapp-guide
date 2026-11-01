@@ -39,11 +39,16 @@ function v39Click(d,b){
 /* --- тема и дизайн интерфейса --- */
 let TH=LS('klapp-theme','auto'), UIX=LS('klapp-ui','classic');
 function setLook(t,u){if(t)TH=t;if(u)UIX=u;LSset('klapp-theme',TH);LSset('klapp-ui',UIX);window.__klappApplyLook&&window.__klappApplyLook(TH,UIX);}
-const UIS=[['classic','Классика','Белый, строгий'],['glass','Стекло','Тёплые тона KLAPP'],['aurora','Аврора','Холодное сияние']];
+const UIS=[['classic','Классика','Белый, строгий'],['glass','Стекло','Тёплые тона KLAPP'],['aurora','Аврора','Холодное сияние'],
+  ['cloud','Облако','Цвет года Pantone 2026'],['teal','Бирюза','Тренд 2026'],['custom','Своя гамма','Выберите цвет']];
+const UI_HUES=[['Роза',345],['Персик',20],['Песок',40],['Мята',150],['Бирюза',182],['Небо',205],['Лаванда',255],['Слива',295]];
 function lookHTML(){return `<div class="grp">Оформление</div><p class="lkh">Тема</p>
   <div class="fsz">${[['auto','Как в системе'],['light','Светлая'],['dark','Тёмная']].map(([v,l])=>`<button data-thm="${v}" aria-pressed="${TH===v}">${l}</button>`).join('')}</div>
-  <p class="lkh">Дизайн <em>эксперимент</em></p>
-  <div class="uis">${UIS.map(([v,l,sb])=>`<button data-uiset="${v}" aria-pressed="${UIX===v}"><span class="uip uip-${v}" aria-hidden="true"><i></i><i></i><i></i><u></u></span><b>${l}</b><small>${sb}</small></button>`).join('')}</div>`;}
+  <p class="lkh">Дизайн</p>
+  <div class="uis">${UIS.map(([v,l,sb])=>`<button data-uiset="${v}" aria-pressed="${UIX===v}"><span class="uip uip-${v}" aria-hidden="true"${v==='custom'?` style="${uiHuePv()}"`:''}><i></i><i></i><i></i><u></u></span><b>${l}</b><small>${sb}</small></button>`).join('')}</div>
+  ${UIX==='custom'?`<p class="lkh">Своя гамма <em>эксперимент</em></p><div class="dz-hues" role="group" aria-label="Цвет гаммы">${UI_HUES.map(([n,h])=>`<button data-uihue="${h}" aria-pressed="${+LS('klapp-ui-hue',182)===h}" style="--h:${h}"><i></i><small>${n}</small></button>`).join('')}</div><p class="dz-note">Фон и стекло подстраиваются под выбранный цвет, фирменный красный KLAPP остаётся.</p>`:''}`;}
+function uiHuePv(){const v=window.__klappHueVars?window.__klappHueVars(LS('klapp-ui-hue',182),false):null;if(!v)return '';
+  return `--pv-bg:radial-gradient(70% 60% at 100% 0%,${v['--g1'].replace(/,[\d.]+\)$/,',.8)')},transparent 70%),radial-gradient(70% 60% at 0% 45%,${v['--g2'].replace(/,[\d.]+\)$/,',.85)')},transparent 70%),radial-gradient(70% 60% at 90% 100%,${v['--g3'].replace(/,[\d.]+\)$/,',.8)')},transparent 70%),${v['--g-bg']}`;}
 /* --- размер шрифта --- */
 let FS=LS('klapp-fs',1);
 function setFont(v){FS=v;LSset('klapp-fs',v);main.style.zoom=v;}

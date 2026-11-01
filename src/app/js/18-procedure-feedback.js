@@ -57,5 +57,6 @@ function v34Click(d,b){
   if(contentClick(d))return true;
   if(d.thm){setLook(d.thm,null);buzz(8);render(false);return true;}
   if(d.uiset){setLook(null,d.uiset);buzz(8);render(false);return true;}
+  if(d.uihue){LSset('klapp-ui-hue',+d.uihue);setLook(null,'custom');buzz(8);render(false);return true;}
   if(runClick(d))return true;
   return false;}
