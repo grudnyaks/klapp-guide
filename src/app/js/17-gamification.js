@@ -26,10 +26,13 @@ function qdHTML(){
    ${a?`<p class="qdr ${a.ok?'ok':'no'}">${a.ok?'Верно! +10 к опыту':'Не совсем — правильный ответ подсвечен. +3 к опыту за попытку'}</p>`:'<p class="qdn">10 секунд в день — и серия растёт. Выходные серию не обнуляют, а за каждые 7 дней даётся «заморозка» на пропуск.</p>'}</div>`;
 }
 /* --- опыт и уровни --- */
-const LEVELS=[[0,'Стажёр'],[200,'Специалист'],[600,'Эксперт'],[1500,'Мастер'],[3000,'Амбассадор KLAPP']];
+const LEVELS=[[0,'Стажёр'],[400,'Специалист'],[1200,'Эксперт'],[3000,'Мастер'],[5000,'Амбассадор KLAPP']];   /* 4.8.1: пороги ×≈1,7 */
+/* 4.8.1: опыт за тесты — только по лучшему результату в каждом тесте (повторы не «фармятся»). QZS.bestc хранит лучший результат,
+   даже если старые попытки вытеснены из истории (держим 200). */
+function testBest(){const m=Object.assign({},QZS.bestc||{});QZS.att.forEach(a=>{if((m[a.scope]||0)<a.correct)m[a.scope]=a.correct;});return m;}
 function xpInfo(){
   let xp=0;
-  QZS.att.forEach(a=>{xp+=a.correct*2;});
+  Object.values(testBest()).forEach(c=>{xp+=c*2;});
   Object.values(DQ.days).forEach(d=>{xp+=d.ok?10:3;});
   xp+=(FC.reviews||0);
   xp+=collection().filter(c=>c.done).length*30;
@@ -51,11 +54,11 @@ function levelHTML(){const x=xpInfo();const nx=x.next?LEVELS[x.li+1][1]:'';
    <span class="st-pg"><span class="st-xp">${x.xp} XP</span><span class="st-bar"><i style="width:${x.pct}%"></i></span><small>${x.next?`до «${esc(nx.replace(' KLAPP',''))}» ${x.next-x.xp}`:'высший статус'}</small></span>
    <span class="st-i" aria-hidden="true">?</span></button></div>`;}
 function stInfo(){const x=xpInfo();
-  const rows=[['Верный ответ в тесте','+2 за вопрос'],['Вопрос дня','+10 · +3 за попытку'],['Повтор карточки','+1'],['Линия собрана в коллекцию','+30'],['Окошко адвент-календаря','+5 · в декабре']];
+  const rows=[['Верный ответ в тесте','+2 · по лучшей попытке'],['Вопрос дня','+10 · +3 за попытку'],['Повтор карточки','+1'],['Линия собрана в коллекцию','+30'],['Окошко адвент-календаря','+5 · в декабре']];
   sheet(`<p class="wnk">Статус специалиста</p><b class="wnt">Как растёт статус</b>
    <div class="st-ladder">${LEVELS.map((l,i)=>`<div class="st-step ${i===x.li?'cur':i<x.li?'done':''}"><span class="st-sw st-l${i}"></span><span class="st-sn"><b>${esc(l[1])}</b><small>${ST_MAT[i]} · от ${l[0]} XP</small></span>${i===x.li?'<em>вы здесь</em>':i<x.li?'<em class="ok">✓</em>':''}</div>`).join('')}</div>
    <p class="st-h">Опыт начисляется за</p><div class="st-xpr">${rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
-   <p class="st-note">Быстрее всего статус растёт от ежедневной привычки: вопрос дня и карточки — 5–10 минут в день. Статус и награды видны на «Доске почёта» — её можно отправить менеджеру.</p>
+   <p class="st-note">За каждый тест засчитывается лучший результат: пройти заново стоит, чтобы улучшить его. Быстрее всего статус растёт от ежедневной привычки: вопрос дня и карточки — 5–10 минут в день. Статус и награды видны на «Доске почёта» — её можно отправить менеджеру.</p>
    <button class="btn red" data-sheetx>Понятно</button>`);}
 /* --- коллекция линий --- */
 function collection(){return LINES.map(L=>{const ids=[...L.pro,...L.home,...L.kits].map(i=>i._id);const seen=ids.filter(id=>SEEN.has(id)).length;const b=best('line:'+L.id);const passed=b!==null&&b>=75;
