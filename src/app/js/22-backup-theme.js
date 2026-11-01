@@ -44,6 +44,7 @@ const UIS=[['classic','Классика','Белый, строгий'],['glass',
 const UI_HUES=[['Роза',345],['Персик',20],['Песок',40],['Мята',150],['Бирюза',182],['Небо',205],['Лаванда',255],['Слива',295]];
 function lookHTML(){return `<div class="grp">Оформление</div><p class="lkh">Тема</p>
   <div class="fsz">${[['auto','Как в системе'],['light','Светлая'],['dark','Тёмная']].map(([v,l])=>`<button data-thm="${v}" aria-pressed="${TH===v}">${l}</button>`).join('')}</div>
+  ${TH==='auto'&&window.androidBridge&&verCmp(apkVer(),'4.8')<0?`<p class="dz-note">Чтобы «Как в системе» следовал тёмной теме телефона, установите новую версию приложения (APK 4.8) — её даст менеджер.</p>`:''}
   <p class="lkh">Дизайн</p>
   <div class="uis">${UIS.map(([v,l,sb])=>`<button data-uiset="${v}" aria-pressed="${UIX===v}"><span class="uip uip-${v}" aria-hidden="true"${v==='custom'?` style="${uiHuePv()}"`:''}><i></i><i></i><i></i><u></u></span><b>${l}</b><small>${sb}</small></button>`).join('')}</div>
   ${UIX==='custom'?`<p class="lkh">Своя гамма <em>эксперимент</em></p><div class="dz-hues" role="group" aria-label="Цвет гаммы">${UI_HUES.map(([n,h])=>`<button data-uihue="${h}" aria-pressed="${+LS('klapp-ui-hue',182)===h}" style="--h:${h}"><i></i><small>${n}</small></button>`).join('')}</div><p class="dz-note">Фон и стекло подстраиваются под выбранный цвет, фирменный красный KLAPP остаётся.</p>`:''}`;}

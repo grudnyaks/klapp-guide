@@ -1,0 +1,39 @@
+/* 4.8: плашка статуса специалиста (js/17-gamification.js). Префикс st-. Материалы постоянные — не зависят от темы. */
+.st-wrap{position:sticky;top:var(--segh,0px);z-index:4;padding:10px 14px 6px;pointer-events:none;background:linear-gradient(var(--st-strip,var(--paper)) 10px,transparent 10px)}
+:root[data-ui] .st-wrap{--st-strip:var(--g-bg)}
+.st{pointer-events:auto;position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:22px;text-align:left;overflow:hidden;isolation:isolate;
+ color:var(--st-ink);background:var(--st-bg);border:1px solid var(--st-line);
+ box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 26px -8px var(--st-sh),0 2px 6px rgba(0,0,0,.06);transition:transform .2s ease}
+.st:active{transform:scale(.985)}
+.st::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,var(--st-sheen,.0)) 45%,transparent 60%);background-size:250% 100%;animation:stSheen 6s ease-in-out infinite}
+@keyframes stSheen{0%,55%{background-position:120% 0}100%{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.st::after{animation:none}}
+.st-gem{flex:none;width:38px;height:38px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.15))}
+.st-tx{flex:none;display:flex;flex-direction:column;min-width:0}
+.st-tx small{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.72}
+.st-tx b{font-family:"Roboto Mono",monospace;font-weight:400;font-size:17px;letter-spacing:var(--mono-ls);white-space:nowrap}
+.st-pg{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.st-xp{font-family:"Roboto Mono",monospace;font-size:13px;letter-spacing:var(--mono-ls)}
+.st-bar{display:block;width:100%;max-width:150px;height:5px;border-radius:99px;background:var(--st-track);overflow:hidden}
+.st-bar i{display:block;height:100%;border-radius:99px;background:var(--st-fill)}
+.st-pg small{font-size:11px;opacity:.72;white-space:nowrap}
+.st-i{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;border:1px solid var(--st-line);opacity:.8}
+/* материалы по уровням */
+.st-l0{--st-bg:linear-gradient(135deg,#fdfcf9,#f1ebe3 55%,#e5ddd2);--st-ink:#3a342d;--st-line:rgba(160,145,125,.35);--st-sh:rgba(120,100,80,.35);--st-track:rgba(120,100,80,.15);--st-fill:linear-gradient(90deg,#c9bba7,#a8977f)}
+.st-l1{--st-bg:linear-gradient(135deg,#fdf0ea,#f1c9ba 55%,#dda08b);--st-ink:#4a2a21;--st-line:rgba(190,120,95,.4);--st-sh:rgba(170,90,65,.4);--st-track:rgba(120,50,30,.15);--st-fill:linear-gradient(90deg,#d58f77,#b4624a);--st-sheen:.35}
+.st-l2{--st-bg:linear-gradient(135deg,#f9fafc,#dde2e9 55%,#b9c1cc);--st-ink:#232830;--st-line:rgba(110,120,135,.4);--st-sh:rgba(70,85,105,.4);--st-track:rgba(40,50,65,.14);--st-fill:linear-gradient(90deg,#8c97a6,#5d6878);--st-sheen:.55}
+.st-l3{--st-bg:linear-gradient(135deg,#fff8e4,#f2d68f 55%,#cc9d42);--st-ink:#3b2805;--st-line:rgba(170,120,30,.45);--st-sh:rgba(160,110,20,.45);--st-track:rgba(90,60,5,.15);--st-fill:linear-gradient(90deg,#c48d24,#8f600c);--st-sheen:.6}
+.st-l4{--st-bg:radial-gradient(120% 140% at 0% 0%,#3a3024,#17140f 60%,#0d0b08);--st-ink:#f4e4bd;--st-line:rgba(226,184,94,.55);--st-sh:rgba(0,0,0,.6);--st-track:rgba(244,228,189,.16);--st-fill:linear-gradient(90deg,#f6dc96,#c9962e);--st-sheen:.22}
+.st-l4 .st-tx b{background:linear-gradient(90deg,#fbe7b0,#d9a943,#fbe7b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* «Как растёт статус» */
+.st-ladder{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px;text-align:left}
+.st-step{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px}
+.st-step.cur{background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.st-sw{flex:none;width:30px;height:30px;border-radius:10px;background:var(--st-bg);border:1px solid var(--st-line)}
+.st-sn{flex:1;display:flex;flex-direction:column}.st-sn b{font-weight:500;font-size:15px}.st-sn small{font-size:12px;color:var(--muted)}
+.st-step em{font-style:normal;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--red)}.st-step em.ok{color:#1f9d55;font-size:14px}
+.st-h{margin:12px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left}
+.st-xpr{display:flex;flex-direction:column;text-align:left}
+.st-xpr div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.st-xpr b{font-family:"Roboto Mono",monospace;font-weight:400;font-size:13px;letter-spacing:var(--mono-ls);white-space:nowrap}
+.st-note{margin:12px 0 14px;font-size:13px;line-height:1.45;color:var(--muted);text-align:left}

@@ -38,9 +38,25 @@ function xpInfo(){
   const next=LEVELS[li+1];
   return {xp,level:LEVELS[li][1],li,next:next?next[0]:null,cur:LEVELS[li][0],pct:next?Math.round((xp-LEVELS[li][0])/(next[0]-LEVELS[li][0])*100):100};
 }
-function levelHTML(){const x=xpInfo();
-  return `<div class="lvl"><div class="lvt"><span class="lvn">${esc(x.level)}</span><span class="lvx">${x.xp} XP${x.next?' · до следующего уровня '+(x.next-x.xp):' · высший уровень'}</span></div><div class="lvb"><i style="width:${x.pct}%"></i></div>
-   <div class="lvs">${LEVELS.map((l,i)=>`<span class="${i<=x.li?'on':''}">${esc(l[1])}</span>`).join('')}</div></div>`;}
+/* 4.8: плашка статуса — «висит» над интерфейсом, закрепляется сверху, материал меняется с ростом:
+   жемчуг → розовое золото → платина → золото → чёрное золото. Касание — «Как растёт статус». Префикс st-. */
+const ST_MAT=['Жемчуг','Розовое золото','Платина','Золото','Чёрное золото'];
+function stGem(li){const u='stg'+li;const C=[['#ffffff','#efe8de','#cfc4b6'],['#fff1ea','#efb9a6','#c27a63'],['#ffffff','#d5dbe3','#8e98a6'],['#fff6dc','#eccb78','#a8771c'],['#fff1c9','#e2b85e','#8a5d10']][li];
+  return `<svg class="st-gem" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".55" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient></defs>
+   <path d="M20 3 L34 13 L29 35 L11 35 L6 13 Z" fill="url(#${u})" stroke="${C[2]}" stroke-width="1"/><path d="M20 3 L24 14 L20 35 L16 14 Z M6 13 H34" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>
+   ${li>=4?'<path d="M31 5l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#fff"/>':''}</svg>`;}
+function levelHTML(){const x=xpInfo();const nx=x.next?LEVELS[x.li+1][1]:'';
+  return `<div class="st-wrap"><button class="st st-l${x.li}" data-stinfo aria-label="Статус: ${esc(x.level)}, ${x.xp} XP. Как растёт статус">
+   ${stGem(x.li)}<span class="st-tx"><small>Статус · ${ST_MAT[x.li]}</small><b>${esc(x.level)}</b></span>
+   <span class="st-pg"><span class="st-xp">${x.xp} XP</span><span class="st-bar"><i style="width:${x.pct}%"></i></span><small>${x.next?`до «${esc(nx.replace(' KLAPP',''))}» ${x.next-x.xp}`:'высший статус'}</small></span>
+   <span class="st-i" aria-hidden="true">?</span></button></div>`;}
+function stInfo(){const x=xpInfo();
+  const rows=[['Верный ответ в тесте','+2 за вопрос'],['Вопрос дня','+10 · +3 за попытку'],['Повтор карточки','+1'],['Линия собрана в коллекцию','+30'],['Окошко адвент-календаря','+5 · в декабре']];
+  sheet(`<p class="wnk">Статус специалиста</p><b class="wnt">Как растёт статус</b>
+   <div class="st-ladder">${LEVELS.map((l,i)=>`<div class="st-step ${i===x.li?'cur':i<x.li?'done':''}"><span class="st-sw st-l${i}"></span><span class="st-sn"><b>${esc(l[1])}</b><small>${ST_MAT[i]} · от ${l[0]} XP</small></span>${i===x.li?'<em>вы здесь</em>':i<x.li?'<em class="ok">✓</em>':''}</div>`).join('')}</div>
+   <p class="st-h">Опыт начисляется за</p><div class="st-xpr">${rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+   <p class="st-note">Быстрее всего статус растёт от ежедневной привычки: вопрос дня и карточки — 5–10 минут в день. Статус и награды видны на «Доске почёта» — её можно отправить менеджеру.</p>
+   <button class="btn red" data-sheetx>Понятно</button>`);}
 /* --- коллекция линий --- */
 function collection(){return LINES.map(L=>{const ids=[...L.pro,...L.home,...L.kits].map(i=>i._id);const seen=ids.filter(id=>SEEN.has(id)).length;const b=best('line:'+L.id);const passed=b!==null&&b>=75;
   const p=Math.round(((ids.length?seen/ids.length:1)*0.5+(passed?0.5:0))*100);return {L,ids:ids.length,seen,b,passed,p,done:p>=100};});}

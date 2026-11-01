@@ -82,6 +82,20 @@ with sync_playwright() as p:
   pg.go_back();pg.wait_for_timeout(500);chk('игра: «Назад» закрывает',pg.locator('#gm').count()==0)
   pg.evaluate(NAV,{'tab':'academy','view':'honors'});pg.wait_for_timeout(200)
   chk('игра: награда на доске почёта',pg.locator('.awt.sec.gold').count()==1 and len(errs)==e0,str(errs[e0:][:1]))
+  # 4.8: плашка статуса и «Как растёт статус»; в тесте кнопка «Следующий вопрос» видна после ответа
+  pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();document.querySelectorAll('.celeb').forEach(e=>e.remove())}")
+  e0=len(errs);pg.evaluate(NAV,{'tab':'academy','view':'academy','am':'tests'});pg.wait_for_timeout(300)
+  chk('статус: плашка',pg.locator('.st-wrap .st').count()==1)
+  pg.locator('[data-stinfo]').tap();pg.wait_for_timeout(400)
+  chk('статус: «Как растёт статус»',pg.locator('.st-ladder .st-step').count()==5 and len(errs)==e0,str(errs[e0:][:1]))
+  pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
+  pg.locator('[data-qstart]').first.tap();pg.wait_for_timeout(400)
+  vis=[]
+  for k in range(4):
+    pg.locator('[data-qa]').first.tap();pg.wait_for_timeout(900)
+    vis.append(pg.evaluate("""()=>{const b=document.querySelector('[data-qnext]');if(!b)return false;const r=b.getBoundingClientRect(),t=document.getElementById('tabs');return r.bottom<=Math.min(innerHeight,t.getBoundingClientRect().top)+1;}"""))
+    pg.locator('[data-qnext]').tap();pg.wait_for_timeout(300)
+  chk('тест: «Следующий вопрос» виден после ответа',all(vis),str(vis))
   print(f'экранов: {len(V)}, наборов: {nk}, ошибок JS: {len(errs)}')
   for x in bad[:20]: print('  ✗',x)
   print('ИТОГ:','всё чисто' if not bad else f'{len(bad)} проблем');b.close()

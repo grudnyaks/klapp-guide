@@ -114,6 +114,9 @@ const SCOPE_N={global:50,'cat:home':30,'cat:pro':30,'cat:kit':30};
 const best=sc=>{const a=QZS.att.filter(x=>x.scope===sc);return a.length?Math.max(...a.map(x=>x.pct)):null;};
 const grade=p=>p>=90?'Эксперт по ассортименту':p>=75?'Уверенное знание':p>=55?'Хорошая база':'Есть над чем поработать';
 let QZ=null;
+/* 4.8: после ответа экран сам докручивается до кнопки «Следующий вопрос» — она не прячется под нижним меню */
+function qzReveal(){requestAnimationFrame(()=>{const b=document.querySelector('[data-qnext]');if(!b)return;const r=b.getBoundingClientRect(),t=document.getElementById('tabs');
+  const lim=Math.min(innerHeight,t&&t.offsetHeight?t.getBoundingClientRect().top:innerHeight)-14;if(r.bottom>lim)main.scrollBy({top:r.bottom-lim,behavior:'smooth'});});}
 VIEWS.tests=function(){
   setTop('',false);
   const card=(sc,sub)=>{const b=best(sc);return `<button class="qcard" data-qstart="${sc}"><span class="tx"><span class="nm">${esc(scopeTitle(sc))}</span><span class="sb">${sub}</span></span>${awardChip(sc)}<span class="qbest${b===null?' none':''}">${b===null?'—':b+'%'}</span></button>`;};
@@ -229,7 +232,7 @@ function quizClick(d,b){
   if(d.qstart){const sc=d.qstart, n=sc.startsWith('line:')?10:SCOPE_N[sc];const qs=buildQuiz(sc,n);
     if(qs.length<3){toast('Для этой линии пока мало данных для теста');return true;}
     QZ={scope:sc,title:scopeTitle(sc),qs,i:0,ans:[],t0:Date.now()}; go({tab:'tests',view:'quiz'},state.view==='qres'); return true;}
-  if(d.qa!==undefined&&QZ){if(QZ.ans[QZ.i]===undefined){QZ.ans[QZ.i]=+d.qa;buzz(+d.qa===QZ.qs[QZ.i].c?15:[30,50,30]);render(false);const ex=document.querySelector('.qex');if(ex)ex.scrollIntoView({block:'nearest',behavior:'smooth'});}return true;}
+  if(d.qa!==undefined&&QZ){if(QZ.ans[QZ.i]===undefined){QZ.ans[QZ.i]=+d.qa;buzz(+d.qa===QZ.qs[QZ.i].c?15:[30,50,30]);render(false);qzReveal();}return true;}
   if('qnext' in d&&QZ){if(QZ.i+1<QZ.qs.length){QZ.i++;render(true);}else finishQuiz();return true;}
   if(d.qres){go({tab:'tests',view:'qres',id:d.qres});return true;}
   if(d.qsend){sendResult(d.qsend);return true;}

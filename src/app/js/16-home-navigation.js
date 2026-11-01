@@ -163,13 +163,13 @@ VIEWS.academy=function(s){
   const am=s.am||'tests';
   let body;
   if(am==='tests') body=VIEWS.tests(s); else if(am==='honors') body=VIEWS.honors(s); else if(am==='cards') body=VIEWS.cards(s); else if(am==='coll') body=VIEWS.coll(s); else body=VIEWS.brand(Object.assign({},s,{mode:am,embed:1}));
-  if(['tests','cards','coll','honors'].includes(am)) body=levelHTML()+body;
+  const lvl=['tests','cards','coll','honors'].includes(am)?levelHTML():'';
   if(state.tab==='academy') setTop('',false); else setTop('Академия',true);
   setTimeout(()=>{const sg=document.querySelector('.aseg'),a=sg&&sg.querySelector('[aria-selected="true"]');if(a)sg.scrollLeft=Math.max(0,a.offsetLeft-(sg.clientWidth-a.offsetWidth)/2);},0);
   const segs=`<div class="seg stk aseg" role="tablist">${[['tests','Тесты'],['cards','Карточки'],['coll','Коллекция'],['honors','Награды'],['edu','Обучение'],['team','Тренеры'],['brand','Бренд'],['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${am===k}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
   const qdOpen=!(DQ.days&&DQ.days[todayS()]);
   const qd=(qdOpen||am==='tests')?`<div class="qdwrap">${qdHTML()}</div>`:'';
-  return segs+qd+body;
+  return segs+lvl+qd+body;
 };
 /* назначить клиенту из карточки */
 function assignSheet(pid){let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm';

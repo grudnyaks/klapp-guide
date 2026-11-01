@@ -14,6 +14,7 @@ css/11-recent.css
 css/12-cabinet-course.css
 css/14-game.css
 css/15-designs.css
+css/16-status.css
 shell/boot.html
 js/01-index.js
 js/02-storage-icons-router.js
