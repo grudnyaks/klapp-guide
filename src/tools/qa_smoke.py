@@ -10,6 +10,12 @@ V=[{'tab':'home','view':'home'},{'tab':'home','view':'search'},{'tab':'home','vi
    {'tab':'academy','view':'academy','am':'tests'},{'tab':'academy','view':'academy','am':'cards'},{'tab':'academy','view':'academy','am':'coll'},
    {'view':'settings'},{'view':'help'},
    {'tab':'cab','view':'cclient','id':'c1'},{'tab':'cab','view':'cquick','cid':'c1'}]
+# фото не вылезает за свою плитку (4.4.1: высокие флаконы в «Недавних» показывали только крышку)
+FIT="""async sel=>{const im=[...document.querySelectorAll(sel)];im.forEach(i=>{i.loading='eager'});
+  await Promise.all(im.map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)})));
+  return im.filter(i=>i.naturalWidth>0).map(i=>{const a=i.getBoundingClientRect(),b=i.parentElement.getBoundingClientRect();
+   return (a.width<1||a.height<1||a.left<b.left-1||a.top<b.top-1||a.right>b.right+1||a.bottom>b.bottom+1)?(i.closest('[data-item]')?.dataset.item||i.parentElement.className)+' '+Math.round(a.width)+'×'+Math.round(a.height)+' в '+Math.round(b.width)+'×'+Math.round(b.height):null}).filter(Boolean)}"""
+TALL=["home:1514","pro:202","home:1202","pro:C1001P","pro:C1002P","home:C1001","home:C1002","home:Y1001","pro:113","home:1113"]
 bad=[]
 def chk(name,cond,extra=''):
     if not cond: bad.append(f'{name} {extra}'.strip())
@@ -24,6 +30,13 @@ with sync_playwright() as p:
     e0=len(errs);pg.evaluate(NAV,s);pg.wait_for_timeout(200)
     L=pg.evaluate("()=>document.querySelector('#main').innerText.trim().length")
     chk(f'экран {s}',L>40 and len(errs)==e0,f'текст {L} симв., ошибки {errs[e0:][:1]}')
+  # «Недавно смотрели»: фото целиком в плитке
+  import json as _j
+  pg.evaluate("r=>localStorage.setItem('klapp-recent',r)",_j.dumps(TALL));pg.reload();pg.wait_for_timeout(1000)
+  pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
+  pg.evaluate(NAV,{'tab':'home','view':'home'});pg.wait_for_timeout(300)
+  n=pg.locator('.hph img').count();out=pg.evaluate(FIT,'.hph img')
+  chk('«Недавно смотрели»: фото в плитке',n>=5 and not out,f'фото {n}; {out[:3]}')
   # все наборы: есть «Процедура», процедура открывается
   kits=pg.evaluate("()=>{return 0}")
   pg.evaluate(NAV,{'tab':'catalog','view':'catalog'});pg.wait_for_timeout(200)
@@ -39,6 +52,7 @@ with sync_playwright() as p:
       if has:
         e0=len(errs);pg.locator('#main [data-runk]').first.tap();pg.wait_for_timeout(200)
         chk(f'набор {kid}: режим процедуры',pg.locator('.rn').count()==1 and len(errs)==e0)
+        out=pg.evaluate(FIT,'.rph img');chk(f'набор {kid}: фото шага в плитке',not out,str(out[:2]))
   chk('наборы найдены',nk>0,str(nk))
   # тест: генератор вопросов по всем областям
   for sc in ['global','cat:home','cat:pro','cat:kit']+['line:'+l for l in lines]:
