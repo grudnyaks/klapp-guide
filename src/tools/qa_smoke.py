@@ -72,6 +72,9 @@ with sync_playwright() as p:
   chk('игра: портрет с входом',pg.locator('[data-gmh]').count()==1)
   pg.evaluate("()=>__klappGame.open()");pg.wait_for_timeout(2200);pg.locator('[data-gmplay]').tap();pg.wait_for_timeout(300)
   for i in range(12): pg.evaluate("i=>__klappGame.drop(30+(i*71)%280)",i);pg.wait_for_timeout(120)
+  # спокойная физика (4.6.2): после бросков препараты не подлетают вверх
+  up=pg.evaluate("""()=>new Promise(r=>{let m=0,t=0;const f=()=>{const g=__klappGame.raw();if(g)for(const b of g.bodies){if(b.age>.4)m=Math.max(m,(b.py-b.y)*240);}if(++t<120)requestAnimationFrame(f);else r(m);};f();})""")
+  chk('игра: без подскоков',up<300,f'макс. скорость вверх {round(up)} px/s')
   pg.evaluate("()=>{__klappGame.put(13,120,300);__klappGame.put(13,120,150);}");pg.wait_for_timeout(1500)
   st=pg.evaluate("()=>__klappGame.state()")
   chk('игра: партия и финал',st and st['seen']==14 and pg.locator('.celeb.cel-au').count()==1 and len(errs)==e0,f'{st} {errs[e0:][:1]}')

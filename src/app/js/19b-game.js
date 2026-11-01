@@ -4,8 +4,9 @@
 const GM_CHAIN=['home:1202','home:C1001','home:2505','home:1706','home:1954','home:1802','home:2530','home:C6002','home:C3102','home:C2002','home:2523','home:4306','home:C9005','home:A9011','home:A9100'];
 /* акценты линий — по цвету упаковки (полоска под логотипом, крышка, текст) */
 const GM_AC=['#7FC2AE','#E2685E','#8E5A86','#A3304A','#D44A63','#B8913F','#6FB9DB','#F08A5D','#C48A4C','#CF5F5C','#2E2E33','#7A1F2B','#1D1D1B','#5FAFD3','#8C8FC9'];
-const GM_TINT=['#E6F4EF','#FBE6E3','#EFE4EE','#F4E0E5','#FAE3E8','#F5EDDC','#E3F2FA','#FDEBE2','#F6ECDF','#F8E5E4','#E9E9EB','#F1DFE1','#F2ECDD','#E1F0F8','#ECECF8'];
-const GM_BG=GM_TINT,GM_RING=GM_AC;
+const gmMix=(a,b,k)=>{const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('');};
+/* спокойные тона: обводка — акцент линии, приглушённый к тёплому серому; заливка — едва заметный оттенок */
+const GM_RING=GM_AC.map(c=>gmMix(c,'#CFC9C0',.38)),GM_TINT=GM_AC.map(c=>gmMix('#FBFAF8',c,.08)),GM_BG=GM_TINT;
 const GM_TOP=GM_CHAIN.length-1, GM_SPAWN=5;
 QZS.gm=QZS.gm||{best:0,seen:0,plays:0,mute:false};
 let GM=null;
@@ -31,8 +32,8 @@ function gmOpen(){
   if(document.getElementById('gm'))return;
   gmImgs();
   const el=document.createElement('div');el.id='gm';el.className='gm gm-intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','Секретная игра «Путь к Exo|Gen»');
-  const fly=[];for(let k=0;k<34;k++){const lv=k%GM_CHAIN.length,id=GM_CHAIN[lv];if(!PH[id])continue;const a=(k*137.5)%360*Math.PI/180,d=70+((k*53)%40);
-    fly.push(`<img class="gm-fly" src="${PH[id]}" alt="" style="--dx:${(Math.cos(a)*d).toFixed(1)}vmax;--dy:${(Math.sin(a)*d).toFixed(1)}vmax;--dl:${(k*38)}ms;--rt:${((k*47)%60)-30}deg">`);}
+  const fly=[];for(let k=0;k<24;k++){const lv=k%GM_CHAIN.length,id=GM_CHAIN[lv];if(!PH[id])continue;const a=(k*137.5)%360*Math.PI/180,d=38+((k*53)%26);
+    fly.push(`<img class="gm-fly" src="${PH[id]}" alt="" style="--dx:${(Math.cos(a)*d).toFixed(1)}vmax;--dy:${(Math.sin(a)*d).toFixed(1)}vmax;--dl:${(k*55)}ms;--rt:${((k*47)%30)-15}deg">`);}
   el.innerHTML=`<div class="gm-warp">${fly.join('')}</div>
    <div class="gm-title"><p class="gm-k">Секретная игра</p><h2>Путь к Exo|Gen</h2><p class="gm-d">Соединяйте два одинаковых препарата — получится следующий. Пятнадцать ступеней: от Clean & Active до Exo|Gen.</p>${QZS.gm.best?`<p class="gm-rec">Ваш рекорд: <b>${QZS.gm.best}</b></p>`:''}<button class="btn red" data-gmplay>Играть</button><button class="gm-lnk" data-gmchain>Посмотреть цепочку</button><button class="gm-lnk" data-gmx>Выйти</button></div>
    <div class="gm-game" hidden>
@@ -42,7 +43,7 @@ function gmOpen(){
    </div>`;
   document.body.appendChild(el);document.documentElement.classList.add('gm-on');
   try{history.pushState(Object.assign({},state,{gmo:1}),'');}catch(e){}
-  setTimeout(()=>{if(el.isConnected)el.classList.replace('gm-intro','gm-menu');},1900);
+  setTimeout(()=>{if(el.isConnected)el.classList.replace('gm-intro','gm-menu');},2000);
 }
 function gmClose(){const el=document.getElementById('gm');if(!el)return;gmStop();el.classList.add('gm-out');document.documentElement.classList.remove('gm-on');setTimeout(()=>el.remove(),300);}
 window.addEventListener('popstate',e=>{if(document.getElementById('gm')&&!(e.state&&e.state.gmo))gmClose();});
@@ -90,15 +91,14 @@ function gmDisc(x,cx,cy,r,lv,s,ang){
   s=s||1;r*=s;const top=lv===GM_TOP;
   x.save();x.translate(cx,cy);if(ang)x.rotate(ang);
   x.beginPath();x.arc(0,0,r,0,Math.PI*2);
-  const g=x.createRadialGradient(-r*.35,-r*.4,r*.05,0,0,r);g.addColorStop(0,'#fff');g.addColorStop(.55,GM_TINT[lv]);g.addColorStop(1,gmMix(GM_TINT[lv],GM_AC[lv],.35));x.fillStyle=g;x.fill();
+  const g=x.createRadialGradient(-r*.35,-r*.4,r*.05,0,0,r);g.addColorStop(0,'#fff');g.addColorStop(.55,GM_TINT[lv]);g.addColorStop(1,gmMix(GM_TINT[lv],GM_RING[lv],.25));x.fillStyle=g;x.fill();
   const im=GM_IMG&&GM_IMG[lv];
   if(im&&im.complete&&im.naturalWidth){const k=Math.min(r*1.78/im.naturalWidth,r*1.78/im.naturalHeight);const w=im.naturalWidth*k,hh=im.naturalHeight*k;x.save();x.beginPath();x.arc(0,0,r*.96,0,Math.PI*2);x.clip();x.drawImage(im,-w/2,-hh/2,w,hh);x.restore();}
   else{x.fillStyle='#1d1d1b';x.font=`400 ${Math.round(r*.7)}px "Roboto Mono",monospace`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(lv+1),0,0);}
-  x.lineWidth=Math.max(2,r*.075);x.strokeStyle=GM_AC[lv];x.beginPath();x.arc(0,0,r-x.lineWidth/2,0,Math.PI*2);x.stroke();
+  x.lineWidth=Math.max(1.5,r*.05);x.strokeStyle=GM_RING[lv];x.beginPath();x.arc(0,0,r-x.lineWidth/2,0,Math.PI*2);x.stroke();
   x.restore();
-  if(top){x.save();x.globalAlpha=.5+.3*Math.sin(performance.now()/300);x.strokeStyle='#F2C14E';x.lineWidth=3;x.beginPath();x.arc(cx,cy,r+3,0,Math.PI*2);x.stroke();x.restore();}
+  if(top){x.save();x.globalAlpha=.35+.2*Math.sin(performance.now()/400);x.strokeStyle='#E3C27A';x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,r+3,0,Math.PI*2);x.stroke();x.restore();}
 }
-const gmMix=(a,b,k)=>{const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('');};
 function gmLoop(now){
   if(!GM)return;GM.raf=requestAnimationFrame(gmLoop);
   let dt=Math.min(1/30,(now-GM.last)/1000);GM.last=now;if(GM.paused||GM.ended){gmDraw();return;}
@@ -114,17 +114,17 @@ function gmLoop(now){
 /* Физика: интегрирование Верле (скорость = смещение за шаг) — стопки стоят спокойно, без дрожи и отскоков.
    Столкновения — раздвигаем круги по массе (r²), 6 проходов. Трение о дно и соседей, качение с поворотом. */
 function gmPhys(h){
-  const B=GM.bodies,W=GM.W,H=GM.H,G=2300*W/360,gh=G*h*h,vmax=W*.05,merges=[];
+  const B=GM.bodies,W=GM.W,H=GM.H,G=2000*W/360,gh=G*h*h,vmax=W*.022,merges=[];
   for(const b of B){let vx=(b.x-b.px)*.998,vy=(b.y-b.py)*.998;const v=Math.hypot(vx,vy);if(v>vmax){vx*=vmax/v;vy*=vmax/v;}
-    b.px=b.x;b.py=b.y;b.x+=vx;b.y+=vy+gh;b.age+=h;b.c=0;b.tx=0;if(b.pop<1)b.pop=Math.min(1,b.pop+h*6);b.rc=b.r*(b.pop<1?.7+.3*b.pop:1);}
-  for(let it=0;it<6;it++){
+    b.px=b.x;b.py=b.y;b.x+=vx;b.y+=vy+gh;b.ox=b.x;b.oy=b.y;b.age+=h;b.c=0;b.tx=0;if(b.pop<1)b.pop=Math.min(1,b.pop+h*3.5);b.rc=b.r*(b.pop<1?.75+.25*b.pop:1);}
+  for(let it=0;it<8;it++){
     for(let i=0;i<B.length;i++){const a=B[i];if(a.dead)continue;
       for(let j=i+1;j<B.length;j++){const b=B[j];if(b.dead)continue;
         const dx=b.x-a.x,dy=b.y-a.y,m=a.rc+b.rc,d2=dx*dx+dy*dy;if(d2>=m*m)continue;
         const d=Math.sqrt(d2)||.01,nx=dx/d,ny=dy/d;
         if(a.lv===b.lv){a.dead=b.dead=true;merges.push([a,b]);break;}
-        const ma=a.r*a.r,mb=b.r*b.r,ov=(m-d)*.5,ka=mb/(ma+mb),kb=ma/(ma+mb);
-        a.x-=nx*ov*2*ka;a.y-=ny*ov*2*ka;b.x+=nx*ov*2*kb;b.y+=ny*ov*2*kb;
+        const ma=a.r*a.r,mb=b.r*b.r,ov=(m-d)*.6,ka=mb/(ma+mb),kb=ma/(ma+mb); // мягко: 60% перекрытия за проход
+        a.x-=nx*ov*ka;a.y-=ny*ov*ka;b.x+=nx*ov*kb;b.y+=ny*ov*kb;
         if(it===0){ // трение по касательной: гасим взаимное скольжение
           const tx=-ny,ty=nx,rv=((b.x-b.px)-(a.x-a.px))*tx+((b.y-b.py)-(a.y-a.py))*ty,f=rv*.07;
           a.px-=tx*f*ka;a.py-=ty*f*ka;b.px+=tx*f*kb;b.py+=ty*f*kb;a.c++;b.c++;a.tx-=rv*kb;b.tx+=rv*ka;}
@@ -136,6 +136,12 @@ function gmPhys(h){
       if(b.y+b.rc>H){b.y=H-b.rc;if(it===0){b.px=b.x-(b.x-b.px)*.985;b.c++;b.tx+=(b.x-b.px);}}
     }
   }
+  // спокойствие: скорость в сторону выталкивания (отскок) гасится, в контакте скорость плавно затухает
+  for(const b of B){if(b.dead)continue;
+    const cx=b.x-b.ox,cy=b.y-b.oy,cl=Math.hypot(cx,cy);
+    if(cl>1e-6){const nx=cx/cl,ny=cy/cl,vx=b.x-b.px,vy=b.y-b.py,vn=vx*nx+vy*ny;   // удар без отскока
+      if(vn>0){b.px+=nx*vn*.95;b.py+=ny*vn*.95;}}
+    if(b.c){b.px=b.x-(b.x-b.px)*.996;b.py=b.y-(b.y-b.py)*.996;}}
   // поворот: в контакте — катится (угол = путь / радиус), в полёте — медленно затухает
   for(const b of B){if(b.dead)continue;const vx=b.x-b.px;
     if(b.c){const tw=(b.y+b.rc>=H-.5?vx:vx*.6+b.tx*.4)/b.r;b.w+=(tw-b.w)*.25;}else b.w*=.995;
@@ -146,9 +152,9 @@ function gmPhys(h){
   merges.forEach(([a,b])=>{
     const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
     if(a.lv===GM_TOP){GM.score+=gmPts(GM_TOP)*2;GM.fx.push({x,y,r:a.r*1.6,t:0,d:.9,c:'#F2C14E'});gmMsg('Exo|Gen + Exo|Gen — <b>двойное золото!</b>');gmSnd(GM_TOP+2);buzz(40);return;}
-    const lv=a.lv+1,r=GM.R(lv),vx=((a.x-a.px)+(b.x-b.px))/2,vy=Math.min(a.y-a.py,b.y-b.py,0);
-    GM.bodies.push({id:++GM.uid,x,y,px:x-vx,py:y-vy+r*.02,r,lv,age:1.2,pop:.55,a:(a.a+b.a)/2,w:0});
-    GM.score+=gmPts(lv);GM.fx.push({x,y,r:r*1.25,t:0,d:.35,c:GM_AC[lv]});gmSnd(lv);buzz(lv>8?20:8);
+    const lv=a.lv+1,r=GM.R(lv),vx=((a.x-a.px)+(b.x-b.px))/4;
+    GM.bodies.push({id:++GM.uid,x,y,px:x-vx,py:y,r,lv,age:1.2,pop:.55,a:(a.a+b.a)/2,w:0});
+    GM.score+=gmPts(lv);GM.fx.push({x,y,r:r*1.25,t:0,d:.35,c:GM_RING[lv]});gmSnd(lv);buzz(lv>8?20:8);
     if(lv>GM.seen){GM.seen=lv;if(lv>QZS.gm.seen){QZS.gm.seen=lv;qzSave();gmStrip();gmMsg(`Открыто: <b>${esc(gmLine(lv))}</b> · ${nice(gmItem(lv).name)}`,true);}}
     if(lv===GM_TOP)gmGold();
   });
@@ -188,5 +194,5 @@ function gmClick(d){
   return false;
 }
 /* для проверок */
-window.__klappGame={open:gmOpen,start:gmStart,state:()=>GM&&{n:GM.bodies.length,score:GM.score,ended:GM.ended,seen:GM.seen,jit:Math.max(0,...GM.bodies.map(b=>Math.hypot(b.x-b.px,b.y-b.py))),tilt:Math.max(0,...GM.bodies.map(b=>Math.abs(Math.atan2(Math.sin(b.a),Math.cos(b.a)))))},
+window.__klappGame={open:gmOpen,start:gmStart,raw:()=>GM,state:()=>GM&&{n:GM.bodies.length,score:GM.score,ended:GM.ended,seen:GM.seen,jit:Math.max(0,...GM.bodies.map(b=>Math.hypot(b.x-b.px,b.y-b.py))),tilt:Math.max(0,...GM.bodies.map(b=>Math.abs(Math.atan2(Math.sin(b.a),Math.cos(b.a)))))},
   drop:x=>{if(GM){GM.cool=0;GM.aim=x;gmDrop();}},put:(lv,x,y)=>{if(GM)GM.bodies.push({id:++GM.uid,x,y,px:x,py:y,r:GM.R(lv),rc:GM.R(lv),lv,age:2,pop:1,a:0,w:0});}};
