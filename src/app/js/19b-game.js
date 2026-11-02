@@ -35,7 +35,7 @@ function gmOpen(){
   const fly=[];for(let k=0;k<24;k++){const lv=k%GM_CHAIN.length,id=GM_CHAIN[lv];if(!PH[id])continue;const a=(k*137.5)%360*Math.PI/180,d=38+((k*53)%26);
     fly.push(`<img class="gm-fly" src="${PH[id]}" alt="" style="--dx:${(Math.cos(a)*d).toFixed(1)}vmax;--dy:${(Math.sin(a)*d).toFixed(1)}vmax;--dl:${(k*55)}ms;--rt:${((k*47)%30)-15}deg">`);}
   el.innerHTML=`<div class="gm-warp">${fly.join('')}</div>
-   <div class="gm-title"><p class="gm-k">Секретная игра</p><h2>Путь к Exo|Gen</h2><p class="gm-d">Соединяйте два одинаковых препарата — получится следующий. Пятнадцать ступеней: от Clean & Active до Exo|Gen.</p>${QZS.gm.best?`<p class="gm-rec">Ваш рекорд: <b>${QZS.gm.best}</b></p>`:''}<button class="btn red" data-gmplay>Играть</button><button class="gm-lnk" data-gmchain>Посмотреть цепочку</button><button class="gm-lnk" data-gmx>Выйти</button></div>
+   <div class="gm-title"><p class="gm-k">Секретная игра</p><h2>Путь к Exo|Gen</h2><p class="gm-d">Соединяйте два одинаковых препарата — получится следующий. Пятнадцать ступеней: от Clean & Active до Exo|Gen.</p>${QZS.gm.best?`<p class="gm-rec">Ваш рекорд: <b>${QZS.gm.best}</b></p>`:''}${QZS.gm.save?`<button class="btn red" data-gmcont>Продолжить</button><button class="btn" data-gmplay>Новая игра</button><p class="gm-sv">Сохранена партия · счёт ${QZS.gm.save.score}</p>`:'<button class="btn red" data-gmplay>Играть</button>'}<button class="gm-lnk" data-gmchain>Посмотреть цепочку</button><button class="gm-lnk" data-gmx>Выйти</button></div>
    <div class="gm-game" hidden>
     <div class="gm-bar"><button class="gm-ic" data-gmx aria-label="Закрыть">✕</button><div class="gm-sc"><small>Счёт</small><b id="gm-s">0</b></div><div class="gm-sc"><small>Рекорд</small><b id="gm-b">${QZS.gm.best||0}</b></div><div class="gm-nx"><small>Дальше</small><canvas id="gm-n" width="72" height="72"></canvas></div><button class="gm-ic" data-gmmute aria-label="Звук">${QZS.gm.mute?'🔇':'🔊'}</button></div>
     <div class="gm-box"><canvas id="gm-c"></canvas><div class="gm-msg" id="gm-m" aria-live="polite"></div></div>
@@ -45,9 +45,14 @@ function gmOpen(){
   try{history.pushState(Object.assign({},state,{gmo:1}),'');}catch(e){}
   setTimeout(()=>{if(el.isConnected)el.classList.replace('gm-intro','gm-menu');},2000);
 }
-function gmClose(){const el=document.getElementById('gm');if(!el)return;gmStop();el.classList.add('gm-out');document.documentElement.classList.remove('gm-on');setTimeout(()=>el.remove(),300);}
+/* 4.8.3: партия сохраняется — при выходе, сворачивании приложения и раз в 5 секунд; после «Игра окончена» сохранение удаляется */
+function gmSave(){if(!GM||GM.ended||!GM.bodies.length)return;
+  QZS.gm.save={v:1,score:GM.score,cur:GM.cur,next:GM.next,t:Date.now(),b:GM.bodies.filter(b=>!b.dead).map(b=>[b.lv,+(b.x/GM.W).toFixed(4),+(b.y/GM.H).toFixed(4),+(b.a||0).toFixed(2)])};qzSave();}
+setInterval(()=>{if(GM&&!GM.paused&&!GM.ended)gmSave();},5000);
+window.addEventListener('pagehide',gmSave);
+function gmClose(){const el=document.getElementById('gm');if(!el)return;gmSave();gmStop();el.classList.add('gm-out');document.documentElement.classList.remove('gm-on');setTimeout(()=>el.remove(),300);}
 window.addEventListener('popstate',e=>{if(document.getElementById('gm')&&!(e.state&&e.state.gmo))gmClose();});
-document.addEventListener('visibilitychange',()=>{if(GM)GM.paused=document.hidden;if(GM&&!document.hidden)GM.last=performance.now();});
+document.addEventListener('visibilitychange',()=>{if(GM&&document.hidden)gmSave();if(GM)GM.paused=document.hidden;if(GM&&!document.hidden)GM.last=performance.now();});
 
 function gmChainSheet(){
   const open=Math.max(QZS.gm.seen,GM_SPAWN-1);
@@ -57,7 +62,7 @@ function gmChainSheet(){
 }
 
 /* ---------- игра ---------- */
-function gmStart(){
+function gmStart(resume){
   const el=document.getElementById('gm');if(!el)return;
   el.classList.remove('gm-menu','gm-intro');el.querySelector('.gm-title').hidden=true;el.querySelector('.gm-game').hidden=false;
   const cv=document.getElementById('gm-c'),box=cv.parentElement;
@@ -66,8 +71,11 @@ function gmStart(){
   const R=lv=>W*.052*Math.pow(1.142,lv);
   const top=R(GM_SPAWN-1)*2+14;
   GM={cv,ctx:cv.getContext('2d'),W,H,dpr,R,top,acc:0,bodies:[],score:0,aim:W/2,cur:gmRand(),next:gmRand(),cool:0,over:0,ended:false,paused:false,last:performance.now(),fx:[],seen:QZS.gm.seen,goldNow:false,uid:0,raf:0};
-  QZS.gm.plays=(QZS.gm.plays||0)+1;qzSave();
-  gmNext();gmScore();
+  const sv=resume&&QZS.gm.save;
+  if(sv){GM.score=sv.score||0;GM.cur=sv.cur;GM.next=sv.next;
+    (sv.b||[]).forEach(([lv,xn,yn,a])=>{const r=R(lv),x=Math.max(r,Math.min(W-r,xn*W)),y=Math.max(top+r,Math.min(H-r,yn*H));GM.bodies.push({id:++GM.uid,x,y,px:x,py:y,r,rc:r,lv,age:2,pop:1,a:a||0,w:0});});}
+  else{QZS.gm.save=null;QZS.gm.plays=(QZS.gm.plays||0)+1;}
+  qzSave();gmNext();gmScore();
   const pos=e=>{const r=cv.getBoundingClientRect();return e.clientX-r.left;};
   cv.onpointerdown=e=>{if(GM.ended)return;cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);GM.aim=pos(e);GM.down=true;};
   cv.onpointermove=e=>{if(GM.down||e.pointerType==='mouse')GM.aim=pos(e);};
@@ -168,7 +176,7 @@ function gmGold(){
   else gmMsg('Снова <b>Exo|Gen</b> — путь пройден ещё раз!',true);
 }
 function gmEnd(){
-  if(!GM||GM.ended)return;GM.ended=true;const rec=GM.score>(QZS.gm.best||0);if(rec){QZS.gm.best=GM.score;qzSave();}
+  if(!GM||GM.ended)return;GM.ended=true;QZS.gm.save=null;qzSave();const rec=GM.score>(QZS.gm.best||0);if(rec){QZS.gm.best=GM.score;qzSave();}
   const m=document.createElement('div');m.className='gm-end';
   m.innerHTML=`<p class="gm-k">Игра окончена</p><h3>${GM.score}</h3><p>${rec&&GM.score?'Новый рекорд!':'Рекорд: '+(QZS.gm.best||0)}</p><p class="gm-d">Дальше всего: ${esc(gmLine(GM.seen))}</p><button class="btn red" data-gmagain>Ещё раз</button><button class="gm-lnk" data-gmx>Выйти</button>`;
   document.querySelector('.gm-box').appendChild(m);buzz(30);
@@ -185,8 +193,9 @@ function gmDraw(){
   for(const f of g.fx){const k=f.t/f.d;x.save();x.globalAlpha=1-k;x.strokeStyle=f.c;x.lineWidth=3*(1-k)+1;x.beginPath();x.arc(f.x,f.y,f.r*(.8+.5*k),0,Math.PI*2);x.stroke();x.restore();}
 }
 function gmClick(d){
-  if('gmplay' in d){gmStart();return true;}
-  if('gmagain' in d){const e=document.querySelector('.gm-end');if(e)e.remove();gmStop();gmStart();return true;}
+  if('gmplay' in d){gmStart(false);return true;}
+  if('gmcont' in d){gmStart(true);return true;}
+  if('gmagain' in d){const e=document.querySelector('.gm-end');if(e)e.remove();gmStop();gmStart(false);return true;}
   if('gmx' in d){if(history.state&&history.state.gmo)history.back();else gmClose();return true;}
   if('gmmute' in d){QZS.gm.mute=!QZS.gm.mute;qzSave();const b=document.querySelector('[data-gmmute]');if(b)b.textContent=QZS.gm.mute?'🔇':'🔊';return true;}
   if('gmchain' in d){if(GM)GM.paused=true;gmChainSheet();return true;}

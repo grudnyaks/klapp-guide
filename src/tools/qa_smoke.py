@@ -80,6 +80,10 @@ with sync_playwright() as p:
   chk('игра: партия и финал',st and st['seen']==14 and pg.locator('.celeb.cel-au').count()==1 and len(errs)==e0,f'{st} {errs[e0:][:1]}')
   pg.evaluate("()=>document.querySelectorAll('.celeb').forEach(e=>e.remove())")
   pg.go_back();pg.wait_for_timeout(500);chk('игра: «Назад» закрывает',pg.locator('#gm').count()==0)
+  # 4.8.3: партия сохраняется при выходе — в меню «Продолжить»
+  pg.evaluate("()=>__klappGame.open()");pg.wait_for_timeout(2200)
+  chk('игра: сохранённая партия',pg.locator('[data-gmcont]').count()==1)
+  pg.go_back();pg.wait_for_timeout(400)
   pg.evaluate(NAV,{'tab':'academy','view':'honors'});pg.wait_for_timeout(200)
   chk('игра: награда на доске почёта',pg.locator('.awt.sec.gold').count()==1 and len(errs)==e0,str(errs[e0:][:1]))
   # 4.8: плашка статуса и «Как растёт статус»; в тесте кнопка «Следующий вопрос» видна после ответа

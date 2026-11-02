@@ -31,3 +31,11 @@
 .st-xpr div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .st-xpr b{font-family:"Roboto Mono",monospace;font-weight:400;font-size:13px;letter-spacing:var(--mono-ls);white-space:nowrap}
 .st-note{margin:12px 0 14px;font-size:13px;line-height:1.45;color:var(--muted);text-align:left}
+/* 4.8.3: только вертикально. Android/iOS-приложение закреплено в портрете (манифест, Info.plist); на сайте и в старом APK —
+   при повороте телефона показываем просьбу повернуть обратно (планшеты и компьютеры не трогаем: высота > 500 px) */
+.rot-ask{display:none}
+@media (orientation:landscape) and (max-height:500px){
+ .rot-ask{display:flex;position:fixed;inset:0;z-index:400;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:var(--paper);color:var(--ink);text-align:center;padding:24px}
+ .rot-ask svg{width:56px;height:56px;color:var(--red)}
+ .rot-ask b{font-weight:500;font-size:18px}.rot-ask span{font-size:14px;color:var(--muted)}
+}
