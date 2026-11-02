@@ -37,7 +37,7 @@ function gmOpen(){
   el.innerHTML=`<div class="gm-warp">${fly.join('')}</div>
    <div class="gm-title"><p class="gm-k">Секретная игра</p><h2>Путь к Exo|Gen</h2><p class="gm-d">Соединяйте два одинаковых препарата — получится следующий. Пятнадцать ступеней: от Clean & Active до Exo|Gen.</p>${QZS.gm.best?`<p class="gm-rec">Ваш рекорд: <b>${QZS.gm.best}</b></p>`:''}${QZS.gm.save?`<button class="btn red" data-gmcont>Продолжить</button><button class="btn" data-gmplay>Новая игра</button><p class="gm-sv">Сохранена партия · счёт ${QZS.gm.save.score}</p>`:'<button class="btn red" data-gmplay>Играть</button>'}<button class="gm-lnk" data-gmchain>Посмотреть цепочку</button><button class="gm-lnk" data-gmx>Выйти</button></div>
    <div class="gm-game" hidden>
-    <div class="gm-bar"><button class="gm-ic" data-gmx aria-label="Закрыть">✕</button><div class="gm-sc"><small>Счёт</small><b id="gm-s">0</b></div><div class="gm-sc"><small>Рекорд</small><b id="gm-b">${QZS.gm.best||0}</b></div><div class="gm-nx"><small>Дальше</small><canvas id="gm-n" width="72" height="72"></canvas></div><button class="gm-ic" data-gmmute aria-label="Звук">${QZS.gm.mute?'🔇':'🔊'}</button></div>
+    <div class="gm-bar"><button class="gm-ic" data-gmx aria-label="Закрыть">✕</button><div class="gm-sc"><small>Счёт</small><b id="gm-s">0</b></div><div class="gm-sc"><small>Рекорд</small><b id="gm-b">${QZS.gm.best||0}</b></div><div class="gm-nx"><small>Дальше</small><canvas id="gm-n" width="72" height="72"></canvas></div><button class="gm-zp" data-gmzap aria-label="Заряды">⚡ <b id="gm-z">${gmCharges().left}</b></button><button class="gm-ic" data-gmmute aria-label="Звук">${QZS.gm.mute?'🔇':'🔊'}</button></div>
     <div class="gm-box"><canvas id="gm-c"></canvas><div class="gm-msg" id="gm-m" aria-live="polite"></div></div>
     <button class="gm-strip" data-gmchain aria-label="Цепочка препаратов">${GM_CHAIN.map((id,lv)=>`<i class="${lv<=Math.max(QZS.gm.seen,GM_SPAWN-1)?'on':''}" style="--bg:${GM_BG[lv]}">${PH[id]&&lv<=Math.max(QZS.gm.seen,GM_SPAWN-1)?`<img src="${PH[id]}" alt="">`:'?'}</i>`).join('')}</button>
    </div>`;
@@ -60,6 +60,40 @@ function gmChainSheet(){
   box.innerHTML=`<div class="gm-sh"><b>Цепочка</b><button class="gm-ic" data-gmshx aria-label="Закрыть">✕</button></div><ol>${GM_CHAIN.map((id,lv)=>{const on=lv<=open;return `<li class="${on?'':'off'}"><span class="gm-cc" style="--bg:${GM_BG[lv]};--rg:${GM_RING[lv]}">${on&&PH[id]?`<img src="${PH[id]}" alt="">`:'?'}</span><span><small>${lv+1} · ${on?esc(gmLine(lv)):'ещё не открыто'}</small>${on?nice(gmItem(lv).name):'···'}</span></li>`;}).join('')}</ol>`;
   document.getElementById('gm').appendChild(box);
 }
+
+/* ---------- 4.9: заряды — копятся учёбой, тратятся на бонусы в игре. Статус и XP не трогаем.
+   Начисление считается из учёбы (как XP): верный вопрос дня +1, каждые 10 выученных карточек +1, собранная линия +3. Потрачено — QZS.gm.spent. */
+const GM_BOOST=[['shake','Встряхнуть стакан',1,'Препараты подлетят и улягутся заново — появятся новые пары.'],
+  ['small','Убрать мелочь',3,'Исчезнут все банки до Ниацинамида — места станет больше.'],
+  ['revive','Второй шанс',2,'После проигрыша: верхний слой убирается, игра продолжается.']];
+const GM_SMALL=8; /* индекс Niacinamide в цепочке — убираем всё, что меньше */
+function gmCharges(){
+  const qd=Object.values(DQ.days||{}).filter(d=>d.ok).length;
+  const fc=Math.floor(Object.values(FC.box||{}).filter(b=>b>=3).length/10);
+  const ln=collection().filter(c=>c.done).length*3;
+  const earned=qd+fc+ln,spent=QZS.gm.spent||0;
+  return {qd,fc,ln,earned,spent,left:Math.max(0,earned-spent)};}
+function gmZap(){const z=document.getElementById('gm-z');if(z)z.textContent=gmCharges().left;}
+function gmBoostSheet(){
+  if(GM&&!GM.ended)GM.paused=true;const c=gmCharges(),old=document.querySelector('.gm-sheet');if(old)old.remove();
+  const box=document.createElement('div');box.className='gm-sheet gm-bst';
+  box.innerHTML=`<div class="gm-sh"><b>Заряды · ⚡ ${c.left}</b><button class="gm-ic" data-gmshx aria-label="Закрыть">✕</button></div>
+   <div class="gm-bl">${GM_BOOST.filter(b=>b[0]!=='revive').map(([k,t,cost,d])=>`<button class="gm-bo" data-gmboost="${k}" ${c.left<cost?'disabled':''}><span><b>${t}</b><small>${d}</small></span><i>⚡ ${cost}</i></button>`).join('')}
+   <p class="gm-bn"><b>Второй шанс</b> за ⚡ 2 появится после проигрыша.</p></div>
+   <p class="gm-bh"><b>Как получить заряды</b>Заряды дают за учёбу в Академии, статус и опыт они не тратят.<br>Верный ответ на вопрос дня — ⚡ 1 (у вас ${c.qd}).<br>Каждые 10 выученных карточек — ⚡ 1 (у вас ${c.fc}).<br>Собранная линия в «Наградах» — ⚡ 3 (у вас ${c.ln}).<br>Всего заработано: ${c.earned}, потрачено: ${c.spent}.</p>`;
+  document.getElementById('gm').appendChild(box);}
+function gmSpend(cost){const c=gmCharges();if(c.left<cost){toast('Не хватает зарядов — их дают за учёбу в Академии');return false;}QZS.gm.spent=(QZS.gm.spent||0)+cost;qzSave();gmZap();return true;}
+function gmBoost(k){
+  if(!GM)return;const B=GM_BOOST.find(b=>b[0]===k);if(!B)return;
+  if(k==='revive'){if(!GM.ended||!gmSpend(B[2]))return;
+    const cut=GM.top+GM.H*.28,keep=GM.bodies.filter(b=>b.y-b.r>cut);
+    GM.bodies.filter(b=>b.y-b.r<=cut).forEach(b=>GM.fx.push({x:b.x,y:b.y,r:b.r*1.2,t:0,d:.5,c:GM_RING[b.lv]}));
+    GM.bodies=keep;GM.ended=false;GM.over=0;GM.grace=2;GM.revived=(GM.revived||0)+1;GM.last=performance.now();
+    const e=document.querySelector('.gm-end');if(e)e.remove();gmMsg('<b>Второй шанс!</b> Верхний слой убран');buzz(30);gmSave();return;}
+  if(GM.ended||!gmSpend(B[2]))return;
+  if(k==='shake'){const W=GM.W;GM.bodies.forEach(b=>{b.px=b.x-(Math.random()-.5)*W*.014;b.py=b.y+W*(.006+Math.random()*.01);b.w=(Math.random()-.5)*.06;});GM.grace=2.5;gmMsg('Стакан встряхнули');buzz([20,30,20]);}
+  if(k==='small'){const gone=GM.bodies.filter(b=>b.lv<GM_SMALL);gone.forEach(b=>GM.fx.push({x:b.x,y:b.y,r:b.r*1.2,t:0,d:.5,c:GM_RING[b.lv]}));GM.bodies=GM.bodies.filter(b=>b.lv>=GM_SMALL);gmMsg(gone.length?`Убрано: ${gone.length} ${plural(gone.length,'банка','банки','банок')}`:'Мелочи в стакане не было');buzz(20);}
+  const s=document.querySelector('.gm-sheet');if(s)s.remove();GM.paused=false;GM.last=performance.now();gmSave();}
 
 /* ---------- игра ---------- */
 function gmStart(resume){
@@ -113,7 +147,8 @@ function gmLoop(now){
   GM.cool=Math.max(0,GM.cool-dt);
   GM.acc=Math.min(GM.acc+dt,1/15);const h=1/240;while(GM.acc>=h){gmPhys(h);GM.acc-=h;}
   // опасная линия: держится выше неё дольше 1,6 с → конец
-  const hi=GM.bodies.some(b=>b.age>1.1&&b.y-b.r<GM.top);
+  GM.grace=Math.max(0,(GM.grace||0)-dt);
+  const hi=!GM.grace&&GM.bodies.some(b=>b.age>1.1&&b.y-b.r<GM.top);
   GM.over=hi?GM.over+dt:Math.max(0,GM.over-dt*2);
   if(GM.over>1.6)gmEnd();
   GM.fx=GM.fx.filter(f=>(f.t+=dt)<f.d);
@@ -178,7 +213,7 @@ function gmGold(){
 function gmEnd(){
   if(!GM||GM.ended)return;GM.ended=true;QZS.gm.save=null;qzSave();const rec=GM.score>(QZS.gm.best||0);if(rec){QZS.gm.best=GM.score;qzSave();}
   const m=document.createElement('div');m.className='gm-end';
-  m.innerHTML=`<p class="gm-k">Игра окончена</p><h3>${GM.score}</h3><p>${rec&&GM.score?'Новый рекорд!':'Рекорд: '+(QZS.gm.best||0)}</p><p class="gm-d">Дальше всего: ${esc(gmLine(GM.seen))}</p><button class="btn red" data-gmagain>Ещё раз</button><button class="gm-lnk" data-gmx>Выйти</button>`;
+  m.innerHTML=`<p class="gm-k">Игра окончена</p><h3>${GM.score}</h3><p>${rec&&GM.score?'Новый рекорд!':'Рекорд: '+(QZS.gm.best||0)}</p><p class="gm-d">Дальше всего: ${esc(gmLine(GM.seen))}</p>${(()=>{const c=gmCharges().left;return GM.revived>=3?'':`<button class="btn" data-gmboost="revive" ${c<2?'disabled':''}>Второй шанс · ⚡ 2</button><p class="gm-sv">${c<2?'Зарядов: '+c+' — их дают за учёбу в Академии':'Зарядов: '+c}</p>`;})()}<button class="btn red" data-gmagain>Ещё раз</button><button class="gm-lnk" data-gmx>Выйти</button>`;
   document.querySelector('.gm-box').appendChild(m);buzz(30);
 }
 function gmDraw(){
@@ -197,6 +232,8 @@ function gmClick(d){
   if('gmcont' in d){gmStart(true);return true;}
   if('gmagain' in d){const e=document.querySelector('.gm-end');if(e)e.remove();gmStop();gmStart(false);return true;}
   if('gmx' in d){if(history.state&&history.state.gmo)history.back();else gmClose();return true;}
+  if('gmzap' in d){gmBoostSheet();return true;}
+  if('gmboost' in d){gmBoost(d.gmboost);return true;}
   if('gmmute' in d){QZS.gm.mute=!QZS.gm.mute;qzSave();const b=document.querySelector('[data-gmmute]');if(b)b.textContent=QZS.gm.mute?'🔇':'🔊';return true;}
   if('gmchain' in d){if(GM)GM.paused=true;gmChainSheet();return true;}
   if('gmshx' in d){const s=document.querySelector('.gm-sheet');if(s)s.remove();if(GM&&!document.querySelector('.celeb')){GM.paused=false;GM.last=performance.now();}return true;}
@@ -204,4 +241,4 @@ function gmClick(d){
 }
 /* для проверок */
 window.__klappGame={open:gmOpen,start:gmStart,raw:()=>GM,state:()=>GM&&{n:GM.bodies.length,score:GM.score,ended:GM.ended,seen:GM.seen,jit:Math.max(0,...GM.bodies.map(b=>Math.hypot(b.x-b.px,b.y-b.py))),tilt:Math.max(0,...GM.bodies.map(b=>Math.abs(Math.atan2(Math.sin(b.a),Math.cos(b.a)))))},
-  drop:x=>{if(GM){GM.cool=0;GM.aim=x;gmDrop();}},put:(lv,x,y)=>{if(GM)GM.bodies.push({id:++GM.uid,x,y,px:x,py:y,r:GM.R(lv),rc:GM.R(lv),lv,age:2,pop:1,a:0,w:0});}};
+  charges:gmCharges,grant:n=>{QZS.gm.spent=(QZS.gm.spent||0)-n;gmZap();},boost:gmBoost,end:()=>gmEnd(),drop:x=>{if(GM){GM.cool=0;GM.aim=x;gmDrop();}},put:(lv,x,y)=>{if(GM)GM.bodies.push({id:++GM.uid,x,y,px:x,py:y,r:GM.R(lv),rc:GM.R(lv),lv,age:2,pop:1,a:0,w:0});}};
