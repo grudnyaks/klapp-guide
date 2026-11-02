@@ -82,4 +82,8 @@ html.gm-on body{overflow:hidden}
 .gm-nx{flex:none}
 .gm-zp{padding:0 10px}
 .gm-sc b{line-height:1.15}
-.gm-sc .gm-rc{text-transform:none;letter-spacing:0;font-size:12px}
+.gm-sc .gm-rc{text-transform:none;letter-spacing:0;font-size:11px;text-overflow:clip}
+/* 4.9.2: рекорд целиком — «Дальше» и «⚡» ужаты, у рекорда больше места */
+.gm-bar{gap:6px}
+.gm-nx small{letter-spacing:0}
+.gm-zp{padding:0 9px;gap:2px}

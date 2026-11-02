@@ -126,7 +126,9 @@ function gmDrop(){
   GM.cur=GM.next;GM.next=gmRand();GM.cool=.42;gmNext();buzz(6);
 }
 function gmNext(){const c=document.getElementById('gm-n');if(!c||!GM)return;const x=c.getContext('2d');x.clearRect(0,0,72,72);gmDisc(x,36,36,26,GM.next,1);}
-function gmScore(){const s=document.getElementById('gm-s'),b=document.getElementById('gm-b');if(s&&GM)s.textContent=GM.score;if(b)b.textContent=Math.max(QZS.gm.best||0,GM?GM.score:0);}
+function gmScore(){const s=document.getElementById('gm-s'),b=document.getElementById('gm-b');if(s&&GM)s.textContent=GM.score;if(b){b.textContent=Math.max(QZS.gm.best||0,GM?GM.score:0);gmFitRc();}}
+/* 4.9.2: рекорд всегда виден целиком — при крупном шрифте телефона строка сама уменьшается */
+function gmFitRc(){const r=document.querySelector('.gm-rc');if(!r)return;r.style.fontSize='';let f=parseFloat(getComputedStyle(r).fontSize)||11;for(let i=0;i<8&&r.scrollWidth>r.clientWidth+1&&f>7;i++){f-=.75;r.style.fontSize=f+'px';}}
 function gmMsg(t,long){const m=document.getElementById('gm-m');if(!m)return;m.innerHTML=t;m.classList.remove('in');void m.offsetWidth;m.classList.add('in');clearTimeout(gmMsg.t);gmMsg.t=setTimeout(()=>m.classList.remove('in'),long?3200:2000);}
 function gmSnd(lv){if(QZS.gm.mute)return;const c=audioCtx();if(!c)return;const t=c.currentTime+.01,f=330*Math.pow(1.0595,lv*2);tone(c,t,f,.16,'sine',.06);tone(c,t+.06,f*1.5,.16,'sine',.035);}
 function gmDisc(x,cx,cy,r,lv,s,ang){
@@ -241,4 +243,4 @@ function gmClick(d){
 }
 /* для проверок */
 window.__klappGame={open:gmOpen,start:gmStart,raw:()=>GM,state:()=>GM&&{n:GM.bodies.length,score:GM.score,ended:GM.ended,seen:GM.seen,jit:Math.max(0,...GM.bodies.map(b=>Math.hypot(b.x-b.px,b.y-b.py))),tilt:Math.max(0,...GM.bodies.map(b=>Math.abs(Math.atan2(Math.sin(b.a),Math.cos(b.a)))))},
-  charges:gmCharges,grant:n=>{QZS.gm.spent=(QZS.gm.spent||0)-n;gmZap();},boost:gmBoost,end:()=>gmEnd(),drop:x=>{if(GM){GM.cool=0;GM.aim=x;gmDrop();}},put:(lv,x,y)=>{if(GM)GM.bodies.push({id:++GM.uid,x,y,px:x,py:y,r:GM.R(lv),rc:GM.R(lv),lv,age:2,pop:1,a:0,w:0});}};
+  fit:gmFitRc,charges:gmCharges,grant:n=>{QZS.gm.spent=(QZS.gm.spent||0)-n;gmZap();},boost:gmBoost,end:()=>gmEnd(),drop:x=>{if(GM){GM.cool=0;GM.aim=x;gmDrop();}},put:(lv,x,y)=>{if(GM)GM.bodies.push({id:++GM.uid,x,y,px:x,py:y,r:GM.R(lv),rc:GM.R(lv),lv,age:2,pop:1,a:0,w:0});}};
