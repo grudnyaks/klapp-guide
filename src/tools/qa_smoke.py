@@ -101,6 +101,12 @@ with sync_playwright() as p:
   pg.locator('.gm-end [data-gmboost="revive"]').tap();pg.wait_for_timeout(600)
   chk('игра: второй шанс продолжает партию',pg.locator('.gm-end').count()==0 and not pg.evaluate("()=>__klappGame.state().ended") and len(errs)==e0,str(errs[e0:][:1]))
   pg.screenshot(path='/tmp/gm49.png')
+  # 4.9.1: шапка игры не наезжает при крупном шрифте телефона (имитация «Размер шрифта» ×1,3) и длинном счёте
+  pg.evaluate("()=>{const st=document.createElement('style');st.id='qz13';st.textContent='.gm-bar small{font-size:14.3px!important}.gm-bar b{font-size:26px!important}.gm-zp{font-size:20px!important}';document.head.appendChild(st);const g=__klappGame.raw();g.score=3741274;document.getElementById('gm-s').textContent=g.score;document.getElementById('gm-b').textContent=1274000;}")
+  ov=pg.evaluate("()=>{const R=[...document.querySelectorAll('.gm-bar>*')].map(e=>e.getBoundingClientRect());let bad=0;for(let i=1;i<R.length;i++)if(R[i].left<R[i-1].right-1)bad++;const bar=document.querySelector('.gm-bar').getBoundingClientRect();return bad+(R[R.length-1].right>bar.right+1?1:0);}")
+  pg.screenshot(path='/tmp/gm491.png',clip={'x':0,'y':0,'width':pg.viewport_size['width'],'height':120})
+  pg.evaluate("()=>document.getElementById('qz13').remove()")
+  chk('игра: шапка без наложений при крупном шрифте',ov==0,str(ov))
   pg.locator('[data-gmzap]').tap();pg.wait_for_timeout(300);pg.screenshot(path='/tmp/gm49b.png');pg.locator('[data-gmshx]').tap()
   pg.go_back();pg.wait_for_timeout(400)
   pg.evaluate(NAV,{'tab':'academy','view':'honors'});pg.wait_for_timeout(200)
