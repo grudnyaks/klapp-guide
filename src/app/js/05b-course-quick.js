@@ -22,7 +22,7 @@ function inviteNotifs(){const out=[];CAB.clients.forEach(c=>{const co=clientCour
   const id=(Math.abs([...('inv'+c.id+co.last.id)].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,11))%2000000000)+1;
   out.push({id,title:'Пора пригласить: '+c.name,body:co.next+'-я процедура курса '+kitTitle(co.k)+' — лучше до '+fD(co.to)+'.',schedule:{at,allowWhileIdle:true},extra:{client:c.id}});});return out.slice(0,40);}
 function inviteText(c,co){const nm=String(c.name||'').trim().split(/\s+/)[0]||'';const sg=proSign();
-  return `${nm?nm+', здравствуйте!':'Здравствуйте!'} ${co.state==='late'?'Пора на':'Подходит время'} ${co.next}-й процедуры курса ${kitTitle(co.k)}: ${co.state==='late'?'лучше не откладывать':co.state==='now'?'лучше всего до '+fD(co.to):'лучше всего '+fRange(co.from,co.to)}, чтобы сохранить результат. Когда вам удобно прийти?${sg?'\n\n'+sg:''}`;}
+  return `${nm?nm+', здравствуйте!':'Здравствуйте!'} ${co.state==='late'?`Пора на ${co.next}-ю процедуру курса ${kitTitle(co.k)}`:`Подходит время ${co.next}-й процедуры курса ${kitTitle(co.k)}`}: ${co.state==='late'?'лучше не откладывать':co.state==='now'?'лучше всего до '+fD(co.to):'лучше всего '+fRange(co.from,co.to)}, чтобы сохранить результат. Когда вам удобно прийти?${sg?'\n\n'+sg:''}`;}
 async function shareInvite(text){const cap=await window.__cap;
   if(cap&&cap.SH){try{await cap.SH.share({title:'Приглашение на процедуру',text});return;}catch(e){}}
   if(navigator.share){try{await navigator.share({text});return;}catch(e){}}

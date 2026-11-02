@@ -112,7 +112,7 @@ let ADV=LS('klapp-advent-'+advYear(),{done:{}});
 const advActive=()=>new Date().getMonth()===11;
 function advCard(){if(!advActive())return '';const n=Object.keys(ADV.done).length;return `<button class="advc" data-advent><span class="tx"><small>Адвент-календарь KLAPP</small><b>${n} из 24 окошек открыто</b><span>Каждый день — факт и вопрос. Откройте все 24 — и получите секретную награду.</span></span>${I.go}</button>`;}
 VIEWS.advent=function(){setTop('Адвент-календарь',true);const today=new Date().getDate();
-  return `<section class="intro"><h1>Адвент-календарь KLAPP</h1><p>С 1 по 24 декабря каждый день открывается окошко: факт и вопрос. Пропущенные окошки можно открыть позже. Ответьте во всех 24 — и получите рубинового Герхарда.</p></section>
+  return `<section class="intro"><h1>Адвент-календарь KLAPP</h1><p>С 1 по 24 декабря каждый день открывается окошко: факт и вопрос. Пропущенные окошки можно открыть позже. Ответьте на вопросы всех 24 окошек — и получите рубинового Герхарда.</p></section>
    <div class="advg">${Array.from({length:24},(_,i)=>{const d=i+1,open=advActive()&&d<=today,done=ADV.done[d];return `<button class="advd ${done?'done':''} ${open?'':'lock'}" ${open?`data-advd="${d}"`:'disabled'}><b>${d}</b>${done?'<span>✓</span>':open?'':'<span>🔒</span>'}</button>`;}).join('')}</div>`;};
 VIEWS.advday=function(s){const d=+s.d;setTop(d+' декабря',true);const key=advYear()+'-12-'+String(d).padStart(2,'0');
   const F=factPool();const f=F.A[(hashStr('adv'+key))%F.A.length];const q=dayQuestion(key,'adv');const a=ADV.done[d];
