@@ -100,7 +100,7 @@ let FPOOL=null;
 function factPool(){ if(FPOOL) return FPOOL; const A=FACTS.map(f=>({c:f[0],t:f[1],g:f[2]})); const P=[];
   LINES.forEach(L=>{if(L.tagline) P.push({c:'Линия',t:`${L.name}: ${L.tagline.replace(/\.$/,'')}.`,line:L.id});});
   KITS.forEach(k=>{if(k.time&&k.course) P.push({c:'Процедура',t:`Процедурный набор «${k.sub}» (${k._l.name}): процедура длится ${k.time}, курс — ${k.course}${k.freq?', '+k.freq:''}.`,item:k._id});});
-  ALLP.forEach(p=>{const a=(p.actives||[]).filter(x=>!x.x).map(x=>x.n).slice(0,3);if(a.length>=2) P.push({c:'Препарат',t:`Ключевые активы препарата «${p.name.replace(/^«|»$/g,'')}» (${p._l.name}, арт. ${p.art}): ${a.join(', ')}.`,item:p._id});});
+  ALLP.forEach(p=>{const a=(p.actives||[]).filter(x=>!x.x).map(x=>x.n).slice(0,3);if(a.length>=2) P.push({c:'Препарат',t:`Ключевые активы препарата ${qn(p.name)} (${p._l.name}, арт. ${p.art}): ${a.join(', ')}.`,item:p._id});});
   GL.forEach(g=>{if(!g.base&&g.d&&g.d.length>40) P.push({c:'Ингредиент',t:`${g.n}: ${firstSent(g.d).charAt(0).toLowerCase()+firstSent(g.d).slice(1)}`,g:g.id});});
   COMPS.forEach(c=>{if(c.note&&/^Аромат:/.test(c.note)) P.push({c:'Аромат',t:`${c.n}: ${c.note.replace(/^Аромат:\s*/,'').charAt(0).toLowerCase()+c.note.replace(/^Аромат:\s*/,'').slice(1)}`});});
   let seed=20261; const rnd2=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};

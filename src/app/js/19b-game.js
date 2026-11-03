@@ -100,7 +100,7 @@ function gmStart(resume){
   const el=document.getElementById('gm');if(!el)return;
   el.classList.remove('gm-menu','gm-intro');el.querySelector('.gm-title').hidden=true;el.querySelector('.gm-game').hidden=false;
   const cv=document.getElementById('gm-c'),box=cv.parentElement;
-  const W=box.clientWidth,H=box.clientHeight,dpr=Math.min(2.5,window.devicePixelRatio||1);
+  const W=box.clientWidth,H=box.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
   cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
   const R=lv=>W*.052*Math.pow(1.142,lv);
   const top=R(GM_SPAWN-1)*2+14;
@@ -131,8 +131,8 @@ function gmScore(){const s=document.getElementById('gm-s'),b=document.getElement
 function gmFitRc(){const r=document.querySelector('.gm-rc');if(!r)return;r.style.fontSize='';let f=parseFloat(getComputedStyle(r).fontSize)||11;for(let i=0;i<8&&r.scrollWidth>r.clientWidth+1&&f>7;i++){f-=.75;r.style.fontSize=f+'px';}}
 function gmMsg(t,long){const m=document.getElementById('gm-m');if(!m)return;m.innerHTML=t;m.classList.remove('in');void m.offsetWidth;m.classList.add('in');clearTimeout(gmMsg.t);gmMsg.t=setTimeout(()=>m.classList.remove('in'),long?3200:2000);}
 function gmSnd(lv){if(QZS.gm.mute)return;const c=audioCtx();if(!c)return;const t=c.currentTime+.01,f=330*Math.pow(1.0595,lv*2);tone(c,t,f,.16,'sine',.06);tone(c,t+.06,f*1.5,.16,'sine',.035);}
-function gmDisc(x,cx,cy,r,lv,s,ang){
-  s=s||1;r*=s;const top=lv===GM_TOP;
+function gmDisc(x,cx,cy,r,lv,s,ang,noGlow){
+  s=s||1;r*=s;const top=lv===GM_TOP&&!noGlow;
   x.save();x.translate(cx,cy);if(ang)x.rotate(ang);
   x.beginPath();x.arc(0,0,r,0,Math.PI*2);
   const g=x.createRadialGradient(-r*.35,-r*.4,r*.05,0,0,r);g.addColorStop(0,'#fff');g.addColorStop(.55,GM_TINT[lv]);g.addColorStop(1,gmMix(GM_TINT[lv],GM_RING[lv],.25));x.fillStyle=g;x.fill();
@@ -143,18 +143,29 @@ function gmDisc(x,cx,cy,r,lv,s,ang){
   x.restore();
   if(top){x.save();x.globalAlpha=.35+.2*Math.sin(performance.now()/400);x.strokeStyle='#E3C27A';x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,r+3,0,Math.PI*2);x.stroke();x.restore();}
 }
+/* 4.10: банка рисуется один раз в отдельный холст (градиент, фото, обводка) и дальше только копируется с поворотом —
+   раньше каждая банка каждый кадр заново строила градиент и обрезку, и полный стакан тормозил (45 банок ≈ 10 кадров/с на телефоне) */
+function gmSprite(lv){const g=GM;if(!g)return null;g.spr=g.spr||[];const sp=g.spr[lv];if(sp)return sp;
+  const im=GM_IMG&&GM_IMG[lv];const ready=!PH[GM_CHAIN[lv]]||(im&&im.complete&&im.naturalWidth);
+  const r=g.R(lv),k=g.dpr*1.12,S=Math.ceil((r+3)*2*k),c=document.createElement('canvas');c.width=c.height=S;
+  const x=c.getContext('2d');x.scale(k,k);gmDisc(x,S/k/2,S/k/2,r,lv,1,0,true);c._r=S/k/2;
+  if(ready)g.spr[lv]=c;return c;}
 function gmLoop(now){
   if(!GM)return;GM.raf=requestAnimationFrame(gmLoop);
-  let dt=Math.min(1/30,(now-GM.last)/1000);GM.last=now;if(GM.paused||GM.ended){gmDraw();return;}
+  /* 4.10: при редких кадрах физика догоняет реальное время (до 1/12 с за кадр) — иначе всё падало «как в замедленной съёмке» */
+  let dt=Math.min(1/12,(now-GM.last)/1000);GM.last=now;if(GM.paused||GM.ended){if(GM.dirty!==0){gmDraw();GM.dirty=0;}return;}
   GM.cool=Math.max(0,GM.cool-dt);
-  GM.acc=Math.min(GM.acc+dt,1/15);const h=1/240;while(GM.acc>=h){gmPhys(h);GM.acc-=h;}
+  const t0=performance.now();GM.acc=Math.min(GM.acc+dt,1/12);const h=1/240;while(GM.acc>=h){gmPhys(h);GM.acc-=h;}GM.tp=(GM.tp||0)*.9+(performance.now()-t0)*.1;
   // опасная линия: держится выше неё дольше 1,6 с → конец
   GM.grace=Math.max(0,(GM.grace||0)-dt);
   const hi=!GM.grace&&GM.bodies.some(b=>b.age>1.1&&b.y-b.r<GM.top);
   GM.over=hi?GM.over+dt:Math.max(0,GM.over-dt*2);
   if(GM.over>1.6)gmEnd();
   GM.fx=GM.fx.filter(f=>(f.t+=dt)<f.d);
-  gmDraw();
+  /* перерисовываем, только если что-то меняется: движение, эффекты, прицел, мигающая линия, золотая банка */
+  let mv=GM.fx.length||GM.over>0||GM.cool>0||GM.down||GM.aim!==GM.aimD||GM.bodies.some(b=>b.lv===GM_TOP||b.pop<1);
+  if(!mv)for(const b of GM.bodies){if(Math.abs(b.x-b.px)+Math.abs(b.y-b.py)>.02||Math.abs(b.w)>.0005){mv=true;break;}}
+  if(mv||GM.dirty!==0){const t1=performance.now();gmDraw();GM.aimD=GM.aim;GM.dirty=mv?1:0;GM.td=(GM.td||0)*.9+(performance.now()-t1)*.1;}
 }
 /* Физика: интегрирование Верле (скорость = смещение за шаг) — стопки стоят спокойно, без дрожи и отскоков.
    Столкновения — раздвигаем круги по массе (r²), 6 проходов. Трение о дно и соседей, качение с поворотом. */
@@ -225,8 +236,11 @@ function gmDraw(){
   // прицел и препарат в руке
   if(!g.ended){const r=g.R(g.cur),ax=Math.max(r,Math.min(g.W-r,g.aim));
     x.save();x.strokeStyle='rgba(29,29,27,.12)';x.lineWidth=1;x.setLineDash([2,5]);x.beginPath();x.moveTo(ax,g.top-r);x.lineTo(ax,g.H);x.stroke();x.restore();
-    x.globalAlpha=g.cool>0?.35:1;gmDisc(x,ax,g.top-r-4,r,g.cur);x.globalAlpha=1;}
-  for(const b of g.bodies)gmDisc(x,b.x,b.y,b.r,b.lv,.55+.45*b.pop+(b.pop<1?.08*Math.sin(b.pop*Math.PI):0),b.a);
+    x.globalAlpha=g.cool>0?.35:1;{const sp=gmSprite(g.cur);x.drawImage(sp,ax-sp._r,g.top-r-4-sp._r,sp._r*2,sp._r*2);}x.globalAlpha=1;}
+  for(const b of g.bodies){const sc=.55+.45*b.pop+(b.pop<1?.08*Math.sin(b.pop*Math.PI):0),sp=gmSprite(b.lv),h=sp._r*sc,co=Math.cos(b.a)*g.dpr,si=Math.sin(b.a)*g.dpr;
+    x.setTransform(co,si,-si,co,b.x*g.dpr,b.y*g.dpr);x.drawImage(sp,-h,-h,h*2,h*2);}
+  x.setTransform(g.dpr,0,0,g.dpr,0,0);
+  if(g.bodies.some(b=>b.lv===GM_TOP)){x.save();x.globalAlpha=.35+.2*Math.sin(performance.now()/400);x.strokeStyle='#E3C27A';x.lineWidth=2.5;for(const b of g.bodies)if(b.lv===GM_TOP){x.beginPath();x.arc(b.x,b.y,b.r+3,0,Math.PI*2);x.stroke();}x.restore();}
   for(const f of g.fx){const k=f.t/f.d;x.save();x.globalAlpha=1-k;x.strokeStyle=f.c;x.lineWidth=3*(1-k)+1;x.beginPath();x.arc(f.x,f.y,f.r*(.8+.5*k),0,Math.PI*2);x.stroke();x.restore();}
 }
 function gmClick(d){

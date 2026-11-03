@@ -84,9 +84,11 @@ VIEWS.cab=function(s){
   <div class="grp">Мои авторские протоколы · ${PROTOS.length}</div>
   ${PROTOS.map(p=>`<button class="row" data-pview="${p.id}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sb">${p.steps.length} ${plural(p.steps.length,'этап','этапа','этапов')}${prTotal(p)?' · ≈ '+prTotal(p)+' мин':''}</span></span>${I.go}</button>`).join('')||'<p class="empty">Протоколов пока нет.</p>'}
   <div class="cbtns" style="padding-top:10px"><button class="btn ghost sm" data-pnew2>${I.plus} Составить протокол</button></div>
+  <div class="grp">${_t('Мои препараты')} · ${MY.length}</div>
+  <button class="row" data-mylist><span class="tx"><span class="nm">${MY.length?esc(MY.slice(0,3).map(m=>m.name).join(', '))+(MY.length>3?'…':''):_t('Препараты других брендов')}</span><span class="sb">${_t('Для авторских протоколов и домашнего ухода — в каталог и заказ не попадают')}</span></span>${I.go}</button>
   <div class="grp">Резервная копия</div>
   <p class="bkst">${esc(bkLine())}</p>
-  <p class="snote" style="padding:0 20px">В копию входят карты клиентов, авторские протоколы, заказ, избранное, результаты тестов, карточки, серия и коллекция, а также ваши контакты для клиентов и фото. Сохраните её перед сменой телефона или переустановкой приложения — без неё эти данные не восстановить.</p>
+  <p class="snote" style="padding:0 20px">В копию входят карты клиентов, авторские протоколы, ${_t('мои препараты')}, заказ, избранное, результаты тестов, карточки, серия и коллекция, а также ваши контакты для клиентов и фото. Сохраните её перед сменой телефона или переустановкой приложения — без неё эти данные не восстановить.</p>
   <div class="cbtns"><button class="btn ghost sm" data-cexport>Сохранить копию</button><label class="btn ghost sm" style="cursor:pointer">Загрузить из файла<input type="file" accept="application/json,.json" data-cimport hidden></label></div>
   <div class="privacy">Перед внесением данных получите согласие клиента на их обработку. Резервный файл содержит персональные данные — не пересылайте его в общие чаты.</div>
   ${cabStoreOk?'':'<div class="warn">Не удалось сохранить данные на устройстве. Проверьте свободную память.</div>'}`;
@@ -98,12 +100,12 @@ function clientRows(list,dueBy){
     return `<button class="row" data-cl="${c.id}"><span class="tx"><span class="nm">${esc(c.name)}${dueBy[c.id]?`<span class="cl-due">${dueBy[c.id]}</span>`:''}</span><span class="sb">${[a?a+' '+plural(a,'год','года','лет'):'',c.skin||'',act?act+' '+plural(act,'назначение','назначения','назначений'):'',lv?'визит '+fD(lv.date):''].filter(Boolean).join(' · ')||'Карта без записей'}</span></span>${I.go}</button>`;}).join('');
 }
 function planRow(c,pl,k,withClient){
-  k=k||planCalc(pl); if(!k) return '';
+  k=k||planCalc(pl); if(!k) return myPlanRow(c,pl,withClient);
   const left=k.left>0?'≈ '+k.left+' '+plural(k.left,'день','дня','дней'):k.left===0?'сегодня':'закончилось';
-  return `<div class="plan"><div class="hd">${thumb(k.p._id)}<span class="art">${esc(k.p.art)}</span><span class="tx"><button class="nm" style="text-align:left" data-item="${esc(k.p._id)}">${nice(k.p.name)}</button><div class="sb">${withClient?`<b style="color:var(--ink);font-weight:500">${esc(c.name)}</b> · `:''}${esc(k.p._l.name)} · ${esc(freqName(pl.fpd))}${pl.rebuy?' · повторных покупок: '+pl.rebuy:''}</div></span></div>
+  return `<div class="plan"><div class="hd">${anyThumb(k.p)}<span class="art">${esc(k.p.art)}</span><span class="tx"><button class="nm" style="text-align:left" data-item="${esc(k.p._id)}">${nice(k.p.name)}</button><div class="sb">${withClient?`<b style="color:var(--ink);font-weight:500">${esc(c.name)}</b> · `:''}${esc(k.p._l.name)} · ${esc(freqName(pl.fpd))}${pl.rebuy?' · повторных покупок: '+pl.rebuy:''}</div></span></div>
    <div class="bar"><i class="${k.due?'due':''}" style="width:${Math.round(k.used*100)}%"></i></div>
    <div class="meta"><span>с ${fD(pl.start)} · хватит на ${k.days} ${plural(k.days,'день','дня','дней')}</span><b class="${k.due?'due':''}">${left}</b></div>
-   <div class="acts2"><button class="btn sm ${k.due?'red':''}" data-rebuy="${c.id}|${pl.id}">${I.check} Докупил</button><button class="btn ghost sm" data-pedit="${c.id}|${pl.id}">Изменить</button><button class="btn ghost sm" data-oq="${esc(k.p._id)}|${esc(k.p.art.split(' ')[0])}|1">＋ В заказ</button>${withClient?`<button class="btn ghost sm" data-cl="${c.id}">Карта клиента</button>`:''}</div></div>`;
+   <div class="acts2"><button class="btn sm ${k.due?'red':''}" data-rebuy="${c.id}|${pl.id}">${I.check} Докупил</button><button class="btn ghost sm" data-pedit="${c.id}|${pl.id}">Изменить</button>${k.p._f==='my'?'':`<button class="btn ghost sm" data-oq="${esc(k.p._id)}|${esc(k.p.art.split(' ')[0])}|1">＋ В заказ</button>`}${withClient?`<button class="btn ghost sm" data-cl="${c.id}">Карта клиента</button>`:''}</div></div>`;
 }
 VIEWS.csearch=function(s){setTop('Поиск в кабинете',true);
   return `<div class="sbox"><input id="csq" type="search" inputmode="search" autocomplete="off" placeholder="Клиент, телефон, препарат или протокол" value="${esc(s.q||'')}" aria-label="Поиск в кабинете"></div><div id="csres">${csResults(s.q||'')}</div>`;};
@@ -122,6 +124,11 @@ function csResults(q){const M=mkMatch(q); if(!M.nq) return `<div class="hint">И
   if(out) return out;
   const sug=CAB.clients.map(c=>({c,s:Math.max(...M.variants.map(v=>simil(v,c.name)))})).filter(x=>x.s>.3).sort((a,b)=>b.s-a.s).slice(0,5);
   return `<p class="empty">По запросу «${esc(q)}» ничего не найдено.${sug.length?' Возможно:':''}</p>`+sug.map(x=>crow(x.c)).join('');}
+/* 4.10: свой препарат без объёма — расход не считается, но назначение видно и редактируется */
+function myPlanRow(c,pl,withClient){const p=itemById[pl.item];if(!p||p._f!=='my')return '';
+  return `<div class="plan"><div class="hd">${anyThumb(p)}<span class="art">${esc(p.art)}</span><span class="tx"><button class="nm" style="text-align:left" data-item="${esc(p._id)}">${esc(p.name)}</button><div class="sb">${withClient?`<b style="color:var(--ink);font-weight:500">${esc(c.name)}</b> · `:''}${esc(p._l.name)} · ${esc(freqName(pl.fpd))}</div></span></div>
+   <div class="meta"><span>${_t('с {0}',fD(pl.start))} · ${_t('объём не указан — расход не считается')}</span></div>
+   <div class="acts2"><button class="btn ghost sm" data-pedit="${c.id}|${pl.id}">Изменить</button>${withClient?`<button class="btn ghost sm" data-cl="${c.id}">Карта клиента</button>`:''}</div></div>`;}
 VIEWS.cclient=function(s){
   const c=cById(s.id); if(!c) return VIEWS.cab({});
   setTop(c.name,true,`<button class="act" data-cedit="${c.id}" aria-label="Редактировать">✎</button>`);
@@ -211,9 +218,9 @@ function recsHTML(c){
   return list.map(o=>recRow(c,o.p,o.why.join(', '))).join('');
 }
 function recRow(c,p,why){const on=inPlan(c,p._id);
-  return `<div class="rec"><span class="art">${esc(p.art)}</span><span class="tx"><button class="nm" style="text-align:left" data-item="${esc(p._id)}">${nice(p.name)}</button><div class="sb" style="font-size:13px;color:var(--muted)">${esc(p._l.name)} · ${esc(p.vol)} · ${esc(p.when||'')}</div>${why?`<div class="why">${esc(why)}</div>`:''}</span><button class="add" data-assign="${c.id}|${esc(p._id)}" aria-pressed="${on}" aria-label="${on?'Уже в назначениях':'Назначить'}">${on?I.check:I.plus}</button></div>`;}
+  return `<div class="rec"><span class="art">${esc(p.art)}</span><span class="tx"><button class="nm" style="text-align:left" data-item="${esc(p._id)}">${p._f==='my'?esc(p.name):nice(p.name)}</button><div class="sb" style="font-size:13px;color:var(--muted)">${[p._l.name,p.vol,p._f==='my'?_t('мой препарат'):p.when].filter(Boolean).map(esc).join(' · ')}</div>${why?`<div class="why">${esc(why)}</div>`:''}</span><button class="add" data-assign="${c.id}|${esc(p._id)}" aria-pressed="${on}" aria-label="${on?'Уже в назначениях':'Назначить'}">${on?I.check:I.plus}</button></div>`;}
 function pickHTML(c,q){q=norm(q||'').trim(); if(q.length<2) return '';
-  const r=HOME.filter(p=>norm(p.art+' '+p.name+' '+p._l.name).includes(q)).slice(0,15);
+  const r=myFind(q,'home').concat(HOME.filter(p=>norm(p.art+' '+p.name+' '+p._l.name).includes(q))).slice(0,15);
   return r.length?r.map(p=>recRow(c,p,'')).join(''):'<p class="empty">Ничего не найдено.</p>';}
 function procHTML(){return VDRAFT.proc.map(id=>{const p=itemById[id];return p?`<button data-procdel="${esc(id)}">${esc(p.art)} · ${esc(p._f==='kit'?'набор «'+p.sub+'»':p.name)} ✕</button>`:'';}).join('');}
 VIEWS.cplan=function(s){
@@ -221,21 +228,25 @@ VIEWS.cplan=function(s){
   let pl=s.pid?(c.plans||[]).find(x=>x.id===s.pid):null;
   setTop(pl?'Назначение':'Новое назначение',true);
   if(!pl&&!s.item) return `<section class="intro" style="padding-bottom:6px"><h1>Выберите препарат</h1><p>Поиск по названию, линии или артикулу.</p></section>
-   <div class="gsearch"><input id="pq2" type="search" autocomplete="off" placeholder="Название или артикул" aria-label="Поиск препарата"></div><div id="pres2">${HOME.slice(0,0).join('')}</div>`;
+   <div class="gsearch"><input id="pq2" type="search" autocomplete="off" placeholder="Название или артикул" aria-label="Поиск препарата"></div><div id="pres2"></div>
+   <div class="grp">${_t('Мои препараты')}${myFind('','home').length?' · '+myFind('','home').length:''}</div>
+   <div id="pres2my">${myFind('','home').map(p=>myPickRow(c.id,p)).join('')}</div>
+   <div class="cbtns" style="padding-top:10px"><button class="btn ghost sm" data-mynew="${c.id}">${I.plus} ${_t('Препарат другого бренда')}</button></div>`;
   const draft=pl||defaultPlan(s.item);
   const p=itemById[draft.item]; const cm=p.cm||{};
   const k=planCalc(draft);
-  return `<section class="phead"><p class="lbl">${esc(p._l.name)} · ${esc(CATN[cm.cat]||'')}</p><h1>${nice(p.name)}</h1><div class="chips"><span class="k">арт. ${esc(p.art)}</span><span>${esc(p.vol)}</span>${p.when?`<span>${esc(p.when)}</span>`:''}</div></section>
+  return `<section class="phead"><p class="lbl">${[p._l.name,CATN[cm.cat]||''].filter(Boolean).map(esc).join(' · ')}</p><h1>${p._f==='my'?esc(p.name):nice(p.name)}</h1><div class="chips">${p.art?`<span class="k">арт. ${esc(p.art)}</span>`:''}${p.vol?`<span>${esc(p.vol)}</span>`:''}${p.when?`<span>${esc(p.when)}</span>`:''}${p._f==='my'?`<button class="k" data-item="${esc(p._id)}" style="cursor:pointer">${_t('Изменить препарат')}</button>`:''}</div></section>
   <label class="field"><span>Начало использования</span><input id="p-start" type="date" value="${draft.start}"></label>
   ${cm.cat==='serum'?`<label class="field"><span>Зона нанесения</span><select id="p-area"><option value="fn" ${draft.area!=='fnd'?'selected':''}>Лицо и шея — 0,5 мл</option><option value="fnd" ${draft.area==='fnd'?'selected':''}>Лицо, шея и декольте — 1 мл</option></select></label>`:''}
-  <div class="field"><div class="row2"><label><span style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Расход за раз, ${esc(cm.cat==='amp'?'амп.':cm.unit==='шт.'?'шт.':'мл')}</span><input id="p-dose" inputmode="decimal" value="${String(draft.dose).replace('.',',')}"></label>
+  <div class="field"><div class="row2"><label><span style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Расход за раз, ${esc(cm.cat==='amp'?'амп.':cm.unit==='шт.'?'шт.':cm.unit==='г'?'г':'мл')}</span><input id="p-dose" inputmode="decimal" value="${String(draft.dose).replace('.',',')}"></label>
    <label><span style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Упаковок</span><input id="p-packs" inputmode="numeric" value="${draft.packs||1}"></label></div></div>
   <label class="field"><span>Частота</span><select id="p-fpd">${FREQS.map(([f,n])=>`<option value="${f}" ${Math.abs(f-draft.fpd)<0.01?'selected':''}>${n}</option>`).join('')}${FREQS.some(q=>Math.abs(q[0]-draft.fpd)<0.01)?'':`<option value="${draft.fpd}" selected>${esc(freqName(draft.fpd))}</option>`}</select></label>
-  <div class="calc" id="pcalc">${calcHTML(k)}</div>
+  <div class="calc" id="pcalc">${calcHTML(k,p)}</div>
   <div class="cbtns" style="padding-top:14px"><button class="btn red" data-psave="${c.id}|${pl?pl.id:''}|${esc(draft.item)}">Сохранить</button>${pl?`<button class="btn ghost" data-pdone="${c.id}|${pl.id}">Завершить</button><button class="btn ghost" data-pdel="${c.id}|${pl.id}" style="border-color:var(--red);color:var(--red)">Удалить</button>`:''}</div>
   <p class="snote" style="padding:12px 20px 0">Нормы расхода: крем — 0,5 мл (лицо и шея), крем для век — 0,2 мл, сыворотка — 0,5 мл (лицо и шея) или 1 мл (с декольте), маска — 4 мл (ночная несмываемая — 1 мл), кислотный пилинг — 1 мл, энзимный — 4 мл, ампулы — 1 шт. за раз. Для очищения, тоника, SPF и средств для тела заданы ориентировочные значения — уточните при необходимости.</p>`;
 };
-function calcHTML(k){ if(!k) return 'Не удалось рассчитать расход: у препарата не указан объём.';
+function myPickRow(cid,p){return `<button class="prow" data-pick="${cid}|${esc(p._id)}">${anyThumb(p)}<span class="art">${esc(p.art)}</span><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sb">${[p._l.name,p.vol].filter(Boolean).map(esc).join(' · ')}</span></span></button>`;}
+function calcHTML(k,p){ if(!k) return p&&p._f==='my'?_t('Объём препарата не указан, поэтому расход не считается. Укажите объём в «Моих препаратах» — приложение посчитает, когда средство закончится, и напомнит.'):'Не удалось рассчитать расход: у препарата не указан объём.';
   return `<b>≈ ${k.days} ${plural(k.days,'день','дня','дней')}</b>закончится примерно ${fD(k.end)} · напоминание ${fD(k.remind)}`;}
 function readPlanForm(base){
   const n=x=>parseFloat(String(x).replace(',','.'));
@@ -249,8 +260,9 @@ function readPlanForm(base){
 }
 function shareText(c){
   const act=(c.plans||[]).filter(x=>x.status==='active').map(x=>({pl:x,p:itemById[x.item]})).filter(x=>x.p);
-  const lines=act.map(x=>`• ${x.p.name} (${x.p._l.name}, арт. ${x.p.art}) — ${freqName(x.pl.fpd).toLowerCase()}${x.p.when&&!/курс/i.test(x.p.when)?' ('+x.p.when.toLowerCase()+')':''}`);
-  return `${c.name}, ваш домашний уход KLAPP:\n\n${lines.join('\n')}\n\nЕсли появится дискомфорт или вопросы — напишите мне.${proSign()?'\n'+proSign():''}`;
+  const lines=act.map(x=>{const meta=[brandOf(x.p),x.p.art?'арт. '+x.p.art:''].filter(Boolean).join(', ');return `• ${x.p.name}${meta?' ('+meta+')':''} — ${freqName(x.pl.fpd).toLowerCase()}${x.p.when&&!/курс/i.test(x.p.when)?' ('+x.p.when.toLowerCase()+')':''}${x.p._f==='my'&&x.p.how?'\n  '+x.p.how:''}`;});
+  const neutral=act.some(x=>x.p._f==='my');
+  return `${c.name}, ${neutral?_t('ваш домашний уход:'):'ваш домашний уход KLAPP:'}\n\n${lines.join('\n')}\n\nЕсли появится дискомфорт или вопросы — напишите мне.${proSign()?'\n'+proSign():''}`;
 }
 async function doShare(text){
   const cap=await window.__cap;
@@ -259,7 +271,7 @@ async function doShare(text){
   try{await navigator.clipboard.writeText(text);toast('Назначение скопировано');}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Назначение скопировано');}catch(_){}t.remove();}
 }
 async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK);setTimeout(()=>render(false),800);
-  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR},null,1);
+  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR},null,1);
   const name='klapp-guide-backup-'+todayS()+'.json';
   const cap=await window.__cap;
   if(cap&&cap.FS&&cap.SH){try{const r=await cap.FS.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});await cap.SH.share({title:'Резервная копия KLAPP Гида',files:[r.uri]});return;}catch(e){console.warn(e);}}
@@ -270,6 +282,7 @@ function doImport(file){
   r.onload=()=>{try{const o=JSON.parse(r.result); if(!o||!Array.isArray(o.clients)) throw 0;
       const np=Array.isArray(o.protocols)?o.protocols.length:0;
       if(!confirm('Загрузить из файла: '+o.clients.length+' '+plural(o.clients.length,'карту клиента','карты клиентов','карт клиентов')+(np?', '+np+' '+plural(np,'протокол','протокола','протоколов'):'')+'? Совпадающие записи обновятся, остальные сохранятся.')) return;
+      if(Array.isArray(o.my)){o.my.forEach(m=>{if(!m||!isMy(m.id)||!m.name)return;const i=MY.findIndex(x=>x.id===m.id);if(i>=0)MY[i]=m;else MY.push(m);});mySave();}
       o.clients.forEach(nc=>{const i=CAB.clients.findIndex(x=>x.id===nc.id); if(i>=0) CAB.clients[i]=nc; else CAB.clients.push(nc);});
       if(np){o.protocols.forEach(p=>{if(!p||!p.id||!Array.isArray(p.steps))return;p.steps.forEach(x=>{if(x.type==='custom')x.step=0;});const i=PROTOS.findIndex(x=>x.id===p.id);if(i>=0)PROTOS[i]=p;else PROTOS.push(p);});prSave();}
       if(Array.isArray(o.favorites)){o.favorites.forEach(id=>{if(itemById[id]&&!favs.includes(id))favs.push(id);});saveFavs();}
@@ -337,11 +350,11 @@ function cabInput(e){
   const t=e.target;
   if(t.id==='cq'){state.cq=t.value;history.replaceState(state,'');const q=norm(t.value).trim();const due=cabDue(),dueBy={};due.forEach(x=>dueBy[x.c.id]=(dueBy[x.c.id]||0)+1);$('#clist').innerHTML=clientRows(CAB.clients.filter(c=>!q||norm(c.name+' '+(c.phone||'')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'ru')),dueBy);return true;}
   if(t.id==='pq'){VDRAFT.pq=t.value;$('#pres').innerHTML=pickHTML(cById(VDRAFT.cid),t.value);return true;}
-  if(t.id==='pq2'){const q=norm(t.value).trim();const cid=state.cid;$('#pres2').innerHTML=q.length<2?'':HOME.filter(p=>norm(p.art+' '+p.name+' '+p._l.name).includes(q)).slice(0,20).map(p=>`<button class="prow" data-pick="${cid}|${esc(p._id)}"><span class="art">${esc(p.art)}</span><span class="tx"><span class="nm">${nice(p.name)}</span><span class="sb">${esc(p._l.name)} · ${esc(p.vol)}</span></span></button>`).join('')||'<p class="empty">Ничего не найдено.</p>';return true;}
-  if(t.id==='prq'){const q=norm(t.value).trim();$('#prres').innerHTML=q.length<2?'':ITEMS.filter(i=>i._f!=='home'&&norm(i.art+' '+(i.name||'')+' '+(i.sub||'')+' '+i._l.name).includes(q)).slice(0,10).map(i=>`<button class="prow" data-procadd="${esc(i._id)}"><span class="art">${esc(i.art)}</span><span class="tx"><span class="nm">${i._f==='kit'?'Набор «'+esc(i.sub)+'»':nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='kit'?'процедурный набор':'кабинет'}</span></span></button>`).join('')||'<p class="empty">Ничего не найдено.</p>';return true;}
+  if(t.id==='pq2'){const q=norm(t.value).trim();const cid=state.cid;const pm=$('#pres2my');if(pm)pm.innerHTML=myFind(q,'home').map(p=>myPickRow(cid,p)).join('')||(q?'':'');$('#pres2').innerHTML=q.length<2?'':HOME.filter(p=>norm(p.art+' '+p.name+' '+p._l.name).includes(q)).slice(0,20).map(p=>`<button class="prow" data-pick="${cid}|${esc(p._id)}"><span class="art">${esc(p.art)}</span><span class="tx"><span class="nm">${nice(p.name)}</span><span class="sb">${esc(p._l.name)} · ${esc(p.vol)}</span></span></button>`).join('')||'<p class="empty">Ничего не найдено.</p>';return true;}
+  if(t.id==='prq'){const q=norm(t.value).trim();$('#prres').innerHTML=q.length<2?'':myFind(q,'pro').slice(0,5).map(i=>`<button class="prow" data-procadd="${esc(i._id)}"><span class="art">${esc(i.art)}</span><span class="tx"><span class="nm">${esc(i.name)}</span><span class="sb">${esc(i._l.name)} · ${_t('мой препарат')}</span></span></button>`).join('')+ITEMS.filter(i=>i._f!=='home'&&norm(i.art+' '+(i.name||'')+' '+(i.sub||'')+' '+i._l.name).includes(q)).slice(0,10).map(i=>`<button class="prow" data-procadd="${esc(i._id)}"><span class="art">${esc(i.art)}</span><span class="tx"><span class="nm">${i._f==='kit'?'Набор «'+esc(i.sub)+'»':nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='kit'?'процедурный набор':'кабинет'}</span></span></button>`).join('')||'<p class="empty">Ничего не найдено.</p>';if(!$('#prres').innerHTML.trim()&&q.length>=2)$('#prres').innerHTML='<p class="empty">Ничего не найдено.</p>';return true;}
   if(t.id==='v-note'&&VDRAFT){VDRAFT.note=t.value;return true;}
   if(t.id==='v-date'&&VDRAFT){VDRAFT.date=t.value;return true;}
-  if(['p-start','p-dose','p-packs','p-fpd','p-area'].includes(t.id)){const btn=document.querySelector('[data-psave]');if(!btn)return true;const [cid,pid,item]=btn.dataset.psave.split('|');const c=cById(cid);const base=pid?c.plans.find(x=>x.id===pid):defaultPlan(item);$('#pcalc').innerHTML=calcHTML(planCalc(readPlanForm(base)));return true;}
+  if(['p-start','p-dose','p-packs','p-fpd','p-area'].includes(t.id)){const btn=document.querySelector('[data-psave]');if(!btn)return true;const [cid,pid,item]=btn.dataset.psave.split('|');const c=cById(cid);const base=pid?c.plans.find(x=>x.id===pid):defaultPlan(item);$('#pcalc').innerHTML=calcHTML(planCalc(readPlanForm(base)),itemById[item]);return true;}
   return false;
 }
 window.addEventListener('pageshow',()=>{});

@@ -3,7 +3,7 @@ let RUN=null, WAKE=null;
 async function wakeOn(){try{if('wakeLock' in navigator&&!WAKE){WAKE=await navigator.wakeLock.request('screen');WAKE.addEventListener('release',()=>{WAKE=null;});}}catch(e){}}
 function wakeOff(){try{WAKE&&WAKE.release();}catch(e){}WAKE=null;}
 function runSteps(src,id){
-  if(src==='proto'){const p=PROTOS.find(x=>x.id===id);if(!p)return null;return {title:p.name,steps:p.steps.map(st=>{const it=st.type==='item'?itemById[st.id]:null;return {tag:st.type==='custom'?'Свой этап':CATNAME(st.step),name:it?it.name:(st.text||'Свой этап'),sub:it?it._l.name+' · арт. '+it.art:'',how:st.note||(it?it.how:'')||'',min:prMin(st),ph:it?it._id:null};})};}
+  if(src==='proto'){const p=PROTOS.find(x=>x.id===id);if(!p)return null;return {title:p.name,steps:p.steps.map(st=>{const it=st.type!=='custom'?itemById[st.id]:null;return {tag:st.type==='custom'?'Свой этап':st.type==='my'?_t('Мой препарат'):CATNAME(st.step),name:it?it.name:(st.text||'Свой этап'),sub:it?[brandOf(it),it.art?'арт. '+it.art:''].filter(Boolean).join(' · '):'',how:st.note||(it?it.how:'')||'',min:prMin(st),ph:it&&it._f!=='my'?it._id:null};})};}
   const k=itemById[id];if(!k||!k.steps)return null;
   return {title:'Набор «'+k.sub+'»',steps:k.steps.map((st,i)=>{const m=String(st.how||'').match(/(\d+)\s*(?:[–-]\s*(\d+))?\s*мин/);return {tag:'Процедурный набор',name:st.name,sub:st.dose||'',how:st.how||'',min:m?+(m[2]||m[1]):0,ph:null};})};}
 VIEWS.run=function(s){const R=runSteps(s.src,s.id);if(!R)return VIEWS.home();

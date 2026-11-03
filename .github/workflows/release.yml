@@ -90,6 +90,10 @@ jobs:
         working-directory: src
         run: python3 tools/qa_smoke.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
 
+      - name: Проверка «Моих препаратов» (назначения, протоколы, бланки)
+        working-directory: src
+        run: python3 tools/qa_my.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js glass
+
       - name: Проверка нажатий в каталоге
         working-directory: src
         run: python3 tools/qa_clicks.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"

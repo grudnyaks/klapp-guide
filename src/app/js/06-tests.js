@@ -7,8 +7,15 @@ const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const pickN=(a,n)=>shuffle(a).slice(0,n);
 const uniq=a=>[...new Set(a)];
-const cut=(t,n)=>{t=String(t);return t.length>n?t.slice(0,n-1).replace(/[\s,;.]+\S*$/,'')+'…':t;};
-const PNAME=p=>`«${p.name.replace(/^«|»$/g,'')}» (${p._l.name})`;
+/* 4.10: укорачиваем по границе фразы (запятая, точка с запятой, двоеточие, тире), если она не слишком рано; иначе — по слову */
+const cut=(t,n)=>{t=String(t);if(t.length<=n)return t;const s=t.slice(0,n-1);let k=-1;s.replace(/[,;:](?=\s)|\s[—–](?=\s)|\.(?=\s)/g,(m,i)=>{k=i;return m;});
+  if(k>=n*.55){const r=s.slice(0,k).trim();if(r.split('(').length===r.split(')').length)return r+'…';}
+  let r=s.replace(/[\s,;.]+\S*$/,'');const o=r.lastIndexOf('('),c=r.lastIndexOf(')');if(o>c&&o>n*.4)r=r.slice(0,o).replace(/[\s,;:—–]+$/,'');return r+'…';};
+/* 4.10: кавычки в названиях. unq — снять внешние, только если всё название в одних кавычках («Зелёный коллаген»);
+   qn — взять в кавычки, если внутри их нет (Сыворотка «Реструктура 50+» остаётся как есть) */
+const unq=n=>{n=String(n||'');return /^«[^«»]*»$/.test(n)?n.slice(1,-1):n;};
+const qn=n=>{n=unq(n);return /[«»]/.test(n)?n:'«'+n+'»';};
+const PNAME=p=>`${qn(p.name)} (${p._l.name})`;
 const ALLP=ITEMS.filter(i=>i._f!=='kit'), KITS=ITEMS.filter(i=>i._f==='kit');
 /* «утечка»: слово из названия в вопросе повторяется в ответе — такой вопрос слишком очевиден */
 const LKSTOP=new Set('препарат кожи кожа кожу лица лицо глаз век день ночь линия набор комплекс care skin line pure cream serum mask complex'.split(' '));
@@ -29,7 +36,16 @@ function mk(q,correct,distr,explain,ref,type){
 function cardGs(p){const s=new Set();(p.actives||[]).forEach(a=>{if(a.x)return;(a.g||[]).forEach(g=>{s.add(g);(gById[g]&&gById[g].comp||[]).forEach(c=>s.add(c));});});return s;}
 const stems=t=>new Set(norm(t).split(/[^a-zа-я0-9]+/).filter(w=>w.length>=5).map(w=>w.slice(0,5)));
 const overlap=(a,b)=>{for(const x of a) if(b.has(x)) return true; return false;};
-const firstSent=t=>{t=String(t||'');const m=t.match(/^.*?[.!?](\s|$)/);let x=m?m[0].trim():t;const k=x.indexOf(' — ');if(k>0&&k<70&&!/^[а-яё]+(ого|его|ому|ему|ой|ей|ых|их)\s/.test(x.slice(k+3)))x=x.slice(k+3);x=x.charAt(0).toUpperCase()+x.slice(1);return cut(x,130);};
+/* 4.10: конец первого предложения — не внутри скобок и кавычек, не после сокращения («т. ч.», «др.», «напр.»), следующее слово — с заглавной */
+const SENT_ABBR=/(?:^|[\s(«.\-])(?:т|е|ч|д|п|н|к|др|пр|напр|см|ср|ок|рис|табл|англ|лат|греч|вкл|прим|мн|ед|г|гг|мг|мл|млн|млрд|тыс|ул|стр|рус|max|min|vs|e\.g|i\.e|etc|ca|approx|incl|spp?|var|subsp)$/i;
+const sentEnd=t=>{let dp=0,dq=0;for(let i=0;i<t.length;i++){const c=t[i];
+  if(c==='(')dp++;else if(c===')'&&dp)dp--;else if(c==='«')dq++;else if(c==='»'&&dq)dq--;
+  else if((c==='.'||c==='!'||c==='?')&&!dp&&!dq&&(i+1>=t.length||/\s/.test(t[i+1]))){
+    if(c==='.'&&SENT_ABBR.test(t.slice(Math.max(0,i-12),i)))continue;
+    const nx=t.slice(i+1).replace(/^[\s"“”]+/,'');if(nx&&/^[a-zа-яё]/.test(nx))continue;
+    return i+1;}}
+  return -1;};
+const firstSent=(t,mx)=>{t=String(t||'');const e=sentEnd(t);let x=(e>0?t.slice(0,e):t).trim();const k=x.indexOf(' — ');if(k>0&&k<70&&!/^[а-яё]+(ого|его|ому|ему|ой|ей|ых|их)\s/.test(x.slice(k+3)))x=x.slice(k+3);x=x.charAt(0).toUpperCase()+x.slice(1);return cut(x,mx||130);};
 const FAM={hyd:/увлаж|влаг|гидрат|обезвож/,calm:/успок|раздраж|покрасн|реактив|чувствит|комфорт|аллерг/,seb:/себо|поры|пор\b|жирн|воспал|акне|комедон|высып|постакне|блеск/,
  pigm:/пигмент|осветл|гиперхром|пятн|\bтон\b|тона|тону|ровн\w* тон|сияни/,age:/морщ|упруг|лифт|возраст|коллаген|эластин|овал|плотн|омолож|старени|зрел|атонич|залом|40\+|50\+|60\+/,
  vasc:/сосуд|купероз|капилл|микроцирк/,exf:/обновл|отшел|рельеф|кератоз|шелуш|эксфол|ороговев|очищ/,energy:/сияни|свеж|устал|энерг|тонус|цвет|тускл|стресс|серост/,
@@ -59,14 +75,14 @@ const Q={
     return mk(`Для какого клиента подходит препарат ${PNAME(p)}?`,cut(p.ideal,95),d,`Идеальный клиент: ${p.ideal}`,p._id,'ideal');},
   hasActive:g=>{if(g.base) return null; const key=[...g._direct].map(id=>itemById[id]).filter(x=>x&&x._f!=='kit'&&!leaks(MK_SUBJ,PNAME(x))); if(!key.length) return null; const p=key[rnd(key.length)];
     const d=ALLP.filter(x=>!g._key.has(x._id)&&!g._inci.has(x._id)&&!clash(g,present(x))).map(PNAME);
-    return mk(`В каком препарате ключевой актив — «${g.n.replace(/^«|»$/g,'')}»?`,PNAME(p),d,`${g.n}: ${firstSent(g.d)}`,p._id,'hasActive');},
+    return mk(`В каком препарате ключевой актив — ${qn(g.n)}?`,PNAME(p),d,`${g.n}: ${firstSent(g.d)}`,p._id,'hasActive');},
   gfn:g=>{if(!g.d) return null; const st=stems(g.d.slice(0,80)), ans=firstSent(g.d);
     /* если в описании повторяется название (масло, водоросль…) — берём неверные варианты, где то же слово тоже есть */
     const AL=leakSet(MK_SUBJ,ans); const d=AL.size?GL.filter(x=>x.id!==g.id&&x.d&&hasAll(firstSent(x.d),AL)&&!leaks(MK_SUBJ,x.n)&&!overlap(stems(x.d.slice(0,80)),new Set([...st].filter(w=>!MK_SUBJ.has(w))))).map(x=>firstSent(x.d))
       :GL.filter(x=>x.id!==g.id&&x.c!==g.c&&x.d&&!overlap(stems(x.d.slice(0,80)),st)).map(x=>firstSent(x.d));
-    return mk(`Что верно об активе «${g.n.replace(/^«|»$/g,'')}»?`,ans,d,g.d,'','gfn');},
+    return mk(`Что верно об активе ${qn(g.n)}?`,ans,d,g.d,'','gfn');},
   complex:g=>{const own=new Set(g.comp); const cc=g.comp.filter(id=>gById[id]&&!leaks(MK_SUBJ,gById[id].n)); if(!cc.length) return null; const c=gById[cc[rnd(cc.length)]];
-    return mk(`Что входит в состав комплекса «${g.n.replace(/^«|»$/g,'')}»?`,c.n,GL.filter(x=>!own.has(x.id)&&x.id!==g.id&&!x.base&&!(x.comp||[]).length).map(x=>x.n),cut(g.d,180),'','complex');},
+    return mk(`Что входит в состав комплекса ${qn(g.n)}?`,c.n,GL.filter(x=>!own.has(x.id)&&x.id!==g.id&&!x.base&&!(x.comp||[]).length).map(x=>x.n),cut(g.d,180),'','complex');},
   symptom:sy=>{const recs=new Set(sy.r); const ok=sy.r.map(a=>homeByArt[a]).filter(x=>x&&!leaks(MK_SUBJ,PNAME(x))); const opp=OPP[sy.id]; if(!ok.length||!opp) return null;
     const p=ok[rnd(ok.length)]; const d=uniq(opp.flatMap(o=>(symById[o]||{r:[]}).r)).filter(a=>!recs.has(a)).map(a=>homeByArt[a]).filter(x=>x&&x._l!==p._l).map(PNAME);
     return mk(`Что из домашнего ухода подойдёт клиенту с жалобой «${sy.n.toLowerCase()}»?`,PNAME(p),d,`${p.name}: ${firstSent(p.desc)}`,p._id,'symptom');},
@@ -83,6 +99,8 @@ const Q={
 const SUBJ={active:p=>p.name+' '+p._l.name,actfn:p=>p.name+' '+p._l.name,effect:p=>p.name+' '+p._l.name,ideal:p=>p.name+' '+p._l.name,
   hasActive:g=>g.n,gfn:g=>g.n,complex:g=>g.n,symptom:sy=>sy.n,task:L=>L.name+' '+(L.full||''),kitActive:k=>k.sub+' '+k._l.name,kitIdeal:k=>k.sub+' '+k._l.name,kitEffect:k=>k.sub+' '+k._l.name};
 const QQ=(fn,x)=>{MK_SUBJ=lkWords(SUBJ[fn](x));try{return Q[fn](x);}finally{MK_SUBJ=null;}};
+/* для проверок: все вопросы всех тестов (по 3 прогона — варианты случайные) */
+window.__klappQs=()=>{const out=[];['global','cat:home','cat:pro','cat:kit'].concat(LINES.map(L=>'line:'+L.id)).forEach(sc=>poolFor(sc).forEach(f=>{for(let r=0;r<3;r++){try{const q=f();if(q)out.push({q:q.q,o:q.opts,ex:q.ex||''});}catch(e){out.push({err:String(e)});}}}));return out;};
 function poolFor(scope){
   const P=[]; const add=(fn,x,w)=>{for(let i=0;i<(w||1);i++)P.push(()=>QQ(fn,x));};
   const prodQs=(p,set)=>set.forEach(t=>add(t,p));

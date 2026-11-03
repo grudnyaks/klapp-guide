@@ -71,11 +71,12 @@ VIEWS.coll=function(){const C=collection();const done=C.filter(c=>c.done).length
 let FC=LS('klapp-fc',{box:{},next:{},reviews:0,newDay:{}});
 const FC_INT=[0,1,3,7,14,30];
 function fcDeck(){if(fcDeck.d)return fcDeck.d;const D2=[];
-  GL.filter(g=>!g.base&&g.d&&g._key.size).forEach(g=>D2.push({id:'g:'+g.id,f:`Что делает «${g.n}»?`,b:firstSent(g.d),k:'Актив',g:g.id}));
-  ALLP.forEach(p=>{const a=(p.actives||[]).filter(x=>!x.x).map(x=>x.n).slice(0,3);if(a.length>=2)D2.push({id:'p:'+p._id,f:`Ключевые активы: ${p.name.replace(/^«|»$/g,'')} (${p._l.name})`,b:a.join(', '),k:'Препарат',item:p._id});
-    if(p.ideal&&p._f==='pro')D2.push({id:'i:'+p._id,f:`Идеальный клиент для «${p.name.replace(/^«|»$/g,'')}» (${p._l.name})`,b:cut(p.ideal,160),k:'Идеальный клиент',item:p._id});});
+  GL.filter(g=>!g.base&&g.d&&g._key.size).forEach(g=>D2.push({id:'g:'+g.id,f:`Что делает «${unq(g.n)}»?`,b:firstSent(g.d,320),k:'Актив',g:g.id}));
+  ALLP.forEach(p=>{const a=(p.actives||[]).filter(x=>!x.x).map(x=>x.n).slice(0,3);if(a.length>=2)D2.push({id:'p:'+p._id,f:`Ключевые активы: ${unq(p.name)} (${p._l.name})`,b:a.join(', '),k:'Препарат',item:p._id});
+    if(p.ideal&&p._f==='pro')D2.push({id:'i:'+p._id,f:`Идеальный клиент: ${unq(p.name)} (${p._l.name})`,b:cut(p.ideal,160),k:'Идеальный клиент',item:p._id});});
   LINES.forEach(L=>{if(L.tagline)D2.push({id:'l:'+L.id,f:`Задача линии ${L.name}`,b:L.tagline,k:'Линия',line:L.id});});
   return fcDeck.d=withSeed(77,()=>shuffle(D2));}
+window.__klappCards=()=>fcDeck().map(c=>({id:c.id,k:c.k,f:c.f,b:c.b}));   /* для проверок */
 function fcQueue(){const t=todayS();const due=fcDeck().filter(c=>FC.next[c.id]&&FC.next[c.id]<=t);
   const newToday=FC.newDay[t]||0;const fresh=fcDeck().filter(c=>!FC.next[c.id]).slice(0,Math.max(0,10-newToday));return due.concat(fresh);}
 let FCS=null;

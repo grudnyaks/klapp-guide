@@ -2,6 +2,8 @@ const D0=JSON.parse(document.getElementById('data').textContent);
 const D=(BOOT&&BOOT.cv&&BOOT.data)?Object.assign({},BOOT.data,{img:Object.assign({},D0.img,BOOT.data.img||{})}):D0;
 const $=s=>document.querySelector(s);
 const main=$('#main'), top=$('#top'), tabsEl=$('#tabs');
+/* 4.10: тексты интерфейса — как в глобальной версии (там _t переводит); здесь только подставляет {0}, {1}… */
+const _t=(s,...a)=>String(s).replace(/\{(\d+)\}/g,(m,k)=>+k<a.length?a[+k]:m);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nice=s=>esc(s).replace(/(^|[\s(«])"(\S)/g,'$1“$2').replace(/(\S)"/g,'$1”').replace(/'/g,'’');
 const norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[«»"“”]/g,'');

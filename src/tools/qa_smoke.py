@@ -116,6 +116,14 @@ with sync_playwright() as p:
   pg.go_back();pg.wait_for_timeout(400)
   pg.evaluate(NAV,{'tab':'academy','view':'honors'});pg.wait_for_timeout(200)
   chk('игра: награда на доске почёта',pg.locator('.awt.sec.gold').count()==1 and len(errs)==e0,str(errs[e0:][:1]))
+  # 4.10: карточки и вопросы тестов — без оборванных предложений, лишних кавычек и скобок
+  import re as _re
+  cards=pg.evaluate("()=>__klappCards()");qs=pg.evaluate("()=>__klappQs()")
+  def _bad(t):return t.count('(')!=t.count(')') or t.count('«')!=t.count('»') or '««' in t or '»»' in t or bool(_re.search(r'(?:^|[\s(])(?:т|ч|е|д|п|др|напр|см|ок)\.$',t))
+  bc=[c['f']+' | '+c['b'] for c in cards if _bad(c['f']) or _bad(c['b']) or c['b'].endswith('…')]
+  bq=[q.get('err') or q['q'] for q in qs if 'err' in q or _bad(q['q'])]
+  chk('карточки: ответы целиком, кавычки на месте',len(cards)>300 and not bc,f'{len(bc)}: {bc[:2]}')
+  chk('тесты: вопросы без ошибок',len(qs)>3000 and not bq,f'{len(bq)}: {bq[:2]}')
   # 4.8: плашка статуса и «Как растёт статус»; в тесте кнопка «Следующий вопрос» видна после ответа
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();document.querySelectorAll('.celeb').forEach(e=>e.remove())}")
   e0=len(errs);pg.evaluate(NAV,{'tab':'academy','view':'academy','am':'tests'});pg.wait_for_timeout(300)

@@ -71,6 +71,7 @@ function prow(p){
 
 VIEWS.item=function(s){
   const p=itemById[s.id]; if(!p) return VIEWS.lines();
+  if(p._f==='my') return VIEWS.myp({id:p._id});
   if(p._f==='gift') return VIEWS.glow({set:p.art});
   if(p._f==='kit') return kitView(p);
   const L=p._l;
