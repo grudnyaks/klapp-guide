@@ -13,11 +13,12 @@ const brandOf=p=>p?(p._f==='my'?(p.my.brand||''):p._l.name):'';
 const isMy=id=>typeof id==='string'&&id.slice(0,3)==='my:';
 const myById=id=>MY.find(m=>m.id===id);
 const myUse=m=>m.use||'both';
-const myVol=m=>m.qty?String(m.qty).replace('.',',')+' '+(m.unit||'мл'):'';
+const myVol=m=>m.qty?String(m.qty).replace('.',',')+' '+_t(m.unit||'мл'):'';
 function myReg(){
   Object.keys(itemById).forEach(k=>{if(isMy(k))delete itemById[k];});
   MY.forEach(m=>{const cat=m.cat||'';const unit=cat==='amp'?'амп.':(m.unit||'мл');
-    itemById[m.id]={_id:m.id,_f:'my',my:m,name:m.name,art:m.art||'',vol:myVol(m),how:m.how||'',desc:'',when:MY_WHEN_T[m.when]||'',
+    const w=MY_WHEN_T[m.when]||'';
+    itemById[m.id]={_id:m.id,_f:'my',my:m,name:m.name,art:m.art||'',vol:myVol(m),how:m.how||'',desc:'',when:w?({am:_t('утро'),pm:_t('вечер'),ampm:_t('утро и вечер'),per:_t('курсами')})[m.when]:'',__ru:{when:w},
       _l:{name:m.brand||_t('Мой препарат'),id:''},
       cm:{qty:+m.qty||0,dose:+m.dose||MY_DOSE[cat]||.5,fpd:+m.fpd||(m.when==='ampm'?2:m.when==='per'?2/7:1),cat,unit}};});
 }
@@ -59,7 +60,7 @@ VIEWS.myp=function(s){
    ${f('name',_t('Название *'),_t('Например: Hydra Serum'))}
    ${f('brand',_t('Бренд'),_t('Например: бренд, лаборатория'))}
    <div class="field"><div class="row2"><label><span class="my-l">${_t('Артикул')}</span><input data-mf="art" value="${esc(m.art||'')}"></label>
-    <label><span class="my-l">${_t('Объём')}</span><span class="my-vol"><input data-mf="qty" inputmode="decimal" value="${esc(m.qty||'')}" placeholder="50"><select data-mf="unit">${['мл','г','шт.'].map(x=>`<option ${m.unit===x?'selected':''}>${x}</option>`).join('')}</select></span></label></div></div>
+    <label><span class="my-l">${_t('Объём')}</span><span class="my-vol"><input data-mf="qty" inputmode="decimal" value="${esc(m.qty||'')}" placeholder="50"><select data-mf="unit">${['мл','г','шт.'].map(x=>`<option value="${x}" ${m.unit===x?'selected':''}>${_t(x)}</option>`).join('')}</select></span></label></div></div>
    <div class="field"><span class="my-l">${_t('Где применяете')}</span>${seg('use',[['pro',_t('В кабинете')],['home',_t('Дома')],['both',_t('И там, и там')]])}</div>
    ${pro?`<div class="grp">${_t('В кабинете')}</div>${f('min',_t('Время экспозиции, мин'),_t('Например: 15'),{num:1})}`:''}
    ${home?`<div class="grp">${_t('Домашний уход')}</div>

@@ -1,4 +1,4 @@
-/* 4.6: секретная игра «Путь к Exo|Gen» (js/19b-game.js). Префикс gm-. Свой постоянный дизайн — не зависит от темы. */
+/* 4.6: секретная игра «Лаборатория Клаппа» (js/19b-game.js). Префикс gm-. Свой постоянный дизайн — не зависит от темы. */
 [data-gmh]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .9s ease,filter .9s ease}
 [data-gmh].gm-hold{transform:scale(1.05);filter:drop-shadow(0 0 12px rgba(242,193,78,.85))}
 html.gm-on body{overflow:hidden}

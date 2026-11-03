@@ -1,9 +1,9 @@
-/* 4.6: секретная игра «Путь к Exo|Gen» — вход долгим нажатием на портрет Герхарда в «Бренде».
+/* 4.6: секретная игра «Лаборатория Клаппа» (до 4.10.1 — «Путь к Exo|Gen») — вход долгим нажатием на портрет Герхарда в «Бренде».
    Падающие препараты: два одинаковых сливаются в следующий по цепочке. Финал — Exo|Gen → «Золотой Герхард».
    Своя физика кругов (без библиотек), canvas, работает офлайн. Префикс классов gm-. Рекорд и открытия — QZS.gm (едут в резервной копии). */
-const GM_CHAIN=['home:1202','home:C1001','home:2505','home:1706','home:1954','home:1802','home:2530','home:C6002','home:C3102','home:C2002','home:2523','home:4306','home:C9005','home:A9011','home:A9100'];
+const GM_CHAIN=['home:1202','home:C1001','home:2505','home:1706','home:1954','home:1802','home:2530','home:C6002','home:C3102','home:C2002','home:2523','home:4306','home:A9011','home:C9005','home:A9100']   /* 4.10.1: Skin Boost раньше Cell Pro */;
 /* акценты линий — по цвету упаковки (полоска под логотипом, крышка, текст) */
-const GM_AC=['#7FC2AE','#E2685E','#8E5A86','#A3304A','#D44A63','#B8913F','#6FB9DB','#F08A5D','#C48A4C','#CF5F5C','#2E2E33','#7A1F2B','#1D1D1B','#5FAFD3','#8C8FC9'];
+const GM_AC=['#7FC2AE','#E2685E','#8E5A86','#A3304A','#D44A63','#B8913F','#6FB9DB','#F08A5D','#C48A4C','#CF5F5C','#2E2E33','#7A1F2B','#5FAFD3','#1D1D1B','#8C8FC9'];
 const gmMix=(a,b,k)=>{const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('');};
 /* спокойные тона: обводка — акцент линии, приглушённый к тёплому серому; заливка — едва заметный оттенок */
 const GM_RING=GM_AC.map(c=>gmMix(c,'#CFC9C0',.38)),GM_TINT=GM_AC.map(c=>gmMix('#FBFAF8',c,.08)),GM_BG=GM_TINT;
@@ -31,11 +31,11 @@ function gmImgs(){if(GM_IMG)return GM_IMG;GM_IMG=GM_CHAIN.map(id=>{const im=new 
 function gmOpen(){
   if(document.getElementById('gm'))return;
   gmImgs();
-  const el=document.createElement('div');el.id='gm';el.className='gm gm-intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','Секретная игра «Путь к Exo|Gen»');
+  const el=document.createElement('div');el.id='gm';el.className='gm gm-intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','Секретная игра «Лаборатория Клаппа»');
   const fly=[];for(let k=0;k<24;k++){const lv=k%GM_CHAIN.length,id=GM_CHAIN[lv];if(!PH[id])continue;const a=(k*137.5)%360*Math.PI/180,d=38+((k*53)%26);
     fly.push(`<img class="gm-fly" src="${PH[id]}" alt="" style="--dx:${(Math.cos(a)*d).toFixed(1)}vmax;--dy:${(Math.sin(a)*d).toFixed(1)}vmax;--dl:${(k*55)}ms;--rt:${((k*47)%30)-15}deg">`);}
   el.innerHTML=`<div class="gm-warp">${fly.join('')}</div>
-   <div class="gm-title"><p class="gm-k">Секретная игра</p><h2>Путь к Exo|Gen</h2><p class="gm-d">Соединяйте два одинаковых препарата — получится следующий. Пятнадцать ступеней: от Clean & Active до Exo|Gen.</p>${QZS.gm.best?`<p class="gm-rec">Ваш рекорд: <b>${QZS.gm.best}</b></p>`:''}${QZS.gm.save?`<button class="btn red" data-gmcont>Продолжить</button><button class="btn" data-gmplay>Новая игра</button><p class="gm-sv">Сохранена партия · счёт ${QZS.gm.save.score}</p>`:'<button class="btn red" data-gmplay>Играть</button>'}<button class="gm-lnk" data-gmchain>Посмотреть цепочку</button><button class="gm-lnk" data-gmx>Выйти</button></div>
+   <div class="gm-title"><p class="gm-k">Секретная игра</p><h2>Лаборатория Клаппа</h2><p class="gm-d">Соединяйте два одинаковых препарата — получится следующий. Пятнадцать ступеней: от Clean & Active до Exo|Gen.</p>${QZS.gm.best?`<p class="gm-rec">Ваш рекорд: <b>${QZS.gm.best}</b></p>`:''}${QZS.gm.save?`<button class="btn red" data-gmcont>Продолжить</button><button class="btn" data-gmplay>Новая игра</button><p class="gm-sv">Сохранена партия · счёт ${QZS.gm.save.score}</p>`:'<button class="btn red" data-gmplay>Играть</button>'}<button class="gm-lnk" data-gmchain>Посмотреть цепочку</button><button class="gm-lnk" data-gmx>Выйти</button></div>
    <div class="gm-game" hidden>
     <div class="gm-bar"><button class="gm-ic" data-gmx aria-label="Закрыть">✕</button><div class="gm-sc"><small>Счёт</small><b id="gm-s">0</b><small class="gm-rc">рекорд <span id="gm-b">${QZS.gm.best||0}</span></small></div><div class="gm-nx"><small>Дальше</small><canvas id="gm-n" width="72" height="72"></canvas></div><button class="gm-zp" data-gmzap aria-label="Заряды">⚡ <b id="gm-z">${gmCharges().left}</b></button><button class="gm-ic" data-gmmute aria-label="Звук">${QZS.gm.mute?'🔇':'🔊'}</button></div>
     <div class="gm-box"><canvas id="gm-c"></canvas><div class="gm-msg" id="gm-m" aria-live="polite"></div></div>
