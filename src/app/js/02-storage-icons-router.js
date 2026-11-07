@@ -76,7 +76,7 @@ function render(fresh){
   tabsEl.innerHTML=TABS.map(([k,l,ic])=>`<button data-tab="${k}" ${curTab===k?'aria-current="page"':''}>${ic}${k==='cab'&&due?`<i class="b">${due}</i>`:''}${k==='academy'&&!(DQ.days&&DQ.days[todayS()])?'<i class="b dot"></i>':''}<span>${l}</span><i></i></button>`).join('');
   if(state.view!=='run'&&typeof RUN!=='undefined'&&RUN){clearInterval(RUN.tm);RUN=null;wakeOff();}
   const key=JSON.stringify(state), same=!fresh&&render._last===key, keepY=main.scrollTop;
-  const v=VIEWS[state.view]||VIEWS.lines; GLOW_ON=false; main.innerHTML=v(state); glowMode(GLOW_ON);
+  const v=(isDemo()&&!DEMO_VIEWS.has(state.view))?VIEWS.locked:(VIEWS[state.view]||VIEWS.lines); GLOW_ON=false; main.innerHTML=v(state); glowMode(GLOW_ON);
   {const sg=main.querySelector('.seg.stk');main.style.setProperty('--segh',sg?sg.offsetHeight+'px':'0px');
    main.classList.remove('sw-l','sw-r');if(SWIPE_DIR){void main.offsetWidth;main.classList.add(SWIPE_DIR>0?'sw-l':'sw-r');SWIPE_DIR=0;}}
   main.scrollTop=same?keepY:((!fresh&&scrolls[key])?scrolls[key]:0);

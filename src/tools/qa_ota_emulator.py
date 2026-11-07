@@ -49,7 +49,7 @@ with sync_playwright() as pw:
         e=[];page.on('pageerror',lambda x:e.append(str(x)[:120]));return e
     print('1) Первый запуск APK 4.2, на сайте 4.2.1: скачивание и проверка подписи')
     pg=ctx.new_page();E=errs_of(pg);pg.goto(BASE+'/bundle/index.html');pg.wait_for_timeout(1200)
-    pg.evaluate("()=>{localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"')}")
+    pg.evaluate("()=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"')}")
     pg.evaluate("()=>{}");pg.reload();pg.wait_for_timeout(1500)
     print('     версия:',ver(pg))
     pg.evaluate("()=>{document.querySelector('[data-ccheck]')&&document.querySelector('[data-ccheck]').click()}");pg.wait_for_timeout(6000)

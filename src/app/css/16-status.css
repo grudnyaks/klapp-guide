@@ -104,3 +104,19 @@ body.ovl main{overflow:hidden;touch-action:none}
 .cosd p{font-size:14px;line-height:1.5;margin:0 0 10px}
 .cosd small{display:block;color:var(--muted);font-size:12px;letter-spacing:.03em;text-transform:uppercase;margin-bottom:2px}
 .cosd a{color:var(--red,#ff4438)}
+/* 4.12: доступ по коду */
+.accov .onbin{overflow:auto}
+.accsc{overflow:auto;flex:1;min-height:0}
+.accterms{margin:6px 0 0;padding:0 0 0 20px;font-size:15px;line-height:1.5;color:var(--ink)}
+.accterms li{margin:0 0 10px}.accterms b{font-weight:600}
+.fmtc .accterms{font-size:14px;margin:8px 0 12px}
+.acccode{min-height:84px;resize:vertical;font-size:14px;line-height:1.4;font-family:inherit;word-break:break-all}
+.accerr{min-height:20px;margin:8px 0 0!important;color:#d0342c!important;font-size:14px!important}
+.accbn{display:flex;gap:12px;align-items:center;margin:12px 16px 4px;padding:12px 14px;border-radius:14px;background:var(--chip);font-size:14px;line-height:1.4}
+.accbn span{flex:1}.accbn b{display:block;font-weight:600;margin-bottom:2px}
+.accbn .btn{flex:none;white-space:nowrap}
+.acccta{display:flex;flex-direction:column;gap:10px;padding:4px 20px 16px}.acccta .btn{justify-content:center;padding:14px}
+.accl{margin:0 20px 14px;padding:0 0 0 18px;line-height:1.6;color:var(--ink)}
+.accst{padding:4px 20px 8px}.accst b{display:block;font-weight:600}.accst span{display:block;color:var(--muted);font-size:14px}
+.lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.accm .fmtc .btn{width:100%;justify-content:center;margin-top:8px}

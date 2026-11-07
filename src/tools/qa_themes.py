@@ -23,7 +23,7 @@ with sync_playwright() as p:
             pg.on('pageerror',lambda e:errs.append(str(e)[:120]))
             pg.goto(U)
             if SEED: pg.evaluate(SEED)
-            pg.evaluate(f"localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10));localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-ui',JSON.stringify('{ui}'));localStorage.setItem('klapp-theme',JSON.stringify('{th}'))")
+            pg.evaluate(f"localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10));localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-ui',JSON.stringify('{ui}'));localStorage.setItem('klapp-theme',JSON.stringify('{th}'))")
             pg.reload(); pg.wait_for_timeout(1200)
             probs=[]
             for v in VIEWS:

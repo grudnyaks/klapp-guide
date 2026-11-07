@@ -61,6 +61,7 @@ async function drawSheet(sh){
     else if(o.k==='foot'){x.fillStyle='#111111';x.fillRect(0,o.y,W,c.height-o.y);
       if(PHO){const cx=P+F.D/2,cy=o.y+40+F.D/2;x.save();x.beginPath();x.arc(cx,cy,F.D/2,0,Math.PI*2);x.closePath();x.clip();const k=Math.max(F.D/PHO.width,F.D/PHO.height);x.drawImage(PHO,cx-PHO.width*k/2,cy-PHO.height*k/2,PHO.width*k,PHO.height*k);x.restore();x.strokeStyle=NT?'#ffffff':'#ff4438';x.lineWidth=3;x.beginPath();x.arc(cx,cy,F.D/2+6,0,Math.PI*2);x.stroke();}
       F.L.forEach(l=>{x.font=l.f;x.fillStyle=l.c;try{x.letterSpacing=l.ls||'0px';}catch(e){}x.fillText(l.t,F.TX,o.y+l.y);});try{x.letterSpacing='0px';}catch(e){}
+      {const tg=accTag();if(tg){x.font='300 16px Jost';x.fillStyle='#6a6a64';x.fillText('KLAPP Pro · '+tg,P,c.height-14);}}
       if(!NT){x.fillStyle='#ff4438';x.font='400 24px Jost';x.fillText('У вашей кожи много талантов. Мы раскроем их.',P,c.height-44);
       x.fillStyle='#8a8a84';x.font='500 20px Jost';x.textAlign='right';try{x.letterSpacing='4px';}catch(e){}x.fillText('KLAPP',W-P,c.height-44);x.textAlign='left';try{x.letterSpacing='0px';}catch(e){}}}
   }

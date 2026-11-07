@@ -8,7 +8,7 @@ with sync_playwright() as p:
   b=p.chromium.launch();bad=[];ok=0;errs=[]
   c=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True);pg=c.new_page()
   pg.on('pageerror',lambda e:errs.append(str(e)[:160]))
-  pg.goto(U);pg.evaluate("()=>{localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10))}");pg.reload();pg.wait_for_timeout(900)
+  pg.goto(U);pg.evaluate("()=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10))}");pg.reload();pg.wait_for_timeout(900)
   pg.evaluate(NAV,{'tab':'catalog','view':'catalog'});pg.wait_for_timeout(300)
   lines=pg.evaluate("()=>[...document.querySelectorAll('[data-line]')].map(e=>e.dataset.line)")
   if not lines: bad.append(('каталог пуст',))

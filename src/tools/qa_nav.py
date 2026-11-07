@@ -7,7 +7,7 @@ def chk(n,c,e=''):
   print(('✓ ' if c else '✗ ')+n+('' if c else '  '+str(e)));(None if c else bad.append(n))
 with sync_playwright() as p:
   b=p.chromium.launch();c=b.new_context(viewport={'width':390,'height':800},has_touch=True,is_mobile=True);pg=c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-  pg.goto(U);pg.evaluate(SEED);pg.evaluate("()=>{localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10))}");pg.reload();pg.wait_for_timeout(1000)
+  pg.goto(U);pg.evaluate(SEED);pg.evaluate("()=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10))}");pg.reload();pg.wait_for_timeout(1000)
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}");pg.wait_for_timeout(300)
   V=lambda:pg.evaluate("()=>({v:history.state.view,id:history.state.id||'',d:history.state._d,len:history.length,ov:!!document.querySelector('.fmtm')})")
   back=lambda:(pg.go_back(),pg.wait_for_timeout(350))
