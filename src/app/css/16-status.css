@@ -143,5 +143,15 @@ body.ovl main{overflow:hidden;touch-action:none}
 .altc{grid-template-columns:minmax(0,1fr);overflow-x:hidden;touch-action:pan-y}
 .altc>*,.altc .altit,.altc .altrow{min-width:0;max-width:100%}
 .altc .stm{white-space:normal}
-.altc .nm,.altc .sb,.altd p{overflow-wrap:anywhere}
+.altd p{overflow-wrap:break-word}
 .altbar span{flex:0 1 132px;min-width:0}
+/* 4.12.6: артикул и плашка — отдельной строкой сверху карточки, в одну строку; название без переносов по слогам */
+.altc .altrow{flex-wrap:wrap;row-gap:10px;align-items:center}
+.alttop{flex:0 0 100%;display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+.alttop .stm{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.altb1{background:#e9ecfb!important;color:#2f3a8f!important}.altb2{background:#fbeee9!important;color:#8f3a2f!important}.altb3{background:#f3f3f1!important;color:#555!important}
+.altc .altrow .nm{hyphens:manual;-webkit-hyphens:manual;overflow-wrap:break-word}
+.altc .altrow .tx{flex:1 1 0}
+.altc .altrow{gap:12px;padding-left:12px;padding-right:12px}
+.altc .altrow .pth{width:44px;height:44px;flex:none}
+.altc .altrow .nm{font-size:14.5px;line-height:1.3;word-break:normal;overflow-wrap:normal}
