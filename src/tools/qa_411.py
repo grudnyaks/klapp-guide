@@ -57,6 +57,20 @@ with sync_playwright() as p:
   # 4. Отчёт наград
   t=pg.evaluate("()=>__klappHonors([{id:1,scope:'line:aclassic',pct:100,date:0,correct:1,total:1,wrong:[],sec:1},{id:2,scope:'line:cpure',pct:96,date:0,correct:1,total:1,wrong:[],sec:1},{id:3,scope:'line:immun',pct:80,date:0,correct:1,total:1,wrong:[],sec:1}])")
   chk('отчёт наград сгруппирован по рангу','Медаль · золото × 2' in t and 'A Classic (100%), C Pure (96%)' in t,t)
+  # 5. Альтернатива
+  pg.evaluate(NAV,{'tab':'catalog','view':'item','id':'home:176'});pg.wait_for_timeout(300)
+  chk('кнопка «Альтернатива» в карточке',pg.locator('[data-alt="home:176"]').count()==1)
+  pg.locator('[data-alt="home:176"]').tap();pg.wait_for_timeout(300)
+  n=pg.locator('#fmtm [data-altgo]').count();chk('окно замен: 1–3 варианта',1<=n<=3,n)
+  tgt=pg.locator('#fmtm [data-altgo]').first.get_attribute('data-altgo')
+  pg.locator('#fmtm [data-altgo]').first.tap();pg.wait_for_timeout(600)
+  chk('переход на замену',pg.evaluate("()=>history.state&&history.state.id")==tgt and pg.locator('#fmtm').count()==0,pg.evaluate("()=>history.state"))
+  pg.go_back();pg.wait_for_timeout(500)
+  chk('«назад» возвращает к исходному препарату',pg.evaluate("()=>history.state&&history.state.id")=='home:176',pg.evaluate("()=>history.state"))
+  A=pg.evaluate("()=>__klappAlt()")
+  wrong=[(x['art'],a['art']) for x in A for a in x['alt'] if (x['f']=='home' and a['f']!='home') or (x['f']=='kit' and a['f']!='kit') or (x['f']=='pro' and a['f']=='home' and not a['home'])]
+  chk('правила замен: дом→дом, набор→набор, кабинет→кабинет',not wrong,wrong[:5])
+  chk('не больше трёх замен',all(len(x['alt'])<=3 for x in A))
   chk('ошибок JS нет',not errs,errs)
   b.close()
 for x in ok: print('✓',x)

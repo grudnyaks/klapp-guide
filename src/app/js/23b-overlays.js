@@ -2,7 +2,10 @@
    Открытое окно получает свою запись в истории: первое «назад» (кнопка Android, жест, кнопка браузера) закрывает окно,
    а не страницу под ним. Крестик в углу, свайп вниз или вбок, тап по затемнению — тоже закрывают. Фон под окном не листается. */
 const OVL_SEL='.fmtm,.celeb';
-let OVL_PUSHED=false,OVL_SKIP=0;
+let OVL_PUSHED=false,OVL_SKIP=0,OVL_AFTER=null;
+/* закрыть окно и потом перейти: переход ждёт, пока история вернётся с записи окна (иначе «назад» съест новую страницу) */
+function ovlThen(fn){const top=ovlTop();if(!top){fn();return;}OVL_AFTER=fn;top.remove();}
+const ovlRunAfter=()=>{const f=OVL_AFTER;OVL_AFTER=null;if(f)setTimeout(f,0);};
 function ovlTop(){const a=document.querySelectorAll(OVL_SEL);return a.length?a[a.length-1]:null;}
 function ovlClose(el){
   if(!el) return;
@@ -12,7 +15,7 @@ function ovlClose(el){
 }
 /* вызывается из обработчика popstate роутера: true — событие обработано здесь, страницу не перерисовывать */
 function ovlPop(e){
-  if(OVL_SKIP){OVL_SKIP--;return true;}                         /* наш собственный шаг назад после закрытия окна */
+  if(OVL_SKIP){OVL_SKIP--;ovlRunAfter();return true;}                         /* наш собственный шаг назад после закрытия окна */
   const top=ovlTop();
   if(top&&!(e.state&&e.state._ov)){OVL_PUSHED=false;ovlClose(top);return true;}
   return false;
@@ -33,5 +36,5 @@ new MutationObserver(()=>{
   const top=ovlTop();
   document.body.classList.toggle('ovl',!!top);
   if(top){ovlDecorate(top);if(!OVL_PUSHED){OVL_PUSHED=true;try{history.pushState(Object.assign({},history.state||state,{_ov:1}),'');}catch(e){}}}
-  else if(OVL_PUSHED){OVL_PUSHED=false;if(history.state&&history.state._ov){OVL_SKIP++;history.back();}}
+  else{if(OVL_PUSHED){OVL_PUSHED=false;if(history.state&&history.state._ov){OVL_SKIP++;history.back();return;}}ovlRunAfter();}
 }).observe(document.body,{childList:true});

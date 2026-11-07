@@ -81,3 +81,9 @@ body.ovl main{overflow:hidden;touch-action:none}
 .pdbox{margin:10px 0 0;padding:12px 14px;border-radius:14px;border:1px dashed var(--red,#ff4438);background:color-mix(in srgb,var(--red,#ff4438) 5%,transparent)}
 .pdbox b{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
 .pdbox span{display:block;font-size:13px;line-height:1.45;color:var(--muted)}
+
+/* 4.11: кнопка «Альтернатива» в карточке и окно замен */
+.chips .altb{border:1px solid var(--red,#ff4438);color:var(--red,#ff4438);background:transparent;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;letter-spacing:.02em;cursor:pointer}
+.chips .altb:active{background:color-mix(in srgb,var(--red,#ff4438) 10%,transparent)}
+.altc .altrow{border-radius:12px;margin:0 -8px;padding-left:8px;padding-right:8px}
+.altc .altrow .sb{white-space:normal}

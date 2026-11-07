@@ -48,7 +48,8 @@ function go(s,replace){
   scrolls[JSON.stringify(state)]=main.scrollTop;
   const prev=state;
   state=Object.assign({tab:prev.tab},s);
-  if(!replace&&SAME_KIND.has(state.view)&&prev.view===state.view&&state.tab===prev.tab) replace=true;
+  const keep=state._keep;delete state._keep;
+  if(!replace&&!keep&&SAME_KIND.has(state.view)&&prev.view===state.view&&state.tab===prev.tab) replace=true;
   state._d=replace?(prev._d||0):(prev._d||0)+1;
   if(replace) history.replaceState(state,''); else history.pushState(state,'');
   render(true);

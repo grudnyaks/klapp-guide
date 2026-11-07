@@ -36,8 +36,11 @@ PRODS = [('ID линии', None, 'key'), ('Формат', None, 'key'), ('Арт
          ('Идеально для', 'ideal', 's'),
          # 4.11: статус и органолептика (необязательные столбцы: если их нет в таблице — значения в базе не меняются)
          ('Статус', 'status', 'st'), ('Текстура', 'org.tex', 'o'), ('Цвет', 'org.col', 'o'), ('Аромат', 'org.aroma', 'o'),
-         ('Ощущения', 'org.feel', 'o'), ('Финиш', 'org.fin', 'o')]
-OPTIONAL = {'Статус', 'Текстура', 'Цвет', 'Аромат', 'Ощущения', 'Финиш'}
+         ('Ощущения', 'org.feel', 'o'), ('Финиш', 'org.fin', 'o'),
+         # 4.11: ручной список замен для кнопки «Альтернатива» (артикулы через запятую; пусто — приложение подбирает само)
+         ('Альтернативы (арт.)', 'alt', 'al')]
+OPTIONAL = {'Статус', 'Текстура', 'Цвет', 'Аромат', 'Ощущения', 'Финиш', 'Альтернативы (арт.)'}
+ALLARTS = set()
 ST_RU = {'soon': 'Скоро в архив', 'arch': 'Архив'}
 ST_KEY = {v.lower(): k for k, v in ST_RU.items()}
 PRO_ONLY, HOME_ONLY = {'step', 'stepName', 'ideal'}, {'when'}
@@ -47,7 +50,7 @@ KITS = [('ID линии', None, 'key'), ('Артикул', None, 'key'), ('На�
         ('Метки', 'tags', 's'), ('Артикулы и упаковки', 'arts', 'l'), ('Время', 'time', 's'), ('Курс', 'course', 's'),
         ('Частота', 'freq', 's'), ('Состав набора', 'composition', 'l'), ('Вступление', 'intro', 's'),
         ('Преимущества', 'bullets', 'l'), ('Особенность', 'feature', 's'), ('Идеально для', 'ideal', 'l'),
-        ('Статус', 'status', 'st')]
+        ('Статус', 'status', 'st'), ('Альтернативы (арт.)', 'alt', 'al')]
 STEPS = [('Набор (артикул)', None, 'key'), ('Шаг №', None, 'key'), ('Название', 'name', 's'), ('Дозировка', 'dose', 's'),
          ('Метки', 'tags', 's'), ('Как выполнять', 'how', 's')]
 SEMS = [('Направление №', 'd', 'i'), ('Название', 't', 's'), ('Кратко', 's', 's'), ('Для кого', 'who', 'l'),
@@ -70,6 +73,7 @@ HELP = [
     '• Порядок строк = порядок в приложении. Строки можно переставлять внутри линии.',
     '• «Статус» препарата или набора: пусто — в продаже; «Скоро в архив» — плашка на фото и в списках; «Архив» — убирается из каталога, поиска, тестов и подбора (у клиентов, в визитах и заказах остаётся). Так выводят позиции из ассортимента.',
     '• Органолептика (Текстура, Цвет, Аромат, Ощущения, Финиш) правится прямо здесь. Пометку «· с отдушкой» в аромате лучше сохранять.',
+    '• «Альтернативы (арт.)» — до трёх артикулов через запятую: их покажет кнопка «Альтернатива» в карточке. Пусто — приложение подберёт замену само (по задачам и активам).',
     '• Пустая ячейка = пусто в приложении. Для «Название (англ.)», «Скоро в продаже», «Метка», «Тренер», «Действие» — поле просто не показывается.',
     '',
     'ЧТО МОЖНО',
@@ -107,6 +111,8 @@ def getk(obj, k):
 
 
 def to_cell(v, t):
+    if t == 'al':
+        return ', '.join(v or [])
     if t == 'st':
         return ST_RU.get(v or '', '')
     if t == 'o':
@@ -290,6 +296,14 @@ def cols_check(book, name, cols, errs):
 def cell_val(rec, h, k, t, where, errs, gloss=None):
     v = rec.get(h)
     try:
+        if t == 'al':
+            arts = [x.strip() for x in re.split(r'[,;\n]', norm_str(v)) if x.strip()]
+            bad = [x for x in arts if ALLARTS and x not in ALLARTS]
+            if bad:
+                errs.append(f'{where}, «{h}»: нет таких артикулов: {", ".join(bad)}')
+            if len(arts) > 3:
+                errs.append(f'{where}, «{h}»: не больше трёх артикулов')
+            return [x for x in arts if x not in bad][:3]
         if t == 'st':
             s = norm_str(v).lower()
             if s and s not in ST_KEY:
@@ -337,6 +351,10 @@ def put(obj, k, t, v):
         if v in ('', None): obj.pop(k, None)
         else: obj[k] = v
         return
+    if t == 'al':
+        if not v: obj.pop(k, None)
+        else: obj[k] = v
+        return
     if t == 'so' or t == 'b':
         if v in ('', None):
             obj.pop(k, None)
@@ -352,6 +370,11 @@ def apply(book, d0, e0):
     d, e = copy.deepcopy(d0), copy.deepcopy(e0)
     errs = []
     gloss = {g['id'] for g in d['gloss']}
+    ALLARTS.clear()
+    for L in d['lines']:
+        for fm in ('pro', 'home'):
+            ALLARTS.update(str(p['art']) for p in L[fm])
+        ALLARTS.update(kit_art(k) for k in L['kits'])
     for name, cols in (('Линии', LINES), ('Препараты', PRODS), ('Активы', ACTS), ('Наборы', KITS),
                        ('Шаги процедур', STEPS), ('Семинары', SEMS), ('Направления', DIRS), ('Тренеры', TRS)):
         cols_check(book, name, cols, errs)

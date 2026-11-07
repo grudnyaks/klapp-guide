@@ -74,7 +74,7 @@ const sameForm=(c,list)=>{const f=vform(c);return list.filter(d=>vform(d)===f);}
 const ptype=p=>{const c=(p.cm||{}).cat,n=norm(p.name);if(/век|глаз/.test(n)||c==='eye')return 'eye';if(c==='serum'||c==='amp'||/сыворот|концентрат|ампул|бустер|эликсир/.test(n))return 'serum';
   if(c==='clean'||c==='enz'||/очищ|умыв|молочко|пенк|демакияж|гель для/.test(n))return 'clean';if(c==='toner'||/тоник|лосьон/.test(n))return 'toner';
   if(c==='peel'||/пилинг|скраб|эксфол|гоммаж/.test(n))return 'peel';if(c==='mask'||c==='sheet'||/маск/.test(n))return 'mask';if(c==='body'||/тел[ао]/.test(n))return 'body';
-  if(c==='spf'||/spf|солн/.test(n))return 'spf';return 'cream';};
+  if(c==='spf'||/spf|солн/.test(n))return 'spf';if(c==='cushion'||/кушон|тональн/.test(n))return 'tone';if(c==='caps'||/капсул/.test(n))return 'caps';return 'cream';};
 const GENERIC=/люб(ой|ого|ая|ую|ые|ых)\s+(тип|кож)|все(х)?\s+тип|для всех|универсал/;
 const pick1=a=>a[rnd(a.length)];
 /* название в начале вопроса — с заглавной: «Крем «Жемчужное желе» (Caviar Power): …» */

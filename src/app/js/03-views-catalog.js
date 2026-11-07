@@ -86,7 +86,7 @@ VIEWS.item=function(s){
     <p class="lbl">${esc(grpName(L.group))} · <button data-line="${L.id}">${esc(L.name)}</button></p>
     <h1>${nice(p.name)}</h1>
     ${p.en?`<p class="full mono" style="margin:-4px 0 8px;color:var(--muted);font-weight:300">${esc(p.en)}</p>`:''}
-    <div class="chips"><span class="k">арт. ${esc(p.art)}</span>${p.vol?`<span>${esc(p.vol)}</span>`:''}${p.ph?`<span>pH ${esc(p.ph)}</span>`:''}</div>
+    <div class="chips"><span class="k">арт. ${esc(p.art)}</span>${p.vol?`<span>${esc(p.vol)}</span>`:''}${p.ph?`<span>pH ${esc(p.ph)}</span>`:''}<button class="altb" data-alt="${esc(p._id)}">⇆ Альтернатива</button></div>
     <nav class="anch" aria-label="Разделы карточки">${anch.map(([id,l])=>`<button data-anch="${id}">${l}</button>`).join('')}</nav>
     <p class="lead" id="a-top">${nice(p.desc)}</p>
     ${p.org&&p.org.notes?`<div class="pnotes">${p.org.notes.map(n=>`<div>${/встрях/i.test(n)?'↻':'!'}<span>${esc(n)}</span></div>`).join('')}</div>`:''}
@@ -112,7 +112,7 @@ function kitView(k){
     <p class="lbl">${esc(grpName(L.group))} · <button data-line="${L.id}">${esc(L.name)}</button></p>
     <h1>${esc(k.title)}<br>«${esc(k.sub)}»</h1>
     <p class="lbl" style="color:var(--red)">${esc(k.tags)}</p>
-    <div class="kitbtns">${k.steps&&k.steps.length?`<button class="btn sm" data-runk="${esc(k._id)}">▶ Режим процедуры</button>`:''}${(D.kitvid||{})[k.art]?`<a class="btn red sm vbtn" href="${esc(D.kitvid[k.art])}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Видеопротокол</a>`:''}</div>
+    <div class="kitbtns">${k.steps&&k.steps.length?`<button class="btn sm" data-runk="${esc(k._id)}">▶ Режим процедуры</button>`:''}<button class="btn ghost sm" data-alt="${esc(k._id)}">⇆ Альтернатива</button>${(D.kitvid||{})[k.art]?`<a class="btn red sm vbtn" href="${esc(D.kitvid[k.art])}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Видеопротокол</a>`:''}</div>
     <p class="lead">${nice(k.intro)}</p>
     ${k.bullets.length?`<ul class="bul" style="margin-top:8px">${k.bullets.map(b=>`<li>${nice(b)}</li>`).join('')}</ul>`:''}
     <div class="trio"><div><small>Время</small><b>${esc(k.time)}</b></div><div><small>Курс</small><b>${esc(k.course)}</b></div><div><small>Частота</small><b>${esc(k.freq)}</b></div></div>

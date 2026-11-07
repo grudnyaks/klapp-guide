@@ -26,6 +26,7 @@ js/05b-course-quick.js
 js/05c-consent.js
 js/06-tests.js
 js/07-compare.js
+js/07b-alt.js
 js/08-protocols.js
 js/09-order.js
 js/10-sheets.js

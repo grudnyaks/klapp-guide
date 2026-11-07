@@ -24,6 +24,7 @@ document.addEventListener('click',e=>{
   if('hsend' in d){askFormat(honorsJob());return;}
   if(d.celreplay){celebrate(d.celreplay);return;}
   if(d.lineh){go({view:'line',id:d.lineh,seg:'home'});return;}
+  if(altClick(d)) return;
   if(cmpClick(d,b)) return;
   if(protoClick(d,b)) return;
   if(orderClick(d,b)) return;
