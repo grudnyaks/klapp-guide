@@ -42,7 +42,7 @@ VIEWS.brand=function(s){
    <div><b>Постепенно</b><span>Ретиноиды, кислоты и витамин C вводите в вечерний уход постепенно.</span></div>
    <div><b>SPF обязательно</b><span>С ASA Peel, Retinol MLP, A Classic и Vitamin C — дневная защита SPF 50.</span></div>
    <div><b>Одна линия</b><span>Домашний уход — из той же линии, что и процедура: активы продолжают работать, а результат держится дольше.</span></div></div></section>
-  <section class="sec"><h2>Контакты</h2><div class="contact"><b>Beauty Alliance · ООО «Бьюти Альянс»</b><span>Эксклюзивный представитель KLAPP в России, Казахстане и Республике Беларусь — головной офис в Москве</span>
+  <section class="sec"><h2>Контакты</h2><div class="contact"><b>Beauty Alliance · ООО «Бьюти Альянс»</b><span>Эксклюзивный представитель KLAPP в России и Республике Беларусь — головной офис в Москве</span>
    <p>127254, Москва, Огородный проезд, 16/1, стр. 4, офис 1201</p><div class="cbtns" style="padding:8px 0 0"><a class="btn sm" href="tel:+74959601436">+7 (495) 960-14-36</a><a class="btn ghost sm" href="https://klapprussia.ru" target="_blank" rel="noopener">klapprussia.ru</a></div></div>
    <p class="snote" style="margin-top:12px;color:var(--ink)">Партнёра KLAPP в вашем городе вы найдёте в папке «Контакты представителей» в нашем сообществе в Telegram.</p></section>
   <a class="tgc" href="${TG}" target="_blank" rel="noopener">${I.tgm}<span><b>Сообщество специалистов KLAPP</b><span>Telegram: новости, протоколы, вопросы коллегам</span></span><i>→</i></a>`;

@@ -155,3 +155,5 @@ body.ovl main{overflow:hidden;touch-action:none}
 .altc .altrow{gap:12px;padding-left:12px;padding-right:12px}
 .altc .altrow .pth{width:44px;height:44px;flex:none}
 .altc .altrow .nm{font-size:14.5px;line-height:1.3;word-break:normal;overflow-wrap:normal}
+.csim{padding:0 20px 6px}.csp{padding:4px 0 10px}.csp+.csp{border-top:1px solid var(--line);padding-top:10px}
+.cspt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}

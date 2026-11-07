@@ -46,6 +46,14 @@ function compat(xs){
   if(!w.length&&xs.length>1) w.push('Явных конфликтов по активам нет — препараты можно сочетать в одной схеме.');
   return w;
 }
+/* 4.12.7: сходство пар — те же шкалы, что в «Альтернативе»: по действию (задачи и эффекты) и по составу (активы + INCI).
+   Кабинетный препарат и его домашняя версия — 100% / 100%. */
+function cmpSim(ps,T){if(ps.length<2||typeof altScore!=='function')return '';
+  const same=(a,b)=>twin(a)===b||(a._f==='pro'&&homeSame(a,1).includes(b))||(b._f==='pro'&&homeSame(b,1).includes(a));
+  const pairs=[];for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++)pairs.push([i,j]);
+  return `<div class="grp">Сходство</div><div class="csim">${pairs.map(([i,j])=>{const a=ps[i],b=ps[j];let e,c;
+    if(same(a,b)){e=1;c=1;}else{const x=altScore(a,b),y=altScore(b,a);e=(x.e+y.e)/2;c=(x.c+y.c)/2;}
+    return `<div class="csp">${pairs.length>1?`<div class="cspt">${T(i)}<span>и</span>${T(j)}</div>`:''}${altBar('Похож по действию',e)}${altBar('Похож по составу',c)}</div>`;}).join('')}</div>`;}
 VIEWS.cmp=function(){
   setTop('Сравнение',true);
   const xs=CMP.map(id=>itemById[id]).filter(Boolean).map(info);
@@ -60,6 +68,7 @@ VIEWS.cmp=function(){
   return `<div class="chead">${xs.map((x,i)=>`<div class="cc">${PH[x.p._id]?`<img class="cimg" src="${PH[x.p._id]}" alt="" loading="lazy">`:''}${T(i)}<button class="nm" data-item="${esc(x.p._id)}">${nice(x.p.name)}</button><span class="sb">${esc(x.p._l.name)} · ${x.p._f==='pro'?'кабинет':'дом'} · ${esc(x.p.vol||'')}</span><button class="cx" data-cmpdel="${esc(x.p._id)}" aria-label="Убрать из сравнения">✕</button></div>`).join('')}</div>
   ${xs.length<3?`<div class="cbtns" style="padding-top:10px"><button class="btn ghost sm" data-cmpadd>${I.plus} Добавить третий</button></div>`:''}
   ${shared.length?`<div class="csum"><b>Общее:</b> ${shared.map(g=>`<button class="cz sh" data-g="${g}">${esc(gById[g].n)}</button>`).join('')}</div>`:''}
+  ${cmpSim(xs.map(x=>x.p),T)}
   ${grp('Назначение')}
   ${row('Задача линии',x=>esc(x.p._l.task))}
   ${row('Идеальный клиент / описание',x=>nice(x.p.ideal||x.p.desc))}
