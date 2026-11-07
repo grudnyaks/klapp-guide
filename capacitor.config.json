@@ -1,6 +1,6 @@
 {
   "appId": "ru.klapp.guide",
-  "appName": "KLAPP Гид",
+  "appName": "KLAPP Pro",
   "webDir": "www",
   "android": {
     "adjustMarginsForEdgeToEdge": "force",

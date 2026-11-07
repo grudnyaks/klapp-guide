@@ -71,6 +71,12 @@ with sync_playwright() as p:
   wrong=[(x['art'],a['art']) for x in A for a in x['alt'] if (x['f']=='home' and a['f']!='home') or (x['f']=='kit' and a['f']!='kit') or (x['f']=='pro' and a['f']=='home' and not a['home'])]
   chk('правила замен: дом→дом, набор→набор, кабинет→кабинет',not wrong,wrong[:5])
   chk('не больше трёх замен',all(len(x['alt'])<=3 for x in A))
+  # 4.11.2: у кабинетного препарата первой идёт домашняя версия того же средства (если она есть)
+  SAME={'802':'1802','809':'1809','830':'1811','812':'1810','382':'1312','204':'1206','718':'1703','709':'1708','954':'1954','958':'1958','171':'171','C1001P':'C1001','Y1003P':'Y1003'}
+  bad=[(x['art'],[a['art'] for a in x['alt']]) for x in A if x['f']=='pro' and x['art'] in SAME and not (x['alt'] and x['alt'][0]['art']==SAME[x['art']] and x['alt'][0]['same'])]
+  chk('кабинет: первой — домашняя версия того же средства',not bad,bad[:5])
+  dup=[x['art'] for x in A if len({(a['line'],a['name'].split('(')[0].strip().lower()) for a in x['alt']})<len(x['alt'])]
+  chk('одно средство не повторяется в заменах дважды',not dup,dup[:5])
   # 6. Схемы
   n=pg.evaluate("()=>0")
   pg.evaluate(NAV,{'tab':'pick','view':'pick','mode':'schemes','sg':'age'});pg.wait_for_timeout(300)
