@@ -32,7 +32,11 @@ function alternatives(p){if(ALT_C[p._id])return ALT_C[p._id];
   if(Array.isArray(p.alt)&&p.alt.length){/* ручной выбор из таблицы: артикулы через запятую */
     out=p.alt.map(a=>ITEMS.find(i=>i.art===a&&i!==p)).filter(Boolean).slice(0,3).map(q=>Object.assign(altScore(p,q),{man:1}));}
   else{
-    out=altCands(p).map(q=>altScore(p,q)).filter(x=>x.s>=1.8).sort((a,b)=>b.s-a.s).slice(0,3);
+    const all=altCands(p).map(q=>altScore(p,q)).sort((a,b)=>b.s-a.s), lim=p._f==='kit'?1.2:1.8;
+    out=all.filter(x=>x.s>=lim).slice(0,3);
+    /* полной замены нет — показываем ближайшую частичную, с пометкой */
+    if(!out.length){let pool=all;if(p._f==='pro'&&!pool.some(x=>x.s>=.6)){const t=ptype(p);pool=ALLP.filter(q=>q._f==='pro'&&q!==p&&q.status!=='soon'&&ptype(q)===t).map(q=>altScore(p,q)).sort((a,b)=>b.s-a.s);}
+      const b0=pool.find(x=>x.s>=.6);if(b0)out=[Object.assign(b0,{part:1})];}
     if(p._f==='pro'&&out.length<3){const t=ptype(p);/* в крайнем случае — домашний уход того же типа */
       const base=a=>String(a).replace(/P$/,''),tw=typeof twin==='function'?twin(p):null,have=new Set(out.map(x=>base(x.q.art)).concat([base(p.art)],tw?[base(tw.art)]:[]));
       const h=ALLP.filter(q=>q._f==='home'&&q.status!=='soon'&&ptype(q)===t&&!have.has(base(q.art))&&!(q._l===p._l&&norm(q.name)===norm(p.name))).map(q=>altScore(p,q)).filter(x=>x.s>=2.6).sort((a,b)=>b.s-a.s);
@@ -44,7 +48,7 @@ function altSheet(id){const p=itemById[id];if(!p)return;const L=alternatives(p);
   let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm';
   const nm=q=>q._f==='kit'?`${esc(q._l.name)} «${esc(q.sub)}»`:nice(q.name);
   m.innerHTML=`<div class="fmtc altc" role="dialog" aria-label="Альтернатива"><b>Чем заменить</b><p class="snote" style="margin:0 0 6px">${p._f==='kit'?'Наборы с похожими задачами и активами.':p._f==='home'?'Домашний уход того же типа с похожим действием.':'Кабинетные препараты того же шага протокола с похожим действием.'}</p>
-   ${L.length?L.map(x=>`<button class="prow altrow" data-altgo="${esc(x.q._id)}">${thumb(x.q._id)}<span class="art">${esc(x.q.art)}</span><span class="tx"><span class="nm">${nm(x.q)}${x.home?' <i class="stm" style="background:#eef">домашний уход</i>':''}</span><span class="sb">${esc(x.q._l.name)}${altWhy(x)?' · '+esc(altWhy(x)):''}</span></span></button>`).join('')
+   ${L.length?L.map(x=>`<button class="prow altrow" data-altgo="${esc(x.q._id)}">${thumb(x.q._id)}<span class="art">${esc(x.q.art)}</span><span class="tx"><span class="nm">${nm(x.q)}${x.home?' <i class="stm" style="background:#eef">домашний уход</i>':''}${x.part?' <i class="stm" style="background:#f3f3f1;color:#555">частичная замена</i>':''}</span><span class="sb">${esc(x.q._l.name)}${altWhy(x)?' · '+esc(altWhy(x)):''}</span></span></button>`).join('')
      :'<p class="empty" style="padding:8px 0">Равноценной замены в ассортименте нет — у этого препарата уникальная задача или формула.</p>'}
    <p class="snote" style="margin:8px 0 0">Замена подобрана по составу и задачам — перед назначением сверьте показания и противопоказания.</p>
    <button class="btn ghost" data-fmt="x">Закрыть</button></div>`;
@@ -54,4 +58,4 @@ function altClick(d){
   if(d.altgo){const id=d.altgo;ovlThen(()=>go({view:'item',id,_keep:1}));return true;}
   return false;}
 window.__klappAlt=()=>ITEMS.filter(i=>i.status!=='arch').map(p=>({id:p._id,art:p.art,f:p._f,line:p._l.name,name:p._f==='kit'?p.sub:p.name,type:p._f==='kit'?'набор':p._f==='pro'?CATNAME(p.step):ptype(p),
-  alt:alternatives(p).map(x=>({id:x.q._id,art:x.q.art,f:x.q._f,line:x.q._l.name,name:x.q._f==='kit'?x.q.sub:x.q.name,s:+x.s.toFixed(2),why:altWhy(x),home:!!x.home,man:!!x.man}))}));
+  alt:alternatives(p).map(x=>({id:x.q._id,art:x.q.art,f:x.q._f,line:x.q._l.name,name:x.q._f==='kit'?x.q.sub:x.q.name,s:+x.s.toFixed(2),why:altWhy(x),home:!!x.home,man:!!x.man,part:!!x.part}))}));
