@@ -1,7 +1,13 @@
 /* ---------- кабинет косметолога (данные только на устройстве) ---------- */
 const CAB_KEY='klapp-cab-v1';
 let CAB={clients:[],nids:[]};
-try{const raw=localStorage.getItem(CAB_KEY); if(raw){const o=JSON.parse(raw); if(o&&Array.isArray(o.clients)) CAB=o;}}catch(e){}
+/* 4.11: безопасность — идентификаторы записей попадают в разметку (data-атрибуты); из чужого файла копии или
+   испорченного хранилища принимаем только «простые» id, остальное заменяем. Текстовые поля везде выводятся через esc() */
+const SAFE_ID=/^[\w:.-]{1,64}$/;
+function safeRec(x,pre){if(!x||typeof x!=='object')return null;if(!SAFE_ID.test(String(x.id||'')))x.id=pre+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  ['name','phone','note','skin','goal','year'].forEach(k=>{if(x[k]!=null&&typeof x[k]!=='string'&&typeof x[k]!=='number')delete x[k];});return x;}
+function safeCab(o){o.clients=(o.clients||[]).map(c=>safeRec(c,'c')).filter(Boolean);o.clients.forEach(c=>{['plans','visits'].forEach(k=>{if(!Array.isArray(c[k]))c[k]=[];c[k]=c[k].filter(x=>x&&typeof x==='object');c[k].forEach(x=>{if(x.id!=null&&!SAFE_ID.test(String(x.id)))x.id='x'+Math.random().toString(36).slice(2,9);if(x.item!=null&&!SAFE_ID.test(String(x.item)))x.item='';});});});return o;}
+try{const raw=localStorage.getItem(CAB_KEY); if(raw){const o=JSON.parse(raw); if(o&&Array.isArray(o.clients)) CAB=safeCab(o);}}catch(e){}
 CAB.nids=CAB.nids||[];
 CAB.clients.forEach(c=>(c.plans||[]).forEach(pl=>{const p=itemById[pl.item];if(p&&p.cm&&p.cm.fpd<0.5&&Math.abs(pl.fpd-1)<.01&&!pl.fpdEdited)pl.fpd=p.cm.fpd;}));
 let cabStoreOk=true;
@@ -98,7 +104,7 @@ function clientRows(list,dueBy){
   dueBy=dueBy||{};
   if(!list.length) return CAB.clients.length?'<p class="empty">Никого не нашли.</p>':`<div class="empty2"><b>Здесь будут ваши клиенты</b><ol><li><span>1</span>Нажмите «Новый клиент» — имя и тип кожи</li><li><span>2</span>Проведите визит: состояние кожи, процедура, уход домой</li><li><span>3</span>Приложение напомнит, когда клиенту пора докупить средства</li></ol><button class="btn red" data-cnew>${I.plus} Завести первого клиента</button></div>`;
   return list.map(c=>{const a=age(c.year);const act=(c.plans||[]).filter(p=>p.status==='active').length;const lv=(c.visits||[]).slice().sort((a,b)=>a.date<b.date?1:-1)[0];
-    return `<button class="row" data-cl="${c.id}"><span class="tx"><span class="nm">${esc(c.name)}${dueBy[c.id]?`<span class="cl-due">${dueBy[c.id]}</span>`:''}</span><span class="sb">${[a?a+' '+plural(a,'год','года','лет'):'',c.skin||'',act?act+' '+plural(act,'назначение','назначения','назначений'):'',lv?'визит '+fD(lv.date):''].filter(Boolean).join(' · ')||'Карта без записей'}</span></span>${I.go}</button>`;}).join('');
+    return `<button class="row" data-cl="${c.id}"><span class="tx"><span class="nm">${esc(c.name)}${dueBy[c.id]?`<span class="cl-due">${dueBy[c.id]}</span>`:''}</span><span class="sb">${[a?a+' '+plural(a,'год','года','лет'):'',c.skin?esc(c.skin):'',act?act+' '+plural(act,'назначение','назначения','назначений'):'',lv?'визит '+fD(lv.date):''].filter(Boolean).join(' · ')||'Карта без записей'}</span></span>${I.go}</button>`;}).join('');
 }
 function planRow(c,pl,k,withClient){
   k=k||planCalc(pl); if(!k) return myPlanRow(c,pl,withClient);
@@ -116,7 +122,7 @@ function csResults(q){const M=mkMatch(q); if(!M.nq) return `<div class="hint">И
   const byP=CAB.clients.filter(c=>!cl.includes(c)&&(c.plans||[]).some(pl=>{const p=itemById[pl.item];return p&&M.match(norm(p.name+' '+p.art+' '+p._l.name));}));
   const pr=PROTOS.filter(p=>M.match(norm(p.name+' '+(p.goal||''))));
   const it=ITEMS.filter(i=>M.match(i._s)).slice(0,10);
-  const crow=(c,why)=>`<button class="row" data-cl="${c.id}"><span class="tx"><span class="nm">${hl(c.name,q)}</span><span class="sb">${why||[c.phone,c.skin].filter(Boolean).join(' · ')||'карта клиента'}</span></span>${I.go}</button>`;
+  const crow=(c,why)=>`<button class="row" data-cl="${c.id}"><span class="tx"><span class="nm">${hl(c.name,q)}</span><span class="sb">${why||esc([c.phone,c.skin].filter(Boolean).join(' · '))||'карта клиента'}</span></span>${I.go}</button>`;
   let out='';
   if(cl.length) out+=`<div class="grp">Клиенты · ${cl.length}</div>`+cl.map(c=>crow(c)).join('');
   if(byP.length) out+=`<div class="grp">Клиенты с этим назначением · ${byP.length}</div>`+byP.map(c=>crow(c,(c.plans||[]).filter(x=>x.status==='active').map(x=>itemById[x.item]).filter(Boolean).map(p=>p.name).slice(0,3).join(', '))).join('');
@@ -138,7 +144,7 @@ VIEWS.cclient=function(s){
   const visits=(c.visits||[]).slice().sort((x,y)=>x.date<y.date?1:-1);
   const w=planWarnings(c);
   return `<section class="lhead"><p class="kick">Карта клиента</p><h1>${esc(c.name)}</h1>
-   <p>${[a?a+' '+plural(a,'год','года','лет'):'',c.skin?c.skin.toLowerCase()+' кожа':''].filter(Boolean).join(' · ')||'Возраст и тип кожи не указаны'}${c.phone?`<br><a href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}" style="color:var(--ink)">${esc(c.phone)}</a>`:''}</p>
+   <p>${[a?a+' '+plural(a,'год','года','лет'):'',c.skin?esc(c.skin.toLowerCase())+' кожа':''].filter(Boolean).join(' · ')||'Возраст и тип кожи не указаны'}${c.phone?`<br><a href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}" style="color:var(--ink)">${esc(c.phone)}</a>`:''}</p>
    ${c.note?`<p class="snote">${esc(c.note)}</p>`:''}
    ${c.consent?`<p class="snote">✓ Согласие на обработку данных получено${c.consentDate?' '+fD(c.consentDate):''} · <button class="lnk" data-pdform="${esc(c.id)}">бланк ещё раз</button></p>`:'<p class="snote" style="color:var(--red)">Согласие на обработку данных не отмечено</p>'+pdCard(c)}
   </section>
@@ -281,7 +287,7 @@ async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK
 }
 function doImport(file){
   const r=new FileReader();
-  r.onload=()=>{try{const o=JSON.parse(r.result); if(!o||!Array.isArray(o.clients)) throw 0;
+  r.onload=()=>{try{const o=JSON.parse(r.result); if(!o||!Array.isArray(o.clients)) throw 0; safeCab(o); if(Array.isArray(o.protocols))o.protocols=o.protocols.map(p=>safeRec(p,'p')).filter(Boolean); if(Array.isArray(o.my))o.my=o.my.map(p=>safeRec(p,'my:')).filter(Boolean);
       const np=Array.isArray(o.protocols)?o.protocols.length:0;
       if(!confirm('Загрузить из файла: '+o.clients.length+' '+plural(o.clients.length,'карту клиента','карты клиентов','карт клиентов')+(np?', '+np+' '+plural(np,'протокол','протокола','протоколов'):'')+'? Совпадающие записи обновятся, остальные сохранятся.')) return;
       if(Array.isArray(o.my)){o.my.forEach(m=>{if(!m||!isMy(m.id)||!m.name)return;const i=MY.findIndex(x=>x.id===m.id);if(i>=0)MY[i]=m;else MY.push(m);});mySave();}

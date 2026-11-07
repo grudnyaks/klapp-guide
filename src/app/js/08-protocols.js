@@ -1,6 +1,6 @@
 /* ---------- авторские протоколы (кабинет) ---------- */
 const PR_KEY='klapp-proto-v1';
-let PROTOS=[]; try{const o=JSON.parse(localStorage.getItem(PR_KEY)||'[]'); if(Array.isArray(o)) PROTOS=o;}catch(e){}
+let PROTOS=[]; try{const o=JSON.parse(localStorage.getItem(PR_KEY)||'[]'); if(Array.isArray(o)) PROTOS=o.filter(p=>p&&typeof p==='object').map(p=>{if(!/^[\w:.-]{1,64}$/.test(String(p.id||'')))p.id='p'+Math.random().toString(36).slice(2,9);if(!Array.isArray(p.steps))p.steps=[];return p;});}catch(e){}
 const prSave=()=>{try{localStorage.setItem(PR_KEY,JSON.stringify(PROTOS));}catch(e){}};
 const PRO_ITEMS=ITEMS.filter(i=>i._f==='pro');
 let PD=null; // черновик
