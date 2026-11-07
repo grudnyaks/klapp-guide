@@ -39,7 +39,9 @@ def fresh(pg, pre=None):
     pg.reload(); pg.wait_for_timeout(1400)
 
 def enter(pg, text):
-    pg.fill('#acccode', text); pg.click('[data-accok]'); pg.wait_for_timeout(700)
+    pg.fill('#acccode', text); pg.wait_for_timeout(900)   # код в тексте → проверка сама, без кнопки
+    if pg.is_visible('[data-accok]') and not pg.evaluate("()=>(document.getElementById('accerr')||{}).textContent"):
+        pg.click('[data-accok]'); pg.wait_for_timeout(700)
     return pg.evaluate("()=>{const e=document.getElementById('accerr');return e?e.textContent:''}")
 
 with sync_playwright() as p:
