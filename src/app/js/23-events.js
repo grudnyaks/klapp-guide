@@ -31,7 +31,7 @@ document.addEventListener('click',e=>{
   if(v39Click(d,b))return;
   if(v34Click(d,b)) return;
   if(quizClick(d,b)) return;
-  if(d.tab){ if(state.tab===d.tab&&state.view===d.tab){main.scrollTo({top:0,behavior:'smooth'});return;} buzz(8); go({tab:d.tab,view:d.tab}); return; }
+  if(d.tab){ if(state.tab===d.tab&&state.view===d.tab){main.scrollTo({top:0,behavior:'smooth'});return;} buzz(8); tabGo(d.tab); return; }
   if(d.cs){go(Object.assign({},state,{cs:d.cs}),true);return;}
   if(d.cs2){go({tab:'catalog',view:'catalog',cs:d.cs2});return;}
   if(d.am){go(Object.assign({},state,{am:d.am}),true);return;}

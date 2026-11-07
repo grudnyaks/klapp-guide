@@ -39,14 +39,29 @@ const mx=L=>`<span class="mx" aria-label="${['pro','kit','home'].filter(k=>L.fmt
 const grpName=()=>'KLAPP Skin Care Science';
 
 /* ---------- router ---------- */
-let state={tab:'home',view:'home'}; let scrolls={};
+/* 4.11: история без «проигрывания всего сценария».
+   _d — глубина от корня (0 — Главная). Вкладка открывается с чистого листа: история откатывается к корню, поверх — корень вкладки (_d:1).
+   «Назад» из корня вкладки — на Главную, с Главной — выход. Препарат → препарат, линия → линия, актив → актив не копят шаги. */
+let state={tab:'home',view:'home',_d:0}; let scrolls={}; let NAVQ=null;
+const SAME_KIND=new Set(['item','line','gitem','cmp']);
 function go(s,replace){
   scrolls[JSON.stringify(state)]=main.scrollTop;
-  state=Object.assign({tab:state.tab},s);
+  const prev=state;
+  state=Object.assign({tab:prev.tab},s);
+  if(!replace&&SAME_KIND.has(state.view)&&prev.view===state.view&&state.tab===prev.tab) replace=true;
+  state._d=replace?(prev._d||0):(prev._d||0)+1;
   if(replace) history.replaceState(state,''); else history.pushState(state,'');
   render(true);
 }
-window.addEventListener('popstate',e=>{ if(e.state){scrolls[JSON.stringify(state)]=main.scrollTop;state=e.state;render(false);} });
+function tabGo(t){
+  const d=(history.state&&history.state._d)||0, tgt={tab:t,view:t,_d:t==='home'?0:1};
+  if(d===0){scrolls[JSON.stringify(state)]=main.scrollTop;if(t==='home'){state=tgt;history.replaceState(state,'');}else{state=tgt;history.pushState(state,'');}render(true);return;}
+  NAVQ=tgt;history.go(-d);
+}
+window.addEventListener('popstate',e=>{
+  if(typeof ovlPop==='function'&&ovlPop(e)) return;          /* сначала закрываем открытое окно */
+  if(NAVQ&&e.state&&!(e.state._d>0)){const t=NAVQ;NAVQ=null;scrolls[JSON.stringify(state)]=main.scrollTop;state=t;if(t.view==='home')history.replaceState(t,'');else history.pushState(t,'');render(true);return;}
+  if(e.state){scrolls[JSON.stringify(state)]=main.scrollTop;state=e.state;render(false);} });
 history.replaceState(state,'');
 
 function setTop(title,back,extra){

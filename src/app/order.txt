@@ -43,6 +43,7 @@ js/20b-code-update.js
 js/21-settings-help.js
 js/22-backup-theme.js
 js/23-events.js
+js/23b-overlays.js
 js/24-update-banner.js
 js/25-start.js
 shell/tail.html
