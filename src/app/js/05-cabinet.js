@@ -279,7 +279,7 @@ async function doShare(text){
 }
 async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK);setTimeout(()=>render(false),800);
   const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,compare:CMP,schemes:SCHX,recent:LS('klapp-recent',[]),
-    prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',182),fs:FS,hints:HINTS,onb:LS('klapp-onb',null)}},null,1);
+    prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',345),fs:FS,hints:HINTS,onb:LS('klapp-onb',null)}},null,1);
   const name='klapp-guide-backup-'+todayS()+'.json';
   const cap=await window.__cap;
   if(cap&&cap.FS&&cap.SH){try{const r=await cap.FS.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});await cap.SH.share({title:'Резервная копия KLAPP Pro',files:[r.uri]});return;}catch(e){console.warn(e);}}
@@ -308,7 +308,7 @@ function doImport(file){
       if(o.prefs&&typeof o.prefs==='object'){const p=o.prefs;if(p.hints&&typeof p.hints==='object'){Object.assign(HINTS,p.hints);LSset('klapp-hints',HINTS);}
         if(p.onb!=null&&LS('klapp-onb',null)==null)LSset('klapp-onb',p.onb);
         if(typeof p.hue==='number')LSset('klapp-ui-hue',p.hue); if(typeof p.fs==='number'&&p.fs>=.8&&p.fs<=1.5)setFont(p.fs);
-        if(typeof p.theme==='string'&&typeof p.ui==='string')setLook(p.theme,p.ui);}
+        if(typeof p.theme==='string'&&typeof p.ui==='string')setLook(p.theme,UIS.some(u=>u[0]===p.ui)?p.ui:'classic');}
       cabSave(); render(true); toast('Копия загружена');
     }catch(e){alert('Это не файл резервной копии KLAPP Pro.');}};
   r.readAsText(file);
