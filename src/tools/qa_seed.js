@@ -37,7 +37,7 @@ localStorage.setItem('klapp-daily',JSON.stringify({days}));
 localStorage.setItem('klapp-intro-day',JSON.stringify('2026-10-28').replace(/"/g,''));
 localStorage.setItem('klapp-recent',JSON.stringify(['home:1715','kit:710','home:C9004','pro:830','home:A9100']));
 localStorage.setItem('klapp-favs',JSON.stringify(['home:1715','kit:710','home:C6002']));
-localStorage.setItem('klapp-onb','"3.9"');localStorage.setItem('klapp-seen-ver','"3.9"');
+localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','"3.9"');localStorage.setItem('klapp-seen-ver','"3.9"');
 localStorage.setItem('klapp-backup',JSON.stringify({last:Date.now()-2*864e5,snooze:0}));
 localStorage.setItem('klapp-hints',JSON.stringify({catalog:1,pick:1,order:1,client:1,cab:1,visit:1}));
 localStorage.setItem('klapp-mgr',JSON.stringify({n:'Анна',ch:'wa',c:'+7 916 555-12-34'}));

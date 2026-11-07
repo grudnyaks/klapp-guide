@@ -12,7 +12,7 @@ with sync_playwright() as p:
   b=p.chromium.launch();c=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,accept_downloads=True);pg=c.new_page();pg.set_default_timeout(8000)
   errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]))
   pg.goto(U);pg.evaluate(SEED)
-  pg.evaluate("()=>{localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10));localStorage.setItem('klapp-pro',JSON.stringify({salon:'Салон «Пример»',phone:'+7 900 000-00-00',link:''}));const k=JSON.parse(localStorage.getItem('klapp-cab-v1'));k.clients.find(x=>x.id==='c1').consent=false;localStorage.setItem('klapp-cab-v1',JSON.stringify(k));}");pg.reload();pg.wait_for_timeout(1000)
+  pg.evaluate("()=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10));localStorage.setItem('klapp-pro',JSON.stringify({salon:'Салон «Пример»',phone:'+7 900 000-00-00',link:''}));const k=JSON.parse(localStorage.getItem('klapp-cab-v1'));k.clients.find(x=>x.id==='c1').consent=false;localStorage.setItem('klapp-cab-v1',JSON.stringify(k));}");pg.reload();pg.wait_for_timeout(1000)
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
   # 1. Согласие
   pages=pg.evaluate("()=>__klappConsent('c1').length");chk('бланк согласия — одна страница A4',pages==1,pages)
@@ -39,7 +39,7 @@ with sync_playwright() as p:
   # восстановление на «чистом телефоне»
   path=dl.value.path()
   pg.evaluate("()=>{localStorage.clear();}");pg.reload();pg.wait_for_timeout(900)
-  pg.evaluate("()=>{localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10));}");pg.reload();pg.wait_for_timeout(900)
+  pg.evaluate("()=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10));}");pg.reload();pg.wait_for_timeout(900)
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();window.confirm=()=>true;}")
   pg.evaluate(NAV,{'tab':'cab','view':'cab'});pg.wait_for_timeout(250)
   pg.set_input_files('[data-cimport]',path);pg.wait_for_timeout(700)

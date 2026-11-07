@@ -1,0 +1,139 @@
+/* ---------- 4.12: доступ по коду ----------
+   Код выдаёт администратор (генератор кодов с закрытым ключом — только у него, в репозитории ключа НЕТ).
+   Формат: KP1.<данные base64url>.<подпись ECDSA P-256 / SHA-256, 64 байта = 86 знаков base64url>
+   Данные: {v:1,k:'s1',i:'номер',n:'имя',s:'салон',d:'выдан',e:'действует до'} — подпись ставится на строку «KP1.<данные>».
+   Режимы: full — действующий код; grace — переходный период для тех, кто пользовался до 4.12 (30 дней); demo — без кода:
+   только просмотр каталога (DEMO_VIEWS), любые действия (кнопки вне DEMO_KEYS) закрыты окном «Доступно по коду».
+   Стоп-лист: D.revoked (номера кодов) — из листа «Доступы» Google-таблицы, приходит с обновлением базы.
+   Защита от перевода даты назад: klapp-maxd — самая поздняя дата, которую видело приложение. */
+const ACC_KEYS={s1:{x:'dSyrN0JW1la_NBqWsO0VQb_c2GZxaPquZ3ZQHt3u9YQ',y:'mdAf6ZHpOkAR9BuCY8-plsaOwub7sRsB-HwAZoZTPLQ'}};
+const ACC_REV=new Set(((D&&D.revoked)||[]).map(String));
+const ACC_GRACE=30,ACC_WARN=14,ACC_TERMS='1';
+const ACC_RE=/KP1\.([A-Za-z0-9_-]{8,900})\.([A-Za-z0-9_-]{86})/;
+const DEMO_VIEWS=new Set(['catalog','lines','line','item','search','spec','step','gloss','gitem','comp','settings','help','locked']);
+const DEMO_KEYS=new Set(['back','c','ccat','cs','cs2','g','gcat','gt','hint','hintbox','item','jump','line','lineh','seg','tab','anch','step','spec','mode','q','scht','thm','uiset','uihue','fsz']);
+let ACC=LS('klapp-acc',null);
+/* строки из памяти: и в JSON-кавычках, и без (проверки пишут без) */
+const accGet=k=>{try{const v=localStorage.getItem(k);if(v==null)return '';try{const j=JSON.parse(v);return j==null?'':String(j);}catch(e){return v;}}catch(e){return '';}};
+const accB64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+const accDate=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'';
+function accToday(){const t=todayS(),m=LS('klapp-maxd','');const r=m&&m>t?m:t;if(r!==m)LSset('klapp-maxd',r);return r;}
+/* проверка кода: {ok, p (данные), why} */
+async function accVerify(text){
+  const m=ACC_RE.exec(String(text||'').replace(/\s+/g,''));
+  if(!m)return {ok:false,why:'Код не найден. Скопируйте сообщение менеджера целиком или только код — он начинается с «KP1.»'};
+  let p;try{p=JSON.parse(new TextDecoder().decode(accB64(m[1])));}catch(e){return {ok:false,why:'Код повреждён — скопируйте его ещё раз.'};}
+  const K=ACC_KEYS[p&&p.k];if(!K)return {ok:false,why:'Код выдан для другой версии приложения или отключён. Обратитесь к менеджеру.'};
+  if(!(window.crypto&&crypto.subtle))return {ok:false,soft:true,why:'Телефон не может проверить код: обновите браузер или Android System WebView и попробуйте снова.'};
+  try{const key=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:K.x,y:K.y,ext:true},{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+    const good=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,accB64(m[2]),new TextEncoder().encode('KP1.'+m[1]));
+    if(!good)return {ok:false,why:'Код не подходит. Проверьте, что скопировали его полностью, или попросите новый.'};}
+  catch(e){return {ok:false,soft:true,why:'Не удалось проверить код на этом телефоне. Попробуйте ещё раз.'};}
+  if(!p.i||!p.e||!/^\d{4}-\d\d-\d\d$/.test(p.e))return {ok:false,why:'Код повреждён — попросите новый.'};
+  if(ACC_REV.has(String(p.i)))return {ok:false,why:'Этот код отключён. Обратитесь к менеджеру KLAPP.'};
+  if(p.e<accToday())return {ok:false,why:`Срок этого кода закончился ${accDate(p.e)}. Попросите новый у менеджера.`};
+  return {ok:true,p,c:'KP1.'+m[1]+'.'+m[2]};
+}
+function accMode(){const t=accToday();
+  if(ACC&&ACC.e&&ACC_KEYS[ACC.k]&&!ACC_REV.has(String(ACC.i))&&t<=ACC.e)return 'full';
+  const g=accGet('klapp-grace');if(g&&t<=g)return 'grace';
+  return 'demo';}
+function isDemo(){try{return accMode()==='demo';}catch(e){return false;}}
+const accLeft=()=>ACC&&ACC.e?Math.round((Date.parse(ACC.e)-Date.parse(accToday()))/864e5):0;
+const accWho=()=>ACC?[ACC.n,ACC.s].filter(Boolean).join(', '):'';
+/* подпись на бланках и в заказе */
+const accTag=()=>ACC&&accMode()==='full'?`Доступ: ${accWho()} · №${ACC.i}`:'';
+/* первый запуск 4.12: тем, кто уже пользовался приложением, — переходный период */
+(function(){if(accGet('klapp-acc-init'))return;const t=todayS();LSset('klapp-acc-init',t);
+  let old=false;try{old=!!localStorage.getItem('klapp-onb')||!!localStorage.getItem('klapp-cab-v1')||!!localStorage.getItem('klapp-quiz-v1');}catch(e){}
+  if(old&&!ACC){const d=new Date(Date.parse(t)+ACC_GRACE*864e5);LSset('klapp-grace',iso(d));}})();
+/* сохранённый код перепроверяем при каждом запуске (вдруг правили память вручную) */
+if(ACC&&ACC.c)accVerify(ACC.c).then(r=>{if(!r.ok&&!r.soft){ACC=null;LSset('klapp-acc',null);render(false);}}).catch(()=>{});
+
+/* ---------- экраны ---------- */
+const ACC_TERMS_HTML=`<ol class="accterms">
+<li><b>KLAPP Pro — рабочий инструмент косметолога-партнёра KLAPP.</b> Полный доступ открывается персональным кодом, который выдаёт менеджер KLAPP на ограниченный срок. Без кода доступен только просмотр каталога.</li>
+<li><b>Код личный.</b> Его нельзя передавать другим людям. Имя и салон из кода показываются в приложении и на документах, которые оно создаёт.</li>
+<li><b>Материалы приложения</b> — тексты, фото, протоколы, схемы, тесты — нельзя копировать, публиковать и передавать третьим лицам. Установочный файл и ссылку на приложение не распространяйте: новым коллегам их выдаёт менеджер KLAPP.</li>
+<li><b>Сведения о препаратах справочные</b> и не заменяют инструкцию производителя и решение специалиста. Противопоказания проверяйте перед назначением.</li>
+<li><b>Данные клиентов хранятся только на вашем телефоне</b> и уходят из него только по вашему действию (отправка, резервная копия). Согласие клиента на обработку персональных данных (152-ФЗ) оформляйте сами — бланк есть в карточке клиента.</li>
+<li><b>Доступ может быть прекращён</b> при нарушении этих условий или окончании сотрудничества.</li></ol>`;
+function accOverlay(){let o=document.getElementById('acc');if(o)o.remove();o=document.createElement('div');o.id='acc';o.className='onb accov';document.body.appendChild(o);return o;}
+function accClose(){const o=document.getElementById('acc');if(o){o.classList.add('out');setTimeout(()=>o.remove(),300);}}
+function accTerms(next){const o=accOverlay();
+  o.innerHTML=`<div class="onbin" role="dialog" aria-label="Условия использования"><div class="accsc"><h2>Условия использования</h2>${ACC_TERMS_HTML}</div>
+    <div class="onbbtns"><button class="btn red" data-accterms>Принимаю</button></div></div>`;
+  o.querySelector('[data-accterms]').onclick=()=>{LSset('klapp-terms',ACC_TERMS);accClose();setTimeout(next,320);};}
+/* экран кода. after — что делать после (активация или «позже») */
+function accCodeScreen(after,why){const o=accOverlay(),m=accMode();
+  const exp=ACC&&ACC.e&&accToday()>ACC.e,rev=ACC&&ACC_REV.has(String(ACC.i));
+  const lead=why||(rev?'Ваш код отключён. Обратитесь к менеджеру KLAPP за новым.':exp?`Срок вашего кода закончился ${accDate(ACC.e)}. Попросите новый у менеджера KLAPP.`
+    :m==='grace'?`До ${accDate(accGet('klapp-grace'))} приложение работает как раньше. Чтобы не потерять доступ, введите код от менеджера KLAPP.`
+    :'Полный доступ открывается персональным кодом. Его выдаёт ваш менеджер KLAPP.');
+  o.innerHTML=`<div class="onbin" role="dialog" aria-label="Код доступа"><div class="onbart">${I.star}</div><h2>Код доступа</h2><p>${esc(lead)}</p>
+    <textarea id="acccode" class="onbin2 acccode" rows="3" placeholder="Вставьте сюда сообщение с кодом" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <p class="accerr" id="accerr" role="alert"></p>
+    <div class="onbbtns"><button class="btn ghost" data-accpaste>Вставить из буфера</button><button class="btn red" data-accok>Открыть доступ</button>
+    <button class="btn ghost" data-acclater>${m==='grace'?'Позже':ACC&&m==='full'?'Отмена':'Пробный режим — только каталог'}</button></div></div>`;
+  const ta=o.querySelector('#acccode'),er=o.querySelector('#accerr');
+  const tryIt=async()=>{const b=o.querySelector('[data-accok]');b.disabled=true;er.textContent='Проверяю…';const r=await accVerify(ta.value);b.disabled=false;
+    if(!r.ok){er.textContent=r.why;buzz(20);return;}
+    ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS()};LSset('klapp-acc',ACC);LSset('klapp-grace','');
+    er.textContent='';accClose();toast(`Доступ открыт до ${accDate(ACC.e)}`);buzz(12);
+    render(false);if(after)setTimeout(()=>after(true),350);else if(!LS('klapp-onb',''))setTimeout(onbShow,350);};
+  o.querySelector('[data-accok]').onclick=tryIt;
+  o.querySelector('[data-accpaste]').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){ta.value=t;tryIt();return;}}catch(e){}
+    er.textContent='Не получилось прочитать буфер. Нажмите на поле и удерживайте — появится «Вставить».';ta.focus();};
+  o.querySelector('[data-acclater]').onclick=()=>{LSset('klapp-acc-asked',todayS());accClose();render(false);if(after)after(false);};}
+/* при запуске: условия → (без кода) экран кода. Возвращает true, если показали экран */
+function accStart(next){
+  if(accGet('klapp-terms')!==ACC_TERMS){accTerms(()=>{if(!accStart(next)&&next)next();});return true;}
+  const m=accMode();
+  const ask=m==='demo'&&accGet('klapp-acc-asked')!==todayS();          /* без кода — экран кода не чаще раза в день */
+  if(ask){accCodeScreen(()=>next&&next());return true;}
+  return false;}
+/* окно «Доступно по коду» на закрытые действия */
+function accLockSheet(){let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm accm';
+  m.innerHTML=`<div class="fmtc" role="dialog" aria-label="Доступно по коду"><b>Доступно по коду доступа</b>
+    <p class="snote" style="margin:4px 0 10px">В пробном режиме открыт только просмотр каталога. Кабинет, подбор, заказ, тесты, протоколы и отправка клиентам открываются кодом от менеджера KLAPP.</p>
+    <button class="btn red" data-accgo>Ввести код</button><button class="btn ghost" data-fmt="x">Закрыть</button></div>`;
+  document.body.appendChild(m);}
+/* пробный режим: всё, что не просмотр каталога, — через окно «Доступно по коду» */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-line],.il[data-c],[data-qstart],[data-fcflip],a[href]');if(!b)return;
+  if(b.closest('#acc,#onb'))return;
+  const d=b.dataset;
+  if('accgo' in d){e.preventDefault();e.stopImmediatePropagation();ovlThen(()=>accCodeScreen());return;}
+  if('accterms2' in d){e.preventDefault();e.stopImmediatePropagation();accTermsView();return;}
+  if(!isDemo())return;
+  if(b.closest('.accm'))return;
+  if(d.open&&(d.open==='search'||d.open==='settings'||d.open==='help'))return;
+  if(d.fmt==='x')return;
+  const ks=Object.keys(d);
+  if(ks.every(k=>DEMO_KEYS.has(k)))return;
+  e.preventDefault();e.stopImmediatePropagation();accLockSheet();},true);
+function accTermsView(){let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm accm';
+  m.innerHTML=`<div class="fmtc" role="dialog" aria-label="Условия использования"><b>Условия использования</b>${ACC_TERMS_HTML}<button class="btn ghost" data-fmt="x">Закрыть</button></div>`;
+  document.body.appendChild(m);}
+/* плашка на главной и в настройках: переходный период / скоро конец срока / пробный режим */
+function accBanner(){const m=accMode();
+  if(m==='grace')return `<div class="accbn"><span><b>Нужен код доступа</b>До ${accDate(accGet('klapp-grace'))} всё работает как раньше. Потом без кода откроется только каталог — попросите код у менеджера KLAPP.</span><button class="btn sm red" data-accgo>Ввести код</button></div>`;
+  if(m==='full'&&accLeft()<=ACC_WARN)return `<div class="accbn"><span><b>Доступ до ${accDate(ACC.e)}</b>Осталось ${accLeft()} ${plural(accLeft(),'день','дня','дней')}. Попросите новый код у менеджера KLAPP.</span><button class="btn sm red" data-accgo>Ввести код</button></div>`;
+  return '';}
+/* страница вместо закрытого раздела в пробном режиме */
+VIEWS.locked=function(s){const home=!s||s.view==='home';setTop(home?'':'Доступно по коду',!home);
+  const exp=ACC&&ACC.e&&accToday()>ACC.e,rev=ACC&&ACC_REV.has(String(ACC.i));
+  return `<section class="intro acclock"><p class="kick">Пробный режим</p><h1>${home?'KLAPP Pro':'Этот раздел открывается кодом'}</h1>
+    <p>${rev?'Ваш код доступа отключён. ':exp?`Срок вашего кода закончился ${accDate(ACC.e)}. `:''}Без кода доступа можно смотреть каталог: линии, препараты, наборы, активы и состав. Всё остальное открывается персональным кодом от менеджера KLAPP.</p></section>
+    <div class="acccta"><button class="btn red" data-accgo>Ввести код доступа</button><button class="btn ghost" data-tab="catalog">Открыть каталог</button></div>
+    <div class="grp">С кодом откроются</div>
+    <ul class="accl"><li>Кабинет: карты клиентов, визиты, курсы и напоминания</li><li>Подбор ухода и схемы для клиента</li><li>Заказ менеджеру и сравнение</li><li>Протоколы, процедуры и бланки для клиентов</li><li>Академия: тесты, карточки, семинары, награды</li></ul>
+    <p class="snote" style="padding:0 20px">Код выдаёт ваш менеджер KLAPP. <button class="lnk" data-accterms2>Условия использования</button></p>`;};
+/* блок в настройках */
+function accSettings(){const m=accMode();
+  const row=m==='full'?`<div class="accst"><b>${esc(accWho())||'Код доступа'}</b><span>Действует до ${accDate(ACC.e)} · код №${esc(ACC.i)}</span></div>`
+    :m==='grace'?`<div class="accst"><b>Переходный период</b><span>До ${accDate(accGet('klapp-grace'))} — без кода. Попросите код у менеджера KLAPP.</span></div>`
+    :`<div class="accst"><b>Пробный режим</b><span>Открыт только просмотр каталога.</span></div>`;
+  return `<div class="grp">Доступ</div>${row}<button class="row" data-accgo><span class="tx"><span class="nm">${m==='full'?'Ввести новый код':'Ввести код доступа'}</span><span class="sb">Код выдаёт менеджер KLAPP</span></span>${I.go}</button>
+    <button class="row" data-accterms2><span class="tx"><span class="nm">Условия использования</span></span>${I.go}</button>`;}
+window.__klappAcc={mode:accMode,verify:t=>accVerify(t),get:()=>ACC,rev:()=>[...ACC_REV],tag:()=>accTag()};

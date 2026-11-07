@@ -24,7 +24,7 @@ with sync_playwright() as p:
   errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
   pg.goto(U)
   if SEED: pg.evaluate(SEED)
-  pg.evaluate("()=>{localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10))}");pg.reload();pg.wait_for_timeout(1000)
+  pg.evaluate("()=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10))}");pg.reload();pg.wait_for_timeout(1000)
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
   for s in V:
     e0=len(errs);pg.evaluate(NAV,s);pg.wait_for_timeout(200)

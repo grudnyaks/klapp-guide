@@ -67,7 +67,13 @@ SCH = [('Группа', 'grp', 'sg'), ('Название', 'title', 's'), ('По
 SYMS = [('ID', 'id', 'key'), ('Название', 'n', 's'), ('Рекомендации (арт.)', 'r', 'arts')]
 SG_RU = {'task': 'По задаче', 'type': 'По типу кожи', 'age': 'По возрасту'}
 SG_KEY = {v.lower(): k for k, v in SG_RU.items()}
-OPT_SHEETS = ['Энциклопедия', 'Схемы ухода', 'Состояния кожи']
+# 4.12: журнал кодов доступа. Хранится в access.json (в приложение НЕ попадает — там имена),
+# в базу приложения уходят только номера отключённых кодов (data3.json → revoked).
+ACCS = [('Номер кода', 'i', 's'), ('Имя', 'n', 's'), ('Салон', 's', 's'), ('Выдан', 'd', 's'),
+        ('Действует до', 'e', 's'), ('Отключён', 'off', 's'), ('Комментарий', 'note', 's')]
+ACCESS = 'access.json'
+ACC_NEW = None   # прочитанный из таблицы журнал (do_import записывает его в access.json)
+OPT_SHEETS = ['Энциклопедия', 'Схемы ухода', 'Состояния кожи', 'Доступы']
 SHEETS = ['Как заполнять', 'Линии', 'Препараты', 'Активы', 'Наборы', 'Шаги процедур', 'Семинары', 'Направления',
           'Тренеры', 'Глоссарий (справка)']
 
@@ -91,6 +97,7 @@ HELP = [
     '',
     '• Энциклопедия: править названия и тексты статей (ID не менять).',
     '• Схемы ухода: менять, добавлять, удалять и переставлять схемы. Артикулы — по одному на строку; «Группа» — «По задаче», «По типу кожи» или «По возрасту».',
+    '• Доступы: журнал кодов. Строку для нового кода вставляет генератор кодов (кнопка «Строка для таблицы»). Чтобы отключить код — «да» в столбце «Отключён» и запуск выпуска: при следующем открытии приложения код перестанет работать. Лист видят все, у кого есть ссылка на таблицу.',
     '• Состояния кожи (подбор по жалобе): менять название и список рекомендованных артикулов домашнего ухода — порядок важен, первые показываются выше.',
     '',
     'ЧЕГО ПОКА НЕЛЬЗЯ (будет ошибка, база не изменится)',
@@ -242,6 +249,9 @@ def export(out):
           {'Название': 34, 'Пояснение': 70, 'Рутина (арт.)': 16, 'Расширение (арт.)': 16, 'В кабинете (арт.)': 16, 'Группа': 16})
     sheet('Состояния кожи', SYMS, [[x['id'], x['n'], to_cell(x.get('r'), 'arts')] for x in d.get('symptoms', [])],
           {'Название': 34, 'Рекомендации (арт.)': 22})
+    acc = json.load(open(ACCESS, encoding='utf-8')) if os.path.exists(ACCESS) else []
+    sheet('Доступы', ACCS, [[x.get(k, '') for _, k, _ in ACCS] for x in acc],
+          {'Номер кода': 14, 'Имя': 28, 'Салон': 28, 'Выдан': 13, 'Действует до': 14, 'Отключён': 11, 'Комментарий': 40})
     gl = sheet('Глоссарий (справка)', [('ID', None, 'key'), ('Название', None, 's')],
                [[g['id'], g['n']] for g in d['gloss']], {'Название': 50})
     gl.sheet_properties.tabColor = '999999'
@@ -699,7 +709,34 @@ def apply(book, d0, e0):
                 errs.append(f'{w}: нет таких артикулов домашнего ухода: {", ".join(bad)}')
             if n: S[sid]['n'] = n
             S[sid]['r'] = [a for a in arts if a in homeA]
+    global ACC_NEW
+    ACC_NEW = None
+    if 'Доступы' in book and cols_check(book, 'Доступы', ACCS, errs):
+        out, seen = [], set()
+        for i, r in book['Доступы'][1]:
+            w = f'«Доступы», строка {i}'
+            x = {k: acc_cell(r.get(h)) for h, k, _ in ACCS}
+            if not x['i']:
+                errs.append(f'{w}: пустой «Номер кода»'); continue
+            if x['i'] in seen:
+                errs.append(f'{w}: номер кода {x["i"]} повторяется'); continue
+            seen.add(x['i'])
+            if x['off'].lower() not in ('', 'да', 'нет'):
+                errs.append(f'{w}, «Отключён»: нужно «да» или пусто, а там «{x["off"]}»'); continue
+            x['off'] = 'да' if x['off'].lower() == 'да' else ''
+            out.append(x)
+        ACC_NEW = out
+        rev = sorted(x['i'] for x in out if x['off'])
+        if rev: d['revoked'] = rev
+        else: d.pop('revoked', None)
     return d, e, errs
+
+
+def acc_cell(v):
+    import datetime as _dt
+    if isinstance(v, (_dt.datetime, _dt.date)):
+        return v.strftime('%d.%m.%Y')
+    return norm_str(v)
 
 
 # ---------- отчёт об изменениях ----------
@@ -759,6 +796,17 @@ def diff_report(d0, e0, d, e):
         for x in d.get('schemes', []):
             if x['title'] in A and A[x['title']] != x: out.append(f'Схема изменена: «{x["title"]}»')
         if [t for t in t1 if t in t0] != [t for t in t0 if t in t1]: out.append('Схемы: изменён порядок')
+    r0, r1 = set(d0.get('revoked', [])), set(d.get('revoked', []))
+    if r1 - r0: out.append('Коды отключены: ' + ', '.join(sorted(r1 - r0)))
+    if r0 - r1: out.append('Коды снова включены: ' + ', '.join(sorted(r0 - r1)))
+    if ACC_NEW is not None:
+        a0 = json.load(open(ACCESS, encoding='utf-8')) if os.path.exists(ACCESS) else []
+        if a0 != ACC_NEW:
+            A = {x['i']: x for x in a0}
+            add = [x['i'] for x in ACC_NEW if x['i'] not in A]
+            chg = [x['i'] for x in ACC_NEW if x['i'] in A and A[x['i']] != x]
+            gone = [i for i in A if i not in {x['i'] for x in ACC_NEW}]
+            out.append('Журнал доступов: ' + ', '.join(t for t in (f'новых строк {len(add)}' if add else '', f'изменено {len(chg)}' if chg else '', f'удалено {len(gone)}' if gone else '', 'порядок строк' if not (add or chg or gone) else '') if t))
     S0 = {x['id']: x for x in d0.get('symptoms', [])}
     for x in d.get('symptoms', []):
         if S0.get(x['id']) != x: out.append(f'Состояние кожи: «{x["n"]}»')
@@ -797,7 +845,10 @@ def do_import(src, write):
     if write:
         if d != d0: write_json(DATA, d, True)
         if e != e0: write_json(EDU, e, False)
-        print('записано:', ', '.join(f for f, a, b in ((DATA, d, d0), (EDU, e, e0)) if a != b))
+        a0 = json.load(open(ACCESS, encoding='utf-8')) if os.path.exists(ACCESS) else []
+        wa = ACC_NEW is not None and ACC_NEW != a0
+        if wa: write_json(ACCESS, ACC_NEW, False)
+        print('записано:', ', '.join([f for f, a, b in ((DATA, d, d0), (EDU, e, e0)) if a != b] + ([ACCESS] if wa else [])))
     else:
         print('(проверка; чтобы записать — добавьте --write)')
     return 0

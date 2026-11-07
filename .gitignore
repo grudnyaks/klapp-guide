@@ -3,3 +3,7 @@ _out/
 src/out/
 __pycache__/
 *.pyc
+
+# 4.12: закрытый ключ кодов доступа и готовый генератор — никогда не в репозиторий
+KLAPP_Pro_generator*.html
+klapp_access_*.json

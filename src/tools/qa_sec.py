@@ -8,7 +8,7 @@ X='<img src=x onerror="window.__xss=(window.__xss||[]).concat(location.hash||1)"
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page()
   pg.goto(U)
-  pg.evaluate("""X=>{localStorage.setItem('klapp-onb','"9.9"');localStorage.setItem('klapp-seen-ver','"9.9"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10));
+  pg.evaluate("""X=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','"9.9"');localStorage.setItem('klapp-seen-ver','"9.9"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10));
    localStorage.setItem('klapp-cab-v1',JSON.stringify({clients:[{id:'z1',name:X},{id:X,name:'b',skin:X,plans:[{id:X,item:X}],visits:[]},{id:'z2',name:X,phone:X,note:X,year:'1990',skin:X,plans:[],visits:[]}],nids:{}}));
    localStorage.setItem('klapp-my-v1',JSON.stringify([{id:'my:1',name:X,brand:X,art:X,note:X,use:'both'}]));
    localStorage.setItem('klapp-pro',JSON.stringify({salon:X,phone:X,link:X}));localStorage.setItem('klapp-mgr',JSON.stringify({n:X,ch:'tg',c:X}));
