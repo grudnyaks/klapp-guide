@@ -48,10 +48,10 @@ function altScore(p,q){const I=altIdf(),fa=altFams(p),fb=altFams(q),aa=altActs(p
    («Крем ультра» = «Крем ультра (дневной)», «Анти-стресс» = «Антистресс», «День-ночь» = «День и ночь») */
 const ALT_STOP=new Set(['и','для','кожи','лица','с','на']);
 const altNm=n=>norm(String(n||'').replace(/\(.*?\)/g,' ')).replace(/[^a-zа-яё0-9]+/gi,' ').split(' ').filter(w=>w&&!ALT_STOP.has(w)).join('');
-function homeSame(p){if(p._f!=='pro')return [];const L=p._l,out=[],tw=twin(p);if(tw)out.push(tw);
+function homeSame(p,all){if(p._f!=='pro')return [];const L=p._l,out=[],tw=twin(p);if(tw)out.push(tw);
   const a=altNm(p.name);L.home.forEach(h=>{if(out.includes(h))return;const b=altNm(h.name);
     if(a===b||(Math.min(a.length,b.length)>=8&&(a.startsWith(b)||b.startsWith(a))))out.push(h);});
-  return out.filter(h=>h.status!=='soon'&&h.status!=='arch');}
+  return all?out:out.filter(h=>h.status!=='soon'&&h.status!=='arch');}
 /* какой домашний уход может заменить кабинетный препарат шага N */
 const ALT_STEPT={1:['clean'],2:['toner'],3:['peel','clean'],4:['mask'],5:['serum'],6:['eye'],7:['cream']};
 const altOk=q=>q.status!=='soon'&&q.status!=='arch';
@@ -65,7 +65,9 @@ const ALT_MIN={kit:1.0,home:1.1,pro:1.05};
 function alternatives(p){if(ALT_C[p._id])return ALT_C[p._id];
   let out=[];
   if(Array.isArray(p.alt)&&p.alt.length){/* ручной выбор из таблицы: артикулы через запятую */
-    out=p.alt.map(a=>ITEMS.find(i=>i.art===a&&i!==p)).filter(Boolean).slice(0,3).map(q=>Object.assign(altScore(p,q),{man:1}));}
+    /* артикул бывает у кабинетной и домашней версии сразу (Ultimate) — берём тот же формат, что у исходного средства */
+    const pick=a=>{const c=ITEMS.filter(i=>i.art===a&&i!==p&&i._f!=='my'&&i._f!=='gift');return c.find(i=>i._f===p._f)||c[0];};
+    out=p.alt.map(pick).filter(Boolean).filter((q,i,A)=>A.indexOf(q)===i).slice(0,3).map(q=>Object.assign(altScore(p,q),{man:1},p._f==='pro'&&q._f==='home'?(homeSame(p,1).includes(q)?{same:1,home:1}:{home:1}):p._f==='home'&&q._f==='pro'?{cab:1}:{}));}
   else{
     /* 1) у кабинетного — сначала домашняя версия того же средства */
     out=homeSame(p).slice(0,3).map(h=>Object.assign(altScore(p,h),{same:1,home:1}));
@@ -85,7 +87,7 @@ function altSheet(id){const p=itemById[id];if(!p)return;const L=alternatives(p);
   let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm';
   const nm=q=>q._f==='kit'?`${esc(q._l.name)} «${esc(q.sub)}»`:nice(q.name);
   m.innerHTML=`<div class="fmtc altc" role="dialog" aria-label="Альтернатива"><b>Чем заменить</b><p class="snote" style="margin:0 0 6px">${p._f==='kit'?'Наборы с похожими задачами и составом.':p._f==='home'?'Домашний уход того же типа с похожим действием и составом.':'Сначала — домашняя версия этого же средства, затем препараты с похожим действием и составом.'}</p>
-   ${L.length?L.map(x=>`<button class="prow altrow" data-altgo="${esc(x.q._id)}">${thumb(x.q._id)}<span class="art">${esc(x.q.art)}</span><span class="tx"><span class="nm">${nm(x.q)}${x.same?' <i class="stm" style="background:#e9ecfb;color:#2f3a8f">домашняя версия</i>':x.home?' <i class="stm" style="background:#e9ecfb;color:#2f3a8f">домашний уход</i>':''}${x.part?' <i class="stm" style="background:#f3f3f1;color:#555">частичная замена</i>':''}</span><span class="sb">${esc(x.q._l.name)}${altWhy(x)?' · '+esc(altWhy(x)):''}</span></span></button>`).join('')
+   ${L.length?L.map(x=>`<button class="prow altrow" data-altgo="${esc(x.q._id)}">${thumb(x.q._id)}<span class="art">${esc(x.q.art)}</span><span class="tx"><span class="nm">${nm(x.q)}${x.same?' <i class="stm" style="background:#e9ecfb;color:#2f3a8f">домашняя версия</i>':x.home?' <i class="stm" style="background:#e9ecfb;color:#2f3a8f">домашний уход</i>':x.cab?' <i class="stm" style="background:#fbeee9;color:#8f3a2f">кабинетный</i>':''}${x.part?' <i class="stm" style="background:#f3f3f1;color:#555">частичная замена</i>':''}</span><span class="sb">${esc(x.q._l.name)}${altWhy(x)?' · '+esc(altWhy(x)):''}</span></span></button>`).join('')
      :'<p class="empty" style="padding:8px 0">Равноценной замены в ассортименте нет — у этого препарата уникальная задача или формула.</p>'}
    <p class="snote" style="margin:8px 0 0">Замена подобрана по составу и задачам — перед назначением сверьте показания и противопоказания.</p>
    <button class="btn ghost" data-fmt="x">Закрыть</button></div>`;

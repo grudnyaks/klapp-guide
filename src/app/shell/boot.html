@@ -10,14 +10,16 @@
  function apply(t,u){if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');
   if(u&&u!=='classic')r.setAttribute('data-ui',u);else r.removeAttribute('data-ui');
   var d=t==='dark'||(t!=='light'&&!!(mq&&mq.matches));
-  var gv=['--g-bg','--g1','--g2','--g3','--g4'],cv=u==='custom'?hv(get('klapp-ui-hue',180),d):null;
+  var gv=['--g-bg','--g1','--g2','--g3','--g4'],cv=u==='custom'?hv(get('klapp-ui-hue',345),d):null;
   for(var i=0;i<gv.length;i++){if(cv)r.style.setProperty(gv[i],cv[gv[i]]);else r.style.removeProperty(gv[i]);}
-  var LB={aurora:'#f1f2f8',cloud:'#f2f0ec',teal:'#ecf3f2'};
+  var LB={aurora:'#f1f2f8',cloud:'#f2f0ec'};
   var c=(u&&u!=='classic')?(d?'#141217':(cv?cv['--g-bg']:(LB[u]||'#f8f1ef'))):(d?'#121212':'#ffffff');
   var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',c);
   window.__klappLookBar={c:c,d:d};
   if(window.__klappBars&&!document.getElementById('intro'))window.__klappBars(c,d);}
  window.__klappApplyLook=function(t,u){window.__klappLookTU=[t,u];apply(t,u);};
+ /* 4.11.3: дизайн «Бирюза» убран — у кого он был выбран, возвращаем «Классику» */
+ try{if(get('klapp-ui','classic')==='teal')localStorage.setItem('klapp-ui',JSON.stringify('classic'));}catch(e){}
  window.__klappApplyLook(get('klapp-theme','auto'),get('klapp-ui','classic'));
  if(mq&&mq.addEventListener)mq.addEventListener('change',function(){var a=window.__klappLookTU;apply(a[0],a[1]);});
 })();

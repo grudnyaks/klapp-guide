@@ -1,21 +1,17 @@
 /* 4.7: новые дизайны на основе «Стекла» (data-ui). Префикс dz- для новых элементов.
    «Облако» — PANTONE 11-4201 Cloud Dancer (цвет года 2026) + пудровые пастели его палитры;
-   «Бирюза» — Transformative Teal (цвет 2026 года по WGSN × Coloro);
+   («Бирюза» убрана в 4.11.3 по решению пользователя);
    «Своя гамма» — цвета пятен считаются из выбранного оттенка (shell/boot.html, __klappHueVars). */
 :root[data-ui="cloud"]{--g-bg:#f0eee9;--g1:rgba(240,214,196,.62);--g2:rgba(246,232,176,.58);--g3:rgba(196,198,214,.55);--g4:rgba(222,212,236,.50);--glass-sh:0 10px 28px rgba(60,50,40,.07)}
-:root[data-ui="teal"]{--g-bg:#e9f1f0;--g1:rgba(14,116,118,.40);--g2:rgba(112,204,192,.48);--g3:rgba(122,186,222,.36);--g4:rgba(238,204,168,.36);--glass-sh:0 10px 28px rgba(10,60,60,.09)}
 @media (prefers-color-scheme: dark){
  :root[data-ui="cloud"]:not([data-theme="light"]){--g-bg:#121110;--g1:rgba(220,170,140,.18);--g2:rgba(230,210,140,.12);--g3:rgba(150,155,185,.20);--g4:rgba(190,170,220,.14);--glass-hi:rgba(30,28,26,.62)}
- :root[data-ui="teal"]:not([data-theme="light"]){--g-bg:#071112;--g1:rgba(20,150,150,.34);--g2:rgba(60,190,170,.16);--g3:rgba(40,120,190,.20);--g4:rgba(220,170,110,.10);--glass-hi:rgba(16,28,30,.62)}
 }
 :root[data-ui="cloud"][data-theme="dark"]{--g-bg:#121110;--g1:rgba(220,170,140,.18);--g2:rgba(230,210,140,.12);--g3:rgba(150,155,185,.20);--g4:rgba(190,170,220,.14);--glass-hi:rgba(30,28,26,.62)}
-:root[data-ui="teal"][data-theme="dark"]{--g-bg:#071112;--g1:rgba(20,150,150,.34);--g2:rgba(60,190,170,.16);--g3:rgba(40,120,190,.20);--g4:rgba(220,170,110,.10);--glass-hi:rgba(16,28,30,.62)}
 /* превью в Настройках */
-.uip-cloud,.uip-teal,.uip-custom{background:var(--pv-bg)}
+.uip-cloud,.uip-custom{background:var(--pv-bg)}
 .uip-cloud{--pv-bg:radial-gradient(70% 60% at 100% 0%,rgba(240,206,186,.9),transparent 70%),radial-gradient(70% 60% at 0% 45%,rgba(246,228,160,.9),transparent 70%),radial-gradient(70% 60% at 90% 100%,rgba(190,192,212,.85),transparent 70%),#f0eee9}
-.uip-teal{--pv-bg:radial-gradient(70% 60% at 100% 0%,rgba(14,116,118,.7),transparent 70%),radial-gradient(70% 60% at 0% 45%,rgba(112,204,192,.85),transparent 70%),radial-gradient(70% 60% at 90% 100%,rgba(238,204,168,.8),transparent 70%),#e9f1f0}
-.uip-cloud i,.uip-teal i,.uip-custom i,.uip-cloud u,.uip-teal u,.uip-custom u{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 10px rgba(0,0,0,.06);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.uip-cloud u,.uip-teal u,.uip-custom u{height:12px;bottom:6px;border-radius:7px}
+.uip-cloud i,.uip-custom i,.uip-cloud u,.uip-custom u{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 10px rgba(0,0,0,.06);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.uip-cloud u,.uip-custom u{height:12px;bottom:6px;border-radius:7px}
 /* «Своя гамма»: выбор оттенка */
 .dz-hues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:2px 20px 10px}
 .dz-hues button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:14px;border:1.5px solid transparent}

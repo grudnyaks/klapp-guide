@@ -73,8 +73,10 @@ with sync_playwright() as p:
   chk('не больше трёх замен',all(len(x['alt'])<=3 for x in A))
   # 4.11.2: у кабинетного препарата первой идёт домашняя версия того же средства (если она есть)
   SAME={'802':'1802','809':'1809','830':'1811','812':'1810','382':'1312','204':'1206','718':'1703','709':'1708','954':'1954','958':'1958','171':'171','C1001P':'C1001','Y1003P':'Y1003'}
-  bad=[(x['art'],[a['art'] for a in x['alt']]) for x in A if x['f']=='pro' and x['art'] in SAME and not (x['alt'] and x['alt'][0]['art']==SAME[x['art']] and x['alt'][0]['same'])]
+  bad=[(x['art'],[a['art'] for a in x['alt']]) for x in A if x['f']=='pro' and x['art'] in SAME and not any(a['man'] for a in x['alt']) and not (x['alt'] and x['alt'][0]['art']==SAME[x['art']] and x['alt'][0]['same'])]
   chk('кабинет: первой — домашняя версия того же средства',not bad,bad[:5])
+  man=[x['art'] for x in A if any(a['man'] for a in x['alt'])]
+  chk('ручные замены из таблицы подхватились (≥80)',len(man)>=80,len(man))
   dup=[x['art'] for x in A if len({(a['line'],a['name'].split('(')[0].strip().lower()) for a in x['alt']})<len(x['alt'])]
   chk('одно средство не повторяется в заменах дважды',not dup,dup[:5])
   # 6. Схемы
