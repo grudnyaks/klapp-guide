@@ -70,14 +70,18 @@ VIEWS.honors=function(){
    ${h.zero||h.low?`<div class="grp">Особые номинации</div>${h.zero?`<div class="joke">${awSVG('zero','',44)}<div><b>${JOKES.zero.n}${h.zero>1?' × '+h.zero:''}</b><span>${JOKES.zero.d}</span></div></div>`:''}${h.low?`<div class="joke">${awSVG('low','',44)}<div><b>${JOKES.low.n}${h.low>1?' × '+h.low:''}</b><span>${JOKES.low.d}</span></div></div>`:''}`:''}`;
 };
 function honorsJob(){const h=honors();
-  const items=h.list.sort((a,b)=>({crown:0,cup:1,medal:2}[a.kind]-{crown:0,cup:1,medal:2}[b.kind])||b.p-a.p).map(x=>({ic:awSVG(x.kind,x.rank,64),t:`${KINDN[x.kind]} · ${RANKN[x.rank]}`,s:(x.sc.startsWith('line:')?'Линия '+byId[x.sc.slice(5)].name:scopeTitle(x.sc))+' — '+x.p+'%'}));
+  /* 4.11: награды сгруппированы по виду и рангу — «Медаль · золото: A Classic, C Pure» вместо длинной простыни */
+  const KO={crown:0,cup:1,medal:2}, RO={diamond:0,gold:1,silver:2,bronze:3}, nm=x=>x.sc.startsWith('line:')?byId[x.sc.slice(5)].name:scopeTitle(x.sc).replace('Глобальный тест по ассортименту','Весь ассортимент');
+  const grp={};h.list.forEach(x=>{const k=x.kind+':'+x.rank;(grp[k]=grp[k]||[]).push(x);});
+  const items=Object.keys(grp).sort((a,b)=>{const [ka,ra]=a.split(':'),[kb,rb]=b.split(':');return KO[ka]-KO[kb]||RO[ra]-RO[rb];}).map(k=>{const L=grp[k].sort((a,b)=>b.p-a.p),[kind,rank]=k.split(':');
+    return {ic:awSVG(kind,rank,64),t:`${KINDN[kind]} · ${RANKN[rank]}${L.length>1?' × '+L.length:''}`,s:L.map(x=>`${nm(x)} (${x.p}%)`).join(', ')};});
   if(QZS.secret&&QZS.secret.ruby) items.unshift({ic:gerhardSVG(64,'ruby'),t:'Рубиновый Герхард',s:'Сезонная награда: все 24 окошка адвент-календаря'});
   items.unshift({t:'Уровень: '+xpInfo().level,s:xpInfo().xp+' XP · коллекция линий: '+collection().filter(c=>c.done).length+' из '+LINES.length+' · серия вопросов дня: '+streakInfo().cur});
   if(QZS.secret&&QZS.secret.gold) items.unshift({ic:gerhardSVG(64,'gold'),t:'Золотой Герхард',s:'Секретная награда: путь от Clean & Active до Exo|Gen пройден'});
   if(QZS.secret&&QZS.secret.gerhard) items.unshift({ic:gerhardSVG(64),t:'Бриллиантовый Герхард',s:'Секретная награда: 100% в большом тесте с первой попытки'});
   const jokes=[];if(h.zero)jokes.push({ic:awSVG('zero','',64),t:JOKES.zero.n+(h.zero>1?' × '+h.zero:''),s:JOKES.zero.d});if(h.low)jokes.push({ic:awSVG('low','',64),t:JOKES.low.n+(h.low>1?' × '+h.low:''),s:JOKES.low.d});
   return {title:'Доска почёта',file:'klapp-nagrady-'+todayS(),short:'Мои награды KLAPP Гид',
-   text:`KLAPP Гид — доска почёта${QZS.name?'\n'+QZS.name:''}\n\n`+(items.map(i=>'• '+i.t+': '+i.s).join('\n')||'Наград пока нет')+(jokes.length?'\n\nОсобые номинации: '+jokes.map(j=>j.t).join(', '):''),
+   text:`KLAPP Гид — доска почёта${QZS.name?'\n'+QZS.name:''}\n\n`+(items.map(i=>i.ic?`• ${i.t}:\n   ${i.s}`:`${i.t} · ${i.s}\n`).join('\n')||'Наград пока нет')+(jokes.length?'\n\nОсобые номинации: '+jokes.map(j=>j.t).join(', '):''),
    canvas:()=>drawSheet({kicker:'Доска почёта',title:QZS.name||'Специалист KLAPP',sub:`Наград: ${h.list.length} · пройдено тестов: ${QZS.att.length}`,sections:[{h:'Награды',items:items},{h:'Особые номинации',items:jokes}],foot:'KLAPP Гид · тесты на понимание ассортимента: составы, активы, эффекты, подбор.'})};}
 
 /* ---------- секретные награды и праздничные анимации ---------- */
@@ -123,3 +127,4 @@ function celebrate(kind){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-celok]');if(!b)return;const el=b.closest('.celeb');if(el){el._stop&&el._stop();el.classList.add('out');setTimeout(()=>el.remove(),450);}},true);
 
+window.__klappHonors=att=>{if(att){QZS.att=att;}return honorsJob().text;};

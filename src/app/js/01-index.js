@@ -31,6 +31,12 @@ ITEMS.forEach(i=>{
   (i.steps||[]).forEach(st=>st.actives.forEach(a=>(a.g||[]).forEach(g=>gAdd(g,'_key',i._id))));
   (i.gi||[]).forEach(g=>{if(gById[g]) gById[g]._inci.add(i._id);});
 });
+/* 4.11: группы-классы (не торговые комплексы): средство, где есть любой из компонентов, относится и к группе.
+   Пальмитоил тетрапептид-7 в креме Cell Pro → крем виден и в «Матрикинах». Лимонная кислота в INCI — регулятор pH, в AHA её не считаем */
+const unq0=n=>String(n).replace(/\s*\(.*?\)\s*/g,' ').trim();
+const GCLASS={matrikines:['pt1','pt7'],aha:['glycolic','lactic','mandelic']};
+Object.keys(GCLASS).forEach(cid=>{const C=gById[cid]; if(!C) return; GCLASS[cid].forEach(c=>{const x=gById[c]; if(!x) return;
+  x._key.forEach(id=>{if(!C._key.has(id)){C._key.add(id);C._cls=C._cls||{};C._cls[id]=unq0(x.n);}}); x._inci.forEach(id=>C._inci.add(id));});});
 GL.forEach(g=>{g._s=norm(g.n+' '+g.d);});
 const COMPS=D.comps||[], compById={}; COMPS.forEach(c=>{compById[c.id]=c; c._s=norm(c.n+' '+((D.roles[c.r]||{}).n||'')+' '+(c.g&&gById[c.g]?gById[c.g].n:''));});
 GL.forEach(g=>{g._comps=COMPS.filter(c=>c.g===g.id);});

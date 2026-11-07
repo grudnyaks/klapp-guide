@@ -57,50 +57,89 @@ const famPick=(target,list)=>{list=shuffle(list);const tf=new Set();target.forEa
 const OPP={dry:['oily','comed','acne'],oily:['dry','atopic','eyes','eyewr','neck'],acne:['eyes','eyewr','neck','ptosis'],rosacea:['flaky','comed','oily'],
   pigm:['eyes','eyewr','neck','dry'],eyes:['acne','oily','flaky','comed'],mimic:['acne','comed','oily'],ptosis:['acne','comed','oily'],
   sens:['flaky','comed','photo'],tired:['acne','comed'],comed:['dry','atopic','eyes','eyewr'],atopic:['oily','comed','flaky']};
-const present=p=>{const s=cardGs(p);(p.gi||[]).forEach(g=>s.add(g));return s;};
-const clash=(x,pr)=>pr.has(x.id)||(x.comp||[]).some(c=>pr.has(c))||GL.some(par=>(par.comp||[]).includes(x.id)&&pr.has(par.id));
+/* 4.11: «всё, что есть в препарате» — активы (в т. ч. второстепенные), их компоненты, INCI-связи и классы, к которым они относятся
+   (если в креме есть пальмитоил тетрапептид-7, то и «Матрикины», и Regestril-рутин не могут быть «неверным» вариантом) */
+const closeSet=s=>{let grew=true;while(grew){grew=false;GL.forEach(x=>{if(s.has(x.id)){(x.comp||[]).forEach(c=>{if(!s.has(c)){s.add(c);grew=true;}});}});}
+  GL.forEach(x=>{if(!s.has(x.id)&&(x.comp||[]).some(c=>s.has(c)))s.add(x.id);});return s;};
+const present=p=>{const s=new Set();(p.actives||[]).forEach(a=>(a.g||[]).forEach(g=>s.add(g)));(p.gi||[]).forEach(g=>s.add(g));
+  (p.steps||[]).forEach(st=>(st.actives||[]).forEach(a=>(a.g||[]).forEach(g=>s.add(g))));return closeSet(s);};
+/* названия активов с карточки («Масла жожоба, ши», «11 аминокислот») — чтобы не предлагать их же под другим именем */
+const actText=p=>norm([(p.actives||[]).map(a=>a.n).join(' '),(p.steps||[]).map(st=>(st.actives||[]).map(a=>a.n).join(' ')).join(' ')].join(' '));
+const nameIn=(x,txt)=>{const w=norm(unq(x.n).replace(/\(.*?\)/g,'')).split(/[^a-zа-я0-9-]+/).filter(t=>t.length>=4);if(!w.length)return false;return w.every(t=>txt.includes(t.slice(0,Math.max(4,t.length-2))));};
+const clash=(x,pr,txt)=>pr.has(x.id)||(x.comp||[]).some(c=>pr.has(c))||GL.some(par=>(par.comp||[]).includes(x.id)&&pr.has(par.id))||(txt?nameIn(x,txt):false);
+/* грамматическая форма варианта: «Смягчают…» (мн. ч.), «Смягчает…» (ед. ч.), «Смягчение…» (существительное) — варианты одного вопроса в одной форме */
+const vform=t=>{const ws=norm(t).match(/[а-яё-]+/g)||[];for(const w of ws.slice(0,2)){if(w.length>4&&/(ют|ят|ут)$/.test(w))return 'pl';if(w.length>4&&/(ет|ит|ёт)$/.test(w))return 'sg';}return 'n';};
+const sameForm=(c,list)=>{const f=vform(c);return list.filter(d=>vform(d)===f);};
+/* тип средства — неверные варианты «для кого» берём у средств того же типа (сыворотка ↔ сыворотки, не тоник и не умывалка) */
+const ptype=p=>{const c=(p.cm||{}).cat,n=norm(p.name);if(/век|глаз/.test(n)||c==='eye')return 'eye';if(c==='serum'||c==='amp'||/сыворот|концентрат|ампул|бустер|эликсир/.test(n))return 'serum';
+  if(c==='clean'||c==='enz'||/очищ|умыв|молочко|пенк|демакияж|гель для/.test(n))return 'clean';if(c==='toner'||/тоник|лосьон/.test(n))return 'toner';
+  if(c==='peel'||/пилинг|скраб|эксфол|гоммаж/.test(n))return 'peel';if(c==='mask'||c==='sheet'||/маск/.test(n))return 'mask';if(c==='body'||/тел[ао]/.test(n))return 'body';
+  if(c==='spf'||/spf|солн/.test(n))return 'spf';return 'cream';};
+const GENERIC=/люб(ой|ого|ая|ую|ые|ых)\s+(тип|кож)|все(х)?\s+тип|для всех|универсал/;
+const pick1=a=>a[rnd(a.length)];
+/* название в начале вопроса — с заглавной: «Крем «Жемчужное желе» (Caviar Power): …» */
+const PN=p=>{const n=PNAME(p);return n.charAt(0).toUpperCase()+n.slice(1);};
 const Q={
-  active:p=>{const gs=cardGs(p); const own=(p.actives||[]).filter(a=>!a.x&&a.g&&a.g.length===1&&gById[a.g[0]]&&!leaks(MK_SUBJ,gById[a.g[0]].n)); if(!own.length) return null;
-    const a=own[rnd(own.length)], g=gById[a.g[0]], inci=new Set(p.gi||[]);
-    const pr=present(p); const d=GL.filter(x=>x.id!==g.id&&!clash(x,pr)&&!x.base&&(x.c===g.c||Math.random()<.3)).map(x=>x.n);
-    return mk(`Какой актив входит в состав препарата ${PNAME(p)}?`,g.n,d,`${g.n}: ${a.t||firstSent(g.d)}`,p._id,'active');},
-  actfn:p=>{const own=(p.actives||[]).filter(a=>!a.x&&a.t&&a.t.length>8&&fams(a.t).size&&!leaks(MK_SUBJ,a.t)&&!leaks(a.n,a.t)); if(!own.length) return null; const a=own[rnd(own.length)], mine=new Set((a.g||[]));
+  active:p=>{const own=(p.actives||[]).filter(a=>!a.x&&a.g&&a.g.length===1&&gById[a.g[0]]&&!gById[a.g[0]].base&&!leaks(MK_SUBJ,gById[a.g[0]].n)); if(!own.length) return null;
+    const a=own[rnd(own.length)], g=gById[a.g[0]], pr=present(p), txt=actText(p);
+    const d=GL.filter(x=>x.id!==g.id&&!x.base&&!clash(x,pr,txt)&&(x.c===g.c||Math.random()<.3)).map(x=>x.n);
+    const q=pick1([`${PN(p)}: какой из этих активов есть в составе?`,`Что из перечисленного входит в формулу — ${PNAME(p)}?`,`${PN(p)}: какой актив отвечает за действие средства?`]);
+    return mk(q,g.n,d,`${g.n}: ${a.t||firstSent(g.d)}`,p._id,'active');},
+  actfn:p=>{const own=(p.actives||[]).filter(a=>!a.x&&a.t&&a.t.length>8&&!((a.g||[]).length&&(a.g||[]).every(g=>gById[g]&&gById[g].base))&&fams(a.t).size&&!leaks(MK_SUBJ,a.t)&&!leaks(a.n,a.t)); if(!own.length) return null; const a=own[rnd(own.length)], mine=new Set((a.g||[]));
     const tgt=[a.t].concat((a.g||[]).map(g=>gById[g]?gById[g].d:''));
-    const d=famPick(tgt,ALLP.flatMap(x=>(x.actives||[]).filter(y=>y.t&&y.t.length>8&&!(y.g||[]).some(g=>mine.has(g))).map(y=>y.t))); if(!d) return null;
-    return mk(`Какова роль «${a.n}» в препарате ${PNAME(p)}?`,a.t,d,`${a.n} — ${a.t.charAt(0).toLowerCase()+a.t.slice(1)}.`,p._id,'actfn');},
+    let pool=ALLP.flatMap(x=>(x.actives||[]).filter(y=>y.t&&y.t.length>8&&!(y.g||[]).some(g=>mine.has(g))&&!/^[^:]{2,40}:/.test(y.t)).map(y=>y.t));
+    pool=sameForm(a.t,pool); const d=famPick(tgt,pool); if(!d) return null;
+    const pl=vform(a.n)==='pl'||/,|\sи\s|^масла|^экстракты|^кислоты|^пептиды|^витамины|^\d+\s/i.test(a.n);
+    const q=pick1([`${PN(p)}: какую роль ${pl?'играют':'играет'} ${qn(a.n)}?`,`${PN(p)}: что ${pl?'делают':'делает'} ${qn(a.n)} в этой формуле?`,`${PN(p)}: зачем в формуле ${qn(a.n)}?`]);
+    return mk(q,a.t,d,`${a.n} — ${a.t.charAt(0).toLowerCase()+a.t.slice(1)}.`,p._id,'actfn');},
   effect:p=>{const ef=(p.effects||[]).filter(e=>e.length>4&&fams(e).size&&!leaks(MK_SUBJ,e)); if(!ef.length) return null; const e=ef[rnd(ef.length)];
-    const d=famPick((p.effects||[]).concat([p.desc||'',p.ideal||'']).concat((p.actives||[]).map(x=>x.t||'')).concat([...cardGs(p)].map(g=>gById[g]?firstSent(gById[g].d):'')),ALLP.filter(x=>x._l!==p._l).flatMap(x=>(x.effects||[]))); if(!d) return null;
-    return mk(`Какой эффект даёт препарат ${PNAME(p)}?`,e,d,`Эффекты: ${ef.join(', ').toLowerCase()}.`,p._id,'effect');},
-  ideal:p=>{if(!p.ideal||p.ideal.length<10) return null; const d=famPick([p.ideal,p.desc||''].concat(p.effects||[]),ALLP.filter(x=>x.ideal&&x._l!==p._l).map(x=>cut(x.ideal,95))); if(!d) return null;
-    return mk(`Для какого клиента подходит препарат ${PNAME(p)}?`,cut(p.ideal,95),d,`Идеальный клиент: ${p.ideal}`,p._id,'ideal');},
+    const own=new Set((p.effects||[]).map(norm));
+    const pool=sameForm(e,ALLP.filter(x=>x._l!==p._l).flatMap(x=>(x.effects||[])).filter(x=>!own.has(norm(x))));
+    const d=famPick((p.effects||[]).concat([p.desc||'',p.ideal||'']).concat((p.actives||[]).map(x=>x.t||'')).concat([...present(p)].map(g=>gById[g]?firstSent(gById[g].d):'')),pool); if(!d) return null;
+    const q=vform(e)==='n'?pick1([`${PN(p)}: какой эффект даёт средство?`,`${PN(p)}: какого эффекта стоит ждать?`]):`${PN(p)}: что делает средство?`;
+    return mk(q,e,d,`Эффекты: ${ef.join(', ').toLowerCase()}.`,p._id,'effect');},
+  ideal:p=>{if(!p.ideal||p.ideal.length<10||GENERIC.test(norm(p.ideal))) return null; const t=ptype(p);
+    const grp=x=>({cream:'L',serum:'L',mask:'L',eye:'E',spf:'L',clean:'R',toner:'R',peel:'R',body:'B'})[x]||'L';
+    const base=ALLP.filter(x=>x.ideal&&x._l!==p._l&&!GENERIC.test(norm(x.ideal))&&cut(x.ideal,95)!==cut(p.ideal,95)), tg=[p.ideal,p.desc||''].concat(p.effects||[]);
+    let d=famPick(tg,base.filter(x=>ptype(x)===t).map(x=>cut(x.ideal,95)));
+    if(!d||d.length<3) d=uniq((d||[]).concat(famPick(tg,base.filter(x=>ptype(x)!==t&&grp(ptype(x))===grp(t)).map(x=>cut(x.ideal,95)))||[]));
+    if(d.length<3) return null;
+    const q=pick1([`${PN(p)}: кому это средство подойдёт лучше всего?`,`Для какой кожи создано средство ${PNAME(p)}?`,`${PN(p)}: какому клиенту вы его порекомендуете?`]);
+    return mk(q,cut(p.ideal,95),d,`Идеальный клиент: ${p.ideal}`,p._id,'ideal');},
   hasActive:g=>{if(g.base) return null; const key=[...g._direct].map(id=>itemById[id]).filter(x=>x&&x._f!=='kit'&&!leaks(MK_SUBJ,PNAME(x))); if(!key.length) return null; const p=key[rnd(key.length)];
-    const d=ALLP.filter(x=>!g._key.has(x._id)&&!g._inci.has(x._id)&&!clash(g,present(x))).map(PNAME);
-    return mk(`В каком препарате ключевой актив — ${qn(g.n)}?`,PNAME(p),d,`${g.n}: ${firstSent(g.d)}`,p._id,'hasActive');},
+    const d=ALLP.filter(x=>!g._key.has(x._id)&&!g._inci.has(x._id)&&!clash(g,present(x),actText(x))).map(PNAME);
+    return mk(pick1([`В каком из этих средств ${qn(g.n)} — один из ключевых активов?`,`${qn(g.n)}: в каком средстве это ключевой актив?`]),PNAME(p),d,`${g.n}: ${firstSent(g.d)}`,p._id,'hasActive');},
   gfn:g=>{if(!g.d) return null; const st=stems(g.d.slice(0,80)), ans=firstSent(g.d);
+    const rel=new Set([g.id].concat(g.comp||[]));GL.forEach(x=>{if((x.comp||[]).includes(g.id)||(x.comp||[]).some(c=>rel.has(c)))rel.add(x.id);}); const nr=x=>!rel.has(x.id)&&!(x.comp||[]).some(c=>rel.has(c));
     /* если в описании повторяется название (масло, водоросль…) — берём неверные варианты, где то же слово тоже есть */
-    const AL=leakSet(MK_SUBJ,ans); const d=AL.size?GL.filter(x=>x.id!==g.id&&x.d&&hasAll(firstSent(x.d),AL)&&!leaks(MK_SUBJ,x.n)&&!overlap(stems(x.d.slice(0,80)),new Set([...st].filter(w=>!MK_SUBJ.has(w))))).map(x=>firstSent(x.d))
-      :GL.filter(x=>x.id!==g.id&&x.c!==g.c&&x.d&&!overlap(stems(x.d.slice(0,80)),st)).map(x=>firstSent(x.d));
-    return mk(`Что верно об активе ${qn(g.n)}?`,ans,d,g.d,'','gfn');},
+    const AL=leakSet(MK_SUBJ,ans); const d=AL.size?GL.filter(x=>x.id!==g.id&&nr(x)&&x.d&&hasAll(firstSent(x.d),AL)&&!leaks(MK_SUBJ,x.n)&&!overlap(stems(x.d.slice(0,80)),new Set([...st].filter(w=>!MK_SUBJ.has(w))))).map(x=>firstSent(x.d))
+      :GL.filter(x=>x.id!==g.id&&nr(x)&&x.c!==g.c&&x.d&&!overlap(stems(x.d.slice(0,80)),st)).map(x=>firstSent(x.d));
+    return mk(pick1([`Что верно об активе ${qn(g.n)}?`,`Актив ${qn(g.n)}: какое описание ему соответствует?`]),ans,d,g.d,'','gfn');},
   complex:g=>{const own=new Set(g.comp); const cc=g.comp.filter(id=>gById[id]&&!leaks(MK_SUBJ,gById[id].n)); if(!cc.length) return null; const c=gById[cc[rnd(cc.length)]];
-    return mk(`Что входит в состав комплекса ${qn(g.n)}?`,c.n,GL.filter(x=>!own.has(x.id)&&x.id!==g.id&&!x.base&&!(x.comp||[]).length).map(x=>x.n),cut(g.d,180),'','complex');},
+    return mk(/^комплекс/i.test(unq(g.n))?`Что входит в ${qn(g.n)}?`:pick1([`Что входит в состав комплекса ${qn(g.n)}?`,`Комплекс ${qn(g.n)}: какой компонент в нём есть?`]),c.n,GL.filter(x=>!own.has(x.id)&&x.id!==g.id&&!x.base&&!(x.comp||[]).length).map(x=>x.n),cut(g.d,180),'','complex');},
   symptom:sy=>{const recs=new Set(sy.r); const ok=sy.r.map(a=>homeByArt[a]).filter(x=>x&&!leaks(MK_SUBJ,PNAME(x))); const opp=OPP[sy.id]; if(!ok.length||!opp) return null;
     const p=ok[rnd(ok.length)]; const d=uniq(opp.flatMap(o=>(symById[o]||{r:[]}).r)).filter(a=>!recs.has(a)).map(a=>homeByArt[a]).filter(x=>x&&x._l!==p._l).map(PNAME);
-    return mk(`Что из домашнего ухода подойдёт клиенту с жалобой «${sy.n.toLowerCase()}»?`,PNAME(p),d,`${p.name}: ${firstSent(p.desc)}`,p._id,'symptom');},
-  task:L=>{const d=famPick([L.task,L.tagline||''],LINES.filter(x=>x!==L).map(x=>x.task)); return d?mk(`Какую задачу решает линия ${L.name}?`,L.task,d,`${L.full}: ${L.tagline||L.task}`,'','task'):null;},
-  kitActive:k=>{const own=new Set(); k.steps.forEach(st=>st.actives.forEach(a=>(a.g||[]).forEach(g=>{own.add(g);(gById[g]&&gById[g].comp||[]).forEach(c=>own.add(c));}))); (k.gi||[]).forEach(g=>own.add(g));
-    const cand=[...own].filter(g=>gById[g]&&!gById[g].base&&k.steps.some(st=>st.actives.some(a=>(a.g||[]).includes(g)))&&!leaks(MK_SUBJ,gById[g].n)); if(!cand.length) return null; const g=gById[cand[rnd(cand.length)]];
-    return mk(`Какой актив работает в процедуре ${k._l.name} «${k.sub}»?`,g.n,GL.filter(x=>!clash(x,own)&&!x.base).map(x=>x.n),`${g.n}: ${firstSent(g.d)}`,k._id,'kitActive');},
-  kitIdeal:k=>{const ki=(k.ideal||[]).filter(x=>!leaks(MK_SUBJ,x)); if(!ki.length) return null; const c=ki[rnd(ki.length)]; const d=famPick(k.ideal.concat([k.intro||'',k.tags||'',k.sub]).concat(k.bullets||[]),KITS.filter(x=>x!==k).flatMap(x=>x.ideal||[])); if(!d) return null;
-    return mk(`Для какого клиента подходит процедура ${k._l.name} «${k.sub}»?`,c,d,`Идеальный клиент: ${k.ideal.join('; ').toLowerCase()}.`,k._id,'kitIdeal');},
+    return mk(pick1([`Что из домашнего ухода подойдёт клиенту с жалобой «${sy.n.toLowerCase()}»?`,`Жалоба клиента — «${sy.n.toLowerCase()}». Что из домашнего ухода вы порекомендуете?`]),PNAME(p),d,`${p.name}: ${firstSent(p.desc)}`,p._id,'symptom');},
+  task:L=>{const d=famPick([L.task,L.tagline||''],LINES.filter(x=>x!==L).map(x=>x.task)); return d?mk(pick1([`Какую задачу решает линия ${L.name}?`,`Линия ${L.name}: для чего она создана?`]),L.task,d,`${L.full}: ${L.tagline||L.task}`,'','task'):null;},
+  kitActive:k=>{const own=present(k), txt=actText(k);
+    const steps=k.steps.map(st=>({st,c:(st.actives||[]).flatMap(a=>(a.g||[]).filter(g=>gById[g]&&!gById[g].base&&!leaks(MK_SUBJ,gById[g].n)).map(g=>({a,g:gById[g]})))})).filter(x=>x.c.length);
+    if(!steps.length) return null; const S=pick1(steps), P=pick1(S.c), a=P.a.g.length===1?P.a:{t:''}, g=P.g;
+    const q=pick1([`Процедура ${k._l.name} «${k.sub}», этап «${S.st.name}». Какой актив работает на этом этапе?`,`${k._l.name} «${k.sub}»: что входит в средство «${S.st.name}» из этого набора?`]);
+    return mk(q,g.n,GL.filter(x=>!x.base&&!clash(x,own,txt)).map(x=>x.n),`${S.st.name}: ${g.n} — ${(a.t||firstSent(g.d)).replace(/^[А-ЯЁ]/,c=>c.toLowerCase())}`,k._id,'kitActive');},
+  kitIdeal:k=>{const ki=(k.ideal||[]).filter(x=>!leaks(MK_SUBJ,x)); if(!ki.length) return null; const c=ki[rnd(ki.length)]; const own=new Set((k.ideal||[]).map(norm)); const d=famPick(k.ideal.concat([k.intro||'',k.tags||'',k.sub]).concat(k.bullets||[]),KITS.filter(x=>x!==k).flatMap(x=>x.ideal||[]).filter(x=>!own.has(norm(x))&&!GENERIC.test(norm(x)))); if(!d) return null;
+    return mk(pick1([`Для какого клиента подходит процедура ${k._l.name} «${k.sub}»?`,`Процедура ${k._l.name} «${k.sub}»: кому она показана в первую очередь?`]),c,d,`Идеальный клиент: ${k.ideal.join('; ').toLowerCase()}.`,k._id,'kitIdeal');},
   kitEffect:k=>{const ef=(k.bullets||[]).filter(x=>fams(x).size&&!leaks(MK_SUBJ,x)); if(!ef.length) return null; const e=ef[rnd(ef.length)];
-    const d=famPick((k.bullets||[]).concat([k.intro||'',k.tags||'',k.sub,k.feature||'']).concat(k.ideal||[]),KITS.filter(x=>x!==k).flatMap(x=>x.bullets||[])); if(!d) return null;
-    return mk(`Какой эффект даёт процедура ${k._l.name} «${k.sub}»?`,e,d,`Эффекты процедуры: ${k.bullets.map(x=>x.replace(/[.;]$/,'')).join('; ').toLowerCase()}.`,k._id,'kitEffect');}
+    const own=new Set((k.bullets||[]).map(norm));
+    const d=famPick((k.bullets||[]).concat([k.intro||'',k.tags||'',k.sub,k.feature||'']).concat(k.ideal||[]),sameForm(e,KITS.filter(x=>x!==k).flatMap(x=>x.bullets||[]).filter(x=>!own.has(norm(x))))); if(!d) return null;
+    const q=vform(e)==='n'?`Процедура ${k._l.name} «${k.sub}»: какой результат она даёт?`:`Процедура ${k._l.name} «${k.sub}»: что она делает для кожи?`;
+    return mk(q,e,d,`Эффекты процедуры: ${k.bullets.map(x=>x.replace(/[.;]$/,'')).join('; ').toLowerCase()}.`,k._id,'kitEffect');}
 };
 const SUBJ={active:p=>p.name+' '+p._l.name,actfn:p=>p.name+' '+p._l.name,effect:p=>p.name+' '+p._l.name,ideal:p=>p.name+' '+p._l.name,
   hasActive:g=>g.n,gfn:g=>g.n,complex:g=>g.n,symptom:sy=>sy.n,task:L=>L.name+' '+(L.full||''),kitActive:k=>k.sub+' '+k._l.name,kitIdeal:k=>k.sub+' '+k._l.name,kitEffect:k=>k.sub+' '+k._l.name};
 const QQ=(fn,x)=>{MK_SUBJ=lkWords(SUBJ[fn](x));try{return Q[fn](x);}finally{MK_SUBJ=null;}};
 /* для проверок: все вопросы всех тестов (по 3 прогона — варианты случайные) */
-window.__klappQs=()=>{const out=[];['global','cat:home','cat:pro','cat:kit'].concat(LINES.map(L=>'line:'+L.id)).forEach(sc=>poolFor(sc).forEach(f=>{for(let r=0;r<3;r++){try{const q=f();if(q)out.push({q:q.q,o:q.opts,ex:q.ex||''});}catch(e){out.push({err:String(e)});}}}));return out;};
+window.__klappQT={GL,ALLP,KITS,present,actText,clash,vform,QQ,PNAME,norm,GENERIC};
+window.__klappQs=()=>{const out=[];['global','cat:home','cat:pro','cat:kit'].concat(LINES.map(L=>'line:'+L.id)).forEach(sc=>poolFor(sc).forEach(f=>{for(let r=0;r<3;r++){try{const q=f();if(q)out.push({q:q.q,o:q.opts,c:q.c,t:q.t,ex:q.ex||''});}catch(e){out.push({err:String(e)});}}}));return out;};
 function poolFor(scope){
   const P=[]; const add=(fn,x,w)=>{for(let i=0;i<(w||1);i++)P.push(()=>QQ(fn,x));};
   const prodQs=(p,set)=>set.forEach(t=>add(t,p));

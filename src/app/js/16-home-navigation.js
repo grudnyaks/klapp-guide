@@ -98,14 +98,20 @@ const FACTS=[
 ['Ингредиент','PRODEW 600 повторяет состав натурального увлажняющего фактора кожи: в INCI он раскрывается как PCA натрия, лактат натрия и аминокислоты.','prodew']];
 let FPOOL=null;
 function factPool(){ if(FPOOL) return FPOOL; const A=FACTS.map(f=>({c:f[0],t:f[1],g:f[2]})); const P=[];
-  LINES.forEach(L=>{if(L.tagline) P.push({c:'Линия',t:`${L.name}: ${L.tagline.replace(/\.$/,'')}.`,line:L.id});});
+  /* 4.11: «Название — описание» (через тире, как в справочнике); если описание начинается с глагола — через двоеточие.
+     Первую букву описания делаем строчной, только если это обычное слово (BHA, UV, SPF, Centella не трогаем) */
+  const lc=t=>/^[А-ЯЁ][а-яё]/.test(t)?t.charAt(0).toLowerCase()+t.slice(1):t;
+  const join=(n,t)=>{const w=(norm(t).match(/[а-яё-]+/)||[''])[0];return /(ает|яет|ует|еет|ёт|ют|ят|ит)$/.test(w)&&!/(лит|нит|бит|тит)$/.test(w)&&w.length>4?`${n}: ${lc(t)}`:`${n} — ${lc(t)}`;};
+  const PNs=p=>{const n=qn(p.name);return n.charAt(0).toUpperCase()+n.slice(1);};
+  LINES.forEach(L=>{if(L.tagline) P.push({c:'Линия',t:`${L.name} — ${lc(L.tagline.replace(/\.$/,''))}.`,line:L.id});});
   KITS.forEach(k=>{if(k.time&&k.course) P.push({c:'Процедура',t:`Процедурный набор «${k.sub}» (${k._l.name}): процедура длится ${k.time}, курс — ${k.course}${k.freq?', '+k.freq:''}.`,item:k._id});});
-  ALLP.forEach(p=>{const a=(p.actives||[]).filter(x=>!x.x).map(x=>x.n).slice(0,3);if(a.length>=2) P.push({c:'Препарат',t:`Ключевые активы препарата ${qn(p.name)} (${p._l.name}, арт. ${p.art}): ${a.join(', ')}.`,item:p._id});});
-  GL.forEach(g=>{if(!g.base&&g.d&&g.d.length>40) P.push({c:'Ингредиент',t:`${g.n}: ${firstSent(g.d).charAt(0).toLowerCase()+firstSent(g.d).slice(1)}`,g:g.id});});
-  COMPS.forEach(c=>{if(c.note&&/^Аромат:/.test(c.note)) P.push({c:'Аромат',t:`${c.n}: ${c.note.replace(/^Аромат:\s*/,'').charAt(0).toLowerCase()+c.note.replace(/^Аромат:\s*/,'').slice(1)}`});});
+  ALLP.forEach(p=>{const a=(p.actives||[]).filter(x=>!x.x).map(x=>lc(x.n)).slice(0,3);if(a.length>=2) P.push({c:'Препарат',t:`${PNs(p)} (${p._l.name}, арт. ${p.art}): ключевые активы — ${a.join(a.some(x=>x.includes(','))?'; ':', ')}.`,item:p._id});});
+  GL.forEach(g=>{if(!g.base&&g.d&&g.d.length>40) P.push({c:'Ингредиент',t:join(g.n,firstSent(g.d)),g:g.id});});
+  COMPS.forEach(c=>{if(c.note&&/^Аромат:/.test(c.note)){const t=c.note.replace(/^Аромат:\s*/,'').replace(/Природно содержится в/g,'В природе содержится в').replace(/Природно —/g,'В природе —');P.push({c:'Аромат',t:`Аромат ${c.n} — ${lc(t)}`});}});
   let seed=20261; const rnd2=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
   const sh=X=>{for(let i=X.length-1;i>0;i--){const j=Math.floor(rnd2()*(i+1));[X[i],X[j]]=[X[j],X[i]];}return X;};
   return FPOOL={A:sh(A),B:sh(P)};}
+window.__factAll=()=>{const F=factPool();return F.A.concat(F.B).map(f=>f.c+" | "+f.t);};
 window.__factCount=()=>{const F=factPool();return [F.A.length,F.B.length];};
 function factHTML(){const F=factPool();const n=dayN();const f=n%2===0?F.A[(n/2)%F.A.length]:F.B[((n-1)/2)%F.B.length];
   const attr=f.g?`data-g="${f.g}"`:f.item?`data-item="${esc(f.item)}"`:f.line?`data-line="${f.line}"`:'';

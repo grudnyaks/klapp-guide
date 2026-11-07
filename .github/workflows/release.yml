@@ -94,6 +94,10 @@ jobs:
         working-directory: src
         run: python3 tools/qa_nav.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
 
+      - name: Проверка тестов (варианты ответов)
+        working-directory: src
+        run: python3 tools/qa_quiz.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
+
       - name: Проверка «Моих препаратов» (назначения, протоколы, бланки)
         working-directory: src
         run: python3 tools/qa_my.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js glass
