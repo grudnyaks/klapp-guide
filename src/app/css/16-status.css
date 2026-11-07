@@ -87,3 +87,10 @@ body.ovl main{overflow:hidden;touch-action:none}
 .chips .altb:active{background:color-mix(in srgb,var(--red,#ff4438) 10%,transparent)}
 .altc .altrow{border-radius:12px;margin:0 -8px;padding-left:8px;padding-right:8px}
 .altc .altrow .sb{white-space:normal}
+
+/* 4.11: схемы ухода — замена средства и кнопки */
+.schrow{display:flex;align-items:stretch;gap:6px}
+.schrow>.si{flex:1;min-width:0}
+.schx{flex:none;width:40px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--red,#ff4438);font-size:16px;cursor:pointer;margin:4px 0}
+.schr{font-style:normal;color:var(--red,#ff4438)}
+.schbtns{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 4px}
