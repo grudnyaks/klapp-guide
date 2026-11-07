@@ -191,7 +191,7 @@ jobs:
             exit 0
           fi
           git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" web || { echo "::error::Не удалось открыть репозиторий $REPO — проверьте ключ и название репозитория"; exit 1; }
-          rsync -a --delete --exclude '.git' --exclude '.github' --exclude 'CNAME' --exclude '.nojekyll' --exclude 'README.md' site/ web/
+          rsync -a --checksum --delete --exclude '.git' --exclude '.github' --exclude 'CNAME' --exclude '.nojekyll' --exclude 'README.md' site/ web/
           cd web
           git config user.name "KLAPP Pro — выпуск"
           git config user.email "actions@users.noreply.github.com"

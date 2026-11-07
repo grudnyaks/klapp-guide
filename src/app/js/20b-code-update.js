@@ -28,8 +28,9 @@ async function codeCheck(manual){
     if(m.apk_min&&verCmp(apkVer(),m.apk_min)<0){if(manual)toast('Для версии '+m.ver+' нужен новый APK — попросите его у менеджера');return;}
     const o=otaGet();
     if(o&&o.ver===m.ver){if(o.state==='bad'){if(manual)toast('Версия '+m.ver+' не запустилась на этом телефоне — ждём исправления');return;}otaBanner(m.ver);return;}
-    const t=await (await fetch(root+m.file+'?t='+Date.now(),{cache:'no-store'})).text();
-    if(await sha256hex(t)!==m.sha256)throw new Error('контрольная сумма');
+    const rf=await fetch(root+m.file+'?t='+Date.now(),{cache:'no-store'});if(!rf.ok)throw new Error('wait');   /* 4.12.4: файла ещё нет на сайте — публикация не закончена */
+    const t=await rf.text();
+    if(await sha256hex(t)!==m.sha256)throw new Error('wait');
     if(!(await otaVerify(t,m.sig)))throw new Error('подпись');
     const cap=await window.__cap;const FS=cap&&cap.FS;if(!FS)throw new Error('нет доступа к файлам');
     const dir='ota/'+String(m.ver).replace(/[^0-9.]/g,'');
@@ -45,7 +46,7 @@ async function codeCheck(manual){
       for(const e of (L.files||[])){const n=typeof e==='string'?e:e.name;if(n!==String(m.ver)&&n!==run)await FS.rmdir({path:'ota/'+n,directory:'DATA',recursive:true}).catch(()=>{});}}catch(e){}
     otaPut({ver:m.ver,dir:path,state:'ready',tries:0,apk:m.apk_min||''});
     otaBanner(m.ver);
-  }catch(e){console.warn('code',e);if(manual)toast('Не удалось обновить код: '+(e&&e.message||'ошибка сети'));}
+  }catch(e){console.warn('code',e);if(manual)toast(e&&e.message==='wait'?'Обновление ещё выкладывается на сайт — попробуйте через 10–15 минут':e&&e.message==='подпись'?'Обновление не прошло проверку подписи — установлено не будет':'Не удалось проверить обновления: нет связи с сайтом');}
   finally{OTA_BUSY=false;}
 }
 if(window.androidBridge){setTimeout(()=>codeCheck(false),15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')codeCheck(false);});}
