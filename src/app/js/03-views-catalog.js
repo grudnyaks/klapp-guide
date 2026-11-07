@@ -28,7 +28,7 @@ VIEWS.line=function(s){
     const steps={}; L.pro.forEach(p=>{(steps[p.step]=steps[p.step]||[]).push(p);});
     body=Object.keys(steps).sort().map(n=>`<div class="grp">${esc(CATNAME(+n))}</div>`+steps[n].map(prow).join('')).join('');
   } else if(cur==='kit'){
-    body=L.kits.map(k=>`<button class="prow${SEEN.has(k._id)?' seen':''}" data-item="${esc(k._id)}">${thumb(k._id)}<span class="art">${esc(k.art)}</span><span class="tx"><span class="nm">«${esc(k.sub)}»</span><span class="sb">${esc(k.tags)}</span></span><span class="vol">${esc(k.time)}</span></button>`).join('');
+    body=L.kits.map(k=>`<button class="prow${SEEN.has(k._id)?' seen':''}" data-item="${esc(k._id)}">${thumb(k._id)}<span class="art">${esc(k.art)}</span><span class="tx"><span class="nm">«${esc(k.sub)}»${k.status==='soon'?' <i class="stm">скоро в архив</i>':''}</span><span class="sb">${esc(k.tags)}</span></span><span class="vol">${esc(k.time)}</span></button>`).join('');
   } else {
     body=L.home.map(prow).join('');
   }
@@ -66,7 +66,7 @@ function actRow(a){
   return `<div><b>${nice(a.n)}</b>${tag}${a.t?`<span>${nice(a.t)}</span>`:''}${gs.length?`<div class="gchips">${gs.map(g=>`<button data-g="${g}">${esc(gById[g].n)}</button>`).join('')}</div>`:''}</div>`;
 }
 function prow(p){
-  return `<button class="prow${SEEN.has(p._id)?' seen':''}" data-item="${esc(p._id)}">${thumb(p._id)}<span class="art">${esc(p.art)}</span><span class="tx"><span class="nm">${nice(p.name)}</span><span class="sb">${nice(p.desc)}</span></span><span class="vol">${esc(p.vol)}</span></button>`;
+  return `<button class="prow${SEEN.has(p._id)?' seen':''}" data-item="${esc(p._id)}">${thumb(p._id)}<span class="art">${esc(p.art)}</span><span class="tx"><span class="nm">${nice(p.name)}${p.status==='soon'?' <i class="stm">скоро в архив</i>':''}</span><span class="sb">${nice(p.desc)}</span></span><span class="vol">${esc(p.vol)}</span></button>`;
 }
 
 VIEWS.item=function(s){
@@ -184,7 +184,7 @@ function results(q){
   const score=i=>{const n=norm(i.name||i.title+' '+i.sub);return (variants.some(v=>norm(i.art).startsWith(v))?0:variants.some(v=>n.includes(v))?1:2);};
   items.sort((a,b)=>score(a)-score(b));
   const tag=i=>i._f==='pro'?'кабинет':i._f==='kit'?'процедурный набор':'дом';
-  const irow=i=>`<button class="prow" data-item="${esc(i._id)}">${thumb(i._id)}<span class="art">${hl(i.art,q)}</span><span class="tx"><span class="nm">${i._f==='kit'?'Набор «'+hl(i.sub,q)+'»':hl(i.name,q)}</span><span class="sb">${esc(i._l.name)} · ${tag(i)}</span></span><span class="vol">${esc(i.vol||i.time||'')}</span></button>`;
+  const irow=i=>`<button class="prow" data-item="${esc(i._id)}">${thumb(i._id)}<span class="art">${hl(i.art,q)}</span><span class="tx"><span class="nm">${i._f==='kit'?'Набор «'+hl(i.sub,q)+'»':hl(i.name,q)}${i.status==='soon'?' <i class="stm">скоро в архив</i>':''}</span><span class="sb">${esc(i._l.name)} · ${tag(i)}</span></span><span class="vol">${esc(i.vol||i.time||'')}</span></button>`;
   let out='';
   if(syms.length) out+=syms.map(sy=>`<div class="grp">Состояние кожи: ${esc(sy.n)}</div>`+sy.r.map(a=>homeByArt[a]).filter(Boolean).slice(0,6).map(irow).join('')).join('');
   if(lines.length) out+=`<div class="grp">Линии</div>`+lines.map(L=>`<button class="row" data-line="${L.id}"><span class="tx"><span class="nm">${hl(L.name,q)}</span><span class="sb">${esc(L.task)}</span></span>${mx(L)}</button>`).join('');

@@ -33,14 +33,21 @@ PRODS = [('ID линии', None, 'key'), ('Формат', None, 'key'), ('Арт
          ('Шаг №', 'step', 'i'), ('Шаг', 'stepName', 's'), ('Когда', 'when', 's'),
          ('Название', 'name', 's'), ('Название (англ.)', 'en', 'so'), ('Объём', 'vol', 's'), ('pH', 'ph', 's'),
          ('Описание', 'desc', 's'), ('Применение', 'how', 's'), ('Важно', 'nb', 's'), ('Эффекты', 'effects', 'l'),
-         ('Идеально для', 'ideal', 's')]
+         ('Идеально для', 'ideal', 's'),
+         # 4.11: статус и органолептика (необязательные столбцы: если их нет в таблице — значения в базе не меняются)
+         ('Статус', 'status', 'st'), ('Текстура', 'org.tex', 'o'), ('Цвет', 'org.col', 'o'), ('Аромат', 'org.aroma', 'o'),
+         ('Ощущения', 'org.feel', 'o'), ('Финиш', 'org.fin', 'o')]
+OPTIONAL = {'Статус', 'Текстура', 'Цвет', 'Аромат', 'Ощущения', 'Финиш'}
+ST_RU = {'soon': 'Скоро в архив', 'arch': 'Архив'}
+ST_KEY = {v.lower(): k for k, v in ST_RU.items()}
 PRO_ONLY, HOME_ONLY = {'step', 'stepName', 'ideal'}, {'when'}
 ACTS = [('Где', None, 'key'), ('Артикул', None, 'key'), ('Шаг №', None, 'key'),
         ('Актив', 'n', 's'), ('Действие', 't', 'so'), ('Глоссарий', 'g', 'g'), ('Второстепенный', 'x', 'b')]
 KITS = [('ID линии', None, 'key'), ('Артикул', None, 'key'), ('Название', 'title', 's'), ('Подзаголовок', 'sub', 's'),
         ('Метки', 'tags', 's'), ('Артикулы и упаковки', 'arts', 'l'), ('Время', 'time', 's'), ('Курс', 'course', 's'),
         ('Частота', 'freq', 's'), ('Состав набора', 'composition', 'l'), ('Вступление', 'intro', 's'),
-        ('Преимущества', 'bullets', 'l'), ('Особенность', 'feature', 's'), ('Идеально для', 'ideal', 'l')]
+        ('Преимущества', 'bullets', 'l'), ('Особенность', 'feature', 's'), ('Идеально для', 'ideal', 'l'),
+        ('Статус', 'status', 'st')]
 STEPS = [('Набор (артикул)', None, 'key'), ('Шаг №', None, 'key'), ('Название', 'name', 's'), ('Дозировка', 'dose', 's'),
          ('Метки', 'tags', 's'), ('Как выполнять', 'how', 's')]
 SEMS = [('Направление №', 'd', 'i'), ('Название', 't', 's'), ('Кратко', 's', 's'), ('Для кого', 'who', 'l'),
@@ -61,6 +68,8 @@ HELP = [
     '• Списки (Эффекты, Для кого, Состав набора и т. п.) — по одному пункту на строку внутри ячейки. Новая строка в ячейке: Ctrl+Enter (на Mac — Cmd+Enter).',
     '• Программа семинара — по строке на тему: «Тема — описание» (через длинное тире с пробелами).',
     '• Порядок строк = порядок в приложении. Строки можно переставлять внутри линии.',
+    '• «Статус» препарата или набора: пусто — в продаже; «Скоро в архив» — плашка на фото и в списках; «Архив» — убирается из каталога, поиска, тестов и подбора (у клиентов, в визитах и заказах остаётся). Так выводят позиции из ассортимента.',
+    '• Органолептика (Текстура, Цвет, Аромат, Ощущения, Финиш) правится прямо здесь. Пометку «· с отдушкой» в аромате лучше сохранять.',
     '• Пустая ячейка = пусто в приложении. Для «Название (англ.)», «Скоро в продаже», «Метка», «Тренер», «Действие» — поле просто не показывается.',
     '',
     'ЧТО МОЖНО',
@@ -91,7 +100,17 @@ def prog_cell(prog):
     return '\n'.join(a + ' — ' + b for a, b in prog)
 
 
+def getk(obj, k):
+    if k.startswith('org.'):
+        return (obj.get('org') or {}).get(k[4:], '')
+    return obj.get(k)
+
+
 def to_cell(v, t):
+    if t == 'st':
+        return ST_RU.get(v or '', '')
+    if t == 'o':
+        return v or ''
     if t in ('s', 'so', 'key'):
         return v if v is not None else ''
     if t == 'i':
@@ -166,10 +185,11 @@ def export(out):
                     if h == 'ID линии': r.append(L['id'])
                     elif h == 'Формат': r.append(FMT_RU[f])
                     elif (f == 'pro' and k in HOME_ONLY) or (f == 'home' and k in PRO_ONLY): r.append(None)
-                    else: r.append(to_cell(p.get(k, '' if t != 'i' else None), t))
+                    else: r.append(to_cell(getk(p, k) if k.startswith('org.') else p.get(k, '' if t != 'i' else None), t))
                 rows.append(r); kinds.append(f)
     sheet('Препараты', PRODS, rows, {'Название': 32, 'Описание': 60, 'Применение': 50, 'Важно': 40, 'Эффекты': 34,
-                                    'Идеально для': 40, 'Шаг': 16, 'Когда': 12},
+                                    'Идеально для': 40, 'Шаг': 16, 'Когда': 12, 'Статус': 16, 'Текстура': 30, 'Цвет': 26,
+                                    'Аромат': 40, 'Ощущения': 34, 'Финиш': 26},
           off=lambda i, c: (kinds[i] == 'pro' and c[1] in HOME_ONLY) or (kinds[i] == 'home' and c[1] in PRO_ONLY))
 
     rows = []
@@ -260,7 +280,7 @@ def read_book(src):
 
 def cols_check(book, name, cols, errs):
     head = book[name][0]
-    miss = [c[0] for c in cols if c[0] not in head]
+    miss = [c[0] for c in cols if c[0] not in head and c[0] not in OPTIONAL]
     if miss:
         errs.append(f'«{name}»: нет столбцов {", ".join("«"+m+"»" for m in miss)} (переименованы или удалены)')
         return False
@@ -270,6 +290,14 @@ def cols_check(book, name, cols, errs):
 def cell_val(rec, h, k, t, where, errs, gloss=None):
     v = rec.get(h)
     try:
+        if t == 'st':
+            s = norm_str(v).lower()
+            if s and s not in ST_KEY:
+                errs.append(f'{where}, «{h}»: нужно пусто, «Скоро в архив» или «Архив», а там «{norm_str(v)}»')
+                return None
+            return ST_KEY.get(s, '')
+        if t == 'o':
+            return norm_str(v)
         if t in ('s', 'so', 'key'):
             return norm_str(v)
         if t == 'i':
@@ -301,6 +329,14 @@ def cell_val(rec, h, k, t, where, errs, gloss=None):
 
 def put(obj, k, t, v):
     """Записать значение по правилам типа (so — убрать ключ, если пусто)."""
+    if t == 'o':
+        o = obj.setdefault('org', {})
+        o[k[4:]] = v or ''
+        return
+    if t == 'st':
+        if v in ('', None): obj.pop(k, None)
+        else: obj[k] = v
+        return
     if t == 'so' or t == 'b':
         if v in ('', None):
             obj.pop(k, None)
@@ -368,6 +404,10 @@ def apply(book, d0, e0):
         p = PB[key]
         wp = f'{w} ({art})'
         for h, k, t in PRODS[3:]:
+            if h in OPTIONAL and h not in book['Препараты'][0]:
+                continue   # столбца нет в старой таблице — оставляем как в базе
+            if t == 'o' and not p.get('org') and not norm_str(r.get(h)):
+                continue
             v = cell_val(r, h, k, t, wp, errs)
             if (f == 'pro' and k in HOME_ONLY) or (f == 'home' and k in PRO_ONLY):
                 if v not in ('', None, []):
@@ -402,6 +442,8 @@ def apply(book, d0, e0):
         seenk.add(ka)
         k = KB[ka][1]
         for h, kk, t in KITS[2:]:
+            if h in OPTIONAL and h not in book['Наборы'][0]:
+                continue
             put(k, kk, t, cell_val(r, h, kk, t, f'{w} ({ka})', errs))
         if kit_art(k) != ka:
             errs.append(f'{w}: первая строка «Артикулы и упаковки» должна начинаться с «арт. {ka}»')
@@ -540,7 +582,7 @@ def diff_report(d0, e0, d, e):
     p0, p1 = P(d0['lines']), P(d['lines'])
     for key, p in p1.items():
         q = p0[key]
-        ch = [names[k] for _, k, _ in PRODS[3:] if q.get(k) != p.get(k)]
+        ch = [names[k] for _, k, _ in PRODS[3:] if getk(q, k) != getk(p, k)]
         if q['actives'] != p['actives']: ch.append('активы')
         if ch: out.append(f'{FMT_RU[key[0]]} {key[1]} «{p["name"]}»: {", ".join(ch)}')
     k0 = {kit_art(k): k for L in d0['lines'] for k in L['kits']}

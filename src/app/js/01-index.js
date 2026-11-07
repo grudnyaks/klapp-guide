@@ -11,13 +11,18 @@ const norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[«»"“
 /* ---------- index ---------- */
 const LINES=D.lines; const byId={};
 const ITEMS=[]; // searchable products/kits
+/* 4.11: статус из таблицы. status:'soon' — «Скоро в архив» (плашка на фото); status:'arch' — в архиве: убирается из линий,
+   поиска, тестов и подбора, но остаётся в itemById (старые назначения, визиты и заказ продолжают открываться) */
+const ARCH=[];
 LINES.forEach(L=>{
   byId[L.id]=L;
+  ['pro','home','kits'].forEach(f=>{const keep=[];(L[f]||[]).forEach(p=>{if(p.status==='arch'){p._arch=f;ARCH.push(Object.assign(p,{_lineId:L.id}));}else keep.push(p);});L[f]=keep;});
   L.pro.forEach(p=>{p._f='pro';p._l=L;p._id='pro:'+p.art;ITEMS.push(p);});
   L.home.forEach(p=>{p._f='home';p._l=L;p._id='home:'+p.art;ITEMS.push(p);});
   L.kits.forEach(k=>{k._f='kit';k._l=L;k.art=(k.arts[0]||'').replace(/^арт\.\s*/,'').split(' ')[0];k._id='kit:'+k.art;ITEMS.push(k);});
 });
 const itemById={}; ITEMS.forEach(i=>itemById[i._id]=i);
+ARCH.forEach(p=>{const L=byId[p._lineId];p._l=L;if(p._arch==='kits'){p._f='kit';p.art=(p.arts[0]||'').replace(/^арт\.\s*/,'').split(' ')[0];p._id='kit:'+p.art;}else{p._f=p._arch;p._id=p._arch+':'+p.art;}itemById[p._id]=p;});
 const GL=D.gloss, gById={}; GL.forEach(g=>{g._key=new Set();g._inci=new Set();g._direct=new Set();g._via={};gById[g.id]=g;});
 const proByArt={}; LINES.forEach(L=>L.pro.forEach(p=>proByArt[p.art]=p));
 function gAdd(g,set,id){const e=gById[g]; if(!e) return; e[set].add(id); if(set==='_key') e._direct.add(id); (e.comp||[]).forEach(c=>{const x=gById[c]; if(!x) return; x[set].add(id); if(set==='_key'&&!x._via[id]) x._via[id]=e.n;});}
@@ -34,7 +39,9 @@ if(D.steps&&D.steps[6]) D.steps[6].n='Финишное средство';
 const CATNAME=n=>({1:'Поверхностное очищение',2:'Тонизация',3:'Глубокое очищение',4:'Маска',5:'Сыворотка / концентрат',6:'Крем для век',7:'Финишное средство'})[n]||'';
 const PH={}; const KPH=(BOOT&&BOOT.ph)||{}; const PH_KEYS=(()=>{try{return new Set(Object.keys(JSON.parse(document.getElementById('photos').textContent.replace(/"data:[^"]*"/g,'0'))).concat(Object.keys(KPH)));}catch(e){return new Set(Object.keys(KPH));}})();
 function loadPhotos(){try{const el=document.getElementById('photos');if(el&&!loadPhotos.done){loadPhotos.done=1;Object.assign(PH,JSON.parse(el.textContent));Object.keys(KPH).forEach(id=>{if(KPH[id]&&KPH[id].u)PH[id]=KPH[id].u;});render(false);}}catch(e){}}
-const photo=(id,cls)=>PH[id]?`<figure class="${cls||'pph'}"><img src="${PH[id]}" alt="" loading="lazy" decoding="async"></figure>`:'';
+/* 4.11: плашка статуса на фото карточки: «Скоро в архив» / «В архиве» */
+const stBadge=id=>{const it=itemById[id];return !it?'':it.status==='soon'?'<span class="phb soon">Скоро в архив</span>':it.status==='arch'?'<span class="phb arch">В архиве</span>':'';};
+const photo=(id,cls)=>PH[id]?`<figure class="${cls||'pph'}"><img src="${PH[id]}" alt="" loading="lazy" decoding="async">${cls?'':stBadge(id)}</figure>`:(cls?'':stBadge(id)?`<div class="phb-wrap">${stBadge(id)}</div>`:'');
 const thumb=id=>PH[id]?`<span class="pth"><img src="${PH[id]}" alt="" loading="lazy" decoding="async"></span>`:'';
 const homeByArt={}; LINES.forEach(L=>L.home.forEach(p=>homeByArt[p.art.split(' ')[0]]=p));
 function twin(p){

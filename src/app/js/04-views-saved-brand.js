@@ -72,7 +72,7 @@ VIEWS.brand=function(s){
    <p>Тогда для этого не хватало ни материала, ни возможностей. Годы работы с KLAPP — семинары, разборы составов, вопросы коллег, сотни собранных протоколов — постепенно сложились в то, что вы держите в руках. По сути, это квинтэссенция нашей работы с брендом: всё, что мы знаем о препаратах и о том, как с ними работать каждый день.</p>
    <p>Здесь нет ничего лишнего — ассортимент, активы и составы, схемы ухода, тесты и рабочий кабинет. Если чего-то не хватает или где-то закралась неточность, напишите. Приложение будет развиваться дальше.</p>
    <p>Спасибо, что работаете с KLAPP и делаете свою работу хорошо.</p>
-   <img class="sign" src="${D.img.sign}" alt="Подпись автора"><p class="who">Сергей Грудняк<br><span>главный тренер KLAPP Skin Care Science</span></p></section>`;
+   <img class="sign" src="${D.img.sign}" alt="Подпись автора"><p class="who">Сергей Грудняк<br><span>главный тренер KLAPP Skin Care Science Russia</span></p></section>`;
   if(s.embed) return body+(mode==='brand'?'<p class="foot">made in Germany</p>':'');
   return `<section class="intro"><h1>${mode==='brand'?'О бренде':mode==='edu'?'Обучение':mode==='team'?'Тренеры':'&nbsp;'}</h1></section>
    <div class="seg stk" role="tablist">${[['brand','Бренд'],['edu','Обучение'],['team','Тренеры'],['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${mode===k}" data-bmode="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>${body}

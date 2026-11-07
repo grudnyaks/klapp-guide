@@ -1246,6 +1246,12 @@ html.gm-on body{overflow:hidden}
 .my-seg{display:flex;flex-wrap:wrap;gap:6px}
 .my-seg button{padding:9px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font-size:14px;color:var(--ink)}
 .my-seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);box-shadow:none}
+/* 4.11: плашка действий в карточке — вплотную к меню (у main внизу отступ 24px, липкая плашка держалась над ним — в щели был виден текст) */
+.pbar{bottom:-24px;margin-bottom:-24px}
+/* в «стеклянных» дизайнах меню парит — фон плашки плотнее и продолжается под меню, чтобы в углах не просвечивал текст */
+.pbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:96px;background:inherit;pointer-events:none}
+:root[data-ui] .pbar{background:color-mix(in srgb,var(--glass-hi) 15%,var(--g-bg,#f6eeec) 85%)}
+:root[data-ui] .pbar::after{-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
 </style>
 <script>
 (function(){var r=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;

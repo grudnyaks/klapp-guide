@@ -31,7 +31,8 @@ function planCalc(pl){
 function cabDue(){const out=[];CAB.clients.forEach(c=>(c.plans||[]).forEach(pl=>{if(pl.status!=='active')return;const k=planCalc(pl);if(k&&k.due)out.push({c,pl,k});}));return out.sort((a,b)=>a.k.end<b.k.end?-1:1);}
 function cabDueCount(){try{return cabDue().length+cabInvite().length;}catch(e){return 0;}}
 function age(y){y=+y;return y>1900?(new Date().getFullYear()-y):null;}
-function toast(t){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el);}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200);}
+/* 4.11: kind='top' — светлая подсказка сверху (карточки: не перекрывает кнопки «Помню / Не помню») */
+function toast(t,kind){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el);}el.classList.toggle('top',kind==='top');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200);}
 function defaultPlan(item,start){const p=itemById[item];const cm=p.cm||{};return {id:uid(),item,start:start||todayS(),dose:cm.dose||0.5,fpd:cm.fpd||1,area:cm.cat==='serum'?'fn':'',packs:1,status:'active',rebuy:0};}
 function flagsOf(p){const g=new Set();(p.actives||[]).forEach(a=>(a.g||[]).forEach(x=>{g.add(x);const e=gById[x];(e&&e.comp||[]).forEach(c=>g.add(c));}));return g;}
 const RET=['retpalm','retinol','hpr','trc','bakuchiol'], ACID=['glycolic','mandelic','salicylic','malic','tartaric','aha'];
