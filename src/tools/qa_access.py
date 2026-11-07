@@ -39,7 +39,9 @@ def fresh(pg, pre=None):
     pg.reload(); pg.wait_for_timeout(1400)
 
 def enter(pg, text):
-    pg.fill('#acccode', text); pg.click('[data-accok]'); pg.wait_for_timeout(700)
+    pg.fill('#acccode', text); pg.wait_for_timeout(900)   # код в тексте → проверка сама, без кнопки
+    if pg.is_visible('[data-accok]') and not pg.evaluate("()=>(document.getElementById('accerr')||{}).textContent"):
+        pg.click('[data-accok]'); pg.wait_for_timeout(700)
     return pg.evaluate("()=>{const e=document.getElementById('accerr');return e?e.textContent:''}")
 
 with sync_playwright() as p:
@@ -128,6 +130,19 @@ with sync_playwright() as p:
     chk('код из генератора открывает приложение', e == '' and pg.evaluate("()=>__klappAcc.mode()") == 'full', e)
     ac = pg.evaluate("()=>__klappAcc.get()")
     chk('срок по умолчанию — 3 месяца', ac and ac['e'][:7] == (lambda d: f"{d.year + (d.month + 2) // 12}-{(d.month + 2) % 12 + 1:02d}")(TODAY), ac and ac['e'])
+    # 8. VIP-код: бессрочный
+    g.fill('#n', 'Ольга VIP'); g.select_option('#m', '0'); g.click('#go'); g.wait_for_timeout(800)
+    gm = g.input_value('#msg')
+    chk('VIP: в сообщении «бессрочно»', 'открыт бессрочно' in gm, gm[:120])
+    pg.wait_for_timeout(500); pg.evaluate("()=>{localStorage.setItem('klapp-onb','\"9.9\"');const o=document.getElementById('onb');if(o)o.remove();}")
+    pg.click('[data-tab="catalog"]'); pg.wait_for_timeout(300); pg.click('[data-open="settings"]'); pg.wait_for_timeout(400)
+    pg.click('button[data-accgo]'); pg.wait_for_timeout(400)
+    e = enter(pg, gm); ac = pg.evaluate("()=>__klappAcc.get()")
+    chk('VIP-код принимается, срок 9999-12-31', e == '' and ac and ac['e'] == '9999-12-31', e)
+    pg.evaluate("()=>localStorage.setItem('klapp-maxd','\"2090-01-01\"')"); pg.reload(); pg.wait_for_timeout(1400)
+    chk('VIP-код работает и через 60 лет', pg.evaluate("()=>__klappAcc.mode()") == 'full')
+    pg.click('[data-tab="catalog"]'); pg.wait_for_timeout(300); pg.click('[data-open="settings"]'); pg.wait_for_timeout(400)
+    chk('в настройках «Действует бессрочно»', 'Действует бессрочно' in pg.inner_text('.accst'))
     chk('ошибок JS нет', not errs, errs[:3])
     b.close()
 print('ИТОГ: всё чисто' if not bad else f'ИТОГ: ошибок {len(bad)}')

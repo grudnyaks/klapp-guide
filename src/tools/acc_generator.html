@@ -28,13 +28,13 @@ details{margin:24px 0 0}summary{cursor:pointer;color:var(--muted)}
 
 <div class="row"><label><span>Имя и фамилия косметолога *</span><input id="n" autocomplete="off" placeholder="Анна Иванова"></label>
 <label><span>Салон или клиника</span><input id="s" autocomplete="off" placeholder="Клиника «Эстетика»"></label></div>
-<div class="row"><label><span>Срок доступа</span><select id="m"><option value="1">1 месяц</option><option value="3" selected>3 месяца</option><option value="6">6 месяцев</option><option value="12">12 месяцев</option></select></label>
+<div class="row"><label><span>Срок доступа</span><select id="m"><option value="1">1 месяц</option><option value="3" selected>3 месяца</option><option value="6">6 месяцев</option><option value="12">12 месяцев</option><option value="0">Бессрочно (VIP)</option></select></label>
 <label><span>Начало</span><input id="d" type="date"></label></div>
 <button class="red" id="go">Создать код</button><div id="err" role="alert"></div>
 
 <div id="out">
 <h2>Сообщение косметологу</h2>
-<p class="sub" style="margin:0 0 8px">Отправьте его целиком в WhatsApp, Telegram или MAX. Косметолог копирует сообщение и в приложении нажимает «Вставить из буфера».</p>
+<p class="sub" style="margin:0 0 8px">Отправьте его целиком в WhatsApp, Telegram или MAX. Косметолог копирует сообщение и вставляет его в поле на экране «Код доступа».</p>
 <textarea id="msg" readonly></textarea>
 <div class="btns"><button class="red" data-copy="msg">Скопировать сообщение</button><button data-copy="code">Только код</button><button data-copy="tsv">Строка для таблицы «Доступы»</button></div>
 <p><small>«Строка для таблицы» вставляется в первую пустую строку листа «Доступы» Google-таблицы — она сама разложится по столбцам.</small></p>
@@ -46,7 +46,7 @@ details{margin:24px 0 0}summary{cursor:pointer;color:var(--muted)}
 <div class="btns"><button id="csv">Скачать список (CSV)</button></div>
 
 <details><summary>Текст сообщения (шаблон)</summary>
-<p><small>Можно поправить. Подстановки: {имя}, {до}, {код}, {номер}.</small></p>
+<p><small>Можно поправить. Подстановки: {имя}, {срок} («до 07.02.2027» или «бессрочно»), {код}, {номер}.</small></p>
 <textarea id="tpl"></textarea>
 <div class="btns"><button id="tplsave">Сохранить шаблон</button><button id="tplreset">Вернуть исходный</button></div>
 </details>
@@ -55,11 +55,11 @@ details{margin:24px 0 0}summary{cursor:pointer;color:var(--muted)}
 const JWK=__JWK__;
 const SITE='https://grudnyaks.github.io/klapp-guide_web/';
 const TPL0=`Здравствуйте, {имя}!
-Ваш персональный доступ к приложению KLAPP Pro открыт до {до}.
+Ваш персональный доступ к приложению KLAPP Pro открыт {срок}.
 
 Как включить:
 1. Скопируйте это сообщение целиком.
-2. Откройте KLAPP Pro → «Код доступа» → «Вставить из буфера».
+2. Откройте KLAPP Pro. На экране «Код доступа» нажмите на поле, удерживайте палец и выберите «Вставить» — доступ откроется сам.
    (Если экран кода не появился: Настройки → «Ввести код доступа».)
 
 iPhone: откройте ${SITE} в Safari → «Поделиться» → «На экран „Домой“».
@@ -71,7 +71,8 @@ const $=id=>document.getElementById(id);
 const st=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
 const b64u=u=>{let s='';u=new Uint8Array(u);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const ru=s=>s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4);
+const ru=s=>s>='9999'?'бессрочно':s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4);
+const VIP='9999-12-31',until=e=>e===VIP?'бессрочно':'до '+ru(e);
 const addM=(s,m)=>{const [y,mo,da]=s.split('-').map(Number);const d=new Date(y,mo-1+m,da);if(d.getDate()!==da)d.setDate(0);return iso(d);};
 const rid=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(6));return [...r].map(x=>A[x%A.length]).join('');};
 let LAST=null;
@@ -80,7 +81,7 @@ async function make(){
   $('err').textContent='';const n=$('n').value.trim().replace(/\s+/g,' '),s=$('s').value.trim().replace(/\s+/g,' '),d=$('d').value||iso(new Date()),m=+$('m').value;
   if(!n){$('err').textContent='Впишите имя косметолога.';$('n').focus();return;}
   if(!(window.crypto&&crypto.subtle)){$('err').textContent='Этот браузер не умеет подписывать коды. Откройте файл в Google Chrome.';return;}
-  const p={v:1,k:JWK.kid,i:rid(),n:n.slice(0,60),s:s.slice(0,60),d,e:addM(d,m)};
+  const p={v:1,k:JWK.kid,i:rid(),n:n.slice(0,60),s:s.slice(0,60),d,e:m?addM(d,m):VIP};if(!m)p.vip=1;
   const pl=b64u(new TextEncoder().encode(JSON.stringify(p)));
   const key=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:JWK.x,y:JWK.y,d:JWK.d,ext:true},{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
   const sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,new TextEncoder().encode('KP1.'+pl));
@@ -90,10 +91,10 @@ async function make(){
   const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pub,sig,new TextEncoder().encode('KP1.'+pl));
   if(!ok){$('err').textContent='Самопроверка не прошла — код не отправляйте, напишите Claude.';return;}
   const first=n.split(' ')[0];
-  const msg=($('tpl').value||TPL0).replace(/\{имя\}/g,first).replace(/\{до\}/g,ru(p.e)).replace(/\{код\}/g,code).replace(/\{номер\}/g,p.i);
+  const msg=($('tpl').value||TPL0).replace(/\{имя\}/g,first).replace(/\{срок\}/g,until(p.e)).replace(/до \{до\}/g,until(p.e)).replace(/\{до\}/g,ru(p.e)).replace(/\{код\}/g,code).replace(/\{номер\}/g,p.i);
   const tsv=[p.i,n,s,ru(d),ru(p.e),'',''].join('\t');
   LAST={msg,code,tsv};$('msg').value=msg;$('out').style.display='block';
-  $('chk').textContent=`✓ Код №${p.i} для «${n}» до ${ru(p.e)} создан и проверен.`;
+  $('chk').textContent=`✓ ${p.vip?'VIP-код':'Код'} №${p.i} для «${n}» ${until(p.e)} создан и проверен.`;
   const H=st('kp-hist')||[];H.unshift({i:p.i,n,s,d,e:p.e,code});st('kp-hist',H.slice(0,2000));hist();
   $('out').scrollIntoView({behavior:'smooth'});}
 async function copy(t,btn){try{await navigator.clipboard.writeText(t);}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}

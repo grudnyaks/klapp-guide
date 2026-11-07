@@ -17,6 +17,8 @@ let ACC=LS('klapp-acc',null);
 const accGet=k=>{try{const v=localStorage.getItem(k);if(v==null)return '';try{const j=JSON.parse(v);return j==null?'':String(j);}catch(e){return v;}}catch(e){return '';}};
 const accB64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
 const accDate=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'';
+/* VIP-код: срок 9999-12-31 = бессрочно */
+const accUntil=e=>e&&e>='9999'?'бессрочно':'до '+accDate(e);
 function accToday(){const t=todayS(),m=LS('klapp-maxd','');const r=m&&m>t?m:t;if(r!==m)LSset('klapp-maxd',r);return r;}
 /* проверка кода: {ok, p (данные), why} */
 async function accVerify(text){
@@ -70,20 +72,21 @@ function accCodeScreen(after,why){const o=accOverlay(),m=accMode();
   const lead=why||(rev?'Ваш код отключён. Обратитесь к менеджеру KLAPP за новым.':exp?`Срок вашего кода закончился ${accDate(ACC.e)}. Попросите новый у менеджера KLAPP.`
     :m==='grace'?`До ${accDate(accGet('klapp-grace'))} приложение работает как раньше. Чтобы не потерять доступ, введите код от менеджера KLAPP.`
     :'Полный доступ открывается персональным кодом. Его выдаёт ваш менеджер KLAPP.');
-  o.innerHTML=`<div class="onbin" role="dialog" aria-label="Код доступа"><div class="onbart">${I.star}</div><h2>Код доступа</h2><p>${esc(lead)}</p>
-    <textarea id="acccode" class="onbin2 acccode" rows="3" placeholder="Вставьте сюда сообщение с кодом" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  o.innerHTML=`<div class="onbin" role="dialog" aria-label="Код доступа"><h2 class="acch">Код доступа</h2><p>${esc(lead)}</p>
+    <ol class="accsteps"><li>Скопируйте сообщение менеджера с кодом целиком.</li><li>Нажмите на поле ниже и удерживайте палец — выберите «Вставить».</li></ol>
+    <textarea id="acccode" class="onbin2 acccode" rows="3" placeholder="Нажмите и удерживайте, чтобы вставить" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
     <p class="accerr" id="accerr" role="alert"></p>
-    <div class="onbbtns"><button class="btn ghost" data-accpaste>Вставить из буфера</button><button class="btn red" data-accok>Открыть доступ</button>
+    <div class="onbbtns"><button class="btn red" data-accok>Открыть доступ</button>
     <button class="btn ghost" data-acclater>${m==='grace'?'Позже':ACC&&m==='full'?'Отмена':'Пробный режим — только каталог'}</button></div></div>`;
-  const ta=o.querySelector('#acccode'),er=o.querySelector('#accerr');
-  const tryIt=async()=>{const b=o.querySelector('[data-accok]');b.disabled=true;er.textContent='Проверяю…';const r=await accVerify(ta.value);b.disabled=false;
+  const ta=o.querySelector('#acccode'),er=o.querySelector('#accerr');let busy=false;
+  const tryIt=async()=>{if(busy)return;busy=true;const b=o.querySelector('[data-accok]');b.disabled=true;er.textContent='Проверяю…';const r=await accVerify(ta.value);b.disabled=false;busy=false;
     if(!r.ok){er.textContent=r.why;buzz(20);return;}
     ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS()};LSset('klapp-acc',ACC);LSset('klapp-grace','');
-    er.textContent='';accClose();toast(`Доступ открыт до ${accDate(ACC.e)}`);buzz(12);
+    er.textContent='';ta.blur();accClose();toast(`Доступ открыт ${accUntil(ACC.e)}`);buzz(12);
     render(false);if(after)setTimeout(()=>after(true),350);else if(!LS('klapp-onb',''))setTimeout(onbShow,350);};
   o.querySelector('[data-accok]').onclick=tryIt;
-  o.querySelector('[data-accpaste]').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){ta.value=t;tryIt();return;}}catch(e){}
-    er.textContent='Не получилось прочитать буфер. Нажмите на поле и удерживайте — появится «Вставить».';ta.focus();};
+  /* вставили текст с кодом — проверяем сразу, без лишней кнопки */
+  ta.addEventListener('input',()=>{er.textContent='';if(ACC_RE.test(ta.value.replace(/\s+/g,'')))tryIt();});
   o.querySelector('[data-acclater]').onclick=()=>{LSset('klapp-acc-asked',todayS());accClose();render(false);if(after)after(false);};}
 /* при запуске: условия → (без кода) экран кода. Возвращает true, если показали экран */
 function accStart(next){
@@ -131,7 +134,7 @@ VIEWS.locked=function(s){const home=!s||s.view==='home';setTop(home?'':'Дост
     <p class="snote" style="padding:0 20px">Код выдаёт ваш менеджер KLAPP. <button class="lnk" data-accterms2>Условия использования</button></p>`;};
 /* блок в настройках */
 function accSettings(){const m=accMode();
-  const row=m==='full'?`<div class="accst"><b>${esc(accWho())||'Код доступа'}</b><span>Действует до ${accDate(ACC.e)} · код №${esc(ACC.i)}</span></div>`
+  const row=m==='full'?`<div class="accst"><b>${esc(accWho())||'Код доступа'}</b><span>Действует ${accUntil(ACC.e)} · код №${esc(ACC.i)}</span></div>`
     :m==='grace'?`<div class="accst"><b>Переходный период</b><span>До ${accDate(accGet('klapp-grace'))} — без кода. Попросите код у менеджера KLAPP.</span></div>`
     :`<div class="accst"><b>Пробный режим</b><span>Открыт только просмотр каталога.</span></div>`;
   return `<div class="grp">Доступ</div>${row}<button class="row" data-accgo><span class="tx"><span class="nm">${m==='full'?'Ввести новый код':'Ввести код доступа'}</span><span class="sb">Код выдаёт менеджер KLAPP</span></span>${I.go}</button>

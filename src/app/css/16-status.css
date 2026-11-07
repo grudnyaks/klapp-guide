@@ -120,3 +120,22 @@ body.ovl main{overflow:hidden;touch-action:none}
 .accst{padding:4px 20px 8px}.accst b{display:block;font-weight:600}.accst span{display:block;color:var(--muted);font-size:14px}
 .lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .accm .fmtc .btn{width:100%;justify-content:center;margin-top:8px}
+.accov .onbin{justify-content:flex-start;padding-top:28px}
+.accov h2.acch{margin-top:12px}
+.accsteps{margin:14px 0 0;padding:0 0 0 20px;font-size:15px;line-height:1.5;color:var(--ink)}
+.accov .onbbtns{margin-top:12px;padding-top:0;flex-shrink:0}
+.accov .accerr{text-align:left!important;max-width:none!important}
+.accov .onbin{overflow-y:auto;-webkit-overflow-scrolling:touch}.accov .onbin>*{flex-shrink:0}.accov .onbin>.accsc{flex-shrink:1}
+/* 4.12.3: подробности замены */
+.altit{margin:0 -8px}.altit .altrow{margin:0}
+.altchev{flex:none;display:grid;place-items:center;color:var(--muted);transition:transform .2s}.altchev svg{width:18px;height:18px}
+.altrow[aria-expanded="true"] .altchev{transform:rotate(90deg)}
+.altd{padding:2px 12px 12px 12px;font-size:14px;line-height:1.45}
+.altd p{margin:6px 0 0}.altd b{font-weight:600}
+.altd .btn{margin-top:10px;width:100%;justify-content:center}
+.altman{color:var(--muted)}
+.altbar{display:flex;align-items:center;gap:10px;margin:8px 0 0;font-size:13.5px}
+.altbar span{flex:0 0 132px;color:var(--muted)}
+.altbar i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.altbar i b{display:block;height:100%;background:var(--red);border-radius:3px}
+.altbar em{flex:0 0 40px;text-align:right;font-style:normal;font-weight:600}
