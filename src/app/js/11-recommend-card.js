@@ -1,5 +1,5 @@
 /* ---------- 3.11: «Моя рекомендация» — фирменная карточка клиенту ---------- */
-/* KLAPP Гид — карточка «Моя рекомендация» (1080 px, высота от 1350, по содержимому).
+/* KLAPP Pro — карточка «Моя рекомендация» (1080 px, высота от 1350, по содержимому).
    R = {kind:'home'|'pro'|'kit', line, name, sub, vol, art, when, desc, how, nb, effects[], actives[{n,t}],
         kit:{time,course,freq,intro,bullets[],ideal[]}, img:HTMLImageElement, forName, note,
         sign:{name,salon,phone,link}} */

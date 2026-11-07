@@ -137,7 +137,7 @@ VIEWS.home=function(){
   const fv=favs.map(id=>itemById[id]).filter(Boolean).slice(0,4);
   const DAY=dayTile();
   const qa=[['vnew','Новый визит',I.cab,'клиент и диагностика'],['oopen','Мой заказ',I.plus,ORD.items.length?ordCount()+' '+plural(ordCount(),'позиция','позиции','позиций'):'список для менеджера'],[DAY.attr,DAY.t,DAY.ic,DAY.sub],['cmpgo','Сравнение',I.pick,CMP.length?CMP.length+' в списке':'2–3 препарата']];
-  return `<section class="hhead"><p class="hi">${hi}${QZS.name?', '+esc(QZS.name.split(' ')[0]):''} · <button class="lvchip" data-am2="coll">${esc(xpInfo().level)}</button></p><h1>KLAPP Гид</h1>
+  return `<section class="hhead"><p class="hi">${hi}${QZS.name?', '+esc(QZS.name.split(' ')[0]):''} · <button class="lvchip" data-am2="coll">${esc(xpInfo().level)}</button></p><h1>KLAPP Pro</h1>
    <button class="hsearch" data-open="search">${I.search}<span>Препарат, артикул, актив или состояние кожи</span></button></section>
    ${contentBanner()}
    <div class="qgrid">${qa.map(([k,t,ic,sub])=>`<button class="qa" data-${k}>${ic}<b>${t}</b><span>${esc(sub)}</span></button>`).join('')}</div>
@@ -149,7 +149,7 @@ VIEWS.home=function(){
    <div class="grp">Академия</div>
    <button class="ocard alt" data-tab="academy"><span class="tx"><b>${esc(xpInfo().level)} · ${xpInfo().xp} XP</b><span>${(()=>{try{const n=fcQueue().length;return (n?n+' '+plural(n,'карточка','карточки','карточек')+' на сегодня':'Карточки на сегодня повторены')+(bg!==null?' · большой тест '+bg+'%':' · большой тест ждёт вас');}catch(e){return 'Тесты, карточки, награды и семинары';}})()}</span></span>${I.go}</button>
    <div class="hfoot"><button data-open="settings">${I.gear}<span>Настройки</span></button><button data-open="help">${I.bulb}<span>Как пользоваться</span></button></div>
-   <p class="foot">KLAPP Гид · версия __VER__</p>`;
+   <p class="foot">KLAPP Pro · версия __VER__</p>`;
 };
 VIEWS.vpick=function(){setTop('Новый визит',true);
   return `<section class="intro" style="padding-bottom:6px"><h1>Чей визит?</h1><p>Выберите клиента или заведите новую карту.</p></section>

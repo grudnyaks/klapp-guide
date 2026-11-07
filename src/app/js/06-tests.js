@@ -263,14 +263,14 @@ async function resultImage(a){
     if(PHO){const cx=X0+D/2,cy=1176;x.save();x.beginPath();x.arc(cx,cy,D/2,0,Math.PI*2);x.clip();const k=Math.max(D/PHO.width,D/PHO.height);x.drawImage(PHO,cx-PHO.width*k/2,cy-PHO.height*k/2,PHO.width*k,PHO.height*k);x.restore();x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(cx,cy,D/2+5,0,Math.PI*2);x.stroke();}
     if(nm){x.textAlign='left';x.fillText(nm,X0+D+G,1190);x.textAlign='center';}}
   const nd=Object.keys(a.disp||{}).length; if(nd){x.font='400 30px Jost, sans-serif';x.fillText('⚑ Отмечено спорных вопросов: '+nd,W/2,PHO?1262:1245);}
-  x.font='300 26px Jost, sans-serif';x.globalAlpha=.8;x.fillText('KLAPP Гид · тест на знание ассортимента',W/2,1295);x.globalAlpha=1;
+  x.font='300 26px Jost, sans-serif';x.globalAlpha=.8;x.fillText('KLAPP Pro · тест на знание ассортимента',W/2,1295);x.globalAlpha=1;
   return c;
 }
 async function sendResult(id){
   const a=QZS.att.find(x=>x.id===id); if(!a) return;
   if(!QZS.name){const n=prompt('Как вас подписать в отчёте?',''); if(n&&n.trim()){QZS.name=n.trim();qzSave();}}
   const m=Math.floor(a.sec/60), s=a.sec%60;
-  const text=`KLAPP Гид — результат теста\n${QZS.name?QZS.name+'\n':''}${a.title}: ${a.pct}% (${a.correct} из ${a.total})\n${grade(a.pct)} · ${new Date(a.date).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} · время ${m?m+' мин ':''}${s} с${a.wrong.length?'\nОшибки: '+a.wrong.length:''}`;
+  const text=`KLAPP Pro — результат теста\n${QZS.name?QZS.name+'\n':''}${a.title}: ${a.pct}% (${a.correct} из ${a.total})\n${grade(a.pct)} · ${new Date(a.date).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} · время ${m?m+' мин ':''}${s} с${a.wrong.length?'\nОшибки: '+a.wrong.length:''}`;
   const dk=Object.keys(a.disp||{}).sort((x,y)=>x-y);
   const dtext=dk.length&&a.qs?'\n\nСпорные вопросы ('+dk.length+'):\n'+dk.map(i=>{const q=a.qs[i];return `${+i+1}. ${q.q}\n   ответ: ${q.o[q.a]||'—'}; верно по тесту: ${q.o[q.c]}${a.disp[i]?'\n   комментарий: '+a.disp[i]:''}`;}).join('\n'):'';
   const full=text+dtext;

@@ -282,7 +282,7 @@ async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK
     prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',182),fs:FS,hints:HINTS,onb:LS('klapp-onb',null)}},null,1);
   const name='klapp-guide-backup-'+todayS()+'.json';
   const cap=await window.__cap;
-  if(cap&&cap.FS&&cap.SH){try{const r=await cap.FS.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});await cap.SH.share({title:'Резервная копия KLAPP Гида',files:[r.uri]});return;}catch(e){console.warn(e);}}
+  if(cap&&cap.FS&&cap.SH){try{const r=await cap.FS.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});await cap.SH.share({title:'Резервная копия KLAPP Pro',files:[r.uri]});return;}catch(e){console.warn(e);}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Файл копии сохранён');}catch(e){toast('Не удалось сохранить файл');}
 }
 function doImport(file){
@@ -310,7 +310,7 @@ function doImport(file){
         if(typeof p.hue==='number')LSset('klapp-ui-hue',p.hue); if(typeof p.fs==='number'&&p.fs>=.8&&p.fs<=1.5)setFont(p.fs);
         if(typeof p.theme==='string'&&typeof p.ui==='string')setLook(p.theme,p.ui);}
       cabSave(); render(true); toast('Копия загружена');
-    }catch(e){alert('Это не файл резервной копии KLAPP Гида.');}};
+    }catch(e){alert('Это не файл резервной копии KLAPP Pro.');}};
   r.readAsText(file);
 }
 function cabClick(d,b){
