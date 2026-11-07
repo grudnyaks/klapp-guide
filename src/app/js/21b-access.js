@@ -17,6 +17,8 @@ let ACC=LS('klapp-acc',null);
 const accGet=k=>{try{const v=localStorage.getItem(k);if(v==null)return '';try{const j=JSON.parse(v);return j==null?'':String(j);}catch(e){return v;}}catch(e){return '';}};
 const accB64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
 const accDate=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'';
+/* VIP-код: срок 9999-12-31 = бессрочно */
+const accUntil=e=>e&&e>='9999'?'бессрочно':'до '+accDate(e);
 function accToday(){const t=todayS(),m=LS('klapp-maxd','');const r=m&&m>t?m:t;if(r!==m)LSset('klapp-maxd',r);return r;}
 /* проверка кода: {ok, p (данные), why} */
 async function accVerify(text){
@@ -79,7 +81,7 @@ function accCodeScreen(after,why){const o=accOverlay(),m=accMode();
   const tryIt=async()=>{const b=o.querySelector('[data-accok]');b.disabled=true;er.textContent='Проверяю…';const r=await accVerify(ta.value);b.disabled=false;
     if(!r.ok){er.textContent=r.why;buzz(20);return;}
     ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS()};LSset('klapp-acc',ACC);LSset('klapp-grace','');
-    er.textContent='';accClose();toast(`Доступ открыт до ${accDate(ACC.e)}`);buzz(12);
+    er.textContent='';accClose();toast(`Доступ открыт ${accUntil(ACC.e)}`);buzz(12);
     render(false);if(after)setTimeout(()=>after(true),350);else if(!LS('klapp-onb',''))setTimeout(onbShow,350);};
   o.querySelector('[data-accok]').onclick=tryIt;
   o.querySelector('[data-accpaste]').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){ta.value=t;tryIt();return;}}catch(e){}
@@ -131,7 +133,7 @@ VIEWS.locked=function(s){const home=!s||s.view==='home';setTop(home?'':'Дост
     <p class="snote" style="padding:0 20px">Код выдаёт ваш менеджер KLAPP. <button class="lnk" data-accterms2>Условия использования</button></p>`;};
 /* блок в настройках */
 function accSettings(){const m=accMode();
-  const row=m==='full'?`<div class="accst"><b>${esc(accWho())||'Код доступа'}</b><span>Действует до ${accDate(ACC.e)} · код №${esc(ACC.i)}</span></div>`
+  const row=m==='full'?`<div class="accst"><b>${esc(accWho())||'Код доступа'}</b><span>Действует ${accUntil(ACC.e)} · код №${esc(ACC.i)}</span></div>`
     :m==='grace'?`<div class="accst"><b>Переходный период</b><span>До ${accDate(accGet('klapp-grace'))} — без кода. Попросите код у менеджера KLAPP.</span></div>`
     :`<div class="accst"><b>Пробный режим</b><span>Открыт только просмотр каталога.</span></div>`;
   return `<div class="grp">Доступ</div>${row}<button class="row" data-accgo><span class="tx"><span class="nm">${m==='full'?'Ввести новый код':'Ввести код доступа'}</span><span class="sb">Код выдаёт менеджер KLAPP</span></span>${I.go}</button>
