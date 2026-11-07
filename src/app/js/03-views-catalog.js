@@ -171,7 +171,7 @@ VIEWS.search=function(s){
 function hl(text,q){const t=nice(text); if(!q) return t; const words=q.split(/\s+/).filter(w=>w.length>1); let out=t; words.forEach(w=>{const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');out=out.replace(re,'<mark>$1</mark>');}); return out;}
 function mkMatch(raw){raw=String(raw||'').trim();const nq=norm(raw);const variants=[nq,norm(swapLayout(raw)),norm(translit(raw))].filter((v,i,a)=>v&&a.indexOf(v)===i);
   /* 4.11: простая морфология — «сыворотки», «кремом», «пептидов» находят «сыворотка», «крем», «пептиды» */
-  const stem=w=>{if(w.length<5||!/[а-яё]$/.test(w))return w;const r=w.replace(/(ями|ами|ого|его|ому|ему|ыми|ими|ой|ей|ам|ям|ах|ях|ов|ев|ом|ем|ый|ий|ая|яя|ое|ее|ые|ие|ую|юю|а|я|ы|и|у|ю|е|о|ь)$/,'');return r.length>=4?r:w;};
+  const stem=w=>{if(w.length<4||!/[а-яё]$/.test(w))return w;const r=w.replace(/(ями|ами|ого|его|ому|ему|ыми|ими|ой|ей|ам|ям|ах|ях|ов|ев|ом|ем|ый|ий|ая|яя|ое|ее|ые|ие|ую|юю|а|я|ы|и|у|ю|е|о|ь)$/,'');return r.length>=3?r:w;};   /* 4.12.7: «кожа»→«кож», «сухая»→«сух» — находят «кожи», «сухой» */
   const sv=variants.map(v=>v.split(/\s+/).filter(Boolean).map(stem));
   return {raw,nq,variants,match:t=>sv.some(ws=>ws.every(w=>t.includes(w)))};}
 /* 4.11: единый поиск препаратов для всех вкладок (главная, заказ, сравнение, назначения, протоколы):
