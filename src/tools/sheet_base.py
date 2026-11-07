@@ -60,6 +60,14 @@ DIRS = [('№', None, 'n'), ('Название', 'n', 's'), ('Описание',
 TRS = [('ID', 'id', 'key'), ('Имя', 'n', 's'), ('Роль', 'r', 's'), ('Стаж', 'y', 's'), ('Любимый препарат', 'fav', 's'),
        ('Девиз', 'm', 's'), ('О тренере', 'd', 's'), ('Темы', 'topics', 's')]
 
+# 4.11: необязательные листы — энциклопедия, схемы ухода, состояния кожи (если листа нет — эти данные не меняются)
+GLS = [('ID', 'id', 'key'), ('Название', 'n', 's'), ('Описание', 'd', 's')]
+SCH = [('Группа', 'grp', 'sg'), ('Название', 'title', 's'), ('Пояснение', 'note', 'so'),
+       ('Рутина (арт.)', 'r', 'arts'), ('Расширение (арт.)', 'x', 'arts'), ('В кабинете (арт.)', 'p', 'arts')]
+SYMS = [('ID', 'id', 'key'), ('Название', 'n', 's'), ('Рекомендации (арт.)', 'r', 'arts')]
+SG_RU = {'task': 'По задаче', 'type': 'По типу кожи', 'age': 'По возрасту'}
+SG_KEY = {v.lower(): k for k, v in SG_RU.items()}
+OPT_SHEETS = ['Энциклопедия', 'Схемы ухода', 'Состояния кожи']
 SHEETS = ['Как заполнять', 'Линии', 'Препараты', 'Активы', 'Наборы', 'Шаги процедур', 'Семинары', 'Направления',
           'Тренеры', 'Глоссарий (справка)']
 
@@ -80,6 +88,10 @@ HELP = [
     '• Править любые тексты препаратов, наборов, шагов процедур, линий.',
     '• Добавлять, удалять и переставлять активы препаратов (лист «Активы»), семинары, направления, тренеров.',
     '• Глоссарий в листе «Активы» — ID из листа «Глоссарий (справка)», через запятую; так актив связывается со статьёй глоссария.',
+    '',
+    '• Энциклопедия: править названия и тексты статей (ID не менять).',
+    '• Схемы ухода: менять, добавлять, удалять и переставлять схемы. Артикулы — по одному на строку; «Группа» — «По задаче», «По типу кожи» или «По возрасту».',
+    '• Состояния кожи (подбор по жалобе): менять название и список рекомендованных артикулов домашнего ухода — порядок важен, первые показываются выше.',
     '',
     'ЧЕГО ПОКА НЕЛЬЗЯ (будет ошибка, база не изменится)',
     '• Добавлять и удалять препараты, наборы и шаги процедур, переносить препарат в другую линию — нужен состав INCI, это делается отдельно.',
@@ -111,6 +123,10 @@ def getk(obj, k):
 
 
 def to_cell(v, t):
+    if t == 'arts':
+        return '\n'.join((x['a'] if isinstance(x, dict) else x) for x in (v or []))
+    if t == 'sg':
+        return SG_RU.get(v or '', v or '')
     if t == 'al':
         return ', '.join(v or [])
     if t == 'st':
@@ -221,6 +237,11 @@ def export(out):
     sheet('Направления', DIRS, [[i] + [to_cell(x.get(k), t) for _, k, t in DIRS[1:]] for i, x in enumerate(e['dirs'], 1)],
           {'Описание': 70, 'Для кого': 45})
     sheet('Тренеры', TRS, [[to_cell(x.get(k), t) for _, k, t in TRS] for x in e['tr']], {'О тренере': 80, 'Роль': 50})
+    sheet('Энциклопедия', GLS, [[g['id'], g['n'], g.get('d', '')] for g in d['gloss']], {'Название': 36, 'Описание': 90})
+    sheet('Схемы ухода', SCH, [[to_cell(sc.get(k), t) for _, k, t in SCH] for sc in d.get('schemes', [])],
+          {'Название': 34, 'Пояснение': 70, 'Рутина (арт.)': 16, 'Расширение (арт.)': 16, 'В кабинете (арт.)': 16, 'Группа': 16})
+    sheet('Состояния кожи', SYMS, [[x['id'], x['n'], to_cell(x.get('r'), 'arts')] for x in d.get('symptoms', [])],
+          {'Название': 34, 'Рекомендации (арт.)': 22})
     gl = sheet('Глоссарий (справка)', [('ID', None, 'key'), ('Название', None, 's')],
                [[g['id'], g['n']] for g in d['gloss']], {'Название': 50})
     gl.sheet_properties.tabColor = '999999'
@@ -281,6 +302,20 @@ def read_book(src):
                 continue
             recs.append((i, {h: (r[j] if j < len(r) else None) for j, h in enumerate(head) if h}))
         out[name] = (head, recs)
+    for name in OPT_SHEETS:
+        if name not in wb.sheetnames:
+            continue
+        ws = wb[name]
+        rows = list(ws.iter_rows(values_only=True))
+        if not rows:
+            continue
+        head = [norm_str(h) for h in rows[0]]
+        recs = []
+        for i, r in enumerate(rows[1:], 2):
+            if all(norm_str(v) == '' for v in r):
+                continue
+            recs.append((i, {h: (r[j] if j < len(r) else None) for j, h in enumerate(head) if h}))
+        out[name] = (head, recs)
     return out
 
 
@@ -296,6 +331,14 @@ def cols_check(book, name, cols, errs):
 def cell_val(rec, h, k, t, where, errs, gloss=None):
     v = rec.get(h)
     try:
+        if t == 'arts':
+            return [x.strip() for x in re.split(r'[,;\n]', norm_str(v)) if x.strip()]
+        if t == 'sg':
+            s = norm_str(v).lower()
+            if s not in SG_KEY:
+                errs.append(f'{where}, «{h}»: нужно «По задаче», «По типу кожи» или «По возрасту», а там «{norm_str(v)}»')
+                return None
+            return SG_KEY[s]
         if t == 'al':
             arts = [x.strip() for x in re.split(r'[,;\n]', norm_str(v)) if x.strip()]
             bad = [x for x in arts if ALLARTS and x not in ALLARTS]
@@ -585,6 +628,77 @@ def apply(book, d0, e0):
             errs.append(f'{w}: нет тренера «{x["tr"]}» (лист «Тренеры», столбец ID)')
         sems.append(x)
     e['dirs'], e['tr'], e['sem'] = dirs, trs, sems
+
+    # --- 4.11: необязательные листы
+    homeA = {str(p['art']).split(' ')[0] for L in d['lines'] for p in L['home']}
+    proA = {str(p['art']) for L in d['lines'] for p in L['pro']}
+    hname = {str(p['art']).split(' ')[0]: f"{p['name']} {L['name']}" for L in d['lines'] for p in L['home']}
+    for sc in d.get('schemes', []):   # подписи, как в базе (для неизменённых артикулов)
+        for it in sc.get('r', []) + sc.get('x', []):
+            if it['t']: hname[it['a']] = it['t']
+    if 'Энциклопедия' in book and cols_check(book, 'Энциклопедия', GLS, errs):
+        G = {g['id']: g for g in d['gloss']}
+        seen = set()
+        for i, r in book['Энциклопедия'][1]:
+            w = f'«Энциклопедия», строка {i}'
+            gid = norm_str(r.get('ID'))
+            if gid not in G:
+                errs.append(f'{w}: нет статьи «{gid}» (добавлять статьи пока нельзя)'); continue
+            seen.add(gid)
+            n, dd = norm_str(r.get('Название')), norm_str(r.get('Описание'))
+            if not n:
+                errs.append(f'{w}: пустое «Название»'); continue
+            G[gid]['n'] = n
+            if dd: G[gid]['d'] = dd
+            else: errs.append(f'{w}: пустое «Описание»')
+        for gid in G:
+            if gid not in seen:
+                errs.append(f'«Энциклопедия»: пропала статья «{gid}» (удалять статьи пока нельзя)')
+    if 'Схемы ухода' in book and cols_check(book, 'Схемы ухода', SCH, errs):
+        out = []
+        for i, r in book['Схемы ухода'][1]:
+            w = f'«Схемы ухода», строка {i}'
+            x = {}
+            for h, k, t in SCH:
+                v = cell_val(r, h, k, t, w, errs)
+                if t == 'arts':
+                    okset = proA if k == 'p' else homeA
+                    bad = [a for a in (v or []) if a not in okset]
+                    if bad:
+                        errs.append(f'{w}, «{h}»: нет таких артикулов {"кабинета" if k == "p" else "домашнего ухода"}: {", ".join(bad)}')
+                    v = [a for a in (v or []) if a in okset]
+                    if k != 'p':
+                        own = {it['a']: it['t'] for sc in d.get('schemes', []) if sc['title'] == norm_str(r.get('Название')) for it in sc.get('r', []) + sc.get('x', [])}
+                        v = [{'t': own.get(a, hname[a]), 'a': a} for a in v]
+                put(x, k, 'so' if t != 'arts' else 's', v)
+            if not x.get('title'):
+                errs.append(f'{w}: пустое «Название»'); continue
+            if not x.get('r'):
+                errs.append(f'{w}: пустая «Рутина (арт.)»'); continue
+            old = next((sc for sc in d.get('schemes', []) if sc['title'] == x['title']), {})
+            if not x.get('p'):
+                if 'p' in old: x['p'] = []
+                else: x.pop('p', None)
+            x.setdefault('x', [])
+            out.append(x)
+        if not out:
+            errs.append('«Схемы ухода»: лист пуст')
+        else:
+            d['schemes'] = out
+    if 'Состояния кожи' in book and cols_check(book, 'Состояния кожи', SYMS, errs):
+        S = {x['id']: x for x in d.get('symptoms', [])}
+        for i, r in book['Состояния кожи'][1]:
+            w = f'«Состояния кожи», строка {i}'
+            sid = norm_str(r.get('ID'))
+            if sid not in S:
+                errs.append(f'{w}: нет состояния «{sid}» (добавлять состояния пока нельзя)'); continue
+            n = norm_str(r.get('Название'))
+            arts = cell_val(r, 'Рекомендации (арт.)', 'r', 'arts', w, errs) or []
+            bad = [a for a in arts if a not in homeA]
+            if bad:
+                errs.append(f'{w}: нет таких артикулов домашнего ухода: {", ".join(bad)}')
+            if n: S[sid]['n'] = n
+            S[sid]['r'] = [a for a in arts if a in homeA]
     return d, e, errs
 
 
@@ -631,6 +745,23 @@ def diff_report(d0, e0, d, e):
         common = [t for t in tb if t in ta]
         if common != [t for t in ta if t in tb]:
             out.append(f'{lbl}ы: изменён порядок')
+    G0 = {g['id']: g for g in d0['gloss']}
+    for g in d['gloss']:
+        q = G0.get(g['id'])
+        if q and (q['n'] != g['n'] or q.get('d') != g.get('d')): out.append(f'Энциклопедия: «{g["n"]}»')
+    if d0.get('schemes') != d.get('schemes'):
+        t0 = [x['title'] for x in d0.get('schemes', [])]; t1 = [x['title'] for x in d.get('schemes', [])]
+        for t in t1:
+            if t not in t0: out.append(f'Схема добавлена: «{t}»')
+        for t in t0:
+            if t not in t1: out.append(f'Схема удалена: «{t}»')
+        A = {x['title']: x for x in d0.get('schemes', [])}
+        for x in d.get('schemes', []):
+            if x['title'] in A and A[x['title']] != x: out.append(f'Схема изменена: «{x["title"]}»')
+        if [t for t in t1 if t in t0] != [t for t in t0 if t in t1]: out.append('Схемы: изменён порядок')
+    S0 = {x['id']: x for x in d0.get('symptoms', [])}
+    for x in d.get('symptoms', []):
+        if S0.get(x['id']) != x: out.append(f'Состояние кожи: «{x["n"]}»')
     return out
 
 

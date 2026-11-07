@@ -94,3 +94,13 @@ body.ovl main{overflow:hidden;touch-action:none}
 .schx{flex:none;width:40px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--red,#ff4438);font-size:16px;cursor:pointer;margin:4px 0}
 .schr{font-style:normal;color:var(--red,#ff4438)}
 .schbtns{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 4px}
+
+/* 4.11: «Подробнее» о компоненте INCI */
+.cosd{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.cosd summary{display:flex;justify-content:space-between;align-items:center;padding:10px 0;cursor:pointer;font-weight:500;list-style:none}
+.cosd summary::-webkit-details-marker{display:none}
+.cosd summary svg{width:16px;height:16px;flex:none;transition:transform .2s}
+.cosd[open] summary svg{transform:rotate(45deg)}
+.cosd p{font-size:14px;line-height:1.5;margin:0 0 10px}
+.cosd small{display:block;color:var(--muted);font-size:12px;letter-spacing:.03em;text-transform:uppercase;margin-bottom:2px}
+.cosd a{color:var(--red,#ff4438)}

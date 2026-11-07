@@ -246,6 +246,14 @@ function compList(qs){
   const keys=Object.keys(groups).sort((a,b)=>a==='#'?-1:b==='#'?1:a.localeCompare(b));
   return RAIL(keys,'C-')+keys.map(k=>`<div class="letter" id="C-${k}"><b>${k}</b><em>${groups[k].length}</em></div>`+groups[k].map(c=>`<button class="row" data-c="${c.id}"><span class="tx"><span class="nm ${c.r==='active'?'act':''}">${esc(c.n)}${c.r==='allergen'?' *':''}</span><span class="sb">${esc((D.roles[c.r]||{}).n||'')}${c.g&&gById[c.g]?' · '+esc(gById[c.g].n):''} · ${c.items.length} ${plural(c.items.length,'препарат','препарата','препаратов')}</span></span></button>`).join('')).join('');
 }
+/* 4.11: «Подробнее» о компоненте INCI — по официальной базе ЕС CosIng (инвентарь ингредиентов и приложения Регламента 1223/2009) */
+const COS_ANN={III:'приложение III — вещества, разрешённые с ограничениями',IV:'приложение IV — разрешённые красители',V:'приложение V — разрешённые консерванты',VI:'приложение VI — разрешённые УФ-фильтры'};
+function cosMore(c){const x=c.cos;
+  return `<details class="cosd"><summary>Подробнее${I.plus}</summary><div>
+   ${x.en&&x.en.toUpperCase()!==c.n.toUpperCase()?`<p><small>Описание в CosIng (англ.)</small>${esc(x.en)}</p>`:''}
+   ${x.an?`<p><small>Регулирование в ЕС</small>${x.an.map(e=>`Регламент (ЕС) 1223/2009, ${esc(COS_ANN[e.a]||'приложение '+e.a)}, запись ${esc(e.n)}${e.max?` · максимум в готовом средстве: ${esc(e.max.replace(/\./g,','))}`:''}`).join('<br>')}.</p>`:'<p><small>Регулирование в ЕС</small>Специальных ограничений в приложениях Регламента (ЕС) 1223/2009 нет.</p>'}
+   <p><small>Источник</small><a href="https://ec.europa.eu/growth/tools-databases/cosing/details/${esc(x.ref)}" target="_blank" rel="noopener">CosIng — база косметических ингредиентов Еврокомиссии, № ${esc(x.ref)}</a>. В ЕАЭС действует ТР ТС 009/2011 со сходными перечнями.</p>
+  </div></details>`;}
 VIEWS.comp=function(s){
   const c=compById[s.id]; if(!c) return VIEWS.gloss({gt:'inci'});
   setTop(c.n,true);
@@ -255,6 +263,8 @@ VIEWS.comp=function(s){
   return `<section class="lhead"><p class="kick">Компонент INCI · <span class="gcat">${esc(role.n)}</span></p><h1 class="mono" style="font-size:22px">${esc(c.n)}${c.r==='allergen'?' *':''}</h1>
    ${g?`<p>${nice(g.d)}</p>`:`<p>${esc(role.d)}</p>`}
    ${c.note?`<p class="snote" style="color:var(--ink)">${esc(c.note)}</p>`:''}
+   ${c.cos&&c.cos.f.length?`<p class="snote" style="margin-top:6px"><b>Функции по базе ЕС CosIng:</b> ${esc(c.cos.f.join(', '))}.</p>`:''}
+   ${c.cos?cosMore(c):''}
    ${g?`<button class="twin" data-g="${g.id}" style="margin-top:6px"><span class="tx"><small>Статья энциклопедии</small><span class="mono">${esc(g.n)}</span></span>${I.go}</button>`:''}
    ${g&&c.r!=='active'?`<p class="snote" style="margin-top:10px">Роль в формуле: ${esc(role.n.toLowerCase())}. ${esc(role.d)}</p>`:''}
    ${same.length?`<p class="sublbl" style="margin-top:12px">Другие формы в составах</p><div class="gchips">${same.map(x=>`<button data-c="${x.id}">${esc(x.n)}</button>`).join('')}</div>`:''}
