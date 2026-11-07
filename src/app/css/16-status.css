@@ -139,3 +139,9 @@ body.ovl main{overflow:hidden;touch-action:none}
 .altbar i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .altbar i b{display:block;height:100%;background:var(--red);border-radius:3px}
 .altbar em{flex:0 0 40px;text-align:right;font-style:normal;font-weight:600}
+/* 4.12.5: окно замен не шире экрана (grid по умолчанию растягивается под самую длинную строку) */
+.altc{grid-template-columns:minmax(0,1fr);overflow-x:hidden;touch-action:pan-y}
+.altc>*,.altc .altit,.altc .altrow{min-width:0;max-width:100%}
+.altc .stm{white-space:normal}
+.altc .nm,.altc .sb,.altd p{overflow-wrap:anywhere}
+.altbar span{flex:0 1 132px;min-width:0}

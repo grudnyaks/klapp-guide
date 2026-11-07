@@ -67,10 +67,10 @@ function alternatives(p){if(ALT_C[p._id])return ALT_C[p._id];
   if(Array.isArray(p.alt)&&p.alt.length){/* ручной выбор из таблицы: артикулы через запятую */
     /* артикул бывает у кабинетной и домашней версии сразу (Ultimate) — берём тот же формат, что у исходного средства */
     const pick=a=>{const c=ITEMS.filter(i=>i.art===a&&i!==p&&i._f!=='my'&&i._f!=='gift');return c.find(i=>i._f===p._f)||c[0];};
-    out=p.alt.map(pick).filter(Boolean).filter((q,i,A)=>A.indexOf(q)===i).slice(0,3).map(q=>Object.assign(altScore(p,q),{man:1},p._f==='pro'&&q._f==='home'?(homeSame(p,1).includes(q)?{same:1,home:1}:{home:1}):p._f==='home'&&q._f==='pro'?{cab:1}:{}));}
+    out=p.alt.map(pick).filter(Boolean).filter((q,i,A)=>A.indexOf(q)===i).slice(0,3).map(q=>Object.assign(altScore(p,q),{man:1},p._f==='pro'&&q._f==='home'?(homeSame(p,1).includes(q)?{same:1,home:1,e:1,c:1}:{home:1}):p._f==='home'&&q._f==='pro'?{cab:1}:{}));}
   else{
     /* 1) у кабинетного — сначала домашняя версия того же средства */
-    out=homeSame(p).slice(0,3).map(h=>Object.assign(altScore(p,h),{same:1,home:1}));
+    out=homeSame(p).slice(0,3).map(h=>Object.assign(altScore(p,h),{same:1,home:1,e:1,c:1}));
     const base=a=>String(a).replace(/P$/,''),have=new Set(out.map(x=>x.q).concat([p]));
     /* 2) дальше — по эффектам и составу одновременно */
     const all=altCands(p).filter(q=>!have.has(q)&&!(q._f==='home'&&p._f==='pro'&&base(q.art)===base(p.art))).map(q=>altScore(p,q)).filter(x=>x.e>=.3&&x.c>=.1).sort((a,b)=>b.s-a.s);
@@ -96,7 +96,7 @@ function altDet(x){const f=x.sf.map(k=>ALT_FAMN[k]).filter(Boolean),a=x.sa.slice
 function altSheet(id){const p=itemById[id];if(!p)return;const L=alternatives(p);
   let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm';
   const nm=q=>q._f==='kit'?`${esc(q._l.name)} «${esc(q.sub)}»`:nice(q.name);
-  m.innerHTML=`<div class="fmtc altc" role="dialog" aria-label="Альтернатива"><b>Чем заменить</b><p class="snote" style="margin:0 0 6px">${p._f==='kit'?'Наборы с похожими задачами и составом.':p._f==='home'?'Домашний уход того же типа с похожим действием и составом.':'Сначала — домашняя версия этого же средства, затем препараты с похожим действием и составом.'}</p>
+  m.innerHTML=`<div class="fmtc altc" role="dialog" aria-label="Альтернатива"><b>Чем заменить</b>${p._f==='pro'?'':`<p class="snote" style="margin:0 0 6px">${p._f==='kit'?'Наборы с похожими задачами и составом.':'Домашний уход того же типа с похожим действием и составом.'}</p>`}
    ${L.length?L.map((x,j)=>`<div class="altit"><button class="prow altrow" data-altx="${j}" data-altid="${esc(x.q._id)}" aria-expanded="false">${thumb(x.q._id)}<span class="art">${esc(x.q.art)}</span><span class="tx"><span class="nm">${nm(x.q)}</span><span class="sb">${esc(x.q._l.name)}${x.same?' <i class="stm" style="background:#e9ecfb;color:#2f3a8f">домашняя версия</i>':x.home?' <i class="stm" style="background:#e9ecfb;color:#2f3a8f">домашний уход</i>':x.cab?' <i class="stm" style="background:#fbeee9;color:#8f3a2f">кабинетный</i>':''}${x.part?' <i class="stm" style="background:#f3f3f1;color:#555">частичная замена</i>':''}</span></span><span class="altchev" aria-hidden="true">${I.go}</span></button>${altDet(x)}</div>`).join('')
      :'<p class="empty" style="padding:8px 0">Равноценной замены в ассортименте нет — у этого препарата уникальная задача или формула.</p>'}
    <p class="snote" style="margin:8px 0 0">${L.length?'Нажмите на замену — покажу, чем она похожа; второе нажатие откроет препарат. ':''}Перед назначением сверьте показания и противопоказания.</p>
