@@ -23,6 +23,7 @@ js/04-views-saved-brand.js
 js/04c-my-products.js
 js/05-cabinet.js
 js/05b-course-quick.js
+js/05c-consent.js
 js/06-tests.js
 js/07-compare.js
 js/08-protocols.js

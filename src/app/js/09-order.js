@@ -35,8 +35,8 @@ VIEWS.order=function(s){
    <div class="gsearch"><input id="oq" type="search" autocomplete="off" placeholder="Название или артикул" value="${esc(s.oq||'')}" aria-label="Найти позицию"></div><div id="ores">${oResults(s.oq||'')}</div>
    ${mgrOk()?'':'<p class="snote" style="padding:12px 20px 0">Укажите своего менеджера в <button class="lnk" data-open="settings">Настройках</button> — и заказ будет уходить ему в одно касание.</p>'}${QZS.name?'':'<p class="snote" style="padding:8px 20px 0">Чтобы менеджер видел, от кого заказ, укажите имя в <button class="lnk" data-open="settings">Настройках</button>.</p>'}`;
 };
-function oResults(q){q=norm(q).trim(); if(q.length<2) return '';
-  return (promoOn()?ITEMS.concat(GIFTS):ITEMS).filter(i=>norm(i.art+' '+(i.arts||[]).join(' ')+' '+(i.name||'')+' '+(i.sub||'')+' '+i._l.name).includes(q)).slice(0,12).map(i=>`<div class="orow">${thumb(i._id)}<div class="tx"><span class="nm">${i._f==='kit'?'Набор «'+esc(i.sub)+'»':nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='pro'?'кабинет':i._f==='kit'?'набор':'дом'}</span>${ordCtl(i)}</div></div>`).join('')||'<p class="empty">Ничего не найдено.</p>';}
+function oResults(q){const all=findItems(q,null,promoOn()?GIFTS:[]); if(!all.length&&norm(q).trim().length<2) return '';
+  return all.slice(0,40).map(i=>`<div class="orow">${thumb(i._id)}<div class="tx"><span class="nm">${i._f==='kit'?'Набор «'+esc(i.sub)+'»':nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='pro'?'кабинет':i._f==='kit'?'набор':'дом'}</span>${ordCtl(i)}</div></div>`).join('')+moreNote(all.length,40)||'<p class="empty">Ничего не найдено.</p>';}
 function orderClick(d,b){
   if(d.oq){const parts=d.oq.split('|');const dq=+parts.pop();const art=parts.pop();const id=parts.join('|');const q=ordAdd(id,art,dq);
     buzz(dq>0?14:8); if(dq>0&&q===1) toast('Добавлено в заказ'); render(false); return true;}
@@ -51,3 +51,4 @@ function orderInput(e){
   return false;
 }
 
+window.__klappSearch={find:(q,f)=>findItems(q,f?i=>i._f===f:null).map(i=>i._id),order:q=>oResults(q),home:q=>results(q),cmp:q=>cmpResults(q)};

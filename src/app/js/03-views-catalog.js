@@ -170,19 +170,28 @@ VIEWS.search=function(s){
 };
 function hl(text,q){const t=nice(text); if(!q) return t; const words=q.split(/\s+/).filter(w=>w.length>1); let out=t; words.forEach(w=>{const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');out=out.replace(re,'<mark>$1</mark>');}); return out;}
 function mkMatch(raw){raw=String(raw||'').trim();const nq=norm(raw);const variants=[nq,norm(swapLayout(raw)),norm(translit(raw))].filter((v,i,a)=>v&&a.indexOf(v)===i);
-  return {raw,nq,variants,match:t=>variants.some(v=>v.split(/\s+/).every(w=>t.includes(w)))};}
+  /* 4.11: простая морфология — «сыворотки», «кремом», «пептидов» находят «сыворотка», «крем», «пептиды» */
+  const stem=w=>{if(w.length<5||!/[а-яё]$/.test(w))return w;const r=w.replace(/(ями|ами|ого|его|ому|ему|ыми|ими|ой|ей|ам|ям|ах|ях|ов|ев|ом|ем|ый|ий|ая|яя|ое|ее|ые|ие|ую|юю|а|я|ы|и|у|ю|е|о|ь)$/,'');return r.length>=4?r:w;};
+  const sv=variants.map(v=>v.split(/\s+/).filter(Boolean).map(stem));
+  return {raw,nq,variants,match:t=>sv.some(ws=>ws.every(w=>t.includes(w)))};}
+/* 4.11: единый поиск препаратов для всех вкладок (главная, заказ, сравнение, назначения, протоколы):
+   те же правила, что на главной — название, артикул, активы, эффекты, линия; неверная раскладка и транслит; артикул и название — выше */
+function findItems(q,pred,extra){const M=mkMatch(q);if(M.nq.length<2&&!/^\d/.test(M.nq))return [];
+  const hay=i=>i._s||norm([i.art,(i.arts||[]).join(' '),i.name,i.sub,i._l&&i._l.name].join(' '));
+  const sc=i=>{const n=norm(i.name||((i.title||'')+' '+(i.sub||'')));const a=norm(String(i.art||'')+' '+(i.arts||[]).join(' '));
+    return M.variants.some(v=>norm(i.art||'')===v)?0:M.variants.some(v=>a.includes(v))?1:M.variants.some(v=>n.includes(v))?2:M.variants.some(v=>norm(i._l?i._l.name:'').includes(v))?3:4;};
+  return ITEMS.concat(extra||[]).filter(i=>(!pred||pred(i))&&M.match(hay(i))).map(i=>[sc(i),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);}
+const moreNote=(n,shown)=>n>shown?`<p class="snote" style="padding:8px 20px 0">Показаны ${shown} из ${n} — уточните запрос, чтобы сузить список.</p>`:'';
 function results(q){
   const raw=String(q||'').trim(); const nq=norm(raw);
   if(!nq) return `<div class="shint">Ищите по названию, артикулу, активу или состоянию кожи. Ошибки и неверная раскладка — не страшно.${RSRCH.length?`<p class="sublbl" style="margin-top:12px">Недавние запросы</p>${RSRCH.map(x=>`<button data-q="${esc(x)}">${esc(x)}</button>`).join('')}`:''}<p class="sublbl" style="margin-top:12px">Например</p>${['ниацинамид','купероз','ретинол','C1001','пептиды','сухость'].map(x=>`<button data-q="${x}">${x}</button>`).join('')}</div>`;
   const variants=[nq,norm(swapLayout(raw)),norm(translit(raw))].filter((v,i,a)=>v&&a.indexOf(v)===i);
-  const match=(text)=>variants.some(v=>v.split(/\s+/).every(w=>text.includes(w)));
+  const match=mkMatch(raw).match;
   const lines=LINES.filter(L=>match(norm(L.name+' '+L.full+' '+L.task+' '+L.tagline)));
-  const items=ITEMS.filter(i=>match(i._s));
+  const items=findItems(raw);
   const gl=GL.filter(g=>match(norm(g.n))).slice(0,8);
   const cps=COMPS.filter(c=>match(norm(c.n))).slice(0,8);
   const syms=(D.symptoms||[]).filter(sy=>match(norm(sy.n)));
-  const score=i=>{const n=norm(i.name||i.title+' '+i.sub);return (variants.some(v=>norm(i.art).startsWith(v))?0:variants.some(v=>n.includes(v))?1:2);};
-  items.sort((a,b)=>score(a)-score(b));
   const tag=i=>i._f==='pro'?'кабинет':i._f==='kit'?'процедурный набор':'дом';
   const irow=i=>`<button class="prow" data-item="${esc(i._id)}">${thumb(i._id)}<span class="art">${hl(i.art,q)}</span><span class="tx"><span class="nm">${i._f==='kit'?'Набор «'+hl(i.sub,q)+'»':hl(i.name,q)}${i.status==='soon'?' <i class="stm">скоро в архив</i>':''}</span><span class="sb">${esc(i._l.name)} · ${tag(i)}</span></span><span class="vol">${esc(i.vol||i.time||'')}</span></button>`;
   let out='';
@@ -221,7 +230,7 @@ VIEWS.gloss=function(s){
    <div class="filters" role="group" aria-label="Роль">${[['all','Все']].concat(Object.entries(D.roles).filter(([k])=>COMPS.some(c=>c.r===k)).map(([k,v])=>[k,v.n])).map(([k,l])=>`<button class="fbtn" data-ccat="${k}" aria-pressed="${ccat===k}">${esc(l)}</button>`).join('')}</div>
    <div id="clist2">${compList(s.cq2||'')}</div>`;
   const q=norm(s.gq||'').trim();
-  const list=GL.filter(g=>(gcat==='all'||g.c===gcat)&&(!q||g._s.includes(q))).sort((a,b)=>a.n.localeCompare(b.n,'ru'));
+  const list=GL.filter(g=>(gcat==='all'||g.c===gcat)&&(!q||mkMatch(q).match(g._s))).sort((a,b)=>a.n.localeCompare(b.n,'ru'));
   const groups={}; list.forEach(g=>{let c=g.n.replace(/^[«"]/,'')[0].toUpperCase(); if(/[A-Z]/.test(c)) c='A–Z'; (groups[c]=groups[c]||[]).push(g);});
   const keys=Object.keys(groups).sort((a,b)=>a==='A–Z'?1:b==='A–Z'?-1:a.localeCompare(b,'ru'));
   return `<section class="intro"><h1>Энциклопедия ингредиентов</h1><p>${GL.length} активных ингредиентов и запатентованных комплексов из формул KLAPP. Откройте актив, чтобы увидеть все препараты, в которых он работает.</p></section>${segs}
@@ -231,7 +240,7 @@ VIEWS.gloss=function(s){
 };
 function compList(qs){
   const q=norm(qs).trim();
-  const list=COMPS.filter(c=>(ccat==='all'||c.r===ccat)&&(!q||c._s.includes(q))).sort((a,b)=>a.n.localeCompare(b.n,'en'));
+  const list=COMPS.filter(c=>(ccat==='all'||c.r===ccat)&&(!q||mkMatch(q).match(c._s))).sort((a,b)=>a.n.localeCompare(b.n,'en'));
   if(!list.length) return '<p class="empty">Ничего не найдено.</p>';
   const groups={}; list.forEach(c=>{let k=c.n[0]; if(!/[A-Z]/.test(k)) k='#'; (groups[k]=groups[k]||[]).push(c);});
   const keys=Object.keys(groups).sort((a,b)=>a==='#'?-1:b==='#'?1:a.localeCompare(b));

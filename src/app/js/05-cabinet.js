@@ -70,7 +70,7 @@ VIEWS.cab=function(s){
   setTop('',false);
   const q=norm(s.cq||'').trim();
   const due=cabDue();
-  const list=CAB.clients.filter(c=>!q||norm(c.name+' '+(c.phone||'')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  const list=CAB.clients.filter(c=>!q||mkMatch(q).match(norm(c.name+' '+(c.phone||'')+' '+(c.note||'')))).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
   const dueBy={}; due.forEach(x=>dueBy[x.c.id]=(dueBy[x.c.id]||0)+1);
   return `<section class="intro"><h1>Кабинет косметолога</h1><p>Карты клиентов, назначения и напоминания о повторной покупке. Все данные хранятся только на этом устройстве.</p></section>
   ${bkCard()}
@@ -90,7 +90,7 @@ VIEWS.cab=function(s){
   <div class="grp">Резервная копия</div>
   <p class="bkst">${esc(bkLine())}</p>
   <p class="snote" style="padding:0 20px">В копию входят карты клиентов, авторские протоколы, ${_t('мои препараты')}, заказ, избранное, результаты тестов, карточки, серия и коллекция, а также ваши контакты для клиентов и фото. Сохраните её перед сменой телефона или переустановкой приложения — без неё эти данные не восстановить.</p>
-  <div class="cbtns"><button class="btn ghost sm" data-cexport>Сохранить копию</button><label class="btn ghost sm" style="cursor:pointer">Загрузить из файла<input type="file" accept="application/json,.json" data-cimport hidden></label></div>
+  <div class="cbtns"><button class="btn ghost sm" data-cexport>Сохранить копию</button><label class="btn ghost sm" style="cursor:pointer">Загрузить из файла<input type="file" accept="application/json,.json" data-cimport hidden></label><button class="btn ghost sm" data-pdform="">Бланк согласия на обработку данных</button></div>
   <div class="privacy">Перед внесением данных получите согласие клиента на их обработку. Резервный файл содержит персональные данные — не пересылайте его в общие чаты.</div>
   ${cabStoreOk?'':'<div class="warn">Не удалось сохранить данные на устройстве. Проверьте свободную память.</div>'}`;
 };
@@ -140,7 +140,7 @@ VIEWS.cclient=function(s){
   return `<section class="lhead"><p class="kick">Карта клиента</p><h1>${esc(c.name)}</h1>
    <p>${[a?a+' '+plural(a,'год','года','лет'):'',c.skin?c.skin.toLowerCase()+' кожа':''].filter(Boolean).join(' · ')||'Возраст и тип кожи не указаны'}${c.phone?`<br><a href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}" style="color:var(--ink)">${esc(c.phone)}</a>`:''}</p>
    ${c.note?`<p class="snote">${esc(c.note)}</p>`:''}
-   ${c.consent?`<p class="snote">✓ Согласие на обработку данных получено${c.consentDate?' '+fD(c.consentDate):''}</p>`:'<p class="snote" style="color:var(--red)">Согласие на обработку данных не отмечено</p>'}
+   ${c.consent?`<p class="snote">✓ Согласие на обработку данных получено${c.consentDate?' '+fD(c.consentDate):''} · <button class="lnk" data-pdform="${esc(c.id)}">бланк ещё раз</button></p>`:'<p class="snote" style="color:var(--red)">Согласие на обработку данных не отмечено</p>'+pdCard(c)}
   </section>
   ${cardSummary(c)}
   <div class="cbtns" style="padding-top:14px"><button class="btn ${(c.visits||[]).length?'ghost':'red'}" data-vnew="${c.id}">${I.plus} ${(c.visits||[]).length?'Новый визит с диагностикой':'Визит и диагностика'}</button><button class="btn ghost" data-pnew="${c.id}">${I.plus} Назначение</button></div>
@@ -221,7 +221,7 @@ function recsHTML(c){
 function recRow(c,p,why){const on=inPlan(c,p._id);
   return `<div class="rec"><span class="art">${esc(p.art)}</span><span class="tx"><button class="nm" style="text-align:left" data-item="${esc(p._id)}">${p._f==='my'?esc(p.name):nice(p.name)}</button><div class="sb" style="font-size:13px;color:var(--muted)">${[p._l.name,p.vol,p._f==='my'?_t('мой препарат'):p.when].filter(Boolean).map(esc).join(' · ')}</div>${why?`<div class="why">${esc(why)}</div>`:''}</span><button class="add" data-assign="${c.id}|${esc(p._id)}" aria-pressed="${on}" aria-label="${on?'Уже в назначениях':'Назначить'}">${on?I.check:I.plus}</button></div>`;}
 function pickHTML(c,q){q=norm(q||'').trim(); if(q.length<2) return '';
-  const r=myFind(q,'home').concat(HOME.filter(p=>norm(p.art+' '+p.name+' '+p._l.name).includes(q))).slice(0,15);
+  const r=myFind(q,'home').concat(findItems(q,p=>p._f==='home')).slice(0,30);
   return r.length?r.map(p=>recRow(c,p,'')).join(''):'<p class="empty">Ничего не найдено.</p>';}
 function procHTML(){return VDRAFT.proc.map(id=>{const p=itemById[id];return p?`<button data-procdel="${esc(id)}">${esc(p.art)} · ${esc(p._f==='kit'?'набор «'+p.sub+'»':p.name)} ✕</button>`:'';}).join('');}
 VIEWS.cplan=function(s){
@@ -272,7 +272,8 @@ async function doShare(text){
   try{await navigator.clipboard.writeText(text);toast('Назначение скопировано');}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Назначение скопировано');}catch(_){}t.remove();}
 }
 async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK);setTimeout(()=>render(false),800);
-  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR},null,1);
+  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,compare:CMP,recent:LS('klapp-recent',[]),
+    prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',182),fs:FS,hints:HINTS,onb:LS('klapp-onb',null)}},null,1);
   const name='klapp-guide-backup-'+todayS()+'.json';
   const cap=await window.__cap;
   if(cap&&cap.FS&&cap.SH){try{const r=await cap.FS.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});await cap.SH.share({title:'Резервная копия KLAPP Гида',files:[r.uri]});return;}catch(e){console.warn(e);}}
@@ -290,6 +291,17 @@ function doImport(file){
       if(o.tests&&Array.isArray(o.tests.att)){const ids=new Set(QZS.att.map(x=>x.id));o.tests.att.forEach(a=>{if(a&&a.id&&!ids.has(a.id))QZS.att.push(a);});QZS.att.sort((a,b)=>a.date<b.date?-1:1);if(!QZS.name&&o.tests.name)QZS.name=o.tests.name;qzSave();}
       if(o.daily&&o.daily.days){Object.assign(DQ.days,o.daily.days);LSset('klapp-daily',DQ);} if(o.cards&&o.cards.box){FC=o.cards;LSset('klapp-fc',FC);} if(o.mgr&&typeof o.mgr==='object'&&typeof o.mgr.c==='string'&&o.mgr.c.trim()&&!(MGR.c||'').trim()){MGR={n:String(o.mgr.n||''),ch:['wa','tg','max'].includes(o.mgr.ch)?o.mgr.ch:'wa',c:o.mgr.c};LSset('klapp-mgr',MGR);} if(o.pro&&typeof o.pro==='object'){['salon','phone','link'].forEach(k=>{if(typeof o.pro[k]==='string'&&o.pro[k].trim())PRO[k]=o.pro[k];});LSset('klapp-pro',PRO);} if(typeof o.prophoto==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(o.prophoto)&&o.prophoto.length<400000){PROPH=o.prophoto;PROPH_IMG=null;try{localStorage.setItem('klapp-pro-photo',JSON.stringify(PROPH));}catch(e){}} if(Array.isArray(o.seen)){o.seen.forEach(x=>SEEN.add(x));LSset('klapp-seen',[...SEEN]);} if(o.advent&&o.advent.done){Object.assign(ADV.done,o.advent.done);LSset('klapp-advent-'+advYear(),ADV);}
       if(o.order&&Array.isArray(o.order.items)&&!ORD.items.length){ORD=o.order;ORD.items=ORD.items.filter(x=>itemById[x.id]);ordSave();}
+      /* 4.11: игра, секретные награды, просмотренное в тестах, настройки вида */
+      if(o.tests&&typeof o.tests==='object'){const t=o.tests;
+        if(t.gm&&typeof t.gm==='object'){QZS.gm=QZS.gm||{};QZS.gm.best=Math.max(+QZS.gm.best||0,+t.gm.best||0);QZS.gm.plays=Math.max(+QZS.gm.plays||0,+t.gm.plays||0);QZS.gm.seen=Math.max(+QZS.gm.seen||0,+t.gm.seen||0);}
+        if(t.secret&&typeof t.secret==='object'){QZS.secret=QZS.secret||{};Object.keys(t.secret).forEach(k=>{if(!QZS.secret[k])QZS.secret[k]=t.secret[k];});}
+        if(t.bestc&&typeof t.bestc==='object'&&!QZS.bestc)QZS.bestc=t.bestc; if(t.seen&&typeof t.seen==='object'&&!Array.isArray(t.seen)){QZS.seen=Object.assign({},t.seen,QZS.seen||{});}
+        qzSave();}
+      if(Array.isArray(o.compare)&&!CMP.length){o.compare.filter(id=>itemById[id]).slice(0,3).forEach(id=>CMP.push(id));try{cmpSave();}catch(e){}}
+      if(o.prefs&&typeof o.prefs==='object'){const p=o.prefs;if(p.hints&&typeof p.hints==='object'){Object.assign(HINTS,p.hints);LSset('klapp-hints',HINTS);}
+        if(p.onb!=null&&LS('klapp-onb',null)==null)LSset('klapp-onb',p.onb);
+        if(typeof p.hue==='number')LSset('klapp-ui-hue',p.hue); if(typeof p.fs==='number'&&p.fs>=.8&&p.fs<=1.5)setFont(p.fs);
+        if(typeof p.theme==='string'&&typeof p.ui==='string')setLook(p.theme,p.ui);}
       cabSave(); render(true); toast('Копия загружена');
     }catch(e){alert('Это не файл резервной копии KLAPP Гида.');}};
   r.readAsText(file);
@@ -349,10 +361,10 @@ function cabClick(d,b){
 }
 function cabInput(e){
   const t=e.target;
-  if(t.id==='cq'){state.cq=t.value;history.replaceState(state,'');const q=norm(t.value).trim();const due=cabDue(),dueBy={};due.forEach(x=>dueBy[x.c.id]=(dueBy[x.c.id]||0)+1);$('#clist').innerHTML=clientRows(CAB.clients.filter(c=>!q||norm(c.name+' '+(c.phone||'')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'ru')),dueBy);return true;}
+  if(t.id==='cq'){state.cq=t.value;history.replaceState(state,'');const q=norm(t.value).trim();const due=cabDue(),dueBy={};due.forEach(x=>dueBy[x.c.id]=(dueBy[x.c.id]||0)+1);$('#clist').innerHTML=clientRows(CAB.clients.filter(c=>!q||mkMatch(q).match(norm(c.name+' '+(c.phone||'')+' '+(c.note||'')))).sort((a,b)=>a.name.localeCompare(b.name,'ru')),dueBy);return true;}
   if(t.id==='pq'){VDRAFT.pq=t.value;$('#pres').innerHTML=pickHTML(cById(VDRAFT.cid),t.value);return true;}
-  if(t.id==='pq2'){const q=norm(t.value).trim();const cid=state.cid;const pm=$('#pres2my');if(pm)pm.innerHTML=myFind(q,'home').map(p=>myPickRow(cid,p)).join('')||(q?'':'');$('#pres2').innerHTML=q.length<2?'':HOME.filter(p=>norm(p.art+' '+p.name+' '+p._l.name).includes(q)).slice(0,20).map(p=>`<button class="prow" data-pick="${cid}|${esc(p._id)}"><span class="art">${esc(p.art)}</span><span class="tx"><span class="nm">${nice(p.name)}</span><span class="sb">${esc(p._l.name)} · ${esc(p.vol)}</span></span></button>`).join('')||'<p class="empty">Ничего не найдено.</p>';return true;}
-  if(t.id==='prq'){const q=norm(t.value).trim();$('#prres').innerHTML=q.length<2?'':myFind(q,'pro').slice(0,5).map(i=>`<button class="prow" data-procadd="${esc(i._id)}"><span class="art">${esc(i.art)}</span><span class="tx"><span class="nm">${esc(i.name)}</span><span class="sb">${esc(i._l.name)} · ${_t('мой препарат')}</span></span></button>`).join('')+ITEMS.filter(i=>i._f!=='home'&&norm(i.art+' '+(i.name||'')+' '+(i.sub||'')+' '+i._l.name).includes(q)).slice(0,10).map(i=>`<button class="prow" data-procadd="${esc(i._id)}"><span class="art">${esc(i.art)}</span><span class="tx"><span class="nm">${i._f==='kit'?'Набор «'+esc(i.sub)+'»':nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='kit'?'процедурный набор':'кабинет'}</span></span></button>`).join('')||'<p class="empty">Ничего не найдено.</p>';if(!$('#prres').innerHTML.trim()&&q.length>=2)$('#prres').innerHTML='<p class="empty">Ничего не найдено.</p>';return true;}
+  if(t.id==='pq2'){const q=norm(t.value).trim();const cid=state.cid;const pm=$('#pres2my');if(pm)pm.innerHTML=myFind(q,'home').map(p=>myPickRow(cid,p)).join('')||(q?'':'');$('#pres2').innerHTML=q.length<2?'':findItems(q,p=>p._f==='home').slice(0,30).map(p=>`<button class="prow" data-pick="${cid}|${esc(p._id)}"><span class="art">${esc(p.art)}</span><span class="tx"><span class="nm">${nice(p.name)}</span><span class="sb">${esc(p._l.name)} · ${esc(p.vol)}</span></span></button>`).join('')||'<p class="empty">Ничего не найдено.</p>';return true;}
+  if(t.id==='prq'){const q=norm(t.value).trim();$('#prres').innerHTML=q.length<2?'':myFind(q,'pro').slice(0,5).map(i=>`<button class="prow" data-procadd="${esc(i._id)}"><span class="art">${esc(i.art)}</span><span class="tx"><span class="nm">${esc(i.name)}</span><span class="sb">${esc(i._l.name)} · ${_t('мой препарат')}</span></span></button>`).join('')+findItems(q,i=>i._f!=='home').slice(0,30).map(i=>`<button class="prow" data-procadd="${esc(i._id)}"><span class="art">${esc(i.art)}</span><span class="tx"><span class="nm">${i._f==='kit'?'Набор «'+esc(i.sub)+'»':nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='kit'?'процедурный набор':'кабинет'}</span></span></button>`).join('')||'<p class="empty">Ничего не найдено.</p>';if(!$('#prres').innerHTML.trim()&&q.length>=2)$('#prres').innerHTML='<p class="empty">Ничего не найдено.</p>';return true;}
   if(t.id==='v-note'&&VDRAFT){VDRAFT.note=t.value;return true;}
   if(t.id==='v-date'&&VDRAFT){VDRAFT.date=t.value;return true;}
   if(['p-start','p-dose','p-packs','p-fpd','p-area'].includes(t.id)){const btn=document.querySelector('[data-psave]');if(!btn)return true;const [cid,pid,item]=btn.dataset.psave.split('|');const c=cById(cid);const base=pid?c.plans.find(x=>x.id===pid):defaultPlan(item);$('#pcalc').innerHTML=calcHTML(planCalc(readPlanForm(base)),itemById[item]);return true;}

@@ -76,3 +76,8 @@ body.ovl main{overflow:hidden;touch-action:none}
 .fmtc{position:relative;overscroll-behavior:contain}
 .ovx{position:sticky;top:0;float:right;margin:-6px -6px 0 8px;z-index:3;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;color:var(--ink);background:var(--chip,rgba(0,0,0,.06))}
 .celeb{touch-action:none}
+
+/* 4.11: карточка «согласие на обработку данных» в карте клиента */
+.pdbox{margin:10px 0 0;padding:12px 14px;border-radius:14px;border:1px dashed var(--red,#ff4438);background:color-mix(in srgb,var(--red,#ff4438) 5%,transparent)}
+.pdbox b{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
+.pdbox span{display:block;font-size:13px;line-height:1.45;color:var(--muted)}

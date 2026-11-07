@@ -14,6 +14,7 @@ document.addEventListener('click',e=>{
   if(quickClick(d)) return;
   if(gmClick(d)) return;
   if(myClick(d,b)) return;
+  if(pdClick(d)) return;
   if(cabClick(d,b)) return;
   if(d.fmt){runFormat(d.fmt);return;}
   if(d.recsh){recAsk(d.recsh);return;}

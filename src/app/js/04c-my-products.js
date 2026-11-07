@@ -39,7 +39,7 @@ let MYD=null; // черновик формы
 VIEWS.myl=function(s){
   setTop(_t('Мои препараты'),true);
   const q=norm(s.mq||'').trim();
-  const list=MY.filter(m=>!q||norm(m.name+' '+(m.brand||'')+' '+(m.art||'')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  const list=MY.filter(m=>!q||mkMatch(q).match(norm(m.name+' '+(m.brand||'')+' '+(m.art||'')+' '+(m.note||'')))).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
   return `<section class="intro"><h1>${_t('Мои препараты')}</h1><p>${_t('Препараты других брендов, с которыми вы работаете. Их можно добавлять в авторские протоколы и назначать клиентам домой. В каталог, тесты и заказ они не попадают и хранятся только на этом устройстве.')}</p></section>
    <div class="cbtns"><button class="btn red" data-mynew>${I.plus} ${_t('Добавить препарат')}</button></div>
    ${MY.length>6?`<div class="gsearch"><input id="myq" type="search" autocomplete="off" value="${esc(s.mq||'')}" placeholder="${_t('Название, бренд или артикул')}" aria-label="${_t('Поиск в моих препаратах')}"></div>`:''}
@@ -96,7 +96,7 @@ function myClick(d,b){
 }
 function myInput(e){const t=e.target;
   if(t.dataset&&t.dataset.mf&&MYD){MYD[t.dataset.mf]=t.value;if(t.dataset.mf==='cat'){const di=document.querySelector('[data-mf="dose"]');if(di)di.placeholder=String(MY_DOSE[t.value]||.5).replace('.',',');}return true;}
-  if(t.id==='myq'){state.mq=t.value;history.replaceState(state,'');const q=norm(t.value).trim();$('#mylist').innerHTML=myRows(MY.filter(m=>!q||norm(m.name+' '+(m.brand||'')+' '+(m.art||'')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'ru')));return true;}
+  if(t.id==='myq'){state.mq=t.value;history.replaceState(state,'');const q=norm(t.value).trim();$('#mylist').innerHTML=myRows(MY.filter(m=>!q||mkMatch(q).match(norm(m.name+' '+(m.brand||'')+' '+(m.art||'')+' '+(m.note||'')))).sort((a,b)=>a.name.localeCompare(b.name,'ru')));return true;}
   return false;}
 /* поиск по своим препаратам для назначений (дом) и визита/протокола (кабинет) */
-function myFind(q,where){q=norm(q||'').trim();return MY.filter(m=>(where==='home'?myUse(m)!=='pro':myUse(m)!=='home')&&(!q||norm(m.name+' '+(m.brand||'')+' '+(m.art||'')).includes(q))).map(m=>itemById[m.id]).filter(Boolean);}
+function myFind(q,where){q=norm(q||'').trim();return MY.filter(m=>(where==='home'?myUse(m)!=='pro':myUse(m)!=='home')&&(!q||mkMatch(q).match(norm(m.name+' '+(m.brand||'')+' '+(m.art||'')+' '+(m.note||''))))).map(m=>itemById[m.id]).filter(Boolean);}

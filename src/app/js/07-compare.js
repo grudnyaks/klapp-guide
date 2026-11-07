@@ -103,8 +103,8 @@ function cmpPicker(q){
   return `<div class="gsearch" style="padding-top:8px"><input id="cmpq" type="search" autocomplete="off" placeholder="Название или артикул" aria-label="Найти препарат для сравнения" value="${esc(q||'')}"></div><div id="cmpres">${cmpResults(q||'')}</div>
   ${CMP.length?`<div class="grp">Уже в сравнении</div>`+CMP.map(id=>{const p=itemById[id];return `<div class="prow"><span class="art">${esc(p.art)}</span><span class="tx"><span class="nm">${nice(p.name)}</span><span class="sb">${esc(p._l.name)}</span></span><button class="cx" data-cmpdel="${esc(id)}">✕</button></div>`;}).join(''):''}`;
 }
-function cmpResults(q){q=norm(q).trim(); if(q.length<2) return '';
-  return ITEMS.filter(i=>i._f!=='kit'&&!CMP.includes(i._id)&&norm(i.art+' '+i.name+' '+i._l.name).includes(q)).slice(0,15).map(i=>`<button class="prow" data-cmppick="${esc(i._id)}"><span class="art">${esc(i.art)}</span><span class="tx"><span class="nm">${nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='pro'?'кабинет':'дом'}</span></span></button>`).join('')||'<p class="empty">Ничего не найдено.</p>';}
+function cmpResults(q){if(norm(q).trim().length<2) return '';
+  return findItems(q,i=>i._f!=='kit'&&!CMP.includes(i._id)).slice(0,30).map(i=>`<button class="prow" data-cmppick="${esc(i._id)}"><span class="art">${esc(i.art)}</span><span class="tx"><span class="nm">${nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='pro'?'кабинет':'дом'}</span></span></button>`).join('')||'<p class="empty">Ничего не найдено.</p>';}
 VIEWS.cmpadd=function(s){setTop('Добавить в сравнение',true);return `<section class="intro" style="padding-bottom:4px"><h1>Добавить препарат</h1></section>${cmpPicker(s.q)}`;};
 function cmpBar(){
   let el=document.getElementById('cmpbar');

@@ -12,7 +12,14 @@ function mgrUrl(text){const c=MGR.c.trim();
   if(MGR.ch==='max'){let u=c.replace(/^https?:\/\//,'').replace(/^(web\.)?max\.ru\//,'').replace(/^@/,'').replace(/[\s?#].*$/,'');return 'https://max.ru/'+u;}
   if(MGR.ch==='tg'){const u=c.replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'').replace(/[^\w]/g,'');return 'https://t.me/'+u+'?text='+encodeURIComponent(text);}
   let d=c.replace(/\D/g,'');if(d.length===11&&d[0]==='8')d='7'+d.slice(1);if(d.length===10)d='7'+d;return 'https://wa.me/'+d+'?text='+encodeURIComponent(text);}
-function openExt(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
+/* 4.11: внешняя ссылка (мессенджер менеджера, сайт). В приложении — прямой переход главного окна: Android отдаёт его
+   системе как Intent каждый раз (ссылка-«якорь» с target=_blank в WebView срабатывала через раз). Повторное нажатие в течение 1,5 с игнорируем */
+let EXT_T=0;
+function openExt(url){const now=Date.now();if(now-EXT_T<1500)return;EXT_T=now;
+  const nat=!!(window.androidBridge||(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.bridge));
+  if(nat&&/^https?:/i.test(url)){try{window.location.href=url;return;}catch(e){}}
+  let w=null;if(!nat){try{w=window.open(url,'_blank');if(w){try{w.opener=null;}catch(e){}return;}}catch(e){}}
+  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
 let PRO=LS('klapp-pro',{salon:'',phone:'',link:''});
 const proSign=()=>[QZS.name?'Ваш косметолог: '+QZS.name:'',PRO.salon,PRO.phone,PRO.link].map(x=>(x||'').trim()).filter(Boolean).join(' · ');
 const proFoot=t=>{const s=proSign();return (s?s+'. ':'')+t;};
@@ -25,7 +32,7 @@ function settings39(){const ch=MGR.ch;const ph=ch==='tg'?'@username в Telegram'
   <div class="vgrid" style="padding:0 20px"><label class="vf"><span>Телефон</span><input id="pro-phone" value="${esc(PRO.phone||'')}" placeholder="+7 …" inputmode="tel"></label><label class="vf"><span>Соцсети или сайт</span><input id="pro-link" value="${esc(PRO.link||'')}" placeholder="@ваш_профиль или сайт"></label></div>
   <div class="signprev"><small>Так подпись увидят клиенты</small><span id="signprev">${esc(proSign()||'Заполните имя и контакты')}</span></div>
   <div class="prophoto"><span class="pav">${PROPH?`<img src="${PROPH}" alt="Ваше фото">`:I.cam}</span><span class="tx"><b>Ваше фото</b><small>По желанию. Появится внизу «Моей рекомендации», шпаргалки клиенту и результата теста — рядом с контактами.</small><span class="pbtns"><label class="btn ghost sm">${PROPH?'Заменить':'Добавить фото'}<input type="file" accept="image/*" id="pro-photo-in" hidden></label>${PROPH?'<button class="btn ghost sm" data-prophdel>Убрать</button>':''}</span></span></div>
-  <div class="grp">Резервная копия</div><p class="snote" style="padding:0 20px">${esc(bkLine())}. В копию входят клиенты, протоколы, заказ, обучение, ваши контакты и фото.</p>
+  <div class="grp">Резервная копия</div><p class="snote" style="padding:0 20px">${esc(bkLine())}. В копию входят карты клиентов (с отметками о согласии), протоколы, мои препараты, заказ и сравнение, избранное, тесты, награды и рекорд игры, карточки и вопросы дня, ваши контакты, фото, менеджер и настройки вида.</p>
   <div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-cexport>Сохранить копию</button></div>`;}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;
   if(t.id==='pro-photo-in'){proPhotoSet(t.files&&t.files[0]);t.value='';return;}
