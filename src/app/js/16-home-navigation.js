@@ -137,7 +137,7 @@ VIEWS.home=function(){
   const fv=favs.map(id=>itemById[id]).filter(Boolean).slice(0,4);
   const DAY=dayTile();
   const qa=[['vnew','Новый визит',I.cab,'клиент и диагностика'],['oopen','Мой заказ',I.plus,ORD.items.length?ordCount()+' '+plural(ordCount(),'позиция','позиции','позиций'):'список для менеджера'],[DAY.attr,DAY.t,DAY.ic,DAY.sub],['cmpgo','Сравнение',I.pick,CMP.length?CMP.length+' в списке':'2–3 препарата']];
-  return accBanner()+`<section class="hhead"><p class="hi">${hi}${QZS.name?', '+esc(QZS.name.split(' ')[0]):''} · <button class="lvchip" data-am2="coll">${esc(xpInfo().level)}</button></p><h1>KLAPP Pro</h1>
+  return accBanner()+`<section class="hhead"><p class="hi">${hi}${(()=>{const n=QZS.name||(ACC&&accMode()==='full'&&ACC.n)||'';return n?', '+esc(n.split(' ')[0]):'';})()} · <button class="lvchip" data-am2="path">${esc(xpInfo().level)}</button></p><h1>KLAPP Pro</h1>
    <button class="hsearch" data-open="search">${I.search}<span>Препарат, артикул, актив или состояние кожи</span></button></section>
    ${contentBanner()}
    <div class="qgrid">${qa.map(([k,t,ic,sub])=>`<button class="qa" data-${k}>${ic}<b>${t}</b><span>${esc(sub)}</span></button>`).join('')}</div>
@@ -157,7 +157,7 @@ VIEWS.vpick=function(){setTop('Новый визит',true);
   ${CAB.clients.length?`<div class="grp">Клиенты</div>`+CAB.clients.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru')).map(c=>`<button class="row" data-vnew="${c.id}"><span class="tx"><span class="nm">${esc(c.name)}</span><span class="sb">${(c.visits||[]).length} ${plural((c.visits||[]).length,'визит','визита','визитов')}</span></span>${I.go}</button>`).join(''):''}`;};
 /* каталог */
 VIEWS.catalog=function(s){
-  const cs=s.cs||'lines';
+  const cs=isDemo()?'lines':(s.cs||'lines');   /* 4.15.5: в пробном режиме — только линии */
   const segs=`<div class="seg stk cseg" role="tablist">${[['lines','Линии'],['act','Активы'],['inci','Состав INCI']].map(([k,l])=>`<button role="tab" aria-selected="${cs===k}" data-cs="${k}">${l}</button>`).join('')}</div>`;
   let body;
   if(cs==='lines') body=VIEWS.lines(s); else body=VIEWS.gloss(Object.assign({},s,{gt:cs==='inci'?'inci':'act',embed:1}));

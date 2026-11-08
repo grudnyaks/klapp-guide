@@ -10,8 +10,8 @@ const ACC_KEYS={s1:{x:'dSyrN0JW1la_NBqWsO0VQb_c2GZxaPquZ3ZQHt3u9YQ',y:'mdAf6ZHpO
 const ACC_REV=new Set(((D&&D.revoked)||[]).map(String));
 const ACC_GRACE=30,ACC_WARN=14,ACC_TERMS='1';
 const ACC_RE=/KP1\.([A-Za-z0-9_-]{8,900})\.([A-Za-z0-9_-]{86})/;
-const DEMO_VIEWS=new Set(['catalog','lines','line','item','search','spec','step','gloss','gitem','comp','settings','help','locked']);
-const DEMO_KEYS=new Set(['back','c','ccat','cs','cs2','g','gcat','gt','hint','hintbox','item','jump','line','lineh','seg','tab','anch','step','spec','mode','q','scht','thm','uiset','uihue','fsz']);
+const DEMO_VIEWS=new Set(['catalog','lines','line','item','search','spec','step','settings','help','locked']);   /* 4.15.5: без энциклопедии активов и INCI */
+const DEMO_KEYS=new Set(['back','cs','cs2','hint','hintbox','item','jump','line','lineh','seg','tab','anch','step','spec','mode','q','scht','thm','uiset','uihue','fsz']);
 let ACC=LS('klapp-acc',null);
 /* строки из памяти: и в JSON-кавычках, и без (проверки пишут без) */
 const accGet=k=>{try{const v=localStorage.getItem(k);if(v==null)return '';try{const j=JSON.parse(v);return j==null?'':String(j);}catch(e){return v;}}catch(e){return '';}};
@@ -44,6 +44,11 @@ function isDemo(){try{return accMode()==='demo';}catch(e){return false;}}
 const accLeft=()=>ACC&&ACC.e?Math.round((Date.parse(ACC.e)-Date.parse(accToday()))/864e5):0;
 const accWho=()=>ACC?[ACC.n,ACC.s].filter(Boolean).join(', '):'';
 /* подпись на бланках и в заказе */
+/* 4.15.6: подпись для менеджера (заказ, отчёты): «Мария Петрова, эксперт, код доступа №K7M2QX» — ступень всегда, даже «новичок» */
+function mgrSign(){const nm=((ACC&&ACC.n)||QZS.name||'').trim()+(ACC&&ACC.s?` (${ACC.s})`:'');
+  if(!(ACC&&accMode()==='full'))return nm;
+  let st='ступень не присвоена';try{const s=stepNow();if(s.set)st=s.n.toLowerCase();}catch(e){}
+  return [nm,st,+ACC.tr===1?'тренер KLAPP':'','код доступа №'+ACC.i].filter(Boolean).join(', ');}
 const accTag=()=>ACC&&accMode()==='full'?`${accWho()}${+ACC.tr===1?' · тренер KLAPP':+ACC.st>=2?' · '+STEPS[+ACC.st-1].n+' KLAPP':''} · код №${ACC.i}`:'';   /* 4.14: ступень программы — с «Специалиста» */
 /* первый запуск 4.12: тем, кто уже пользовался приложением, — переходный период */
 (function(){if(accGet('klapp-acc-init'))return;const t=todayS();LSset('klapp-acc-init',t);
@@ -81,7 +86,7 @@ function accCodeScreen(after,why){const o=accOverlay(),m=accMode();
   const ta=o.querySelector('#acccode'),er=o.querySelector('#accerr');let busy=false;
   const tryIt=async()=>{if(busy)return;busy=true;const b=o.querySelector('[data-accok]');b.disabled=true;er.textContent='Проверяю…';const r=await accVerify(ta.value);b.disabled=false;busy=false;
     if(!r.ok){er.textContent=r.why;buzz(20);return;}
-    ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS(),st:+r.p.st>=1&&+r.p.st<=4?+r.p.st:0,o:+r.p.o>0?Math.round(+r.p.o):0,tr:+r.p.tr===1?1:0,ml:typeof r.p.ml==='string'&&/^https:\/\//.test(r.p.ml)?r.p.ml.slice(0,300):''};LSset('klapp-acc',ACC);LSset('klapp-grace','');
+    ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS(),st:+r.p.st>=1&&+r.p.st<=4?+r.p.st:0,tr:+r.p.tr===1?1:0,ml:typeof r.p.ml==='string'&&/^https:\/\//.test(r.p.ml)?r.p.ml.slice(0,300):''};LSset('klapp-acc',ACC);LSset('klapp-grace','');
     er.textContent='';ta.blur();accClose();toast(`Доступ открыт ${accUntil(ACC.e)}`);buzz(12);
     render(false);if(after)setTimeout(()=>after(true),350);else if(!LS('klapp-onb',''))setTimeout(onbShow,350);else trnCheckHi();};
   o.querySelector('[data-accok]').onclick=tryIt;
@@ -98,7 +103,7 @@ function accStart(next){
 /* окно «Доступно по коду» на закрытые действия */
 function accLockSheet(){let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm accm';
   m.innerHTML=`<div class="fmtc" role="dialog" aria-label="Доступно по коду"><b>Доступно по коду доступа</b>
-    <p class="snote" style="margin:4px 0 10px">В пробном режиме открыт только просмотр каталога. Кабинет, подбор, заказ, тесты, протоколы и отправка клиентам открываются кодом от менеджера KLAPP.</p>
+    <p class="snote" style="margin:4px 0 10px">В пробном режиме открыты только линии и карточки препаратов. Состав INCI, энциклопедия активов, кабинет, подбор, заказ, тесты, протоколы и отправка клиентам открываются кодом от менеджера KLAPP.</p>
     <button class="btn red" data-accgo>Ввести код</button><button class="btn ghost" data-fmt="x">Закрыть</button></div>`;
   document.body.appendChild(m);}
 /* пробный режим: всё, что не просмотр каталога, — через окно «Доступно по коду» */
@@ -113,6 +118,7 @@ document.addEventListener('click',e=>{
   if(d.open&&(d.open==='search'||d.open==='settings'||d.open==='help'))return;
   if(d.fmt==='x')return;
   const ks=Object.keys(d);
+  if((d.cs&&d.cs!=='lines')||(d.cs2&&d.cs2!=='lines')){e.preventDefault();e.stopImmediatePropagation();accLockSheet();return;}   /* Активы и Состав INCI — по коду */
   if(ks.every(k=>DEMO_KEYS.has(k)))return;
   e.preventDefault();e.stopImmediatePropagation();accLockSheet();},true);
 function accTermsView(){let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm accm';
@@ -127,7 +133,7 @@ function accBanner(){const m=accMode();
 VIEWS.locked=function(s){const home=!s||s.view==='home';setTop(home?'':'Доступно по коду',!home);
   const exp=ACC&&ACC.e&&accToday()>ACC.e,rev=ACC&&ACC_REV.has(String(ACC.i));
   return `<section class="intro acclock"><p class="kick">Пробный режим</p><h1>${home?'KLAPP Pro':'Этот раздел открывается кодом'}</h1>
-    <p>${rev?'Ваш код доступа отключён. ':exp?`Срок вашего кода закончился ${accDate(ACC.e)}. `:''}Без кода доступа можно смотреть каталог: линии, препараты, наборы, активы и состав. Всё остальное открывается персональным кодом от менеджера KLAPP.</p></section>
+    <p>${rev?'Ваш код доступа отключён. ':exp?`Срок вашего кода закончился ${accDate(ACC.e)}. `:''}Без кода доступа можно смотреть каталог: линии, карточки препаратов и наборов. Всё остальное открывается персональным кодом от менеджера KLAPP.</p></section>
     <div class="acccta"><button class="btn red" data-accgo>Ввести код доступа</button><button class="btn ghost" data-tab="catalog">Открыть каталог</button></div>
     <div class="grp">С кодом откроются</div>
     <ul class="accl"><li>Кабинет: карты клиентов, визиты, курсы и напоминания</li><li>Подбор ухода и схемы для клиента</li><li>Заказ менеджеру и сравнение</li><li>Протоколы, процедуры и бланки для клиентов</li><li>Академия: тесты, карточки, семинары, награды</li></ul>
@@ -136,7 +142,7 @@ VIEWS.locked=function(s){const home=!s||s.view==='home';setTop(home?'':'Дост
 function accSettings(){const m=accMode();
   const row=m==='full'?`<div class="accst"><b>${esc(accWho())||'Код доступа'}${+ACC.tr===1?' · тренер KLAPP':''}</b><span>${+ACC.st>=1?'Ступень «'+esc(STEPS[+ACC.st-1].n)+'» · действует':'Действует'} ${accUntil(ACC.e)} · код №${esc(ACC.i)}</span></div>`
     :m==='grace'?`<div class="accst"><b>Переходный период</b><span>До ${accDate(accGet('klapp-grace'))} — без кода. Попросите код у менеджера KLAPP.</span></div>`
-    :`<div class="accst"><b>Пробный режим</b><span>Открыт только просмотр каталога.</span></div>`;
+    :`<div class="accst"><b>Пробный режим</b><span>Открыты только линии и карточки препаратов.</span></div>`;
   return `<div class="grp">Доступ</div>${row}<button class="row" data-accgo><span class="tx"><span class="nm">${m==='full'?'Ввести новый код':'Ввести код доступа'}</span><span class="sb">Код выдаёт менеджер KLAPP</span></span>${I.go}</button>
     <button class="row" data-accterms2><span class="tx"><span class="nm">Условия использования</span></span>${I.go}</button>`;}
-window.__klappAcc={mode:accMode,verify:t=>accVerify(t),get:()=>ACC,rev:()=>[...ACC_REV],tag:()=>accTag()};
+window.__klappAcc={mode:accMode,verify:t=>accVerify(t),get:()=>ACC,rev:()=>[...ACC_REV],tag:()=>accTag(),sign:()=>mgrSign(),order:()=>orderText()};

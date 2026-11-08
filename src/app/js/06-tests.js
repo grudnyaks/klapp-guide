@@ -246,7 +246,7 @@ function animateResult(){
 }
 async function resultImage(a){
   try{await Promise.all(['600 120px Jost','400 40px Jost','300 200px "Roboto Mono"','400 40px "Roboto Mono"'].map(f=>document.fonts.load(f)));}catch(e){}
-  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const W=1080,H=1350,c=document.createElement('canvas');const x=c.getContext('2d');shSize(c,x,W,H);
   x.fillStyle='#ff4438';x.fillRect(0,0,W,H);
   x.fillStyle='rgba(255,255,255,.14)';for(let i=0;i<14;i++){const s=14+rnd(26);x.fillRect(rnd(W),rnd(H),s,s);}
   x.fillStyle='#fff';x.textAlign='center';
@@ -270,7 +270,7 @@ async function sendResult(id){
   const a=QZS.att.find(x=>x.id===id); if(!a) return;
   if(!QZS.name){const n=prompt('Как вас подписать в отчёте?',''); if(n&&n.trim()){QZS.name=n.trim();qzSave();}}
   const m=Math.floor(a.sec/60), s=a.sec%60;
-  const text=`KLAPP Pro — результат теста\n${QZS.name?QZS.name+'\n':''}${a.title}: ${a.pct}% (${a.correct} из ${a.total})\n${grade(a.pct)} · ${new Date(a.date).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} · время ${m?m+' мин ':''}${s} с${a.wrong.length?'\nОшибки: '+a.wrong.length:''}`;
+  const text=`KLAPP Pro — результат теста\n${mgrSign()?mgrSign()+'\n':''}${a.title}: ${a.pct}% (${a.correct} из ${a.total})\n${grade(a.pct)} · ${new Date(a.date).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} · время ${m?m+' мин ':''}${s} с${a.wrong.length?'\nОшибки: '+a.wrong.length:''}`;
   const dk=Object.keys(a.disp||{}).sort((x,y)=>x-y);
   const dtext=dk.length&&a.qs?'\n\nСпорные вопросы ('+dk.length+'):\n'+dk.map(i=>{const q=a.qs[i];return `${+i+1}. ${q.q}\n   ответ: ${q.o[q.a]||'—'}; верно по тесту: ${q.o[q.c]}${a.disp[i]?'\n   комментарий: '+a.disp[i]:''}`;}).join('\n'):'';
   const full=text+(/^att:/.test(a.scope)&&typeof pthLines==='function'?'\n\n'+pthLines().slice(2).join('\n'):'')+dtext;   /* 4.15: аттестация — сразу с отчётом по пути */

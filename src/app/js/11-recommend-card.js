@@ -83,7 +83,7 @@ async function drawRec(R){
   /* ---- подвал ---- */
   const s=R.sign||{};const PHO=R.photo||null;const hasSign=!!(s.name||s.salon||s.phone||s.link||PHO);
   const FH=PHO?266:hasSign?236:150;
-  const H=Math.max(1350,Math.ceil(y+FH+30));c.width=W;c.height=H;
+  const H=Math.max(1350,Math.ceil(y+FH+30));shSize(c,x,W,H);
   /* ---- рисуем ---- */
   if(!sheetPaint(x,W,H,sheetLook())){x.fillStyle=PAPER;x.fillRect(0,0,W,H);}   /* 4.10: фон — по дизайну приложения */
   const rr=(X,Y,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h);};

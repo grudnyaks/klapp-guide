@@ -67,6 +67,21 @@ with sync_playwright() as p:
     pg.locator('[data-line]').first.click(); pg.wait_for_timeout(400)
     pg.locator('[data-item]').first.click(); pg.wait_for_timeout(500)
     chk('карточка препарата открывается', pg.evaluate("()=>history.state&&history.state.view") == 'item')
+    # 4.15.5: состав INCI, активы и энциклопедия — только по коду
+    chk('пробный режим: состав INCI закрыт', pg.locator('details.incibox').count() == 0 and pg.locator('.incibox.acclk').count() >= 1)
+    gl = pg.locator('main [data-g], main [data-c]')
+    if gl.count():
+        gl.first.click(); pg.wait_for_timeout(300)
+        chk('пробный режим: тап по активу → «Доступно по коду»', pg.is_visible('.accm') and pg.evaluate("()=>history.state.view") == 'item')
+        pg.evaluate("()=>document.querySelectorAll('.fmtm').forEach(e=>e.remove())")
+    pg.evaluate("s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}", {'tab': 'catalog', 'view': 'gitem', 'id': 'x'}); pg.wait_for_timeout(300)
+    chk('пробный режим: энциклопедия по адресу закрыта', pg.is_visible('.acclock'))
+    pg.evaluate("s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}", {'tab': 'catalog', 'view': 'catalog', 'cs': 'inci'}); pg.wait_for_timeout(300)
+    chk('пробный режим: вкладка «Состав INCI» показывает линии', pg.locator('[data-line]').count() > 3)
+    pg.locator('[data-cs="act"]').click(); pg.wait_for_timeout(300)
+    chk('пробный режим: «Активы» → «Доступно по коду»', pg.is_visible('.accm'))
+    pg.evaluate("()=>document.querySelectorAll('.fmtm').forEach(e=>e.remove())")
+    pg.locator('[data-line]').first.click(); pg.wait_for_timeout(400); pg.locator('[data-item]').first.click(); pg.wait_for_timeout(500)
     n0 = pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-order-v1')||'{\"items\":[]}').items.length")
     ob = pg.locator('[data-oq]')
     if ob.count():
@@ -156,8 +171,12 @@ with sync_playwright() as p:
     chk('подпись: «Специалист KLAPP · код №»', 'Специалист KLAPP' in pg.evaluate("()=>__klappAcc.tag()"))
     pg.evaluate("s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}", {'tab': 'academy', 'view': 'academy', 'am': 'path'}); pg.wait_for_timeout(500)
     tx = pg.inner_text('main').replace('\u00a0', ' ').replace('\u202f', ' ')
-    chk('«Мой путь»: цель «Профессионал», оборот 170 000 и 62 000 по данным менеджера', 'чтобы стать «профессионал»' in tx.lower() and '170 000 ₽' in tx and '62 000 ₽' in tx, tx[:300])
+    chk('«Мой путь»: цель «Профессионал», порог 170 000, без остатка оборота (4.15.5)', 'чтобы стать «профессионал»' in tx.lower() and '170 000 ₽' in tx and '62 000' not in tx and pg.locator('.altbar').count() == 0, tx[:300])
     chk('плашка статуса — «Специалист»', 'Специалист' in pg.inner_text('.st'))
+    # 4.15.6: подпись в заказе и отчётах менеджеру — имя, салон, ступень, код
+    sg = pg.evaluate("()=>__klappAcc.sign()"); ot = pg.evaluate("()=>__klappAcc.order()")
+    chk('подпись менеджеру: «…, специалист, код доступа №ST2X01»', sg.endswith(', специалист, код доступа №ST2X01') and sg.startswith('Иванова Анна'), sg)
+    chk('заказ: «От: …специалист, код доступа №»', ('От: ' + sg) in ot, ot[-200:])
     pg.locator('[data-pthk]').first.click(); pg.wait_for_timeout(300)
     chk('отметка обучения сохраняется', len(pg.evaluate("()=>__klappPath.done()")) == 1)
     pg.click('[data-qstart="att:3"]'); pg.wait_for_timeout(500)
@@ -165,11 +184,11 @@ with sync_playwright() as p:
     fresh(pg, "()=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');}")
     chk('без кода — «Новичок», ступень не присвоена', pg.evaluate("()=>{const s=__klappPath.now();return s.n+'|'+s.set}") == 'Новичок|false')
     # генератор: ступень и оборот
-    g.select_option('#m', '3'); g.fill('#n', 'Ирина Тест'); g.select_option('#st', '4'); g.fill('#o', '250 000'); g.click('#go'); g.wait_for_timeout(800)
+    g.select_option('#m', '3'); g.fill('#n', 'Ирина Тест'); g.select_option('#st', '4'); g.click('#go'); g.wait_for_timeout(800)
     gm = g.input_value('#msg')
     chk('генератор: ступень в сообщении', 'Ступень в программе развития KLAPP: Эксперт' in gm, gm[:200])
     fresh(pg); pg.click('[data-accterms]'); pg.wait_for_timeout(500); e = enter(pg, gm)
-    chk('код из генератора: Эксперт, оборот 250 000', pg.evaluate("()=>{const a=__klappAcc.get();return a&&a.st+'|'+a.o}") == '4|250000', e)
+    chk('код из генератора: Эксперт, без оборота', pg.evaluate("()=>{const a=__klappAcc.get();return a&&a.st+'|'+(a.o===undefined)}") == '4|true' and g.locator('#o').count() == 0, e)
     # 10. 4.15: Тренерская — код тренера, поздравление, ссылка на архив; без тренерского кода раздела нет
     nav = "s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
     chk('обычный код — «Тренерской» нет', pg.evaluate("()=>__klappTrainer.on()") is False)

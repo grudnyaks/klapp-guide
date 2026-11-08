@@ -46,6 +46,7 @@ VIEWS.line=function(s){
   ${body||'<p class="empty">В этой категории препаратов нет.</p>'}`;
 };
 function inciBox(it,label,keys){
+  if(isDemo())return `<button class="incibox acclk" data-acclk>${label?esc(label)+' · ':''}${it.length} компонентов — откроется по коду доступа</button>`;   /* 4.15.5: пробный режим */
   keys=keys||new Set(); let lab='';
   const parts=it.map(t=>{const txt=Array.isArray(t)?t[0]:t, c=Array.isArray(t)?compById[t[1]]:null; let pre='', body=txt;
     const m=body.match(/^⟦([^⟧]+)⟧\s*/); if(m){pre=`<span class="lab">${esc(m[1].charAt(0)+m[1].slice(1).toLowerCase())}:</span> `; body=body.slice(m[0].length);}

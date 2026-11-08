@@ -1,5 +1,5 @@
 function pdfFromCanvas(c){
-  const jpg=atob(c.toDataURL('image/jpeg',0.9).split(',')[1]); const W=595, H=Math.round(c.height*595/c.width);
+  const jpg=atob(c.toDataURL('image/jpeg',0.94).split(',')[1]); const W=595, H=Math.round(c.height*595/c.width);
   const enc=s=>{const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&255;return a;};
   const parts=[];let len=0;const offs=[];const push=s=>{const a=typeof s==='string'?enc(s):s;parts.push(a);len+=a.length;};
   push('%PDF-1.4\n');
