@@ -246,7 +246,7 @@ function animateResult(){
 }
 async function resultImage(a){
   try{await Promise.all(['600 120px Jost','400 40px Jost','300 200px "Roboto Mono"','400 40px "Roboto Mono"'].map(f=>document.fonts.load(f)));}catch(e){}
-  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const W=1080,H=1350,c=document.createElement('canvas');const x=c.getContext('2d');shSize(c,x,W,H);
   x.fillStyle='#ff4438';x.fillRect(0,0,W,H);
   x.fillStyle='rgba(255,255,255,.14)';for(let i=0;i<14;i++){const s=14+rnd(26);x.fillRect(rnd(W),rnd(H),s,s);}
   x.fillStyle='#fff';x.textAlign='center';

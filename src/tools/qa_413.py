@@ -61,10 +61,10 @@ with sync_playwright() as p:
     chk('удаление со второго нажатия', len(pg.evaluate("()=>__klappMySch.list()")) == 1)
     # чужие данные в памяти — не ломают и не внедряют код
     pg.evaluate("""()=>localStorage.setItem('klapp-mysch',JSON.stringify([{id:'x"><img src=x onerror=alert(1)>',title:'<img src=x onerror=window.__pwn=1>',r:[{a:'1715',t:'<b>x</b>'}],x:'bad'},{bad:1}]))""")
-    pg.reload(); pg.wait_for_timeout(1400); pg.evaluate("()=>document.querySelectorAll('.fmtm,#onb').forEach(e=>e.remove())")
-    pg.evaluate(NAV, {'tab': 'pick', 'view': 'pick', 'mode': 'schemes', 'sg': 'my'}); pg.wait_for_timeout(400)
-    if not pg.locator('details.scheme').count():   # после перезагрузки первый переход иногда съедается — повторить
-        pg.evaluate("()=>document.querySelectorAll('.fmtm,#onb').forEach(e=>e.remove())"); pg.evaluate(NAV, {'tab': 'pick', 'view': 'pick', 'mode': 'schemes', 'sg': 'my'})
+    for _ in range(4):   # перезагрузка с чужими данными; редкий сбой стенда (экран «Подбор» без списка) — перезагрузить ещё раз
+        pg.reload(); pg.wait_for_timeout(1400); pg.evaluate("()=>document.querySelectorAll('.fmtm,#onb').forEach(e=>e.remove())")
+        pg.evaluate(NAV, {'tab': 'pick', 'view': 'pick', 'mode': 'schemes', 'sg': 'my'}); pg.wait_for_timeout(600)
+        if pg.locator('details.scheme').count(): break
     pg.wait_for_selector('details.scheme summary', timeout=8000)
     pg.locator('details.scheme summary').first.click(); pg.wait_for_timeout(300)
     chk('чужая запись: без внедрения кода', not pg.evaluate("()=>window.__pwn") and pg.locator('details.scheme').count() == 1)

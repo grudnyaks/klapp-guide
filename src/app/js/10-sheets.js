@@ -10,6 +10,8 @@ const SHEET_LOOKS={glass:['#f6eeec','rgba(255,68,56,.42)','rgba(255,168,138,.55)
 function sheetLook(){const u=typeof UIX!=='undefined'?UIX:'classic';if(!u||u==='classic')return null;
   if(u==='custom'&&window.__klappHueVars){const v=window.__klappHueVars(LS('klapp-ui-hue',345),false);if(v)return [v['--g-bg'],v['--g1'],v['--g2'],v['--g3'],v['--g4']];}
   return SHEET_LOOKS[u]||SHEET_LOOKS.glass;}
+/* 4.15.4: картинки для отправки — вдвое чётче (2160 px по ширине), но не больше ~16 млн пикселей (предел холста на iPhone) */
+function shSize(c,x,W,H){const k=Math.max(1,Math.min(2,Math.sqrt(16e6/(W*H))));c.width=Math.round(W*k);c.height=Math.round(H*k);x.setTransform(k,0,0,k,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';return k;}
 function sheetPaint(x,W,H,L){if(!L)return false;x.fillStyle=L[0];x.fillRect(0,0,W,H);
   const B=[[.08,.06,.85,1],[.96,.24,.75,2],[.1,.62,.8,3],[.92,.92,.85,4]];
   B.forEach(([fx,fy,fr,i])=>{const cx=fx*W,cy=Math.min(fy*H,fy*2400),r=fr*W,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,L[i]);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H);});
@@ -41,10 +43,10 @@ async function drawSheet(sh){
     if(note){x.font='300 24px Jost';wrapLines(x,note,TW).forEach((l,i)=>{ty+=i?32:(has?44:56);L.push({t:l,f:'300 24px Jost',c:'#a5a49e',y:ty});});}
     const h=Math.max(ty,PHO?40+D:0)+110;return {L,TX,D,h};})();
   y+=40; const yBody=y; ops.push({k:'foot',y}); y+=F.h;
-  c.width=W; c.height=Math.max(1350,Math.ceil(y));
-  {const fo=ops.find(o=>o.k==='foot');if(fo)fo.y=c.height-F.h;}
-  if(!sheetPaint(x,W,c.height,LK)){x.fillStyle='#fff'; x.fillRect(0,0,W,c.height);}
-  else{const top=NT?36:214,bot=c.height-F.h-24;x.save();x.shadowColor='rgba(40,30,30,.10)';x.shadowBlur=36;x.shadowOffsetY=10;x.fillStyle='rgba(255,255,255,.80)';sheetRR(x,P/2,top,W-P,bot-top,36);x.fill();x.restore();
+  const HH=Math.max(1350,Math.ceil(y)); shSize(c,x,W,HH);
+  {const fo=ops.find(o=>o.k==='foot');if(fo)fo.y=HH-F.h;}
+  if(!sheetPaint(x,W,HH,LK)){x.fillStyle='#fff'; x.fillRect(0,0,W,HH);}
+  else{const top=NT?36:214,bot=HH-F.h-24;x.save();x.shadowColor='rgba(40,30,30,.10)';x.shadowBlur=36;x.shadowOffsetY=10;x.fillStyle='rgba(255,255,255,.80)';sheetRR(x,P/2,top,W-P,bot-top,36);x.fill();x.restore();
     x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=2;sheetRR(x,P/2,top,W-P,bot-top,36);x.stroke();}
   for(const o of ops){
     if(o.k==='hdr'){const dt=new Date().toLocaleDateString(typeof LOC!=='undefined'?LOC:'ru-RU',{day:'numeric',month:'long',year:'numeric'});
@@ -58,12 +60,12 @@ async function drawSheet(sh){
     else if(o.k==='t'){x.font=o.f;x.fillStyle=o.c;x.fillText(o.t,o.x,o.y);}
     else if(o.k==='line'){x.fillStyle=LK?'rgba(29,29,27,.10)':'#e4e4e2';x.fillRect(P,o.y,IW,2);}
     else if(o.k==='dot'){if(o.ph){const T=o.y-24,S=96;x.fillStyle='#f2f2f0';if(x.roundRect){x.beginPath();x.roundRect(P,T,S,S,16);x.fill();}else x.fillRect(P,T,S,S);const r=Math.min((S-14)/o.ph.width,(S-14)/o.ph.height);const w=o.ph.width*r,h=o.ph.height*r;x.drawImage(o.ph,P+(S-w)/2,T+(S-h)/2,w,h);if(o.n){x.fillStyle=ACC;x.font='500 22px Jost';x.fillText(String(o.n),P+6,T+24);}}else if(o.img){x.drawImage(o.img,P,o.y-22,64,64);}else if(o.n){x.fillStyle=ACC;x.font='400 30px "Roboto Mono"';x.fillText(String(o.n),P,o.y+10);}else{x.fillStyle=ACC;x.beginPath();x.arc(P+12,o.y,7,0,Math.PI*2);x.fill();}}
-    else if(o.k==='foot'){x.fillStyle='#111111';x.fillRect(0,o.y,W,c.height-o.y);
+    else if(o.k==='foot'){x.fillStyle='#111111';x.fillRect(0,o.y,W,HH-o.y);
       if(PHO){const cx=P+F.D/2,cy=o.y+40+F.D/2;x.save();x.beginPath();x.arc(cx,cy,F.D/2,0,Math.PI*2);x.closePath();x.clip();const k=Math.max(F.D/PHO.width,F.D/PHO.height);x.drawImage(PHO,cx-PHO.width*k/2,cy-PHO.height*k/2,PHO.width*k,PHO.height*k);x.restore();x.strokeStyle=NT?'#ffffff':'#ff4438';x.lineWidth=3;x.beginPath();x.arc(cx,cy,F.D/2+6,0,Math.PI*2);x.stroke();}
       F.L.forEach(l=>{x.font=l.f;x.fillStyle=l.c;try{x.letterSpacing=l.ls||'0px';}catch(e){}x.fillText(l.t,F.TX,o.y+l.y);});try{x.letterSpacing='0px';}catch(e){}
-      {const tg=accTag();if(tg){x.font='300 16px Jost';x.fillStyle='#6a6a64';x.fillText('KLAPP Pro · '+tg,P,c.height-14);}}
-      if(!NT){x.fillStyle='#ff4438';x.font='400 24px Jost';x.fillText('У вашей кожи много талантов. Мы раскроем их.',P,c.height-44);
-      x.fillStyle='#8a8a84';x.font='500 20px Jost';x.textAlign='right';try{x.letterSpacing='4px';}catch(e){}x.fillText('KLAPP',W-P,c.height-44);x.textAlign='left';try{x.letterSpacing='0px';}catch(e){}}}
+      {const tg=accTag();if(tg){x.font='300 16px Jost';x.fillStyle='#6a6a64';x.fillText('KLAPP Pro · '+tg,P,HH-14);}}
+      if(!NT){x.fillStyle='#ff4438';x.font='400 24px Jost';x.fillText('У вашей кожи много талантов. Мы раскроем их.',P,HH-44);
+      x.fillStyle='#8a8a84';x.font='500 20px Jost';x.textAlign='right';try{x.letterSpacing='4px';}catch(e){}x.fillText('KLAPP',W-P,HH-44);x.textAlign='left';try{x.letterSpacing='0px';}catch(e){}}}
   }
   return c;
 }
