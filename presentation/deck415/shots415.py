@@ -87,7 +87,7 @@ with sync_playwright() as p:
     open('/tmp/d415/gen.html', 'w', encoding='utf-8').write(g)
     bb = p.chromium.launch(); gp = bb.new_page(viewport={'width': 900, 'height': 1000}, device_scale_factor=2)
     gp.goto('file:///tmp/d415/gen.html'); gp.wait_for_timeout(500)
-    gp.fill('#n', 'Ирина Смирнова'); gp.fill('#s', 'Студия «Лицо»'); gp.select_option('#st', '3'); gp.fill('#o', '120000'); gp.check('#tr')
+    gp.fill('#n', 'Ирина Смирнова'); gp.fill('#s', 'Студия «Лицо»'); gp.select_option('#st', '3'); gp.check('#tr')
     gp.screenshot(path=OUT + 'gen_form.png', clip={'x': 0, 'y': 0, 'width': 900, 'height': 640}); print('gen_form')
     bb.close()
 print('готово')
