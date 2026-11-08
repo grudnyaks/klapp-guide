@@ -157,3 +157,18 @@ body.ovl main{overflow:hidden;touch-action:none}
 .altc .altrow .nm{font-size:14.5px;line-height:1.3;word-break:normal;overflow-wrap:normal}
 .csim{padding:0 20px 6px}.csp{padding:4px 0 10px}.csp+.csp{border-top:1px solid var(--line);padding-top:10px}
 .cspt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+/* 4.13: своя схема */
+.myse{padding:0 20px 24px}
+.mysl{display:block;margin:0 0 14px}.mysl span{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+.mysl input,.mysl textarea,.mysq{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
+.mysr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mysr .n{flex:none;width:22px;color:var(--muted);font-family:"Roboto Mono",monospace}
+.mysr .t{flex:1;min-width:0}.mysr .t small{display:block;color:var(--muted);font-size:13px}
+.mysb{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);font-size:15px}
+.mysb0{flex:none;width:36px}
+.mysadd{margin:10px 0 0}
+.mysres{max-height:52vh;overflow-y:auto;margin:8px -8px 4px}
+.mysres .altrow[disabled]{opacity:.45}
+/* 4.13: названия в шапке «Сравнения» — перенос по слогам с дефисом, в три колонки чуть мельче */
+.chead .cc .nm{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.chead:has(.cc:nth-child(3)) .cc .nm{font-size:12.5px}

@@ -102,6 +102,10 @@ jobs:
         working-directory: src
         run: python3 tools/qa_411.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
 
+      - name: Проверка «Своей схемы»
+        working-directory: src
+        run: python3 tools/qa_413.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
+
       - name: Проверка доступа по коду (условия, код, пробный режим, срок, стоп-лист)
         working-directory: src
         run: |

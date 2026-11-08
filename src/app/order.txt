@@ -33,6 +33,7 @@ js/10-sheets.js
 js/11-recommend-card.js
 js/12-recommend.js
 js/12b-schemes.js
+js/12c-myschemes.js
 js/13-export-share.js
 js/14-client-sheet.js
 js/15-awards.js
