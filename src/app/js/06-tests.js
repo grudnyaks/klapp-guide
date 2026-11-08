@@ -270,7 +270,7 @@ async function sendResult(id){
   const a=QZS.att.find(x=>x.id===id); if(!a) return;
   if(!QZS.name){const n=prompt('Как вас подписать в отчёте?',''); if(n&&n.trim()){QZS.name=n.trim();qzSave();}}
   const m=Math.floor(a.sec/60), s=a.sec%60;
-  const text=`KLAPP Pro — результат теста\n${QZS.name?QZS.name+'\n':''}${a.title}: ${a.pct}% (${a.correct} из ${a.total})\n${grade(a.pct)} · ${new Date(a.date).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} · время ${m?m+' мин ':''}${s} с${a.wrong.length?'\nОшибки: '+a.wrong.length:''}`;
+  const text=`KLAPP Pro — результат теста\n${mgrSign()?mgrSign()+'\n':''}${a.title}: ${a.pct}% (${a.correct} из ${a.total})\n${grade(a.pct)} · ${new Date(a.date).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} · время ${m?m+' мин ':''}${s} с${a.wrong.length?'\nОшибки: '+a.wrong.length:''}`;
   const dk=Object.keys(a.disp||{}).sort((x,y)=>x-y);
   const dtext=dk.length&&a.qs?'\n\nСпорные вопросы ('+dk.length+'):\n'+dk.map(i=>{const q=a.qs[i];return `${+i+1}. ${q.q}\n   ответ: ${q.o[q.a]||'—'}; верно по тесту: ${q.o[q.c]}${a.disp[i]?'\n   комментарий: '+a.disp[i]:''}`;}).join('\n'):'';
   const full=text+(/^att:/.test(a.scope)&&typeof pthLines==='function'?'\n\n'+pthLines().slice(2).join('\n'):'')+dtext;   /* 4.15: аттестация — сразу с отчётом по пути */

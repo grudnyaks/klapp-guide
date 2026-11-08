@@ -44,6 +44,11 @@ function isDemo(){try{return accMode()==='demo';}catch(e){return false;}}
 const accLeft=()=>ACC&&ACC.e?Math.round((Date.parse(ACC.e)-Date.parse(accToday()))/864e5):0;
 const accWho=()=>ACC?[ACC.n,ACC.s].filter(Boolean).join(', '):'';
 /* подпись на бланках и в заказе */
+/* 4.15.6: подпись для менеджера (заказ, отчёты): «Мария Петрова, эксперт, код доступа №K7M2QX» — ступень всегда, даже «новичок» */
+function mgrSign(){const nm=((ACC&&ACC.n)||QZS.name||'').trim()+(ACC&&ACC.s?` (${ACC.s})`:'');
+  if(!(ACC&&accMode()==='full'))return nm;
+  let st='ступень не присвоена';try{const s=stepNow();if(s.set)st=s.n.toLowerCase();}catch(e){}
+  return [nm,st,+ACC.tr===1?'тренер KLAPP':'','код доступа №'+ACC.i].filter(Boolean).join(', ');}
 const accTag=()=>ACC&&accMode()==='full'?`${accWho()}${+ACC.tr===1?' · тренер KLAPP':+ACC.st>=2?' · '+STEPS[+ACC.st-1].n+' KLAPP':''} · код №${ACC.i}`:'';   /* 4.14: ступень программы — с «Специалиста» */
 /* первый запуск 4.12: тем, кто уже пользовался приложением, — переходный период */
 (function(){if(accGet('klapp-acc-init'))return;const t=todayS();LSset('klapp-acc-init',t);
@@ -140,4 +145,4 @@ function accSettings(){const m=accMode();
     :`<div class="accst"><b>Пробный режим</b><span>Открыты только линии и карточки препаратов.</span></div>`;
   return `<div class="grp">Доступ</div>${row}<button class="row" data-accgo><span class="tx"><span class="nm">${m==='full'?'Ввести новый код':'Ввести код доступа'}</span><span class="sb">Код выдаёт менеджер KLAPP</span></span>${I.go}</button>
     <button class="row" data-accterms2><span class="tx"><span class="nm">Условия использования</span></span>${I.go}</button>`;}
-window.__klappAcc={mode:accMode,verify:t=>accVerify(t),get:()=>ACC,rev:()=>[...ACC_REV],tag:()=>accTag()};
+window.__klappAcc={mode:accMode,verify:t=>accVerify(t),get:()=>ACC,rev:()=>[...ACC_REV],tag:()=>accTag(),sign:()=>mgrSign(),order:()=>orderText()};

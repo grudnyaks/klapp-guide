@@ -20,7 +20,7 @@ function ordCtl(p){
 function orderText(){
   const d=new Date().toLocaleDateString('ru-RU');
   const rows=ORD.items.map((x,i)=>{const p=itemById[x.id];return `${i+1}. арт. ${x.art} — ${p._f==='kit'?'Набор «'+p.sub+'»':p.name} (${p._l.name}${p._f!=='kit'&&p.vol?', '+p.vol:''}) — ${x.qty} шт.`;});
-  return `Заказ KLAPP · ${d}${QZS.name?'\nОт: '+QZS.name:''}\n\n${rows.join('\n')}\n\nИтого: ${ordCount()} ${plural(ordCount(),'позиция','позиции','позиций')}, ${ordUnits()} шт.${ORD.comment?'\nКомментарий: '+ORD.comment:''}${accTag()?'\n'+accTag():''}`;
+  return `Заказ KLAPP · ${d}${mgrSign()?'\nОт: '+mgrSign():''}\n\n${rows.join('\n')}\n\nИтого: ${ordCount()} ${plural(ordCount(),'позиция','позиции','позиций')}, ${ordUnits()} шт.${ORD.comment?'\nКомментарий: '+ORD.comment:''}`;
 }
 VIEWS.order=function(s){
   setTop('Мой заказ',true);

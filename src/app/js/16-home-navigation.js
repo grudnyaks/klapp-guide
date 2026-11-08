@@ -137,7 +137,7 @@ VIEWS.home=function(){
   const fv=favs.map(id=>itemById[id]).filter(Boolean).slice(0,4);
   const DAY=dayTile();
   const qa=[['vnew','Новый визит',I.cab,'клиент и диагностика'],['oopen','Мой заказ',I.plus,ORD.items.length?ordCount()+' '+plural(ordCount(),'позиция','позиции','позиций'):'список для менеджера'],[DAY.attr,DAY.t,DAY.ic,DAY.sub],['cmpgo','Сравнение',I.pick,CMP.length?CMP.length+' в списке':'2–3 препарата']];
-  return accBanner()+`<section class="hhead"><p class="hi">${hi}${QZS.name?', '+esc(QZS.name.split(' ')[0]):''} · <button class="lvchip" data-am2="coll">${esc(xpInfo().level)}</button></p><h1>KLAPP Pro</h1>
+  return accBanner()+`<section class="hhead"><p class="hi">${hi}${(()=>{const n=QZS.name||(ACC&&accMode()==='full'&&ACC.n)||'';return n?', '+esc(n.split(' ')[0]):'';})()} · <button class="lvchip" data-am2="path">${esc(xpInfo().level)}</button></p><h1>KLAPP Pro</h1>
    <button class="hsearch" data-open="search">${I.search}<span>Препарат, артикул, актив или состояние кожи</span></button></section>
    ${contentBanner()}
    <div class="qgrid">${qa.map(([k,t,ic,sub])=>`<button class="qa" data-${k}>${ic}<b>${t}</b><span>${esc(sub)}</span></button>`).join('')}</div>

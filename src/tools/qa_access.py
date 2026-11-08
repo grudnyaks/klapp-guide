@@ -173,6 +173,10 @@ with sync_playwright() as p:
     tx = pg.inner_text('main').replace('\u00a0', ' ').replace('\u202f', ' ')
     chk('«Мой путь»: цель «Профессионал», порог 170 000, без остатка оборота (4.15.5)', 'чтобы стать «профессионал»' in tx.lower() and '170 000 ₽' in tx and '62 000' not in tx and pg.locator('.altbar').count() == 0, tx[:300])
     chk('плашка статуса — «Специалист»', 'Специалист' in pg.inner_text('.st'))
+    # 4.15.6: подпись в заказе и отчётах менеджеру — имя, салон, ступень, код
+    sg = pg.evaluate("()=>__klappAcc.sign()"); ot = pg.evaluate("()=>__klappAcc.order()")
+    chk('подпись менеджеру: «…, специалист, код доступа №ST2X01»', sg.endswith(', специалист, код доступа №ST2X01') and sg.startswith('Иванова Анна'), sg)
+    chk('заказ: «От: …специалист, код доступа №»', ('От: ' + sg) in ot, ot[-200:])
     pg.locator('[data-pthk]').first.click(); pg.wait_for_timeout(300)
     chk('отметка обучения сохраняется', len(pg.evaluate("()=>__klappPath.done()")) == 1)
     pg.click('[data-qstart="att:3"]'); pg.wait_for_timeout(500)

@@ -1,5 +1,5 @@
 /* ---------- 4.14: статус = ступень программы развития KLAPP «Карта развития: от новичка до эксперта» ----------
-   Ступень присваивает менеджер KLAPP по итогам квартала и зашивает в код доступа (поле st: 1–4; o — оборот квартала, ₽, по данным
+   Ступень присваивает менеджер KLAPP по итогам квартала и зашивает в код доступа (поле st: 1–4; оборот в код больше не пишется — 4.15.5; прежнее поле o игнорируется, по данным
    менеджера на дату выдачи кода). Без кода или в старом коде ступени нет — показываем «Новичок» с пометкой «не присвоена».
    Опыт (XP) остаётся мерой знаний: тесты, вопрос дня, карточки; он больше не меняет статус.
    Условия перехода (из программы): квартальный оборот, обучение (отмечает сам косметолог), подтверждение знаний — аттестация
@@ -36,11 +36,11 @@ function levelHTML(){const s=stepNow(),x=xpInfo();setTimeout(xpTierCheck,0);
    <span class="st-i" aria-hidden="true">?</span></button></div>`;}
 /* «Карта развития» — лестница из 4 ступеней */
 function stInfo(){const s=stepNow(),x=xpInfo();
-  sheet(`<p class="wnk">Программа развития KLAPP</p><b class="wnt">От новичка до эксперта за 12 месяцев</b>
+  sheet(`<p class="wnk">Программа развития KLAPP</p><b class="wnt">Четыре ступени — от новичка до эксперта</b>
    <div class="st-ladder">${STEPS.map((l,i)=>`<div class="st-step ${i===s.i?'cur':i<s.i?'done':''}"><span class="st-sw st-l${l.css}"></span><span class="st-sn"><b>${esc(l.n)}</b><small>${l.m} · оборот от ${rub(l.turn)} в квартал</small></span>${i===s.i?'<em>вы здесь</em>':i<s.i?'<em class="ok">✓</em>':''}</div>`).join('')}</div>
    <p class="wnk" style="margin-top:14px">Статусы знаний</p>
    <div class="st-hid">${XP_TIERS.map((t,i)=>{const got=x.xp>=t.xp,show=got||i<=x.ti+1;return show?`<div class="st-step ${got?'done':''}"><span class="st-sw st-x${i}"></span><span class="st-sn"><b>${got?esc(t.n):'Секретный статус'}</b><small>${got?'получен':'откроется на '+t.xp+' XP · у вас '+x.xp}</small></span>${got?'<em class="ok">★</em>':'<em>?</em>'}</div>`:'';}).join('')}</div>
-   <p class="st-note">Каждая ступень — 3 месяца. Ступень присваивает менеджер KLAPP по итогам квартала: оборот, обучение и подтверждение знаний. Она приходит вместе с кодом доступа. Опыт (XP) за тесты, вопрос дня и карточки показывает ваши знания и помогает пройти аттестацию.</p>
+   <p class="st-note">Ступень присваивает менеджер KLAPP и указывает в коде доступа. Она закрепляется за вами на квартал, а каждый следующий квартал подтверждается оборотом и другими условиями программы — так можно не только удержать ступень, но и подняться выше. Опыт (XP) за тесты, вопрос дня и карточки показывает ваши знания и помогает пройти аттестацию.</p>
    <button class="btn red" data-pthgo>Мой путь</button><button class="btn ghost" data-sheetx>Закрыть</button>`);}
 /* блоки «Моего пути» */
 const pthChk=(k,label,link)=>{const on=!!PTH.done[k];return `<button class="pthc ${on?'on':''}" data-pthk="${esc(k)}" aria-pressed="${on}"><span class="pthbox">${on?'✓':''}</span><span class="tx">${esc(label)}${on?`<small>отмечено ${esc(PTH.done[k])}</small>`:''}</span></button>${link?`<a class="pthl" href="${link}" target="_blank" rel="noopener">Открыть</a>`:''}`;};
@@ -56,8 +56,8 @@ VIEWS.path=function(s){const st=stepNow(),nx=STEPS[st.i+1];
     <div class="pthb"><div class="pthh"><span class="pthn">3</span><b>Подтверждение знаний</b></div>
       <p class="snote">Аттестация: ${nx.att} вопросов по всему ассортименту, проходной балл ${ATT_PASS}%.${b!==null?` Ваш лучший результат — <b>${b}%</b>${pass?' ✓':''}.`:''}</p>
       <div class="schbtns"><button class="btn ${pass?'ghost':'red'} sm" data-qstart="${attScope(st.i+1)}">${b===null?'Пройти аттестацию':pass?'Пройти ещё раз':'Пройти снова'}</button>${b!==null?`<button class="btn ghost sm" data-pthsend>Отправить отчёт менеджеру</button>`:''}</div></div>`;}
-  else next=`<div class="grp">Высшая ступень</div><p class="snote" style="padding:0 20px">Статус «Эксперт» подтверждается квартальным оборотом каждый квартал.</p>`;
-  return `<section class="intro"><h1>Мой путь</h1><p>Программа развития KLAPP: четыре ступени по 3 месяца — от новичка до эксперта.${st.set?'':' Ступень присваивает менеджер KLAPP при выдаче кода доступа — пока она не указана, путь начинается с «Новичка».'}</p></section>
+  else next=`<div class="grp">Высшая ступень</div><p class="snote" style="padding:0 20px">Статус «Эксперт» подтверждается каждый квартал оборотом от ${rub(STEPS[3].turn)} — сколько выполнено, подскажет менеджер KLAPP.</p>`;
+  return `<section class="intro"><h1>Мой путь</h1><p>Программа развития KLAPP: четыре ступени — от новичка до эксперта. Ступень закрепляется за вами на квартал и каждый квартал подтверждается оборотом и условиями программы.${st.set?'':' Ступень присваивает менеджер KLAPP при выдаче кода доступа — пока она не указана, путь начинается с «Новичка».'}</p></section>
    <div class="grp">Ваши привилегии · ${esc(st.n)}</div>
    <ul class="pthp">${st.bon.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>${st.i>0?'<p class="snote" style="padding:0 20px">Бонусы ступени действуют в квартале после её присвоения.</p>':''}
    ${next}
@@ -65,7 +65,7 @@ VIEWS.path=function(s){const st=stepNow(),nx=STEPS[st.i+1];
    <p class="snote" style="padding:6px 20px 0"><button class="lnk" data-stinfo>Карта развития: все ступени</button></p>`;};
 /* отчёт менеджеру: ступень, обучение, аттестация */
 function pthLines(){const st=stepNow(),nx=STEPS[st.i+1]||st,b=attBest(Math.min(st.i+1,3)),x=xpInfo();
-  return [`Отчёт по программе развития KLAPP`,`${QZS.name||accWho()||'Косметолог'}${ACC&&ACC.s?' · '+ACC.s:''}${ACC&&ACC.i?' · код №'+ACC.i:''}`,`Текущая ступень: ${st.n}${st.set?'':' (не присвоена)'}`,
+  return [`Отчёт по программе развития KLAPP`,`${mgrSign()||'Косметолог'}`,`Текущая ступень: ${st.n}${st.set?'':' (не присвоена)'}`,
     `Цель: ${nx.n}`,`Обучение: ${st.edu.map(e=>(PTH.done['edu:'+e]?'✓ ':'— ')+e).join('; ')}`,`Аттестация на «${nx.n}»: ${b===null?'не пройдена':b+'%'+(b>=ATT_PASS?' — сдана':'')}`,`Опыт знаний: ${x.xp} XP${x.xt?' · '+x.xt:''}`];}
 function pthReport(){shareInvite(pthLines().join('\n'));}
 function pthClick(d){
