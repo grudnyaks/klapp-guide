@@ -66,6 +66,8 @@ function actRow(a){
   return `<div><b>${nice(a.n)}</b>${tag}${a.t?`<span>${nice(a.t)}</span>`:''}${gs.length?`<div class="gchips">${gs.map(g=>`<button data-g="${g}">${esc(gById[g].n)}</button>`).join('')}</div>`:''}</div>`;
 }
 function prow(p){
+  /* 4.15.3: набор в избранном/недавних — у него title/sub/intro вместо name/desc (раньше строка была пустой) */
+  if(p._f==='kit'&&!p.name)p={...p,name:`${p.title||''}${p.sub?' «'+p.sub+'»':''}`,desc:p.intro||'',vol:p.time||''};
   return `<button class="prow${SEEN.has(p._id)?' seen':''}" data-item="${esc(p._id)}">${thumb(p._id)}<span class="art">${esc(p.art)}</span><span class="tx"><span class="nm">${nice(p.name)}${p.status==='soon'?' <i class="stm">скоро в архив</i>':''}</span><span class="sb">${nice(p.desc)}</span></span><span class="vol">${esc(p.vol)}</span></button>`;
 }
 

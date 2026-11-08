@@ -32,8 +32,7 @@ function attBest(i){try{return best(attScope(i));}catch(e){return null;}}
 /* плашка статуса (на «Наградах» и «Моём пути») */
 function levelHTML(){const s=stepNow(),x=xpInfo();setTimeout(xpTierCheck,0);
   return `<div class="st-wrap"><button class="st st-l${s.css}" data-stinfo aria-label="Статус: ${esc(s.n)}. Карта развития KLAPP">
-   ${stGem(s.css)}<span class="st-tx"><small>Статус · ${s.m}</small><b>${esc(s.n)}</b></span>
-   <span class="st-pg">${x.xt?`<span class="st-xt st-xt${x.ti}">★ ${esc(x.xt.replace(' KLAPP',''))}</span>`:''}<span class="st-xp">${x.xp} XP знаний</span><small>${s.set&&ACC&&ACC.e?(ACC.e>='9999'?'ступень бессрочно':'ступень до '+accDate(ACC.e)):'ступень не присвоена'}</small></span>
+   ${stGem(s.css)}<span class="st-tx"><small>Статус · ${s.m}</small><b>${esc(s.n)}</b><span class="st-sub"><span class="st-xp">${x.xp} XP знаний</span> · <span>${s.set&&ACC&&ACC.e?(ACC.e>='9999'?'ступень бессрочно':'ступень до '+accDate(ACC.e)):'ступень не присвоена'}</span></span>${x.xt?`<span class="st-xt st-xt${x.ti}">★ ${esc(x.xt.replace(' KLAPP',''))}</span>`:''}</span>
    <span class="st-i" aria-hidden="true">?</span></button></div>`;}
 /* «Карта развития» — лестница из 4 ступеней */
 function stInfo(){const s=stepNow(),x=xpInfo();

@@ -3,11 +3,13 @@
 .st-wrap{margin:0}
 .st{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:14px 20px;border-radius:0;text-align:left;color:var(--st-ink);background:var(--st-bg);border:0;box-shadow:none}
 .st-gem{flex:none;width:38px;height:38px}
-.st-tx{flex:none;display:flex;flex-direction:column;min-width:0}
+.st-tx{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;gap:1px}
 .st-tx small{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.72}
-.st-tx b{font-family:"Roboto Mono",monospace;font-weight:400;font-size:17px;letter-spacing:var(--mono-ls);white-space:nowrap}
-.st-pg{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.st-xp{white-space:nowrap;font-family:"Roboto Mono",monospace;font-size:13px;letter-spacing:var(--mono-ls)}
+.st-tx b{overflow:hidden;text-overflow:ellipsis;font-family:"Roboto Mono",monospace;font-weight:400;font-size:17px;letter-spacing:var(--mono-ls);white-space:nowrap}
+.st-pg{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+/* 4.15.3: опыт и срок — строкой под названием ступени (раньше справа: при крупном шрифте наезжали на «Статус · материал») */
+.st-sub{font-size:11.5px;opacity:.78;line-height:1.35}
+.st-xp{white-space:nowrap;font-family:"Roboto Mono",monospace;font-size:12px;letter-spacing:var(--mono-ls)}
 .st-bar{display:block;width:100%;max-width:150px;height:5px;border-radius:99px;background:var(--st-track);overflow:hidden}
 .st-bar i{display:block;height:100%;border-radius:99px;background:var(--st-fill)}
 .st-pg small{font-size:11px;opacity:.72;white-space:nowrap}
@@ -186,7 +188,7 @@ body.ovl main{overflow:hidden;touch-action:none}
 .st-hid{display:flex;flex-direction:column;gap:6px;margin:4px 0;text-align:left}
 .st-x0{background:linear-gradient(135deg,#f9fafc,#dde2e9 55%,#b9c1cc);border-color:rgba(110,120,135,.4)}
 .st-x1{background:linear-gradient(135deg,#f5fdff,#9fe3fa 55%,#3b9bd0);border-color:rgba(59,155,208,.45)}
-.st-xt{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;white-space:nowrap;border:1px solid var(--st-line)}
+.st-xt{align-self:flex-start;margin-top:5px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;white-space:nowrap;border:1px solid var(--st-line)}
 .st-xt0{background:linear-gradient(135deg,#f9fafc,#cfd5de);color:#232830}
 .st-xt1{background:linear-gradient(135deg,#f5fdff,#9fe3fa);color:#0f3d5c}
 /* 4.15: Тренерская (js/17c-trainer.js). Префикс trn-. */
@@ -199,3 +201,7 @@ body.ovl main{overflow:hidden;touch-action:none}
 .trn-sign{padding:4px 20px 8px}.fmtc .trn-sign{padding:4px 0 10px}
 .trn-sign .sign{width:110px;margin:10px 0 2px}
 .trn-x{margin:10px 0 12px;padding:12px 14px;border-radius:14px;background:var(--soft);border-left:3px solid var(--red)}.trn-x b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin-bottom:4px}.trn-x p{margin:0 0 6px;line-height:1.5;font-style:italic}.trn-x small{color:var(--muted)}
+
+/* 4.15.3: крупный шрифт (Настройки «Крупный»/«Очень крупный» или системный масштаб Android) — нижняя панель карточки не вылезает за экран */
+.pbar .pb{flex:0 1 auto;min-width:42px;overflow:hidden}.pbar .pb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-fs="big"] .pbar .pb span{display:none}:root[data-fs="big"] .pbar .pb{padding:0;width:42px;justify-content:center}
