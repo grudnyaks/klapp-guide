@@ -45,13 +45,11 @@ function stInfo(){const s=stepNow(),x=xpInfo();
 /* блоки «Моего пути» */
 const pthChk=(k,label,link)=>{const on=!!PTH.done[k];return `<button class="pthc ${on?'on':''}" data-pthk="${esc(k)}" aria-pressed="${on}"><span class="pthbox">${on?'✓':''}</span><span class="tx">${esc(label)}${on?`<small>отмечено ${esc(PTH.done[k])}</small>`:''}</span></button>${link?`<a class="pthl" href="${link}" target="_blank" rel="noopener">Открыть</a>`:''}`;};
 VIEWS.path=function(s){const st=stepNow(),nx=STEPS[st.i+1];
-  const o=(st.set&&ACC&&+ACC.o>0)?+ACC.o:null;
   let next='';
   if(nx){const b=attBest(st.i+1),pass=b!==null&&b>=ATT_PASS;
     next=`<div class="grp">Чтобы стать «${esc(nx.n)}»</div>
     <div class="pthb"><div class="pthh"><span class="pthn">1</span><b>Квартальный оборот от ${rub(nx.turn)}</b></div>
-      ${o!==null?`<div class="altbar"><span>Оборот квартала</span><i><b style="width:${Math.min(100,Math.round(o/nx.turn*100))}%"></b></i><em>${Math.min(100,Math.round(o/nx.turn*100))}%</em></div><p class="snote">${rub(o)} из ${rub(nx.turn)}${o<nx.turn?` · осталось ${rub(nx.turn-o)}`:' · условие выполнено'} · по данным менеджера на ${accDate(ACC.d)}</p>`
-        :`<p class="snote">Оборот считает менеджер KLAPP — уточните у него, сколько осталось до следующей ступени.</p>`}
+      <p class="snote">Оборот считает менеджер KLAPP — уточните у него, сколько осталось до следующей ступени.</p>
       <p class="snote">Помогает Кабинет: ${(()=>{try{const n=cabDue().length+cabInvite().length;return n?`<button class="lnk" data-tab="cab">${n} ${plural(n,'клиенту','клиентам','клиентам')} пора напомнить или пригласить</button>`:'отмечайте визиты и курсы — приложение напомнит, кого пригласить';}catch(e){return 'отмечайте визиты и курсы — приложение напомнит, кого пригласить';}})()}; схемы и назначения добавляются в заказ одной кнопкой.</p></div>
     <div class="pthb"><div class="pthh"><span class="pthn">2</span><b>Обучение</b></div>${st.edu.map(e=>pthChk('edu:'+e,e)).join('')}
       <p class="snote"><button class="lnk" data-am="edu">Расписание семинаров</button> · отметьте пройденное — менеджер увидит это в вашем отчёте.</p></div>

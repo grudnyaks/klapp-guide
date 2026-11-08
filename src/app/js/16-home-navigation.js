@@ -157,7 +157,7 @@ VIEWS.vpick=function(){setTop('Новый визит',true);
   ${CAB.clients.length?`<div class="grp">Клиенты</div>`+CAB.clients.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru')).map(c=>`<button class="row" data-vnew="${c.id}"><span class="tx"><span class="nm">${esc(c.name)}</span><span class="sb">${(c.visits||[]).length} ${plural((c.visits||[]).length,'визит','визита','визитов')}</span></span>${I.go}</button>`).join(''):''}`;};
 /* каталог */
 VIEWS.catalog=function(s){
-  const cs=s.cs||'lines';
+  const cs=isDemo()?'lines':(s.cs||'lines');   /* 4.15.5: в пробном режиме — только линии */
   const segs=`<div class="seg stk cseg" role="tablist">${[['lines','Линии'],['act','Активы'],['inci','Состав INCI']].map(([k,l])=>`<button role="tab" aria-selected="${cs===k}" data-cs="${k}">${l}</button>`).join('')}</div>`;
   let body;
   if(cs==='lines') body=VIEWS.lines(s); else body=VIEWS.gloss(Object.assign({},s,{gt:cs==='inci'?'inci':'act',embed:1}));
