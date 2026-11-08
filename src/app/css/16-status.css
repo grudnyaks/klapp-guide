@@ -198,3 +198,4 @@ body.ovl main{overflow:hidden;touch-action:none}
 .trn-b{padding:0 20px 14px}.trn-b p{margin:6px 0;line-height:1.5}.trn-b ul{margin:6px 0 10px;padding-left:20px;line-height:1.5}
 .trn-sign{padding:4px 20px 8px}.fmtc .trn-sign{padding:4px 0 10px}
 .trn-sign .sign{width:110px;margin:10px 0 2px}
+.trn-x{margin:10px 0 12px;padding:12px 14px;border-radius:14px;background:var(--soft);border-left:3px solid var(--red)}.trn-x b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin-bottom:4px}.trn-x p{margin:0 0 6px;line-height:1.5;font-style:italic}.trn-x small{color:var(--muted)}
