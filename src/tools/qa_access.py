@@ -15,10 +15,12 @@ pn = KEY.public_key().public_numbers()
 TODAY = datetime.date.today()
 D = lambda n: (TODAY + datetime.timedelta(days=n)).isoformat()
 
-def code(i='T3ST01', n='Иванова Анна', s='Салон «Тест»', e=None, k='s1', key=KEY, st=None, o=None):
+def code(i='T3ST01', n='Иванова Анна', s='Салон «Тест»', e=None, k='s1', key=KEY, st=None, o=None, tr=None, ml=None):
     pl = {'v': 1, 'k': k, 'i': i, 'n': n, 's': s, 'd': TODAY.isoformat(), 'e': e or D(90)}
     if st: pl['st'] = st
     if o: pl['o'] = o
+    if tr: pl['tr'] = 1
+    if ml: pl['ml'] = ml
     p = B(json.dumps(pl, ensure_ascii=False, separators=(',', ':')).encode())
     r, s_ = decode_dss_signature(key.sign(('KP1.' + p).encode(), ec.ECDSA(hashes.SHA256())))
     return f'KP1.{p}.{B(r.to_bytes(32, "big") + s_.to_bytes(32, "big"))}'
@@ -168,6 +170,42 @@ with sync_playwright() as p:
     chk('генератор: ступень в сообщении', 'Ступень в программе развития KLAPP: Эксперт' in gm, gm[:200])
     fresh(pg); pg.click('[data-accterms]'); pg.wait_for_timeout(500); e = enter(pg, gm)
     chk('код из генератора: Эксперт, оборот 250 000', pg.evaluate("()=>{const a=__klappAcc.get();return a&&a.st+'|'+a.o}") == '4|250000', e)
+    # 10. 4.15: Тренерская — код тренера, поздравление, ссылка на архив; без тренерского кода раздела нет
+    nav = "s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
+    chk('обычный код — «Тренерской» нет', pg.evaluate("()=>__klappTrainer.on()") is False)
+    fresh(pg); pg.click('[data-accterms]'); pg.wait_for_timeout(500)
+    e = enter(pg, code(i='TRN001', st=4, tr=1, ml='https://drive.google.com/file/d/XYZ/view'))
+    pg.wait_for_timeout(500); pg.evaluate("()=>{localStorage.setItem('klapp-onb',JSON.stringify('9.9'));const o=document.getElementById('onb');if(o)o.remove();}")
+    chk('код тренера принят', e == '' and pg.evaluate("()=>__klappTrainer.on()") is True, e)
+    pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'tests'}); pg.wait_for_timeout(900)
+    chk('поздравление тренера показано', 'Вы — тренер KLAPP' in (pg.inner_text('.fmtc') if pg.locator('.fmtc').count() else ''))
+    pg.click('[data-trngo]'); pg.wait_for_timeout(700)
+    tx = pg.inner_text('main')
+    chk('Тренерская: миссия, рекомендации, школа, архив', all(w.lower() in tx.lower() for w in ['Миссия тренера', 'Общие рекомендации', 'Школа тренера', 'Скачать архив презентаций для тренера']), tx[:200])
+    chk('ссылка на архив — из кода', pg.get_attribute('.trn-dl a', 'href') == 'https://drive.google.com/file/d/XYZ/view')
+    chk('сегмент «Тренерская» в Академии', pg.locator('[data-am="trainer"]').count() == 1)
+    pg.locator('.trn-l summary').first.click(); pg.locator('[data-trnl="0"]').click(); pg.wait_for_timeout(300)
+    chk('урок отмечается', '1 из 10' in pg.inner_text('main').lower())
+    chk('подпись «тренер KLAPP»', 'тренер KLAPP' in pg.evaluate("()=>__klappAcc.tag()"))
+    pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'tests'}); pg.wait_for_timeout(600)
+    chk('поздравление — один раз', pg.locator('.fmtc').count() == 0 or 'Вы — тренер' not in pg.inner_text('.fmtc'))
+    # скрытые статусы знаний: 3000 XP → «Мастер KLAPP», праздник один раз
+    pg.evaluate("()=>{const q=JSON.parse(localStorage.getItem('klapp-quiz-v1')||JSON.stringify({att:[]}));q.bestc={x1:1600};localStorage.setItem('klapp-quiz-v1',JSON.stringify(q));}")
+    pg.reload(); pg.wait_for_timeout(1200); pg.evaluate("()=>{const o=document.getElementById('onb');if(o)o.remove();}")
+    pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'honors'}); pg.wait_for_timeout(1500)
+    chk('3200 XP — «Мастер» на плашке и праздник', 'МАСТЕР' in pg.inner_text('.st').upper() and pg.locator('.celeb').count() == 1, pg.inner_text('.st'))
+    pg.evaluate("()=>document.querySelectorAll('.celeb').forEach(e=>e.remove())")
+    pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'path'}); pg.wait_for_timeout(800)
+    chk('праздник не повторяется', pg.locator('.celeb').count() == 0)
+    pg.click('.st'); pg.wait_for_timeout(500)
+    stx = pg.inner_text('.fmtc')
+    chk('карта: Мастер получен, следующий — секретный', 'Мастер KLAPP' in stx and 'Секретный статус' in stx and 'Амбассадор' not in stx, stx[-300:])
+    # генератор: тренер
+    g.fill('#n', 'Тренер Тест'); g.check('#tr'); g.click('#go'); g.wait_for_timeout(800)
+    gm = g.input_value('#msg')
+    chk('генератор: тренерская строка в сообщении', 'Тренерская' in gm, gm[:300])
+    fresh(pg); pg.click('[data-accterms]'); pg.wait_for_timeout(500); e = enter(pg, gm)
+    chk('код тренера из генератора: tr и ссылка', pg.evaluate("()=>{const a=__klappAcc.get();return a&&a.tr+'|'+a.ml.slice(0,24)}") == '1|https://drive.google.com', e)
     chk('ошибок JS нет', not errs, errs[:3])
     b.close()
 print('ИТОГ: всё чисто' if not bad else f'ИТОГ: ошибок {len(bad)}')

@@ -38,8 +38,16 @@ function xpInfo(){
   xp+=collection().filter(c=>c.done).length*30;
   xp+=Object.keys(ADV.done||{}).length*5;
   let st={n:'Новичок',i:0};try{st=stepNow();}catch(e){}
-  return {xp,level:st.n,li:st.i};
+  let ti=-1;XP_TIERS.forEach((t,i)=>{if(xp>=t.xp)ti=i;});
+  return {xp,level:st.n,li:st.i,ti,xt:ti>=0?XP_TIERS[ti].n:'',nextT:XP_TIERS[ti+1]||null};
 }
+/* 4.15: скрытые статусы знаний — только за опыт в приложении, отдельно от ступени программы.
+   Пока не достигнут — имя скрыто («Секретный статус»). Первый раз — праздник и запись в «Секретных наградах». */
+const XP_TIERS=[{xp:3000,n:'Мастер KLAPP',k:'master',d:'3000 XP знаний: тесты, вопрос дня, карточки и коллекция линий.'},
+  {xp:5000,n:'Амбассадор KLAPP',k:'amb',d:'5000 XP знаний — высший статус знаний в приложении.'}];
+function xpTierCheck(){try{const x=xpInfo();if(x.ti<0)return;QZS.secret=QZS.secret||{};
+  for(let i=0;i<=x.ti;i++){const t=XP_TIERS[i];if(!QZS.secret[t.k]){QZS.secret[t.k]=new Date().toISOString();qzSave();
+    if(i===x.ti&&!document.querySelector('.celeb'))setTimeout(()=>{audioCtx();celebrate(t.k);},500);}}}catch(e){}}
 /* 4.8: плашка статуса — «висит» над интерфейсом, закрепляется сверху, материал меняется с ростом:
    жемчуг → розовое золото → платина → золото → чёрное золото. Касание — «Как растёт статус». Префикс st-. */
 const ST_MAT=['Жемчуг','Розовое золото','Платина','Золото','Чёрное золото'];

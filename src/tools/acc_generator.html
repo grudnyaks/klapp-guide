@@ -32,6 +32,8 @@ details{margin:24px 0 0}summary{cursor:pointer;color:var(--muted)}
 <label><span>Начало</span><input id="d" type="date"></label></div>
 <div class="row"><label><span>Ступень программы развития</span><select id="st"><option value="1">Новичок</option><option value="2">Специалист</option><option value="3">Профессионал</option><option value="4">Эксперт</option></select></label>
 <label><span>Оборот квартала, ₽ (необязательно)</span><input id="o" inputmode="numeric" placeholder="Например: 62000" autocomplete="off"></label></div>
+<div class="row"><label style="flex-direction:row;align-items:center;gap:8px"><input id="tr" type="checkbox" style="width:auto"><span>Тренер KLAPP — открыть «Тренерскую»</span></label>
+<label id="mlw" hidden><span>Ссылка на архив презентаций для тренера</span><input id="ml" autocomplete="off" value="https://drive.google.com/file/d/189Q2ohrkjhN42yN3W80sdsNV1VRPPXzG/view?usp=drive_link"></label></div>
 <button class="red" id="go">Создать код</button><div id="err" role="alert"></div>
 
 <div id="out">
@@ -80,13 +82,13 @@ const VIP='9999-12-31',until=e=>e===VIP?'бессрочно':'до '+ru(e);
 const addM=(s,m)=>{const [y,mo,da]=s.split('-').map(Number);const d=new Date(y,mo-1+m,da);if(d.getDate()!==da)d.setDate(0);return iso(d);};
 const rid=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(6));return [...r].map(x=>A[x%A.length]).join('');};
 let LAST=null;
-$('d').value=iso(new Date());$('tpl').value=st('kp-tpl')||TPL0;
+$('d').value=iso(new Date());$('tr').onchange=()=>{$('mlw').hidden=!$('tr').checked;};$('tpl').value=st('kp-tpl')||TPL0;
 async function make(){
   $('err').textContent='';const n=$('n').value.trim().replace(/\s+/g,' '),s=$('s').value.trim().replace(/\s+/g,' '),d=$('d').value||iso(new Date()),m=+$('m').value;
   if(!n){$('err').textContent='Впишите имя косметолога.';$('n').focus();return;}
   if(!(window.crypto&&crypto.subtle)){$('err').textContent='Этот браузер не умеет подписывать коды. Откройте файл в Google Chrome.';return;}
   const st=+$('st').value||1,o=parseInt(String($('o').value).replace(/\D/g,''),10)||0;
-  const p={v:1,k:JWK.kid,i:rid(),n:n.slice(0,60),s:s.slice(0,60),d,e:m?addM(d,m):VIP,st};if(!m)p.vip=1;if(o>0)p.o=o;
+  const p={v:1,k:JWK.kid,i:rid(),n:n.slice(0,60),s:s.slice(0,60),d,e:m?addM(d,m):VIP,st};if(!m)p.vip=1;if(o>0)p.o=o;const trn=$('tr').checked,ml=$('ml').value.trim();if(trn){p.tr=1;if(/^https:\/\/\S+$/.test(ml))p.ml=ml;else if(ml){$('err').textContent='Ссылка на архив должна начинаться с https://';return;}}
   const pl=b64u(new TextEncoder().encode(JSON.stringify(p)));
   const key=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:JWK.x,y:JWK.y,d:JWK.d,ext:true},{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
   const sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,new TextEncoder().encode('KP1.'+pl));
@@ -96,10 +98,10 @@ async function make(){
   const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pub,sig,new TextEncoder().encode('KP1.'+pl));
   if(!ok){$('err').textContent='Самопроверка не прошла — код не отправляйте, напишите Claude.';return;}
   const first=n.split(' ')[0];
-  const msg=($('tpl').value||TPL0).replace(/\{имя\}/g,first).replace(/\{ступень\}/g,STN[st-1]).replace(/\{срок\}/g,until(p.e)).replace(/до \{до\}/g,until(p.e)).replace(/\{до\}/g,ru(p.e)).replace(/\{код\}/g,code).replace(/\{номер\}/g,p.i);
+  const msg=($('tpl').value||TPL0).replace(/\{имя\}/g,first).replace(/\{ступень\}/g,STN[st-1]).replace(/\{срок\}/g,until(p.e)).replace(/до \{до\}/g,until(p.e)).replace(/\{до\}/g,ru(p.e)).replace(/\{код\}/g,code).replace(/\{номер\}/g,p.i).replace(/(Ступень в программе развития KLAPP: [^\n]*)/,p.tr?'$1\nВам также открыт раздел «Тренерская» для тренеров KLAPP.':'$1');
   const tsv=[p.i,n,s,ru(d),ru(p.e),'','',STN[st-1]].join('\t');
   LAST={msg,code,tsv};$('msg').value=msg;$('out').style.display='block';
-  $('chk').textContent=`✓ ${p.vip?'VIP-код':'Код'} №${p.i} для «${n}» (${STN[st-1]}) ${until(p.e)} создан и проверен.`;
+  $('chk').textContent=`✓ ${p.vip?'VIP-код':'Код'} №${p.i} для «${n}» (${STN[st-1]}${p.tr?', тренер':''}) ${until(p.e)} создан и проверен.`;
   const H=st('kp-hist')||[];H.unshift({i:p.i,n,s,d,e:p.e,st,code});st('kp-hist',H.slice(0,2000));hist();
   $('out').scrollIntoView({behavior:'smooth'});}
 async function copy(t,btn){try{await navigator.clipboard.writeText(t);}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}

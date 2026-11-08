@@ -182,3 +182,19 @@ body.ovl main{overflow:hidden;touch-action:none}
 .pthbox{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--muted);display:grid;place-items:center;font-size:14px}
 .pthc.on .pthbox{background:var(--red);border-color:var(--red);color:#fff}
 .pthl{display:inline-block;margin:4px 0 6px 36px;font-size:14px;color:var(--red)}
+/* 4.15: скрытые статусы знаний (Мастер, Амбассадор) */
+.st-hid{display:flex;flex-direction:column;gap:6px;margin:4px 0;text-align:left}
+.st-x0{background:linear-gradient(135deg,#f9fafc,#dde2e9 55%,#b9c1cc);border-color:rgba(110,120,135,.4)}
+.st-x1{background:linear-gradient(135deg,#f5fdff,#9fe3fa 55%,#3b9bd0);border-color:rgba(59,155,208,.45)}
+.st-xt{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;white-space:nowrap;border:1px solid var(--st-line)}
+.st-xt0{background:linear-gradient(135deg,#f9fafc,#cfd5de);color:#232830}
+.st-xt1{background:linear-gradient(135deg,#f5fdff,#9fe3fa);color:#0f3d5c}
+/* 4.15: Тренерская (js/17c-trainer.js). Префикс trn-. */
+.trn-dl{padding:4px 20px 8px}.trn-dl .btn{display:flex;justify-content:center;text-decoration:none}.trn-dl .snote{padding:6px 0 0}
+.trn-mis{padding:0 20px}.trn-mis p{margin:0 0 10px;line-height:1.5}
+.trn-l summary{display:flex;align-items:center;gap:10px}
+.trn-n{flex:none;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-family:"Roboto Mono",monospace;border:1px solid var(--line)}
+.trn-l.on .trn-n{background:var(--red);color:#fff;border-color:var(--red)}
+.trn-b{padding:0 20px 14px}.trn-b p{margin:6px 0;line-height:1.5}.trn-b ul{margin:6px 0 10px;padding-left:20px;line-height:1.5}
+.trn-sign{padding:4px 20px 8px}.fmtc .trn-sign{padding:4px 0 10px}
+.trn-sign .sign{width:110px;margin:10px 0 2px}
