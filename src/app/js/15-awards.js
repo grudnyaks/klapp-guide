@@ -76,7 +76,7 @@ function honorsJob(){const h=honors();
   const items=Object.keys(grp).sort((a,b)=>{const [ka,ra]=a.split(':'),[kb,rb]=b.split(':');return KO[ka]-KO[kb]||RO[ra]-RO[rb];}).map(k=>{const L=grp[k].sort((a,b)=>b.p-a.p),[kind,rank]=k.split(':');
     return {ic:awSVG(kind,rank,64),t:`${KINDN[kind]} · ${RANKN[rank]}${L.length>1?' × '+L.length:''}`,s:L.map(x=>`${nm(x)} (${x.p}%)`).join(', ')};});
   if(QZS.secret&&QZS.secret.ruby) items.unshift({ic:gerhardSVG(64,'ruby'),t:'Рубиновый Герхард',s:'Сезонная награда: все 24 окошка адвент-календаря'});
-  items.unshift({t:'Уровень: '+xpInfo().level,s:xpInfo().xp+' XP · коллекция линий: '+collection().filter(c=>c.done).length+' из '+LINES.length+' · серия вопросов дня: '+streakInfo().cur});
+  items.unshift({t:'Статус: '+xpInfo().level,s:xpInfo().xp+' XP · коллекция линий: '+collection().filter(c=>c.done).length+' из '+LINES.length+' · серия вопросов дня: '+streakInfo().cur});
   if(QZS.secret&&QZS.secret.gold) items.unshift({ic:gerhardSVG(64,'gold'),t:'Золотой Герхард',s:'Секретная награда: путь от Clean & Active до Exo|Gen пройден'});
   if(QZS.secret&&QZS.secret.gerhard) items.unshift({ic:gerhardSVG(64),t:'Бриллиантовый Герхард',s:'Секретная награда: 100% в большом тесте с первой попытки'});
   const jokes=[];if(h.zero)jokes.push({ic:awSVG('zero','',64),t:JOKES.zero.n+(h.zero>1?' × '+h.zero:''),s:JOKES.zero.d});if(h.low)jokes.push({ic:awSVG('low','',64),t:JOKES.low.n+(h.low>1?' × '+h.low:''),s:JOKES.low.d});

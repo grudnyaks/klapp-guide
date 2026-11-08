@@ -172,3 +172,13 @@ body.ovl main{overflow:hidden;touch-action:none}
 /* 4.13: названия в шапке «Сравнения» — перенос по слогам с дефисом, в три колонки чуть мельче */
 .chead .cc .nm{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .chead:has(.cc:nth-child(3)) .cc .nm{font-size:12.5px}
+/* 4.14: «Мой путь» — программа развития KLAPP */
+.pthp{margin:0 20px 8px;padding:0 0 0 18px;line-height:1.55}
+.pthb{padding:0 20px 14px}
+.pthh{display:flex;align-items:center;gap:10px;margin:2px 0 8px}.pthh b{font-weight:600}
+.pthn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600}
+.pthc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;color:var(--ink);font:inherit}
+.pthc .tx{flex:1;min-width:0}.pthc small{display:block;color:var(--muted);font-size:12.5px}
+.pthbox{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--muted);display:grid;place-items:center;font-size:14px}
+.pthc.on .pthbox{background:var(--red);border-color:var(--red);color:#fff}
+.pthl{display:inline-block;margin:4px 0 6px 36px;font-size:14px;color:var(--red)}

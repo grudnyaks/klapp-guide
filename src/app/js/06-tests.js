@@ -166,8 +166,8 @@ function buildQuiz(scope,n){
   if(out.length<n){for(const g of gens){if(out.length>=n)break;const q=g();if(!q||seen.has(q.q))continue;seen.add(q.q);out.push(q);}}
   return out;
 }
-function scopeTitle(sc){if(sc==='global')return 'Глобальный тест по ассортименту';if(sc==='cat:home')return 'Домашний уход';if(sc==='cat:pro')return 'Профессиональные препараты';if(sc==='cat:kit')return 'Процедурные наборы';const L=byId[sc.slice(5)];return L?'Линия '+L.name:'Тест';}
-const SCOPE_N={global:50,'cat:home':30,'cat:pro':30,'cat:kit':30};
+function scopeTitle(sc){if(/^att:[2-4]$/.test(sc))return 'Аттестация на ступень «'+STEPS[+sc.slice(4)-1].n+'»';if(sc==='global')return 'Глобальный тест по ассортименту';if(sc==='cat:home')return 'Домашний уход';if(sc==='cat:pro')return 'Профессиональные препараты';if(sc==='cat:kit')return 'Процедурные наборы';const L=byId[sc.slice(5)];return L?'Линия '+L.name:'Тест';}
+const SCOPE_N={global:50,'cat:home':30,'cat:pro':30,'cat:kit':30,'att:2':30,'att:3':40,'att:4':50};   /* 4.14: аттестация на ступень программы */
 const best=sc=>{const a=QZS.att.filter(x=>x.scope===sc);return a.length?Math.max(...a.map(x=>x.pct)):null;};
 const grade=p=>p>=90?'Эксперт по ассортименту':p>=75?'Уверенное знание':p>=55?'Хорошая база':'Есть над чем поработать';
 let QZ=null;
