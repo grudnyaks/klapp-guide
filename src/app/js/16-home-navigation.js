@@ -168,13 +168,13 @@ VIEWS.catalog=function(s){
 VIEWS.academy=function(s){
   const am=s.am||'tests';
   let body;
-  if(am==='tests') body=VIEWS.tests(s); else if(am==='honors'||am==='coll') body=VIEWS.honors(s)+`<div id="a-coll" style="padding-top:18px">${VIEWS.coll(s)}</div>`;   /* 4.11: коллекция — под наградами */ else if(am==='cards') body=VIEWS.cards(s); else if(am==='coll') body=VIEWS.coll(s); else body=VIEWS.brand(Object.assign({},s,{mode:am,embed:1}));
-  const lvl=(am==='honors'||am==='coll')?levelHTML():'';   /* 4.8.2: статус — только на экране «Награды» */
+  if(am==='tests') body=VIEWS.tests(s); else if(am==='path') body=VIEWS.path(s); else if(am==='honors'||am==='coll') body=VIEWS.honors(s)+`<div id="a-coll" style="padding-top:18px">${VIEWS.coll(s)}</div>`;   /* 4.11: коллекция — под наградами */ else if(am==='cards') body=VIEWS.cards(s); else if(am==='coll') body=VIEWS.coll(s); else body=VIEWS.brand(Object.assign({},s,{mode:am,embed:1}));
+  const lvl=(am==='honors'||am==='coll'||am==='path')?levelHTML():'';   /* 4.8.2: статус — только на экране «Награды» */
   if(state.tab==='academy') setTop('',false); else setTop('Академия',true);
   setTimeout(()=>{const sg=document.querySelector('.aseg'),a=sg&&sg.querySelector('[aria-selected="true"]');if(a)sg.scrollLeft=Math.max(0,a.offsetLeft-(sg.clientWidth-a.offsetWidth)/2);},0);
-  const segs=`<div class="seg stk aseg" role="tablist">${[['tests','Тесты'],['cards','Карточки'],['honors','Награды'],['edu','Обучение'],['team','Тренеры'],['brand','Бренд'],['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${am===k||(k==='honors'&&am==='coll')}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
+  const segs=`<div class="seg stk aseg" role="tablist">${[['tests','Тесты'],['path','Мой путь'],['cards','Карточки'],['honors','Награды'],['edu','Обучение'],['team','Тренеры'],['brand','Бренд'],['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${am===k||(k==='honors'&&am==='coll')}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
   const qdOpen=!(DQ.days&&DQ.days[todayS()]);
-  const qd=(qdOpen||am==='tests')?`<div class="qdwrap">${qdHTML()}</div>`:'';
+  const qd=((qdOpen&&am!=='path')||am==='tests')?`<div class="qdwrap">${qdHTML()}</div>`:'';
   return segs+lvl+qd+body;
 };
 /* назначить клиенту из карточки */

@@ -39,6 +39,7 @@ js/14-client-sheet.js
 js/15-awards.js
 js/16-home-navigation.js
 js/17-gamification.js
+js/17b-path.js
 js/18-procedure-feedback.js
 js/19-glow.js
 js/19b-game.js

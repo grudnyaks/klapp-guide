@@ -44,7 +44,7 @@ function isDemo(){try{return accMode()==='demo';}catch(e){return false;}}
 const accLeft=()=>ACC&&ACC.e?Math.round((Date.parse(ACC.e)-Date.parse(accToday()))/864e5):0;
 const accWho=()=>ACC?[ACC.n,ACC.s].filter(Boolean).join(', '):'';
 /* подпись на бланках и в заказе */
-const accTag=()=>ACC&&accMode()==='full'?`Доступ: ${accWho()} · №${ACC.i}`:'';
+const accTag=()=>ACC&&accMode()==='full'?`${accWho()}${+ACC.st>=2?' · '+STEPS[+ACC.st-1].n+' KLAPP':''} · код №${ACC.i}`:'';   /* 4.14: ступень программы — с «Специалиста» */
 /* первый запуск 4.12: тем, кто уже пользовался приложением, — переходный период */
 (function(){if(accGet('klapp-acc-init'))return;const t=todayS();LSset('klapp-acc-init',t);
   let old=false;try{old=!!localStorage.getItem('klapp-onb')||!!localStorage.getItem('klapp-cab-v1')||!!localStorage.getItem('klapp-quiz-v1');}catch(e){}
@@ -81,7 +81,7 @@ function accCodeScreen(after,why){const o=accOverlay(),m=accMode();
   const ta=o.querySelector('#acccode'),er=o.querySelector('#accerr');let busy=false;
   const tryIt=async()=>{if(busy)return;busy=true;const b=o.querySelector('[data-accok]');b.disabled=true;er.textContent='Проверяю…';const r=await accVerify(ta.value);b.disabled=false;busy=false;
     if(!r.ok){er.textContent=r.why;buzz(20);return;}
-    ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS()};LSset('klapp-acc',ACC);LSset('klapp-grace','');
+    ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS(),st:+r.p.st>=1&&+r.p.st<=4?+r.p.st:0,o:+r.p.o>0?Math.round(+r.p.o):0};LSset('klapp-acc',ACC);LSset('klapp-grace','');
     er.textContent='';ta.blur();accClose();toast(`Доступ открыт ${accUntil(ACC.e)}`);buzz(12);
     render(false);if(after)setTimeout(()=>after(true),350);else if(!LS('klapp-onb',''))setTimeout(onbShow,350);};
   o.querySelector('[data-accok]').onclick=tryIt;
@@ -134,7 +134,7 @@ VIEWS.locked=function(s){const home=!s||s.view==='home';setTop(home?'':'Дост
     <p class="snote" style="padding:0 20px">Код выдаёт ваш менеджер KLAPP. <button class="lnk" data-accterms2>Условия использования</button></p>`;};
 /* блок в настройках */
 function accSettings(){const m=accMode();
-  const row=m==='full'?`<div class="accst"><b>${esc(accWho())||'Код доступа'}</b><span>Действует ${accUntil(ACC.e)} · код №${esc(ACC.i)}</span></div>`
+  const row=m==='full'?`<div class="accst"><b>${esc(accWho())||'Код доступа'}</b><span>${+ACC.st>=1?'Ступень «'+esc(STEPS[+ACC.st-1].n)+'» · действует':'Действует'} ${accUntil(ACC.e)} · код №${esc(ACC.i)}</span></div>`
     :m==='grace'?`<div class="accst"><b>Переходный период</b><span>До ${accDate(accGet('klapp-grace'))} — без кода. Попросите код у менеджера KLAPP.</span></div>`
     :`<div class="accst"><b>Пробный режим</b><span>Открыт только просмотр каталога.</span></div>`;
   return `<div class="grp">Доступ</div>${row}<button class="row" data-accgo><span class="tx"><span class="nm">${m==='full'?'Ввести новый код':'Ввести код доступа'}</span><span class="sb">Код выдаёт менеджер KLAPP</span></span>${I.go}</button>

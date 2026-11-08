@@ -15,8 +15,11 @@ pn = KEY.public_key().public_numbers()
 TODAY = datetime.date.today()
 D = lambda n: (TODAY + datetime.timedelta(days=n)).isoformat()
 
-def code(i='T3ST01', n='Иванова Анна', s='Салон «Тест»', e=None, k='s1', key=KEY):
-    p = B(json.dumps({'v': 1, 'k': k, 'i': i, 'n': n, 's': s, 'd': TODAY.isoformat(), 'e': e or D(90)}, ensure_ascii=False, separators=(',', ':')).encode())
+def code(i='T3ST01', n='Иванова Анна', s='Салон «Тест»', e=None, k='s1', key=KEY, st=None, o=None):
+    pl = {'v': 1, 'k': k, 'i': i, 'n': n, 's': s, 'd': TODAY.isoformat(), 'e': e or D(90)}
+    if st: pl['st'] = st
+    if o: pl['o'] = o
+    p = B(json.dumps(pl, ensure_ascii=False, separators=(',', ':')).encode())
     r, s_ = decode_dss_signature(key.sign(('KP1.' + p).encode(), ec.ECDSA(hashes.SHA256())))
     return f'KP1.{p}.{B(r.to_bytes(32, "big") + s_.to_bytes(32, "big"))}'
 
@@ -142,7 +145,29 @@ with sync_playwright() as p:
     pg.evaluate("()=>localStorage.setItem('klapp-maxd','\"2090-01-01\"')"); pg.reload(); pg.wait_for_timeout(1400)
     chk('VIP-код работает и через 60 лет', pg.evaluate("()=>__klappAcc.mode()") == 'full')
     pg.click('[data-tab="catalog"]'); pg.wait_for_timeout(300); pg.click('[data-open="settings"]'); pg.wait_for_timeout(400)
-    chk('в настройках «Действует бессрочно»', 'Действует бессрочно' in pg.inner_text('.accst'))
+    chk('в настройках «действует бессрочно»', 'действует бессрочно' in pg.inner_text('.accst').lower())
+    # 9. 4.14: ступень программы в коде — «Мой путь», подпись, аттестация
+    fresh(pg); pg.click('[data-accterms]'); pg.wait_for_timeout(500)
+    e = enter(pg, code(i='ST2X01', st=2, o=62000))
+    pg.wait_for_timeout(500); pg.evaluate("()=>{localStorage.setItem('klapp-onb',JSON.stringify('9.9'));const o=document.getElementById('onb');if(o)o.remove();}")
+    chk('код со ступенью принят', e == '' and pg.evaluate("()=>__klappPath.now().n") == 'Специалист', e)
+    chk('подпись: «Специалист KLAPP · код №»', 'Специалист KLAPP' in pg.evaluate("()=>__klappAcc.tag()"))
+    pg.evaluate("s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}", {'tab': 'academy', 'view': 'academy', 'am': 'path'}); pg.wait_for_timeout(500)
+    tx = pg.inner_text('main').replace('\u00a0', ' ').replace('\u202f', ' ')
+    chk('«Мой путь»: цель «Профессионал», оборот 170 000 и 62 000 по данным менеджера', 'чтобы стать «профессионал»' in tx.lower() and '170 000 ₽' in tx and '62 000 ₽' in tx, tx[:300])
+    chk('плашка статуса — «Специалист»', 'Специалист' in pg.inner_text('.st'))
+    pg.locator('[data-pthk]').first.click(); pg.wait_for_timeout(300)
+    chk('отметка обучения сохраняется', len(pg.evaluate("()=>__klappPath.done()")) == 1)
+    pg.click('[data-qstart="att:3"]'); pg.wait_for_timeout(500)
+    chk('аттестация на «Профессионал» — 40 вопросов', pg.evaluate("()=>history.state.view") == 'quiz' and '/ 40' in pg.inner_text('main').replace('из 40', '/ 40') or 'из 40' in pg.inner_text('main'), pg.inner_text('main')[:120])
+    fresh(pg, "()=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');}")
+    chk('без кода — «Новичок», ступень не присвоена', pg.evaluate("()=>{const s=__klappPath.now();return s.n+'|'+s.set}") == 'Новичок|false')
+    # генератор: ступень и оборот
+    g.select_option('#m', '3'); g.fill('#n', 'Ирина Тест'); g.select_option('#st', '4'); g.fill('#o', '250 000'); g.click('#go'); g.wait_for_timeout(800)
+    gm = g.input_value('#msg')
+    chk('генератор: ступень в сообщении', 'Ступень в программе развития KLAPP: Эксперт' in gm, gm[:200])
+    fresh(pg); pg.click('[data-accterms]'); pg.wait_for_timeout(500); e = enter(pg, gm)
+    chk('код из генератора: Эксперт, оборот 250 000', pg.evaluate("()=>{const a=__klappAcc.get();return a&&a.st+'|'+a.o}") == '4|250000', e)
     chk('ошибок JS нет', not errs, errs[:3])
     b.close()
 print('ИТОГ: всё чисто' if not bad else f'ИТОГ: ошибок {len(bad)}')

@@ -131,7 +131,7 @@ with sync_playwright() as p:
   pg.evaluate(NAV,{'tab':'academy','view':'academy','am':'honors'});pg.wait_for_timeout(300)
   chk('статус: плашка на «Наградах»',pg.locator('.st-wrap .st').count()==1)
   pg.locator('[data-stinfo]').tap();pg.wait_for_timeout(400)
-  chk('статус: «Как растёт статус»',pg.locator('.st-ladder .st-step').count()==5 and len(errs)==e0,str(errs[e0:][:1]))
+  chk('статус: карта ступеней (4)',pg.locator('.st-ladder .st-step').count()==4 and len(errs)==e0,str(errs[e0:][:1]))
   # 4.8.2: окно не выше экрана, начало видно, содержимое прокручивается
   fit=pg.evaluate("()=>{const c=document.querySelector('.fmtc');const r=c.getBoundingClientRect();return {top:r.top,h:r.height,vh:innerHeight,sc:c.scrollHeight>c.clientHeight}}")
   chk('окно «Как растёт статус» в экране',fit['top']>=0 and fit['h']<=fit['vh'],str(fit))
