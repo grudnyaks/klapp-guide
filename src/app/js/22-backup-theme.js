@@ -59,6 +59,6 @@ function uiHuePv(){const v=window.__klappHueVars?window.__klappHueVars(LS('klapp
   return `--pv-bg:radial-gradient(70% 60% at 100% 0%,${v['--g1'].replace(/,[\d.]+\)$/,',.8)')},transparent 70%),radial-gradient(70% 60% at 0% 45%,${v['--g2'].replace(/,[\d.]+\)$/,',.85)')},transparent 70%),radial-gradient(70% 60% at 90% 100%,${v['--g3'].replace(/,[\d.]+\)$/,',.8)')},transparent 70%),${v['--g-bg']}`;}
 /* --- размер шрифта --- */
 let FS=LS('klapp-fs',1);
-function setFont(v){FS=v;LSset('klapp-fs',v);main.style.zoom=v;}
+function setFont(v){FS=v;LSset('klapp-fs',v);main.style.zoom=v;document.documentElement.dataset.fs=v>1.1?'big':'';}
 function fontHTML(){return `<div class="grp">Размер текста</div><div class="fsz">${[[1,'Обычный'],[1.12,'Крупный'],[1.25,'Очень крупный']].map(([v,l])=>`<button data-fs="${v}" aria-pressed="${FS===v}">${l}</button>`).join('')}</div>`;}
 

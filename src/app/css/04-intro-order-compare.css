@@ -54,8 +54,8 @@
 .ocard .tx{flex:1}.ocard b{display:block;font-weight:600;font-size:16px}.ocard span span,.ocard .tx>span{display:block;font-size:13px;opacity:.85}
 .ocard i{font-style:normal;font-family:"Roboto Mono",monospace;background:var(--ink);color:var(--paper);border-radius:999px;padding:2px 9px;font-size:13px;letter-spacing:var(--mono-ls)}
 .ocard svg{width:18px;height:18px}
-.orow{display:flex;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
-.orow .tx{flex:1;min-width:0}.orow .nm{display:block;text-align:left;font-family:"Roboto Mono",monospace;font-size:14px;margin-top:4px;overflow-wrap:anywhere;letter-spacing:var(--mono-ls)}.orow .sb{display:block;font-size:12.5px;color:var(--muted);margin:2px 0 4px}
+.orow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+.orow .tx{flex:1;min-width:min(150px,100%)}.orow .nm{display:block;text-align:left;font-family:"Roboto Mono",monospace;font-size:14px;margin-top:4px;overflow-wrap:anywhere;letter-spacing:var(--mono-ls)}.orow .sb{display:block;font-size:12.5px;color:var(--muted);margin:2px 0 4px}
 .osum{padding:4px 20px 8px;font-size:14px;color:var(--muted)}.osum b{color:var(--ink);font-family:"Roboto Mono",monospace;font-weight:400;letter-spacing:var(--mono-ls)}
 /* protocols */
 .pstep{padding:12px 20px;border-bottom:1px solid var(--line)}
