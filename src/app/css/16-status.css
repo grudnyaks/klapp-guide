@@ -7,7 +7,7 @@
 .st-tx small{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.72}
 .st-tx b{font-family:"Roboto Mono",monospace;font-weight:400;font-size:17px;letter-spacing:var(--mono-ls);white-space:nowrap}
 .st-pg{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.st-xp{font-family:"Roboto Mono",monospace;font-size:13px;letter-spacing:var(--mono-ls)}
+.st-xp{white-space:nowrap;font-family:"Roboto Mono",monospace;font-size:13px;letter-spacing:var(--mono-ls)}
 .st-bar{display:block;width:100%;max-width:150px;height:5px;border-radius:99px;background:var(--st-track);overflow:hidden}
 .st-bar i{display:block;height:100%;border-radius:99px;background:var(--st-fill)}
 .st-pg small{font-size:11px;opacity:.72;white-space:nowrap}
