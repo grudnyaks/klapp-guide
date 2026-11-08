@@ -226,7 +226,7 @@ VIEWS.qres=function(s){
    <p class="qg" id="qgrade" style="${s.anim?'opacity:0':''}">${grade(a.pct)}</p>
    ${(()=>{const aw=awardOf(a.scope,a.pct);if(aw)return `<div class="qaw" style="${s.anim?'opacity:0':''}">${awSVG(aw.kind,aw.rank,64)}<span>${KINDN[aw.kind]} · ${RANKN[aw.rank]}</span></div>`;if(a.pct===0)return `<div class="qaw" style="${s.anim?'opacity:0':''}">${awSVG('zero','',56)}<span>Номинация «${JOKES.zero.n}»</span></div>`;if(a.pct<20)return `<div class="qaw" style="${s.anim?'opacity:0':''}">${awSVG('low','',56)}<span>Номинация «${JOKES.low.n}»</span></div>`;return '';})()}
    <p class="qs">${a.correct} из ${a.total} верно · ${m?m+' мин ':''}${sc} с${QZS.name?' · '+esc(QZS.name):''}</p>
-   <div class="qbtns"><button class="btn wh" data-qsend="${a.id}">Отправить менеджеру</button><button class="btn wo" data-qstart="${a.scope}">Пройти ещё раз</button></div>
+   <div class="qbtns"><button class="btn wh" data-qsend="${a.id}">${/^att:/.test(a.scope)?'Отправить отчёт менеджеру':'Отправить менеджеру'}</button><button class="btn wo" data-qstart="${a.scope}">Пройти ещё раз</button></div>
   </section>
   ${a.qs?`<div class="grp">Спорные вопросы${Object.keys(a.disp||{}).length?' · отмечено '+Object.keys(a.disp).length:''}</div>
    <p class="snote" style="padding:0 20px">Если в вопросе, на ваш взгляд, ошибка или подходит несколько ответов — отметьте его. Отметки уйдут менеджеру вместе с результатом.</p>
@@ -273,7 +273,7 @@ async function sendResult(id){
   const text=`KLAPP Pro — результат теста\n${QZS.name?QZS.name+'\n':''}${a.title}: ${a.pct}% (${a.correct} из ${a.total})\n${grade(a.pct)} · ${new Date(a.date).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} · время ${m?m+' мин ':''}${s} с${a.wrong.length?'\nОшибки: '+a.wrong.length:''}`;
   const dk=Object.keys(a.disp||{}).sort((x,y)=>x-y);
   const dtext=dk.length&&a.qs?'\n\nСпорные вопросы ('+dk.length+'):\n'+dk.map(i=>{const q=a.qs[i];return `${+i+1}. ${q.q}\n   ответ: ${q.o[q.a]||'—'}; верно по тесту: ${q.o[q.c]}${a.disp[i]?'\n   комментарий: '+a.disp[i]:''}`;}).join('\n'):'';
-  const full=text+dtext;
+  const full=text+(/^att:/.test(a.scope)&&typeof pthLines==='function'?'\n\n'+pthLines().slice(2).join('\n'):'')+dtext;   /* 4.15: аттестация — сразу с отчётом по пути */
   const canvas=await resultImage(a);
   const cap=await window.__cap;
   if(cap&&cap.FS&&cap.SH){try{const b64=canvas.toDataURL('image/png').split(',')[1];const r=await cap.FS.writeFile({path:'klapp-test-'+a.pct+'.png',data:b64,directory:'CACHE'});await cap.SH.share({title:'Результат теста',text:full,files:[r.uri]});return;}catch(e){console.warn(e);}}
