@@ -5,7 +5,7 @@ const schSave=()=>{try{localStorage.setItem('klapp-schx',JSON.stringify(SCHX));}
 /* какие схемы раскрыты — чтобы после замены или «в заказ» схема не сворачивалась */
 const SCH_OPEN=new Set();
 document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.scht!==undefined){if(t.open)SCH_OPEN.add(t.dataset.scht);else SCH_OPEN.delete(t.dataset.scht);}},true);
-const schByTitle=t=>(D.schemes||[]).find(s=>s.title===t);
+const schByTitle=t=>(D.schemes||[]).concat(typeof MYS!=='undefined'?MYS:[]).find(s=>s.title===t);
 function schArt(sc,a){const m=SCHX[sc.title];return m&&m[a]?m[a]:a;}
 function schProds(sc,k){return (sc[k]||[]).map(it=>{const a=schArt(sc,it.a);return {orig:it.a,a,p:homeByArt[a],t:it.t,rep:a!==it.a};});}
 function schRow(sc,x,n){const p=x.p;
@@ -15,7 +15,7 @@ function schRow(sc,x,n){const p=x.p;
 function schemeBody(sc){const r=schProds(sc,'r'),x=schProds(sc,'x'),edited=r.concat(x).some(i=>i.rep);
   return `${sc.note?`<p class="snote">${nice(sc.note)}</p>`:''}<p class="sublbl">Рутина</p>${r.map((it,j)=>schRow(sc,it,j+1)).join('')}<p class="sublbl">Расширение</p>${x.map(it=>schRow(sc,it,'+')).join('')}
    ${(sc.p||[]).length?`<p class="sublbl">В кабинете</p>${sc.p.map(a=>{const p=proByArt[a];return p?`<button class="si" data-item="${esc(p._id)}"><span class="n">◆</span><span class="t">${nice(p.name)}<small>${esc(p._l.name)} · электропорация</small></span><span class="a">${esc(a)}</span></button>`:'';}).join('')}`:''}
-   <div class="schbtns"><button class="btn red sm" data-schsh="${esc(sc.title)}">${I.share} Клиенту</button><button class="btn ghost sm" data-scho="${esc(sc.title)}">＋ Рутину в заказ</button><button class="btn ghost sm" data-schoa="${esc(sc.title)}">＋ Всё в заказ</button>${edited?`<button class="btn ghost sm" data-schreset="${esc(sc.title)}">Вернуть как было</button>`:''}</div>`;}
+   <div class="schbtns"><button class="btn red sm" data-schsh="${esc(sc.title)}">${I.share} Клиенту</button><button class="btn ghost sm" data-scho="${esc(sc.title)}">＋ Рутину в заказ</button><button class="btn ghost sm" data-schoa="${esc(sc.title)}">＋ Всё в заказ</button>${edited?`<button class="btn ghost sm" data-schreset="${esc(sc.title)}">Вернуть как было</button>`:''}</div>${sc.grp==='my'?`<p class="snote" style="margin:4px 0 0"><button class="lnk" data-mysedit="${esc(sc.id)}">Изменить или удалить схему</button></p>`:`<p class="snote" style="margin:4px 0 0"><button class="lnk" data-myscopy="${esc(sc.title)}">Сделать своей</button> — скопировать и поменять под клиента</p>`}`;}
 function schRepSheet(title,orig){const sc=schByTitle(title);if(!sc)return;const cur=homeByArt[schArt(sc,orig)],o=homeByArt[orig];if(!cur)return;
   const used=new Set(schProds(sc,'r').concat(schProds(sc,'x')).map(i=>i.a));
   let L=alternatives(cur).map(x=>x.q).filter(q=>q._f==='home');

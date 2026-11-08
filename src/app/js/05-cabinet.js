@@ -278,7 +278,7 @@ async function doShare(text){
   try{await navigator.clipboard.writeText(text);toast('Назначение скопировано');}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Назначение скопировано');}catch(_){}t.remove();}
 }
 async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK);setTimeout(()=>render(false),800);
-  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,compare:CMP,schemes:SCHX,recent:LS('klapp-recent',[]),
+  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,compare:CMP,schemes:SCHX,mysch:MYS,recent:LS('klapp-recent',[]),
     prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',345),fs:FS,hints:HINTS,onb:LS('klapp-onb',null)}},null,1);
   const name='klapp-guide-backup-'+todayS()+'.json';
   const cap=await window.__cap;
@@ -303,6 +303,7 @@ function doImport(file){
         if(t.secret&&typeof t.secret==='object'){QZS.secret=QZS.secret||{};Object.keys(t.secret).forEach(k=>{if(!QZS.secret[k])QZS.secret[k]=t.secret[k];});}
         if(t.bestc&&typeof t.bestc==='object'&&!QZS.bestc)QZS.bestc=t.bestc; if(t.seen&&typeof t.seen==='object'&&!Array.isArray(t.seen)){QZS.seen=Object.assign({},t.seen,QZS.seen||{});}
         qzSave();}
+      if(Array.isArray(o.mysch)){const have=new Set(MYS.map(x=>x.title));mysClean(o.mysch).forEach(x=>{if(!have.has(x.title)&&!(D.schemes||[]).some(b=>b.title===x.title)){MYS.push(x);have.add(x.title);}});mysSave();}
       if(o.schemes&&typeof o.schemes==='object'){Object.keys(o.schemes).forEach(k=>{if(!SCHX[k]&&o.schemes[k]&&typeof o.schemes[k]==='object')SCHX[k]=o.schemes[k];});schSave();}
       if(Array.isArray(o.compare)&&!CMP.length){o.compare.filter(id=>itemById[id]).slice(0,3).forEach(id=>CMP.push(id));try{cmpSave();}catch(e){}}
       if(o.prefs&&typeof o.prefs==='object'){const p=o.prefs;if(p.hints&&typeof p.hints==='object'){Object.assign(HINTS,p.hints);LSset('klapp-hints',HINTS);}

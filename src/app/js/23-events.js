@@ -26,6 +26,7 @@ document.addEventListener('click',e=>{
   if(d.lineh){go({view:'line',id:d.lineh,seg:'home'});return;}
   if(altClick(d,b)) return;
   if(schClick(d)) return;
+  if(mysClick(d)) return;
   if(cmpClick(d,b)) return;
   if(protoClick(d,b)) return;
   if(orderClick(d,b)) return;

@@ -138,8 +138,8 @@ VIEWS.pick=function(s){
       return `<div class="card"><button class="cardh" data-spec="${i}"><div class="hd"><span class="no">${i+1}</span><h3>${esc(sp.n)}</h3></div><p>${esc(sp.d)}</p></button><div class="tags">${ls.map(L=>`<button data-lineh="${L.id}">${esc(L.name)}</button>`).join('')}</div></div>`}).join('');
   } else if(mode==='schemes'){
     body=`<section class="sec"><p>Каждая схема — рутина (каждый день, утром и вечером) и расширение (курсами и по графику). Начните с рутины; когда клиент привыкнет к ежедневному уходу, добавляйте расширение по одному средству.</p></section>`+
-   `<div class="filters" role="group" aria-label="Тип схем" style="padding-top:4px">${[['task','По задаче'],['type','По типу кожи'],['age','По возрасту']].map(([k,l])=>`<button class="fbtn" data-sgrp="${k}" aria-pressed="${(s.sg||'task')===k}">${l}</button>`).join('')}</div>`+
-   D.schemes.filter(sc=>sc.grp===(s.sg||'task')).map((sc,i)=>`<details class="scheme" data-scht="${esc(sc.title)}" ${SCH_OPEN.has(sc.title)?'open':''}><summary><h3>${esc(sc.title)}</h3>${I.plus}</summary><div class="body">${schemeBody(sc)}</div></details>`).join('')+
+   `<div class="filters" role="group" aria-label="Тип схем" style="padding-top:4px">${[['task','По задаче'],['type','По типу кожи'],['age','По возрасту'],['my','Мои']].map(([k,l])=>`<button class="fbtn" data-sgrp="${k}" aria-pressed="${(s.sg||'task')===k}">${l}</button>`).join('')}</div>`+
+   ((s.sg||'task')==='my'?mySchemesHTML():D.schemes.filter(sc=>sc.grp===(s.sg||'task')).map((sc,i)=>`<details class="scheme" data-scht="${esc(sc.title)}" ${SCH_OPEN.has(sc.title)?'open':''}><summary><h3>${esc(sc.title)}</h3>${I.plus}</summary><div class="body">${schemeBody(sc)}</div></details>`).join(''))+
    `<p class="snote" style="padding:14px 20px 0">Схема — стартовая точка. Возрастные схемы ориентировочные: подбирайте уход по состоянию кожи, а не только по паспортному возрасту.</p>`;
   } else if(mode==='step'){
     body=protoListHTML()+D.steps.map((st,i)=>{const n=LINES.reduce((a,L)=>a+L.pro.filter(p=>p.step===i+1).length,0);
