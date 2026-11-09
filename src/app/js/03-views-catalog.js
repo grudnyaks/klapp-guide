@@ -81,7 +81,7 @@ VIEWS.item=function(s){
   setTop(p.name,true,`<button class="act star" data-fav="${esc(p._id)}" aria-pressed="${isFav(p._id)}" aria-label="В избранное">${I.star}</button>`);
   const tw=twin(p); pushRecent(p._id); markSeen(p._id);
   const inC=CMP.includes(p._id);
-  const anch=[['a-top','Описание'],p.how?['a-how','Применение']:null,p.org?['a-org','Ощущения']:null,p.actives&&p.actives.length?['a-act','Активы']:null,p.it?['a-inci','Состав']:null].filter(Boolean);
+  const anch=[['a-top','Описание'],p.how?['a-how','Применение']:null,p.org?['a-org','Ощущения']:null,p.actives&&p.actives.length?['a-act','Активы']:null,p.px?['a-px','Для профи']:null,p.it?['a-inci','Состав']:null].filter(Boolean);
   const pbar=`<div class="pbar">${ordCtl(p)}<button class="pb ${inC?'on':''}" data-${inC&&CMP.length>=2?'cmpgo':'cmptoggle'}="${esc(p._id)}">⇄ <span>${inC?(CMP.length>=2?'Сравнить · '+CMP.length:'В сравнении'):'Сравнить'}</span></button>${p._f==='home'?`<button class="pb" data-asgo="${esc(p._id)}">${I.cab}<span>Клиенту</span></button><button class="pb ic" data-recsh="${esc(p._id)}" aria-label="Поделиться: моя рекомендация" title="Поделиться">${I.share}<span>Поделиться</span></button>`:''}</div>`;
   const track=p._f==='pro'?`<div class="track"><s class="on"></s><span>Кабинет · ${esc(CATNAME(p.step))}</span></div>`
     :`<div class="track"><s class="on"></s><span>Домашний уход</span></div>`;
@@ -100,6 +100,7 @@ VIEWS.item=function(s){
   ${p.effects&&p.effects.length?`<section class="sec"><h2>Эффекты</h2><ul class="eff">${p.effects.map(e=>`<li>${nice(e)}</li>`).join('')}</ul></section>`:''}
   ${p.org?`<section class="sec" id="a-org"><h2>Органолептика</h2><div class="orgl">${[['Текстура',p.org.tex+(p.org.col?' · '+p.org.col:'')],['Аромат',p.org.aroma],['Ощущения на коже',p.org.feel],['Финиш',p.org.fin]].map(([k,v])=>`<div><small>${k}</small><span>${esc(v)}</span></div>`).join('')}</div><p class="snote" style="margin-top:6px">Восприятие текстуры и аромата индивидуально — протестируйте препарат самостоятельно в офисе.</p></section>`:''}
   ${p.actives&&p.actives.length?`<section class="sec" id="a-act"><h2>Ключевые активы</h2><div class="acts">${p.actives.map(actRow).join('')}</div></section>`:''}
+  ${pxBlock(p)}
   ${p.it?`<section class="sec" id="a-inci"><h2>Состав INCI</h2>${inciBox(p.it,'',keySet(p.actives))}</section>`:''}
   ${tw?`<section class="sec"><h2>${p._f==='pro'?'Продолжение дома':'В кабинете'}</h2><button class="twin" data-item="${esc(tw._id)}"><span class="tx"><small>${tw._f==='pro'?'Профессиональный объём':'Домашний уход'} · арт. ${esc(tw.art)} · ${esc(tw.vol)}</small><span class="mono">${nice(tw.name)}</span></span>${I.go}</button></section>`:''}
   <section class="sec"><h2>Другие препараты линии</h2></section>

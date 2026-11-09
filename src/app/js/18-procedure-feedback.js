@@ -48,6 +48,7 @@ function v34Click(d,b){
   if('advent' in d){go({view:'advent'});return true;}
   if(d.advd){go({view:'advday',d:d.advd});return true;}
   if(d.advq){const [dd,i]=d.advq.split('|').map(Number);advAnswer(dd,i);return true;}
+  if(d.pxcopy){const q=itemById[d.pxcopy];const t=q&&q.px&&q.px.say;if(t){(async()=>{try{await navigator.clipboard.writeText(t);toast('Фраза скопирована');}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Фраза скопирована');}catch(_){}a.remove();}})();}return true;}
   if(d.errgo){errSheet(d.errgo);return true;}
   if(d.errp){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);return true;}
   if(d.errsend){const p=itemById[d.errsend];const parts=[...document.querySelectorAll('[data-errp][aria-pressed="true"]')].map(x=>x.dataset.errp);const t=(document.getElementById('errt')||{}).value||'';

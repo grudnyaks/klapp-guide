@@ -122,3 +122,20 @@ mark{background:transparent;color:var(--red);font-weight:500}
 .si .a{font-family:"Roboto Mono",monospace;font-size:12px;color:var(--muted);letter-spacing:var(--mono-ls)}
 .sublbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:400;color:var(--muted);margin:8px 0 2px}
 .foot{padding:28px 20px 8px;font-family:"Roboto Mono",monospace;font-weight:300;font-size:12px;color:var(--muted);letter-spacing:var(--mono-ls)}
+/* 4.17: «Для профи» */
+.px-d{border:1px solid var(--line);border-radius:var(--r,14px);padding:0 14px;margin:0 0 8px}
+.px-d summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;cursor:pointer;font-weight:500;list-style:none}
+.px-d summary::-webkit-details-marker{display:none}
+.px-d summary svg{width:16px;height:16px;flex:none;transition:transform .2s}
+.px-d[open] summary svg{transform:rotate(45deg)}
+.px-d>p{margin:0 0 12px;line-height:1.55}
+.px-w{list-style:none;margin:0 0 8px;padding:0}
+.px-w li{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-top:1px solid var(--line)}
+.px-w li:first-child{border-top:0}
+.px-w b{font-weight:500}
+.px-w span{color:var(--muted);font-size:14px;line-height:1.45}
+.px-d .snote{margin:0 0 12px}
+.px-say{background:var(--soft);border-radius:var(--r,14px);padding:12px 14px;margin:4px 0 8px}
+.px-say small{display:block;color:var(--muted);font-size:12px;letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px}
+.px-say p{margin:0 0 8px;font-size:16px;line-height:1.5}
+.px-cp{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;color:var(--ink)}
