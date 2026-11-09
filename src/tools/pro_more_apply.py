@@ -2,7 +2,7 @@
 
 Тексты — tools/pro_more.json: {"home:1840": {"f": разбор формулы, "use": место в уходе, "say": фраза клиенту}}.
 Запуск из папки src:  python3 tools/pro_more_apply.py [--write]
-Ставит поле `px` препаратам data3.json; препаратам, которых нет в файле, поле снимает (так блок откатывается).
+Ставит поле `px` препаратам и наборам (ключ kit:<арт.>) data3.json; препаратам, которых нет в файле, поле снимает (так блок откатывается).
 """
 import json, os, sys, re
 
@@ -23,6 +23,14 @@ for L in d['lines']:
                 if p.get('px') != v: p['px'] = v; n += 1
             elif 'px' in p:
                 del p['px']; n += 1
+    for k in L['kits']:
+        key = 'kit:' + k['arts'][0].replace('арт.', '').split('·')[0].strip().split(' ')[0]
+        v = T.get(key)
+        if v:
+            seen.add(key)
+            if k.get('px') != v: k['px'] = v; n += 1
+        elif 'px' in k:
+            del k['px']; n += 1
 bad = set(T) - seen
 if bad: raise SystemExit('нет препаратов: ' + ', '.join(sorted(bad)))
 print(f'«Для профи»: {len(seen)} препаратов, изменено {n}')

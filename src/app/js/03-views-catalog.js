@@ -81,7 +81,7 @@ VIEWS.item=function(s){
   setTop(p.name,true,`<button class="act star" data-fav="${esc(p._id)}" aria-pressed="${isFav(p._id)}" aria-label="В избранное">${I.star}</button>`);
   const tw=twin(p); pushRecent(p._id); markSeen(p._id);
   const inC=CMP.includes(p._id);
-  const anch=[['a-top','Описание'],p.how?['a-how','Применение']:null,p.org?['a-org','Ощущения']:null,p.actives&&p.actives.length?['a-act','Активы']:null,p.px?['a-px','Для профи']:null,p.it?['a-inci','Состав']:null].filter(Boolean);
+  const anch=[['a-top','Описание'],p.how?['a-how','Применение']:null,p.org?['a-org','Ощущения']:null,p.actives&&p.actives.length?['a-act','Активы']:null,p.px||(p.it&&p.it.length)?['a-px','Для профи']:null,p.it?['a-inci','Состав']:null].filter(Boolean);
   const pbar=`<div class="pbar">${ordCtl(p)}<button class="pb ${inC?'on':''}" data-${inC&&CMP.length>=2?'cmpgo':'cmptoggle'}="${esc(p._id)}">⇄ <span>${inC?(CMP.length>=2?'Сравнить · '+CMP.length:'В сравнении'):'Сравнить'}</span></button>${p._f==='home'?`<button class="pb" data-asgo="${esc(p._id)}">${I.cab}<span>Клиенту</span></button><button class="pb ic" data-recsh="${esc(p._id)}" aria-label="Поделиться: моя рекомендация" title="Поделиться">${I.share}<span>Поделиться</span></button>`:''}</div>`;
   const track=p._f==='pro'?`<div class="track"><s class="on"></s><span>Кабинет · ${esc(CATNAME(p.step))}</span></div>`
     :`<div class="track"><s class="on"></s><span>Домашний уход</span></div>`;
@@ -124,6 +124,7 @@ function kitView(k){
   ${k.feature?`<div class="pad"><div class="redbox"><b>★</b><p>${nice(k.feature)}</p></div></div>`:''}
   <section class="sec"><h2>Идеальный клиент</h2><ul class="bul">${k.ideal.map(b=>`<li>${nice(b)}</li>`).join('')}</ul></section>
   <section class="sec"><h2>Состав набора</h2><ul class="comp">${k.composition.map((c,ci)=>{const m=c.replace(/^\d+\.\s*/,'').match(/^(.*?)\s+([\d,.]+\s*(?:мл|г|шт).*)$/);return `<li>${nice(m?m[1]:c)}<span>${esc(m?m[2]:'')}</span></li>`+(k.cit&&k.cit[ci]?`<li class="cinci">${inciBox(k.cit[ci],'INCI',new Set(k.gi||[]))}</li>`:'')}).join('')}</ul></section>
+  ${pxKitBlock(k)}
   ${k.steps.length?`<section class="sec"><h2>Протокол по шагам</h2>${(D.kitvid||{})[k.art]?`<a class="vline" href="${esc(D.kitvid[k.art])}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Смотреть процедуру на видео<i>→</i></a>`:''}${k.steps.map((st,i)=>`<div class="step"><div class="n">${i+1}</div><div><h3>${nice(st.name)}</h3>${st.dose?`<div class="d">в наборе: ${esc(st.dose)}</div>`:''}${st.tags?`<div class="tg">${esc(st.tags)}</div>`:''}<p>${nice(st.how)}</p>${st.it?inciBox(st.it,'INCI',keySet(st.actives)):''}${st.actives.length?`<ul>${st.actives.map(a=>`<li>${(a.g||[]).length===1&&gById[a.g[0]]?`<button data-g="${a.g[0]}">${nice(a.n)}</button>`:nice(a.n)}</li>`).join('')}</ul>`:''}</div></div>`).join('')}</section>`
    :`<div class="notice">Протокол набора с авторской массажной техникой подробно разбирается на семинаре ${esc(L.name)} с постановкой руки.</div>`}
   <div class="notice">В наборе нет препаратов для поверхностного очищения и тонизации — используйте кабинетные MLP Cleansing или Clean & Active. Остатки финишного средства вручите клиенту как знакомство с домашним уходом.</div>

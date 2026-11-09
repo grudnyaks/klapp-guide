@@ -28,14 +28,36 @@ function pxWarn(p){
   out.push([has(/PARABEN$/).length?'С парабенами':'Без парабенов','']);
   return out;
 }
+function pxWarnList(W){return `<details class="px-d"><summary>По составу — обратите внимание${I.plus}</summary><ul class="px-w">${W.map(([t,d])=>`<li><b>${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}</li>`).join('')}</ul></details>`;}
+function pxBody(X,W){
+  return `${X&&X.f?`<details class="px-d" open><summary>${X.kit?'Логика протокола':'Разбор формулы'}${I.plus}</summary><p>${nice(X.f)}</p></details>`:''}
+   ${X&&X.use?`<details class="px-d"><summary>${X.kit?'Курс и продолжение дома':'Место в уходе и сочетания'}${I.plus}</summary><p>${nice(X.use)}</p></details>`:''}
+   ${pxWarnList(W)}
+   ${X&&X.say?`<div class="px-say"><small>Как сказать клиенту</small><p>«${nice(X.say)}»</p><button class="px-cp" data-pxcopy="${esc(X.id)}">Скопировать</button></div>`:''}`;}
 function pxBlock(p){
-  if(!p.px) return '';
-  const X=p.px, W=pxWarn(p);
-  return `<section class="sec px" id="a-px"><h2>Для профи</h2>
-   <details class="px-d" open><summary>Разбор формулы${I.plus}</summary><p>${nice(X.f)}</p></details>
-   ${X.use?`<details class="px-d"><summary>Место в уходе и сочетания${I.plus}</summary><p>${nice(X.use)}</p></details>`:''}
-   <details class="px-d"><summary>По составу — обратите внимание${I.plus}</summary><ul class="px-w">${W.map(([t,d])=>`<li><b>${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}</li>`).join('')}</ul></details>
-   ${X.say?`<div class="px-say"><small>Как сказать клиенту</small><p>«${nice(X.say)}»</p><button class="px-cp" data-pxcopy="${esc(p._id)}">Скопировать</button></div>`:''}
-  </section>`;
+  if(!p.px&&!(p.it&&p.it.length)) return '';
+  const X=p.px?Object.assign({id:p._id},p.px):null;
+  return `<section class="sec px" id="a-px"><h2>Для профи</h2>${pxBody(X,pxWarn(p))}</section>`;
 }
-window.__klappPx=id=>{const p=itemById[id];return p?{px:p.px||null,warn:pxWarn(p)}:null;};
+/* набор: предупреждения по всем шагам, с номерами шагов */
+function pxKitWarn(k){
+  const steps=(k.steps||[]).map((s,i)=>({n:i+1,name:s.name,w:pxWarn({it:s.it||[]}),it:s.it||[]}));
+  const by={}, order=[];
+  steps.forEach(S=>S.w.forEach(([t,d])=>{if(!by[t]){by[t]={d,st:[]};order.push(t);} by[t].st.push(S);}));
+  const sn=st=>st.map(S=>`${S.n} «${S.name}»`).join(', ');
+  const out=[];
+  const fr=by['С отдушкой'];
+  if(fr){const al=new Set();fr.st.forEach(S=>S.it.forEach(t=>{const c=compById[t[1]];if(c&&c.r==='allergen')al.add(c.n.toLowerCase());}));
+    out.push(['С отдушкой',`шаги ${sn(fr.st)}`+(al.size?`; душистые аллергены: ${[...al].join(', ')} — важно при аллергии на ароматы`:'')]);}
+  else out.push(['Без отдушки','ни на одном шаге']);
+  order.filter(t=>!/отдушк|парабен/i.test(t)).forEach(t=>{const b=by[t];let dd=b.d;
+    if(t==='Кислоты'){const ac=new Set();b.st.forEach(S=>S.w.forEach(([tt,d])=>{if(tt==='Кислоты')d.split(' — ')[0].split(', ').forEach(x=>ac.add(x));}));dd=[...ac].join(', ')+' — возможно пощипывание; днём SPF';}
+    out.push([t,`шаги ${sn(b.st)} — ${dd}`]);});
+  const pa=by['С парабенами']; out.push(pa?['С парабенами',`шаги ${sn(pa.st)}`]:['Без парабенов','']);
+  return out;
+}
+function pxKitBlock(k){
+  const X=k.px?Object.assign({id:k._id,kit:1},k.px):null;
+  return `<section class="sec px" id="a-px"><h2>Для профи</h2>${pxBody(X,pxKitWarn(k))}</section>`;
+}
+window.__klappPx=id=>{const p=itemById[id];return p?{px:p.px||null,warn:p._f==='kit'?pxKitWarn(p):pxWarn(p)}:null;};
