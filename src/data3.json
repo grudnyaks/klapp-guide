@@ -4420,11 +4420,12 @@
        ]
       },
       {
-       "n": "Витамин E, арахисовое масло",
+       "n": "Витамин E, масла абрикосовых косточек и сладкого миндаля",
        "t": "Антиоксидант, смягчение",
        "g": [
         "vite",
-        "peanut"
+        "apricot",
+        "almond"
        ]
       },
       {
@@ -4436,7 +4437,7 @@
        "x": 1
       }
      ],
-     "inci": "AQUA/WATER/EAU, CAPRYLIC/CAPRIC TRIGLYCERIDE, PROPYLENE GLYCOL, CETEARYL ALCOHOL, STEARETH-2, DECYL OLEATE, GLYCOLIC ACID (1,2%), STEARETH-21, TOCOPHERYL ACETATE, TOCOPHEROL, CITRIC ACID (0,4%), LACTIC ACID (0,3%), DIMETHICONE, XANTHAN GUM, PHENOXYETHANOL, METHYLPARABEN, FRAGRANCE (PARFUM), SODIUM HYALURONATE, RETINYL PALMITATE, ARACHIS HYPOGAEA (PEANUT) OIL, SALICYLIC ACID, MALIC ACID, TARTARIC ACID, DISODIUM EDTA, BUTYLPARABEN, ETHYLPARABEN, ISOBUTYLPARABEN, PROPYLPARABEN.",
+     "inci": "AQUA/WATER/EAU, CAPRYLIC/CAPRIC TRIGLYCERIDE, CETEARYL ALCOHOL, STEARETH-2, PROPYLENE GLYCOL, GLYCOLIC ACID, STEARETH-21, SODIUM HYDROXIDE, DECYL OLEATE, CITRIC ACID, PROPANEDIOL, PRUNUS ARMENIACA (APRICOT) KERNEL OIL, PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL, DIMETHICONE, MALIC ACID, TARTARIC ACID, TOCOPHERYL ACETATE, FRAGRANCE (PARFUM), LACTIC ACID, XANTHAN GUM, PEG-40 CASTOR OIL, GLUCONIC ACID, RETINYL PALMITATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, SALICYLIC ACID, POTASSIUM SORBATE, SODIUM BENZOATE, SODIUM CETEARYL SULFATE, LECITHIN, ASCORBYL PALMITATE, SODIUM HYALURONATE, TOCOPHEROL, HYDROGENATED PALM GLYCERIDES CITRATE, DISODIUM EDTA, CINNAMYL ALCOHOL, CITRAL, EUGENOL, BENZYL SALICYLATE, COUMARIN, GERANIOL, LINALOOL, CITRONELLOL, HEXYL CINNAMAL, LIMONENE, ALPHA-ISOMETHYL IONONE.",
      "it": [
       [
        "AQUA/WATER/EAU",
@@ -4447,10 +4448,6 @@
        "c3"
       ],
       [
-       "PROPYLENE GLYCOL",
-       "c110"
-      ],
-      [
        "CETEARYL ALCOHOL",
        "c102"
       ],
@@ -4459,11 +4456,11 @@
        "c175"
       ],
       [
-       "DECYL OLEATE",
-       "c64"
+       "PROPYLENE GLYCOL",
+       "c110"
       ],
       [
-       "GLYCOLIC ACID (1,2%)",
+       "GLYCOLIC ACID",
        "c172"
       ],
       [
@@ -4471,56 +4468,32 @@
        "c176"
       ],
       [
-       "TOCOPHERYL ACETATE",
-       "c48"
+       "SODIUM HYDROXIDE",
+       "c95"
       ],
       [
-       "TOCOPHEROL",
-       "c20"
+       "DECYL OLEATE",
+       "c64"
       ],
       [
-       "CITRIC ACID (0,4%)",
+       "CITRIC ACID",
        "c23"
       ],
       [
-       "LACTIC ACID (0,3%)",
-       "c76"
+       "PROPANEDIOL",
+       "c181"
+      ],
+      [
+       "PRUNUS ARMENIACA (APRICOT) KERNEL OIL",
+       "c92"
+      ],
+      [
+       "PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL",
+       "c196"
       ],
       [
        "DIMETHICONE",
        "c91"
-      ],
-      [
-       "XANTHAN GUM",
-       "c131"
-      ],
-      [
-       "PHENOXYETHANOL",
-       "c16"
-      ],
-      [
-       "METHYLPARABEN",
-       "c58"
-      ],
-      [
-       "FRAGRANCE (PARFUM)",
-       "c9"
-      ],
-      [
-       "SODIUM HYALURONATE",
-       "c24"
-      ],
-      [
-       "RETINYL PALMITATE",
-       "c12"
-      ],
-      [
-       "ARACHIS HYPOGAEA (PEANUT) OIL",
-       "c177"
-      ],
-      [
-       "SALICYLIC ACID",
-       "c137"
       ],
       [
        "MALIC ACID",
@@ -4531,37 +4504,138 @@
        "c179"
       ],
       [
+       "TOCOPHERYL ACETATE",
+       "c48"
+      ],
+      [
+       "FRAGRANCE (PARFUM)",
+       "c9"
+      ],
+      [
+       "LACTIC ACID",
+       "c76"
+      ],
+      [
+       "XANTHAN GUM",
+       "c131"
+      ],
+      [
+       "PEG-40 CASTOR OIL",
+       "c659"
+      ],
+      [
+       "GLUCONIC ACID",
+       "c285"
+      ],
+      [
+       "RETINYL PALMITATE",
+       "c12"
+      ],
+      [
+       "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
+       "c10"
+      ],
+      [
+       "SALICYLIC ACID",
+       "c137"
+      ],
+      [
+       "POTASSIUM SORBATE",
+       "c26"
+      ],
+      [
+       "SODIUM BENZOATE",
+       "c27"
+      ],
+      [
+       "SODIUM CETEARYL SULFATE",
+       "c53"
+      ],
+      [
+       "LECITHIN",
+       "c14"
+      ],
+      [
+       "ASCORBYL PALMITATE",
+       "c56"
+      ],
+      [
+       "SODIUM HYALURONATE",
+       "c24"
+      ],
+      [
+       "TOCOPHEROL",
+       "c20"
+      ],
+      [
+       "HYDROGENATED PALM GLYCERIDES CITRATE",
+       "c82"
+      ],
+      [
        "DISODIUM EDTA",
        "c106"
       ],
       [
-       "BUTYLPARABEN",
-       "c60"
+       "CINNAMYL ALCOHOL",
+       "c28"
       ],
       [
-       "ETHYLPARABEN",
-       "c59"
+       "CITRAL",
+       "c160"
       ],
       [
-       "ISOBUTYLPARABEN",
-       "c180"
+       "EUGENOL",
+       "c163"
       ],
       [
-       "PROPYLPARABEN",
-       "c61"
+       "BENZYL SALICYLATE",
+       "c29"
+      ],
+      [
+       "COUMARIN",
+       "c30"
+      ],
+      [
+       "GERANIOL",
+       "c31"
+      ],
+      [
+       "LINALOOL",
+       "c33"
+      ],
+      [
+       "CITRONELLOL",
+       "c34"
+      ],
+      [
+       "HEXYL CINNAMAL",
+       "c158"
+      ],
+      [
+       "LIMONENE",
+       "c159"
+      ],
+      [
+       "ALPHA-ISOMETHYL IONONE",
+       "c35"
       ]
      ],
      "gi": [
+      "almond",
+      "apricot",
+      "castor",
       "citric",
       "glycolic",
       "ha",
       "lactic",
+      "lecithin",
       "malic",
-      "peanut",
       "retpalm",
       "salicylic",
+      "sunflower",
       "tartaric",
       "triglycerides",
+      "vitc",
       "vite"
      ],
      "cm": {
@@ -36975,7 +37049,7 @@
       }
      ],
      "ideal": "Стрессированная возрастная кожа, атоничная кожа.",
-     "inci": "AQUA/WATER/EAU, PETROLATUM, CAPRYLIC/CAPRIC TRIGLYCERIDE, CETEARYL ALCOHOL, ISOPROPYL MYRISTATE, CETYL PALMITATE, PROPYLENE GLYCOL, GLYCERIN, CETEARETH-20, LANOLIN ALCOHOL, SODIUM CETEARYL SULFATE, TOCOPHERYL ACETATE, FRAGRANCE (PARFUM), GLYCERYL LINOLEANATE, RETINYL PALMITATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, PHENOXYETHANOL, METHYLPARABEN, HYDROLYZED CASEIN, SERICIN, LACTIC ACID, CERATONIA SILIQUA (LOCUST BEAN) GUM, SODIUM DEXTRAN SULFATE, CITRIC ACID, ETHYLHEXYLGLYCERIN, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, POTASSIUM SORBATE, CI 16255 (ACID RED 18), EUGENOL, HYDROXYCITRONELLAL, BENZYL SALICYLATE, LINALOOL, CITRONELLOL, HEXYL CINNAMAL, ALPHA-ISOMETHYL IONONE.",
+     "inci": "AQUA/WATER/EAU, PETROLATUM, CAPRYLIC/CAPRIC TRIGLYCERIDE, CETEARYL ALCOHOL, ISOPROPYL MYRISTATE, CETYL PALMITATE, PROPYLENE GLYCOL, GLYCERIN, CETEARETH-20, LANOLIN ALCOHOL, SODIUM CETEARYL SULFATE, FRAGRANCE (PARFUM), TOCOPHERYL ACETATE, GLYCERYL LINOLEATE, RETINYL PALMITATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, PHENOXYETHANOL, METHYLPARABEN, SERICIN, HYDROLYZED WHEAT GLUTEN, GLYCERYL LINOLENATE, LACTIC ACID, CITRIC ACID, CERATONIA SILIQUA (CAROB) GUM, SODIUM DEXTRAN SULFATE, DISODIUM PHOSPHATE, ETHYLHEXYLGLYCERIN, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, POTASSIUM SORBATE, CI 16255 (ACID RED 18), EUGENOL, LINALOOL, CITRONELLOL, HEXYL CINNAMAL, ALPHA-ISOMETHYL IONONE.",
      "it": [
       [
        "AQUA/WATER/EAU",
@@ -37022,15 +37096,15 @@
        "c53"
       ],
       [
-       "TOCOPHERYL ACETATE",
-       "c48"
-      ],
-      [
        "FRAGRANCE (PARFUM)",
        "c9"
       ],
       [
-       "GLYCERYL LINOLEANATE",
+       "TOCOPHERYL ACETATE",
+       "c48"
+      ],
+      [
+       "GLYCERYL LINOLEATE",
        "c97"
       ],
       [
@@ -37050,19 +37124,27 @@
        "c58"
       ],
       [
-       "HYDROLYZED CASEIN",
-       "c642"
-      ],
-      [
        "SERICIN",
        "c173"
+      ],
+      [
+       "HYDROLYZED WHEAT GLUTEN",
+       "c660"
+      ],
+      [
+       "GLYCERYL LINOLENATE",
+       "c108"
       ],
       [
        "LACTIC ACID",
        "c76"
       ],
       [
-       "CERATONIA SILIQUA (LOCUST BEAN) GUM",
+       "CITRIC ACID",
+       "c23"
+      ],
+      [
+       "CERATONIA SILIQUA (CAROB) GUM",
        "c643"
       ],
       [
@@ -37070,8 +37152,8 @@
        "c466"
       ],
       [
-       "CITRIC ACID",
-       "c23"
+       "DISODIUM PHOSPHATE",
+       "c212"
       ],
       [
        "ETHYLHEXYLGLYCERIN",
@@ -37100,14 +37182,6 @@
       [
        "EUGENOL",
        "c163"
-      ],
-      [
-       "HYDROXYCITRONELLAL",
-       "c195"
-      ],
-      [
-       "BENZYL SALICYLATE",
-       "c29"
       ],
       [
        "LINALOOL",
@@ -37631,7 +37705,7 @@
       }
      ],
      "ideal": "Атоничная кожа любого типа.",
-     "inci": "AQUA/WATER/EAU, ISOPROPYL PALMITATE, DICAPRYLYL ETHER, ISOPROPYL STEARATE, PROPYLENE GLYCOL, PEG-30 GLYCERYL STEARATE, STEARYL ALCOHOL, GLYCERYL STEARATE, SORBITOL, PARAFFIN, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, LECITHIN, GLYCERIN, SODIUM CARBOMER, DIMETHICONE, PHENOXYETHANOL, FRAGRANCE (PARFUM), CERATONIA SILIQUA (LOCUST BEAN) GUM, PALMITOYL MYRISTYL SERINATE, SERICIN, HYDROLYZED CASEIN, TOCOPHEROL, ETHYLHEXYLGLYCERIN, SODIUM DEXTRAN SULFATE, BIS-HYDROXYETHYL TROMETHAMINE, POTASSIUM SORBATE, DEHYDROACETIC ACID, BENZOIC ACID, POLYAMINOPROPYL BIGUANIDE, METHYLPARABEN, ETHYLPARABEN, PROPYLPARABEN, BUTYLPARABEN, ISOBUTYLPARABEN, SODIUM ETHYLPARABEN, EUGENOL, HYDROXYCITRONELLAL, HYDROXYISOHEXYL 3-CYCLOHEXENE CARBOXALDEHYDE, BUTYLPHENYL METHYLPROPIONAL, LINALOOL, CITRONELLOL, HEXYL CINNAMAL, ALPHA-ISOMETHYL IONONE.",
+     "inci": "AQUA/WATER/EAU, ISOPROPYL PALMITATE, ISOPROPYL STEARATE, DICAPRYLYL ETHER, PROPYLENE GLYCOL, STEARYL ALCOHOL, PEG-30 GLYCERYL STEARATE, GLYCERYL STEARATE, SORBITOL, PARAFFIN, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, GLYCERIN, DIMETHICONE, FRAGRANCE (PARFUM), LECITHIN, GLYCERYL CAPRYLATE, ALCOHOL, SODIUM CARBOMER, PALMITOYL MYRISTYL SERINATE, PHENOXYETHANOL, METHYLPARABEN, SERICIN, HYDROLYZED WHEAT GLUTEN, CITRIC ACID, CERATONIA SILIQUA (CAROB) GUM, SODIUM DEXTRAN SULFATE, TOCOPHEROL, ETHYLHEXYLGLYCERIN, SODIUM HYDROXIDE, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, POTASSIUM SORBATE, EUGENOL, LINALOOL, CITRONELLOL, HEXYL CINNAMAL, ALPHA-ISOMETHYL IONONE.",
      "it": [
       [
        "AQUA/WATER/EAU",
@@ -37642,24 +37716,24 @@
        "c86"
       ],
       [
-       "DICAPRYLYL ETHER",
-       "c103"
-      ],
-      [
        "ISOPROPYL STEARATE",
        "c63"
+      ],
+      [
+       "DICAPRYLYL ETHER",
+       "c103"
       ],
       [
        "PROPYLENE GLYCOL",
        "c110"
       ],
       [
-       "PEG-30 GLYCERYL STEARATE",
-       "c467"
-      ],
-      [
        "STEARYL ALCOHOL",
        "c399"
+      ],
+      [
+       "PEG-30 GLYCERYL STEARATE",
+       "c467"
       ],
       [
        "GLYCERYL STEARATE",
@@ -37678,44 +37752,64 @@
        "c105"
       ],
       [
-       "LECITHIN",
-       "c14"
-      ],
-      [
        "GLYCERIN",
        "c1"
-      ],
-      [
-       "SODIUM CARBOMER",
-       "c70"
       ],
       [
        "DIMETHICONE",
        "c91"
       ],
       [
-       "PHENOXYETHANOL",
-       "c16"
-      ],
-      [
        "FRAGRANCE (PARFUM)",
        "c9"
       ],
       [
-       "CERATONIA SILIQUA (LOCUST BEAN) GUM",
-       "c643"
+       "LECITHIN",
+       "c14"
+      ],
+      [
+       "GLYCERYL CAPRYLATE",
+       "c252"
+      ],
+      [
+       "ALCOHOL",
+       "c18"
+      ],
+      [
+       "SODIUM CARBOMER",
+       "c70"
       ],
       [
        "PALMITOYL MYRISTYL SERINATE",
        "c653"
       ],
       [
+       "PHENOXYETHANOL",
+       "c16"
+      ],
+      [
+       "METHYLPARABEN",
+       "c58"
+      ],
+      [
        "SERICIN",
        "c173"
       ],
       [
-       "HYDROLYZED CASEIN",
-       "c642"
+       "HYDROLYZED WHEAT GLUTEN",
+       "c660"
+      ],
+      [
+       "CITRIC ACID",
+       "c23"
+      ],
+      [
+       "CERATONIA SILIQUA (CAROB) GUM",
+       "c643"
+      ],
+      [
+       "SODIUM DEXTRAN SULFATE",
+       "c466"
       ],
       [
        "TOCOPHEROL",
@@ -37726,68 +37820,28 @@
        "c13"
       ],
       [
-       "SODIUM DEXTRAN SULFATE",
-       "c466"
-      ],
-      [
-       "BIS-HYDROXYETHYL TROMETHAMINE",
-       "c654"
-      ],
-      [
-       "POTASSIUM SORBATE",
-       "c26"
-      ],
-      [
-       "DEHYDROACETIC ACID",
-       "c124"
-      ],
-      [
-       "BENZOIC ACID",
-       "c123"
-      ],
-      [
-       "POLYAMINOPROPYL BIGUANIDE",
-       "c287"
-      ],
-      [
-       "METHYLPARABEN",
-       "c58"
+       "SODIUM HYDROXIDE",
+       "c95"
       ],
       [
        "ETHYLPARABEN",
        "c59"
       ],
       [
-       "PROPYLPARABEN",
-       "c61"
-      ],
-      [
        "BUTYLPARABEN",
        "c60"
       ],
       [
-       "ISOBUTYLPARABEN",
-       "c180"
+       "PROPYLPARABEN",
+       "c61"
       ],
       [
-       "SODIUM ETHYLPARABEN",
-       "c655"
+       "POTASSIUM SORBATE",
+       "c26"
       ],
       [
        "EUGENOL",
        "c163"
-      ],
-      [
-       "HYDROXYCITRONELLAL",
-       "c195"
-      ],
-      [
-       "HYDROXYISOHEXYL 3-CYCLOHEXENE CARBOXALDEHYDE",
-       "c109"
-      ],
-      [
-       "BUTYLPHENYL METHYLPROPIONAL",
-       "c32"
       ],
       [
        "LINALOOL",
@@ -37807,6 +37861,7 @@
       ]
      ],
      "gi": [
+      "citric",
       "glycerin",
       "gums",
       "jojoba",
@@ -38894,7 +38949,7 @@
        ]
       }
      ],
-     "inci": "AQUA/WATER/EAU, ISOPROPYL PALMITATE, DICAPRYLYL ETHER, ISOPROPYL STEARATE, PROPYLENE GLYCOL, PEG-30 GLYCERYL STEARATE, STEARYL ALCOHOL, GLYCERYL STEARATE, SORBITOL, PARAFFIN, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, LECITHIN, GLYCERIN, SODIUM CARBOMER, DIMETHICONE, PHENOXYETHANOL, FRAGRANCE (PARFUM), CERATONIA SILIQUA (LOCUST BEAN) GUM, PALMITOYL MYRISTYL SERINATE, SERICIN, HYDROLYZED CASEIN, TOCOPHEROL, ETHYLHEXYLGLYCERIN, SODIUM DEXTRAN SULFATE, BIS-HYDROXYETHYL TROMETHAMINE, POTASSIUM SORBATE, DEHYDROACETIC ACID, BENZOIC ACID, POLYAMINOPROPYL BIGUANIDE, METHYLPARABEN, ETHYLPARABEN, PROPYLPARABEN, BUTYLPARABEN, ISOBUTYLPARABEN, SODIUM ETHYLPARABEN, EUGENOL, HYDROXYCITRONELLAL, HYDROXYISOHEXYL 3-CYCLOHEXENE CARBOXALDEHYDE, BUTYLPHENYL METHYLPROPIONAL, LINALOOL, CITRONELLOL, HEXYL CINNAMAL, ALPHA-ISOMETHYL IONONE.",
+     "inci": "AQUA/WATER/EAU, ISOPROPYL PALMITATE, ISOPROPYL STEARATE, DICAPRYLYL ETHER, PROPYLENE GLYCOL, STEARYL ALCOHOL, PEG-30 GLYCERYL STEARATE, GLYCERYL STEARATE, SORBITOL, PARAFFIN, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, GLYCERIN, DIMETHICONE, FRAGRANCE (PARFUM), LECITHIN, GLYCERYL CAPRYLATE, ALCOHOL, SODIUM CARBOMER, PALMITOYL MYRISTYL SERINATE, PHENOXYETHANOL, METHYLPARABEN, SERICIN, HYDROLYZED WHEAT GLUTEN, CITRIC ACID, CERATONIA SILIQUA (CAROB) GUM, SODIUM DEXTRAN SULFATE, TOCOPHEROL, ETHYLHEXYLGLYCERIN, SODIUM HYDROXIDE, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, POTASSIUM SORBATE, EUGENOL, LINALOOL, CITRONELLOL, HEXYL CINNAMAL, ALPHA-ISOMETHYL IONONE.",
      "it": [
       [
        "AQUA/WATER/EAU",
@@ -38905,24 +38960,24 @@
        "c86"
       ],
       [
-       "DICAPRYLYL ETHER",
-       "c103"
-      ],
-      [
        "ISOPROPYL STEARATE",
        "c63"
+      ],
+      [
+       "DICAPRYLYL ETHER",
+       "c103"
       ],
       [
        "PROPYLENE GLYCOL",
        "c110"
       ],
       [
-       "PEG-30 GLYCERYL STEARATE",
-       "c467"
-      ],
-      [
        "STEARYL ALCOHOL",
        "c399"
+      ],
+      [
+       "PEG-30 GLYCERYL STEARATE",
+       "c467"
       ],
       [
        "GLYCERYL STEARATE",
@@ -38941,44 +38996,64 @@
        "c105"
       ],
       [
-       "LECITHIN",
-       "c14"
-      ],
-      [
        "GLYCERIN",
        "c1"
-      ],
-      [
-       "SODIUM CARBOMER",
-       "c70"
       ],
       [
        "DIMETHICONE",
        "c91"
       ],
       [
-       "PHENOXYETHANOL",
-       "c16"
-      ],
-      [
        "FRAGRANCE (PARFUM)",
        "c9"
       ],
       [
-       "CERATONIA SILIQUA (LOCUST BEAN) GUM",
-       "c643"
+       "LECITHIN",
+       "c14"
+      ],
+      [
+       "GLYCERYL CAPRYLATE",
+       "c252"
+      ],
+      [
+       "ALCOHOL",
+       "c18"
+      ],
+      [
+       "SODIUM CARBOMER",
+       "c70"
       ],
       [
        "PALMITOYL MYRISTYL SERINATE",
        "c653"
       ],
       [
+       "PHENOXYETHANOL",
+       "c16"
+      ],
+      [
+       "METHYLPARABEN",
+       "c58"
+      ],
+      [
        "SERICIN",
        "c173"
       ],
       [
-       "HYDROLYZED CASEIN",
-       "c642"
+       "HYDROLYZED WHEAT GLUTEN",
+       "c660"
+      ],
+      [
+       "CITRIC ACID",
+       "c23"
+      ],
+      [
+       "CERATONIA SILIQUA (CAROB) GUM",
+       "c643"
+      ],
+      [
+       "SODIUM DEXTRAN SULFATE",
+       "c466"
       ],
       [
        "TOCOPHEROL",
@@ -38989,68 +39064,28 @@
        "c13"
       ],
       [
-       "SODIUM DEXTRAN SULFATE",
-       "c466"
-      ],
-      [
-       "BIS-HYDROXYETHYL TROMETHAMINE",
-       "c654"
-      ],
-      [
-       "POTASSIUM SORBATE",
-       "c26"
-      ],
-      [
-       "DEHYDROACETIC ACID",
-       "c124"
-      ],
-      [
-       "BENZOIC ACID",
-       "c123"
-      ],
-      [
-       "POLYAMINOPROPYL BIGUANIDE",
-       "c287"
-      ],
-      [
-       "METHYLPARABEN",
-       "c58"
+       "SODIUM HYDROXIDE",
+       "c95"
       ],
       [
        "ETHYLPARABEN",
        "c59"
       ],
       [
-       "PROPYLPARABEN",
-       "c61"
-      ],
-      [
        "BUTYLPARABEN",
        "c60"
       ],
       [
-       "ISOBUTYLPARABEN",
-       "c180"
+       "PROPYLPARABEN",
+       "c61"
       ],
       [
-       "SODIUM ETHYLPARABEN",
-       "c655"
+       "POTASSIUM SORBATE",
+       "c26"
       ],
       [
        "EUGENOL",
        "c163"
-      ],
-      [
-       "HYDROXYCITRONELLAL",
-       "c195"
-      ],
-      [
-       "HYDROXYISOHEXYL 3-CYCLOHEXENE CARBOXALDEHYDE",
-       "c109"
-      ],
-      [
-       "BUTYLPHENYL METHYLPROPIONAL",
-       "c32"
       ],
       [
        "LINALOOL",
@@ -39070,6 +39105,7 @@
       ]
      ],
      "gi": [
+      "citric",
       "glycerin",
       "gums",
       "jojoba",
@@ -41708,14 +41744,6 @@
    "base": 0
   },
   {
-   "id": "peanut",
-   "n": "Арахисовое масло",
-   "c": "L",
-   "d": "Мягкое смягчающее масло с витамином E.",
-   "comp": [],
-   "base": 0
-  },
-  {
    "id": "rosehip",
    "n": "Масло шиповника",
    "c": "L",
@@ -42812,7 +42840,8 @@
      "растворитель"
     ],
     "en": "Water"
-   }
+   },
+   "more": "Очищенная (деминерализованная) вода — основа и растворитель большинства кремов, гелей, тоников и сывороток. В ней растворяются гумектанты, кислоты, пептиды и экстракты, поэтому вода почти всегда стоит в составе первой.\n\nДля косметолога важно другое: всё, что содержит воду, нуждается в консервации. Поэтому «составы без консервантов» реально возможны только у безводных средств — масел, бальзамов, порошков и капсул."
   },
   {
    "id": "c1",
@@ -42955,7 +42984,8 @@
      "регулирует вязкость"
     ],
     "en": "Glycerine ;Glycerol (INN); Glycerol (RIFM); Glycerolum (EP); Glycyl Alcohol; 1,2,3-Propanetriol; 1,2,3-Trihydroxypropane"
-   }
+   },
+   "more": "Глицерин — классический гумектант и один из самых изученных компонентов косметики. Он притягивает воду в роговой слой, уменьшает трансэпидермальную потерю влаги и делает кожу мягче и эластичнее. Глицерин также входит в естественную систему увлажнения кожи и участвует в созревании рогового слоя.\n\nПодходит любому типу кожи, практически не раздражает. В высоких концентрациях может давать лёгкую липкость, поэтому в формулах его часто сочетают с силиконами и эмолентами."
   },
   {
    "id": "c2",
@@ -43008,7 +43038,8 @@
      "кондиционирует кожу"
     ],
     "en": "Aloe Barbadensis Leaf Juice is the juice expressed from the leaves of the aloe, Aloe barbadensis, Liliaceae"
-   }
+   },
+   "more": "Сок листьев алоэ вера содержит полисахариды (ацеманнан), аминокислоты, минералы и ферменты. Он увлажняет, успокаивает, уменьшает покраснение и ускоряет восстановление кожи.\n\nВ некоторых формулах KLAPP сок алоэ заменяет часть воды и стоит в начале состава. Подходит любой коже, особенно раздражённой, обезвоженной и после солнца."
   },
   {
    "id": "c3",
@@ -43092,7 +43123,8 @@
      "кондиционирует кожу"
     ],
     "en": "Decanoic acid, ester with 1,2,3-propanetriol octanoate; Glycerides, mixed decanoyl and octanoyl"
-   }
+   },
+   "more": "Каприлик/каприк триглицериды получают из кокосового или пальмоядрового масла: это лёгкий эмолент, по свойствам близкий к натуральным липидам. Он смягчает кожу, восполняет липиды, улучшает скольжение и помогает растворять жирорастворимые активы.\n\nНе прогоркает, не даёт жирного блеска и обычно не забивает поры, поэтому встречается и в средствах для комбинированной кожи. Безопасен для чувствительной кожи."
   },
   {
    "id": "c4",
@@ -43229,7 +43261,8 @@
      "растворитель"
     ],
     "en": "1,2-Dihydroxypentane"
-   }
+   },
+   "more": "Пентиленгликоль — увлажнитель и растворитель с собственным противомикробным действием. Он удерживает влагу, помогает растворить активы и позволяет снизить количество классических консервантов в формуле.\n\nДаёт лёгкую, нелипкую текстуру и хорошо переносится чувствительной кожей. Часто встречается в формулах, которые позиционируются как мягкие и щадящие."
   },
   {
    "id": "c6",
@@ -43317,7 +43350,8 @@
      "эмульгатор"
     ],
     "en": "Sorbitan, monododecanoate, poly(oxy-1,2-ethanediyl) derivs."
-   }
+   },
+   "more": "Полисорбат 20 — мягкий солюбилизатор и эмульгатор на основе сорбита и лауриновой кислоты. Он позволяет растворить отдушку, эфирные масла и жирорастворимые активы в прозрачных водных средствах — тониках, сыворотках, мицеллярной воде.\n\nВ косметических концентрациях хорошо переносится и не раздражает."
   },
   {
    "id": "c9",
@@ -43454,7 +43488,8 @@
      "отдушка"
     ],
     "en": "Parfum is a term for ingredient labelling used to identify that a product contains a material or a combination of materials normally added to a cosmetic to produce or to mask a particular odour. According to Article 19 of the Cosmetics Regulation, 'Perfume and aromatic compositions and their raw materials shall be referred to by the terms ‘parfum’ or ‘aroma’. '"
-   }
+   },
+   "more": "Композиция душистых веществ, которая создаёт аромат средства и маскирует запах сырья. По закону её состав можно не раскрывать, но отдельные душистые вещества-аллергены выносятся в INCI поимённо (линалоол, лимонен, цитронеллол и др.).\n\nОтдушка — частая причина контактного дерматита у людей с подтверждённой аллергией на ароматы. Такому клиенту подбирайте средства без отдушки или сверяйте конкретные аллергены по составу. Для остальных отдушка в разрешённых концентрациях безопасна и делает ритуал ухода приятнее."
   },
   {
    "id": "c10",
@@ -43472,6 +43507,7 @@
     "home:1810",
     "home:1811",
     "home:1825",
+    "home:1840",
     "home:2015",
     "home:2523",
     "home:2530",
@@ -43515,7 +43551,8 @@
      "растворитель"
     ],
     "en": "Helianthus Annuus Seed Oil is the fixed oil expressed from the seeds of the sunflower, Helianthus annuus."
-   }
+   },
+   "more": "Масло семян подсолнечника богато линолевой кислотой (омега-6) и витамином E. Линолевая кислота — строительный материал церамидов, поэтому масло восстанавливает барьер, уменьшает сухость и шелушение.\n\nЛёгкое и хорошо переносимое масло, подходит в том числе для комбинированной кожи. В формулах с витамином A часто служит его носителем: ретинола пальмитат поставляется растворённым в масле."
   },
   {
    "id": "c11",
@@ -43582,7 +43619,8 @@
      "кондиционирует кожу"
     ],
     "en": "Retinol, hexadecanoate"
-   }
+   },
+   "more": "Ретинола пальмитат — самый мягкий и стабильный эфир витамина A. В коже он поэтапно превращается в ретинол и далее в ретиноевую кислоту: регулирует обновление эпидермиса и выработку меланина, уменьшает возрастные изменения, работает как антиоксидант.\n\nИз-за многоступенчатого превращения действует мягче ретинола и редко раздражает. С 2024 года в ЕС введены ограничения содержания витамина A в косметике (до 0,3% ретинол-эквивалента для лица), поэтому на упаковках появляется пометка «Содержит витамин A». Курсом лучше применять вечером и днём использовать SPF."
   },
   {
    "id": "c13",
@@ -43686,7 +43724,8 @@
      "кондиционирует кожу"
     ],
     "en": "1,2-Propanediol, 3-(2-ethylhexyloxy)"
-   }
+   },
+   "more": "Этилгексилглицерин — мягкий кондиционирующий компонент и усилитель консервантов. Он облегчает проникновение консерванта в клетку микроба, поэтому вместе с феноксиэтанолом позволяет уменьшить его концентрацию. Дополнительно смягчает кожу и подавляет запах пота (используется и в дезодорантах).\n\nХорошо переносится, аллергия описана лишь в единичных случаях. Встречается в большинстве современных европейских формул."
   },
   {
    "id": "c14",
@@ -43703,6 +43742,7 @@
     "home:1810",
     "home:1811",
     "home:1825",
+    "home:1840",
     "home:1958",
     "home:2505",
     "home:2530",
@@ -43749,7 +43789,8 @@
      "эмульгатор"
     ],
     "en": "Lecithins. The complex combination of diglycerides of fatty acids linked to the choline ester of phosphoric acid"
-   }
+   },
+   "more": "Лецитин — смесь фосфолипидов, полученная из сои или подсолнечника. Фосфолипиды строят клеточные мембраны, поэтому лецитин восстанавливает барьер, смягчает и уменьшает потерю влаги. В формулах он же работает эмульгатором и образует липосомы.\n\nЛипосомы помогают доставлять активы в верхние слои эпидермиса, поэтому лецитин часто сопровождает витамины и пептиды. Подходит сухой и чувствительной коже."
   },
   {
    "id": "c15",
@@ -43805,7 +43846,6 @@
     "home:1810",
     "home:1811",
     "home:1825",
-    "home:1840",
     "home:1954",
     "home:1958",
     "home:2015",
@@ -43906,7 +43946,8 @@
       "max": "1.0%"
      }
     ]
-   }
+   },
+   "more": "Феноксиэтанол — один из самых распространённых консервантов в Европе: защищает водные формулы от бактерий и плесени весь срок годности. В ЕС разрешён в концентрации до 1% в готовом средстве; обычно его используют меньше, в паре с усилителями (этилгексилглицерин, каприлилгликоль).\n\nВ разрешённых концентрациях хорошо переносится, аллергия встречается редко. Вопросы клиентов о «вредных консервантах» можно снять так: без консерванта водный крем через несколько недель станет небезопасным."
   },
   {
    "id": "c17",
@@ -43975,7 +44016,8 @@
      "хелатор (связывает ионы металлов)"
     ],
     "en": "L-Aspartic Acid, N, N-bis(zarboxylatomethyl )-L-glutamate; Tetrasodium N,N-bis(carboxylatomethyl)-L-glutamate"
-   }
+   },
+   "more": "Тетранатрия глутамат диацетат (GLDA) — хелатор, связывающий ионы металлов из воды и сырья. Он защищает формулу от окисления и помутнения и усиливает действие консерванта.\n\nПроизводится из глутаминовой кислоты растительного происхождения и легко разлагается в природе, поэтому заменяет классическую ЭДТА в современных формулах. На коже нейтрален."
   },
   {
    "id": "c18",
@@ -43994,6 +44036,7 @@
     "home:1806",
     "home:1811",
     "home:1825",
+    "home:1958",
     "home:2530",
     "home:4361",
     "home:5102",
@@ -44017,6 +44060,7 @@
     "pro:175",
     "pro:176",
     "pro:830",
+    "pro:958",
     "pro:HC305",
     "pro:HC306",
     "pro:HC310"
@@ -44032,7 +44076,8 @@
      "регулирует вязкость"
     ],
     "en": "Ethanol"
-   }
+   },
+   "more": "Спирт (этанол) в составе может выполнять разные роли: растворитель экстрактов и отдушки, усилитель проникновения, консервант, а в высоких концентрациях — подсушивающий и обезжиривающий компонент.\n\nЕсли спирт стоит в конце списка, его там мало: обычно это растворитель экстракта, на кожу он практически не влияет. Если в начале — средство ощутимо подсушивает, что уместно для жирной кожи и нежелательно при сухости и нарушенном барьере."
   },
   {
    "id": "c19",
@@ -44077,7 +44122,8 @@
       "max": "10%"
      }
     ]
-   }
+   },
+   "more": "Диэтиламино гидроксибензоил гексил бензоат (Uvinul A Plus) — современный фотостабильный UV-A фильтр. Он защищает от длинноволнового ультрафиолета, который проникает в дерму и отвечает за фотостарение и пигментацию.\n\nВ ЕС разрешён до 10%. В формулах сочетается с UV-B фильтрами для защиты широкого спектра. Нанесение в достаточном количестве и обновление каждые 2 часа на солнце важнее, чем конкретный фильтр."
   },
   {
    "id": "c20",
@@ -44167,7 +44213,8 @@
      "окклюзив (удерживает влагу плёнкой)"
     ],
     "en": "3,4-Dihydro-2,5,7,8-tetramethyl-2-(4,8,12-trimethyltridecyl)-2H-benzopyran-6-ol; .alpha.-tocopherol; Vitamin E"
-   }
+   },
+   "more": "Токоферол — витамин E, главный жирорастворимый антиоксидант кожи. Он защищает липиды барьера и кожного сала от окисления и в синергии с витамином C снижает последствия ультрафиолета и загрязнений. В формуле дополнительно защищает масла от прогоркания.\n\nПодходит любой коже. В низких концентрациях выполняет роль стабилизатора формулы; если токоферол стоит в середине списка, он работает уже и как уходовый антиоксидант."
   },
   {
    "id": "c21",
@@ -44194,7 +44241,8 @@
      "очищающее ПАВ"
     ],
     "en": "9,12-Octadecadienoic acid (9Z, 12Z)-"
-   }
+   },
+   "more": "Линолевая кислота — незаменимая омега-6 жирная кислота, строительный блок церамидов барьера. При её дефиците кожа становится сухой, шелушится, а кожное сало — более густым, что способствует образованию комедонов.\n\nВосполняет барьер, уменьшает сухость и воспаление. Полезна и сухой, и склонной к акне коже."
   },
   {
    "id": "c22",
@@ -44234,7 +44282,8 @@
       "max": "10%"
      }
     ]
-   }
+   },
+   "more": "Этилгексилметоксициннамат (октиноксат) — один из самых распространённых UV-B фильтров: он защищает от коротковолнового ультрафиолета, вызывающего ожоги. В ЕС разрешён до 10%.\n\nСам по себе не очень фотостабилен, поэтому в формулах его сочетают с другими фильтрами и стабилизаторами. Для полноценной защиты важно нанести достаточное количество средства и обновлять его на солнце."
   },
   {
    "id": "c23",
@@ -44260,6 +44309,7 @@
     "home:1811",
     "home:1840",
     "home:1844",
+    "home:1958",
     "home:2016",
     "home:2505",
     "home:4306",
@@ -44321,6 +44371,7 @@
     "pro:812",
     "pro:830",
     "pro:957",
+    "pro:958",
     "pro:C1001P",
     "pro:C1002P",
     "pro:C1005P",
@@ -44339,7 +44390,8 @@
      "ароматизирующий компонент"
     ],
     "en": "2-Hydroxy-1,2,3-propanetricarboxylic acid"
-   }
+   },
+   "more": "Лимонная кислота в большинстве формул работает регулятором pH: доводит кислотность средства до комфортной для кожи и стабильной для активов. В малых количествах она же связывает ионы металлов и усиливает антиоксиданты.\n\nВ более высоких концентрациях лимонная кислота ведёт себя как AHA: мягко отшелушивает, выравнивает тон и обладает антиоксидантным действием. Место в INCI подскажет роль: в конце списка это почти всегда регулятор pH, а не пилинг."
   },
   {
    "id": "c24",
@@ -44443,7 +44495,8 @@
      "кондиционирует кожу"
     ],
     "en": "Hyaluronic acid, sodium, salt"
-   }
+   },
+   "more": "Гиалуронат натрия — соль гиалуроновой кислоты, главного влагоудерживающего полисахарида дермы. Одна молекула удерживает очень много воды: на поверхности кожи высокомолекулярная форма создаёт увлажняющую плёнку и сразу разглаживает микрорельеф, низкомолекулярные формы проникают в верхние слои эпидермиса и увлажняют дольше.\n\nПодходит всем, в том числе чувствительной и обезвоженной жирной коже. Совет клиенту: наносить на слегка влажную кожу и закрывать кремом, особенно в сухом климате и в отопительный сезон, иначе часть воды может испаряться с поверхности."
   },
   {
    "id": "c25",
@@ -44468,7 +44521,8 @@
       "n": "111"
      }
     ]
-   }
+   },
+   "more": "Бета-каротин — природный оранжевый пигмент и провитамин A. Он работает как антиоксидант, защищает кожу от фотоокисления и придаёт формуле тёплый оттенок.\n\nВ уходе улучшает цвет кожи. Хорошо переносится."
   },
   {
    "id": "c26",
@@ -44496,6 +44550,7 @@
     "home:1802",
     "home:1810",
     "home:1811",
+    "home:1840",
     "home:1844",
     "home:1958",
     "home:2015",
@@ -44573,7 +44628,8 @@
       "max": "0.6% (acid)"
      }
     ]
-   }
+   },
+   "more": "Сорбат калия — калиевая соль сорбиновой кислоты, мягкий консервант против дрожжей и плесени, который используют и в пищевой промышленности. Лучше всего работает в слабокислой среде, поэтому часто встречается в паре с бензоатом натрия.\n\nВ ЕС разрешён до 0,6% (в пересчёте на кислоту). Раздражение возникает редко; это один из консервантов, допустимых в сертифицированной натуральной косметике."
   },
   {
    "id": "c27",
@@ -44597,6 +44653,7 @@
     "home:1802",
     "home:1810",
     "home:1811",
+    "home:1840",
     "home:1844",
     "home:2015",
     "home:2016",
@@ -44664,7 +44721,8 @@
       "max": "a) 2.5% (acid) b) 1.7% (acid) c) 0.5% (acid)"
      }
     ]
-   }
+   },
+   "more": "Бензоат натрия — соль бензойной кислоты, консервант против бактерий и грибов, известный и в пищевой промышленности. Работает в кислой среде (при pH ниже 5), поэтому особенно уместен в тониках, гелях и средствах с кислотами.\n\nВ ЕС ограничен 0,5% (в пересчёте на кислоту) в несмываемых средствах и 2,5% в смываемых. Хорошо переносится; разрешён в сертифицированной натуральной косметике."
   },
   {
    "id": "c28",
@@ -44680,6 +44738,7 @@
     "home:1810",
     "home:1811",
     "home:1825",
+    "home:1840",
     "home:A9002",
     "home:A9003",
     "kit:516",
@@ -44703,7 +44762,8 @@
       "n": "69"
      }
     ]
-   }
+   },
+   "more": "Коричный спирт — душистое вещество с бальзамическим запахом гиацинта. Входит в перечень душистых аллергенов ЕС и указывается в составе отдельно.\n\nДля клиентов с подтверждённой аллергией на ароматы (особенно на «коричную» группу и перуанский бальзам) сверяйте его по INCI."
   },
   {
    "id": "c29",
@@ -44723,6 +44783,7 @@
     "home:1810",
     "home:1811",
     "home:1825",
+    "home:1840",
     "home:A9002",
     "home:A9003",
     "home:C1001",
@@ -44750,7 +44811,6 @@
     "pro:809",
     "pro:812",
     "pro:830",
-    "pro:957",
     "pro:C1001P",
     "pro:C1002P"
    ],
@@ -44767,7 +44827,8 @@
       "n": "75"
      }
     ]
-   }
+   },
+   "more": "Бензилсалицилат — душистое вещество с мягким цветочным запахом, фиксатор отдушек. Входит в перечень душистых аллергенов ЕС и указывается в составе отдельно; дополнительно слабо поглощает ультрафиолет.\n\nВ отдушках используется в небольших количествах. Для клиентов с подтверждённой аллергией на ароматы сверяйте его по INCI."
   },
   {
    "id": "c30",
@@ -44786,6 +44847,7 @@
     "home:1810",
     "home:1811",
     "home:1825",
+    "home:1840",
     "home:A9002",
     "home:A9003",
     "home:C1002",
@@ -44816,7 +44878,8 @@
       "n": "77"
      }
     ]
-   }
+   },
+   "more": "Кумарин — душистое вещество с запахом свежескошенного сена и ванили, природный компонент бобов тонка и донника. Входит в перечень душистых аллергенов ЕС и указывается в составе отдельно.\n\nВ отдушках используется в небольших количествах. Для клиентов с подтверждённой аллергией на ароматы сверяйте его по INCI."
   },
   {
    "id": "c31",
@@ -44829,6 +44892,7 @@
     "home:1803",
     "home:1809",
     "home:1810",
+    "home:1840",
     "home:A9002",
     "home:C3102",
     "kit:811",
@@ -44853,7 +44917,8 @@
       "n": "78"
      }
     ]
-   }
+   },
+   "more": "Гераниол — душистое вещество с розовым запахом, природный компонент масел пальмарозы, розы и герани. Входит в перечень душистых аллергенов ЕС и указывается в составе отдельно.\n\nДля клиентов с подтверждённой аллергией на ароматы сверяйте его по INCI."
   },
   {
    "id": "c32",
@@ -44871,7 +44936,6 @@
     "home:1811",
     "home:1825",
     "home:1954",
-    "home:1958",
     "kit:507",
     "kit:516",
     "kit:660",
@@ -44884,7 +44948,6 @@
     "pro:812",
     "pro:830",
     "pro:954",
-    "pro:958",
     "pro:963"
    ],
    "cos": {
@@ -44894,7 +44957,8 @@
      "отдушка"
     ],
     "en": "2-(4-tert-Butylbenzyl)propionaldehyde; BMHCA"
-   }
+   },
+   "more": "Бутилфенил метилпропионал (лилиал) — душистое вещество с запахом ландыша. В 2022 году ЕС запретил его в косметике, так как вещество классифицировано как репротоксичное (CMR категории 1B).\n\nЕсли лилиал указан в составе препарата в базе, это может быть состав упаковки, выпущенной до запрета. Сверяйте с упаковкой на складе: в новых партиях бренд его не использует."
   },
   {
    "id": "c33",
@@ -44919,6 +44983,7 @@
     "home:1810",
     "home:1811",
     "home:1825",
+    "home:1840",
     "home:1954",
     "home:1958",
     "home:2523",
@@ -44974,7 +45039,8 @@
       "n": "84"
      }
     ]
-   }
+   },
+   "more": "Линалоол — душистое вещество с цветочно-свежим запахом, природный компонент лаванды, бергамота, кориандра и многих эфирных масел. Используется в отдушках и входит в перечень душистых аллергенов ЕС, поэтому указывается в составе отдельно.\n\nСам по себе аллергенный потенциал низкий, но при окислении на воздухе он возрастает. В ЕС аллерген выносится в INCI, если его больше 0,001% в несмываемом и 0,01% в смываемом средстве. Важно для клиентов с подтверждённой аллергией на линалоол."
   },
   {
    "id": "c34",
@@ -44992,6 +45058,7 @@
     "home:1809",
     "home:1810",
     "home:1825",
+    "home:1840",
     "home:1958",
     "home:2523",
     "home:2563",
@@ -45032,7 +45099,8 @@
       "n": "86"
      }
     ]
-   }
+   },
+   "more": "Цитронеллол — душистое вещество с розовым запахом, природный компонент розового и гераниевого масла. Входит в перечень душистых аллергенов ЕС и указывается в составе отдельно.\n\nАллергенный потенциал невысокий. Для клиентов с подтверждённой аллергией на ароматы сверяйте его по INCI."
   },
   {
    "id": "c35",
@@ -45056,6 +45124,7 @@
     "home:1810",
     "home:1811",
     "home:1825",
+    "home:1840",
     "home:1958",
     "home:A9002",
     "home:A9003",
@@ -45098,7 +45167,8 @@
       "n": "90"
      }
     ]
-   }
+   },
+   "more": "Альфа-изометилионон — душистое вещество с фиалково-пудровым запахом, частый компонент отдушек. Входит в перечень душистых аллергенов ЕС и поэтому указывается в составе отдельно.\n\nВ разрешённых концентрациях безопасен для большинства людей. Важен для клиентов с подтверждённой аллергией на ароматы: сверяйте его по INCI вместе с другими аллергенами отдушки."
   },
   {
    "id": "c36",
@@ -45150,7 +45220,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Petrolatum. A complex combination of hydrocarbons obtained as a semi-solid from dewaxing paraffinic residual oil. It consists predominantly of saturated crystalline and liquid hydrocarbons having carbon numbers predominantly greater than C25"
-   }
+   },
+   "more": "Петролатум (вазелин) — очищенная смесь углеводородов, самый эффективный окклюзив в косметике. Он создаёт на коже плёнку, которая резко уменьшает испарение влаги и защищает от холода, ветра и трения.\n\nОчень высокой степени очистки, практически не вызывает аллергии. Уместен при сухой, обветренной, повреждённой коже и в масках. При жирной коже и акне чаще выбирают более лёгкие формулы."
   },
   {
    "id": "c38",
@@ -45206,7 +45277,8 @@
      "эмульгатор"
     ],
     "en": "Beeswax. The wax obtained from the honeycomb of the bee. It consists primarily of myricyl palmitate, cerotic acid and esters and some high-carbon paraffins"
-   }
+   },
+   "more": "Пчелиный воск — природный окклюзив и загуститель. Он формирует на коже защитную плёнку, уменьшает потерю влаги, смягчает и придаёт кремам и бальзамам плотность.\n\nПодходит сухой и обветренной коже, губам. У людей с аллергией на продукты пчеловодства возможна реакция."
   },
   {
    "id": "c40",
@@ -45389,7 +45461,8 @@
      "регулирует вязкость"
     ],
     "en": "Castor oil, hydrogenated"
-   }
+   },
+   "more": "Гидрогенизированное касторовое масло — твёрдый воск, полученный из касторового масла. Он загущает и стабилизирует масляные формулы, бальзамы и стики, придаёт им плотность.\n\nСмягчает кожу и хорошо переносится."
   },
   {
    "id": "c47",
@@ -45475,7 +45548,8 @@
      "кондиционирует кожу"
     ],
     "en": "3,4-Dihydro-2,5,7,8-tetramethyl-2-(4,8,12-trimethyltridecyl)-2H-benzopyran-6-yl acetate"
-   }
+   },
+   "more": "Токоферил ацетат — стабильный эфир витамина E. В отличие от чистого токоферола он почти не окисляется в баночке, а в коже частично превращается в активный токоферол и защищает липиды от свободных радикалов.\n\nСмягчает, уменьшает сухость и шелушение, поддерживает барьер. Подходит любой коже; в составе часто стоит вместе с токоферолом, который защищает саму формулу."
   },
   {
    "id": "c49",
@@ -45502,7 +45576,8 @@
      "регулирует вязкость"
     ],
     "en": "Magnesium sulphate"
-   }
+   },
+   "more": "Сульфат магния (английская соль) в эмульсиях «вода в масле» стабилизирует текстуру, а в средствах для тела и ванн служит источником магния.\n\nНа кожу в косметических количествах влияет мягко и не раздражает."
   },
   {
    "id": "c50",
@@ -45539,7 +45614,8 @@
      "эмульгатор"
     ],
     "en": "Stearic acid"
-   }
+   },
+   "more": "Стеариновая кислота — насыщенная жирная кислота, которая содержится в масле ши, какао и в липидах кожи. В кремах она загущает и стабилизирует эмульсию, придаёт плотность и жемчужный блеск.\n\nСмягчает кожу и входит в состав межклеточных липидов рогового слоя. Хорошо переносится."
   },
   {
    "id": "c51",
@@ -45590,6 +45666,7 @@
    "note": "",
    "items": [
     "home:1810",
+    "home:1840",
     "kit:710",
     "pro:812",
     "pro:957"
@@ -45661,7 +45738,8 @@
      "успокаивает"
     ],
     "en": "(R*,R*)-.alpha.,4-dimethyl-.alpha.-(4-methyl-3-pentenyl)cyclohex-3-ene-1-methanol; 3-Cyclohexene-1-methanol, alpha,4-dimethyl-alpha-(4-methyl-3-pentenyl)-, (theta,theta)-(+/-)-; 3-Cyclohexene-1-methanol, alpha,4-dimethyl-alpha-(4-methyl-3-pentenyl)-, (S-(theta,theta))- (levomenol)"
-   }
+   },
+   "more": "Бисаболол (альфа-бисаболол) — главный активный компонент масла ромашки аптечной. Он выраженно уменьшает воспаление, покраснение и раздражение, ускоряет восстановление кожи и усиливает проникновение других активов.\n\nПодходит чувствительной, реактивной коже, коже после процедур, бритья и солнца. Хорошо сочетается с пантенолом и аллантоином; смягчает действие кислот и ретиноидов."
   },
   {
    "id": "c56",
@@ -45677,6 +45755,7 @@
     "home:1806",
     "home:1809",
     "home:1810",
+    "home:1840",
     "home:2505",
     "home:5102",
     "kit:307",
@@ -45696,7 +45775,8 @@
      "ароматизирующий компонент"
     ],
     "en": "6-O-Palmitoylascorbic acid"
-   }
+   },
+   "more": "Аскорбилпальмитат — жирорастворимый эфир витамина C. Он стабильнее аскорбиновой кислоты, встраивается в липидную фазу и работает как антиоксидант: защищает липиды кожи и масла формулы от окисления.\n\nОсветляющее и коллагеностимулирующее действие у него слабее, чем у чистой аскорбиновой кислоты; часто он работает в паре с витамином E. Хорошо переносится."
   },
   {
    "id": "c57",
@@ -45740,7 +45820,6 @@
     "home:1715",
     "home:1802",
     "home:1810",
-    "home:1840",
     "home:1954",
     "home:1958",
     "kit:307",
@@ -45771,7 +45850,8 @@
       "max": "0,4% (as acid) for single ester 0,8% (as acid) for mixtures of esters"
      }
     ]
-   }
+   },
+   "more": "Метилпарабен — консервант с самой долгой историей изучения, эффективен против бактерий и грибов в очень малых концентрациях. В ЕС разрешён до 0,4% (в пересчёте на кислоту) как отдельный парабен и до 0,8% в сумме парабенов.\n\nКороткоцепочечные парабены (метил- и этил-) по оценке научного комитета ЕС безопасны в разрешённых концентрациях, аллергия на них редка. Клиентам, которые принципиально избегают парабенов, можно подобрать формулы на других консервантах."
   },
   {
    "id": "c59",
@@ -45788,7 +45868,6 @@
     "home:1715",
     "home:1802",
     "home:1810",
-    "home:1840",
     "home:1954",
     "home:1958",
     "pro:110",
@@ -45817,7 +45896,8 @@
       "max": "0,4% (as acid) for single ester 0,8% (as acid) for mixtures of esters"
      }
     ]
-   }
+   },
+   "more": "Этилпарабен — консервант из группы короткоцепочечных парабенов, эффективен против грибов и бактерий. В ЕС разрешён до 0,4% (в пересчёте на кислоту) как отдельный парабен и до 0,8% в сумме парабенов.\n\nПо оценке научного комитета ЕС безопасен в разрешённых концентрациях, аллергия встречается редко. Обычно работает в комбинации с метилпарабеном и феноксиэтанолом."
   },
   {
    "id": "c60",
@@ -45833,7 +45913,6 @@
     "home:1715",
     "home:1802",
     "home:1810",
-    "home:1840",
     "home:1954",
     "home:1958",
     "pro:110",
@@ -45861,7 +45940,8 @@
       "n": "12a"
      }
     ]
-   }
+   },
+   "more": "Бутилпарабен — консервант из группы длинноцепочечных парабенов. После оценки научного комитета ЕС его разрешённое содержание снижено: не более 0,14% в сумме с пропилпарабеном, и он запрещён в несмываемых средствах для зоны подгузника у детей до 3 лет.\n\nВ разрешённых концентрациях считается безопасным, аллергия редка. Клиентам, которые избегают парабенов, можно подобрать формулы на других консервантах."
   },
   {
    "id": "c61",
@@ -45877,7 +45957,6 @@
     "home:1715",
     "home:1802",
     "home:1810",
-    "home:1840",
     "home:1954",
     "home:1958",
     "pro:110",
@@ -45906,7 +45985,8 @@
       "max": "0,4% (as acid) for single ester 0,8% (as acid) for mixtures of esters"
      }
     ]
-   }
+   },
+   "more": "Пропилпарабен — консервант из группы длинноцепочечных парабенов. В ЕС разрешён не более 0,14% в сумме с бутилпарабеном и запрещён в несмываемых средствах для зоны подгузника у детей до 3 лет.\n\nВ разрешённых концентрациях считается безопасным. Обычно работает в комбинации с другими парабенами и феноксиэтанолом."
   },
   {
    "id": "c62",
@@ -45989,7 +46069,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Decyl oleate"
-   }
+   },
+   "more": "Децилолеат — эмолент, эфир олеиновой кислоты. Он хорошо распределяется, смягчает и делает кожу гладкой, улучшает скольжение кремов.\n\nПодходит для нормальной и сухой кожи. При склонности к комедонам состав лучше оценивать в целом: на результат влияет вся формула, а не один эмолент."
   },
   {
    "id": "c65",
@@ -46054,7 +46135,8 @@
      "кондиционирует кожу"
     ],
     "en": "D-Glucitol"
-   }
+   },
+   "more": "Сорбитол — сахароспирт, природный увлажнитель (содержится в ягодах и фруктах). Удерживает влагу в роговом слое, смягчает кожу и придаёт текстуре мягкость и бархатистость.\n\nМягкий и хорошо переносимый компонент. Часто работает в паре с глицерином, уменьшая его липкость."
   },
   {
    "id": "c66",
@@ -46171,7 +46253,8 @@
      "регулирует вязкость"
     ],
     "en": "2-Propenoic acid, polymer with 2,2-bis(hydroxymethyl)propane-1,3-diol 2-propenyl ether, sodium salts"
-   }
+   },
+   "more": "Карбомер натрия — уже нейтрализованная форма карбомера. Он загущает и стабилизирует гели и эмульсии, не требуя отдельного добавления щёлочи.\n\nНа коже инертен и не раздражает."
   },
   {
    "id": "c71",
@@ -46242,7 +46325,8 @@
      "успокаивает"
     ],
     "en": "Urea, (2,5-dioxo-4-imidazolidinyl)-"
-   }
+   },
+   "more": "Аллантоин — компонент, который в природе содержится в корне окопника, а для косметики получается синтетически. Он смягчает и разрыхляет роговой слой, ускоряет заживление, уменьшает раздражение и покраснение.\n\nОдин из самых мягких и безопасных активов: уместен после процедур, при чувствительной и раздражённой коже, в средствах для бритья и для кожи вокруг глаз. Хорошо сочетается с пантенолом и бисабололом."
   },
   {
    "id": "c72",
@@ -46324,7 +46408,8 @@
      "регулирует вязкость"
     ],
     "en": "Butane-1,3-diol (CAS No. 107-88-0/ EC No. 203-529-7) (R)-(-)-butane-1,3-diol” (CAS No. 6290-03-5/ EC No. 228-532-0)"
-   }
+   },
+   "more": "Бутиленгликоль — увлажнитель и растворитель. Он удерживает воду, улучшает распределение и впитывание формулы, помогает растворить растительные экстракты и усиливает консервацию.\n\nДаёт лёгкую текстуру без липкости, хорошо переносится. Часто выступает растворителем экстрактов, поэтому встречается почти во всех сыворотках."
   },
   {
    "id": "c73",
@@ -46346,7 +46431,8 @@
      "кондиционирует кожу"
     ],
     "en": "Krameria Triandra Root Extract is an extract of the roots of the Rhatany, Krameria triandra, Krameriaceae"
-   }
+   },
+   "more": "Экстракт корня ратании (крамерии трёхтычинковой) богат дубильными веществами. Он оказывает противовоспалительное, вяжущее и антибактериальное действие и обладает фотопротекторными свойствами.\n\nПодходит для чувствительной кожи, склонной к покраснению. Хорошо переносится."
   },
   {
    "id": "c74",
@@ -46379,7 +46465,8 @@
      "кондиционирует кожу"
     ],
     "en": "Urea"
-   }
+   },
+   "more": "Мочевина — компонент натурального увлажняющего фактора кожи. В низких концентрациях (до 5%) она глубоко увлажняет и восстанавливает барьер, в более высоких (10% и выше) размягчает роговые чешуйки и устраняет шелушение и огрубение.\n\nВыбор для сухой, очень сухой кожи, гиперкератоза, кожи стоп и локтей. На повреждённой или воспалённой коже высокие концентрации могут пощипывать."
   },
   {
    "id": "c75",
@@ -46422,7 +46509,8 @@
      "кератолитик"
     ],
     "en": "Sodium lactate"
-   }
+   },
+   "more": "Лактат натрия — соль молочной кислоты и естественный компонент натурального увлажняющего фактора кожи. Он удерживает влагу, смягчает кожу и вместе с молочной кислотой работает как буфер pH.\n\nМягкий увлажнитель, подходит всем типам кожи, включая чувствительную."
   },
   {
    "id": "c76",
@@ -46482,7 +46570,8 @@
      "кондиционирует кожу"
     ],
     "en": "Propanoic acid, 2-hydroxy-"
-   }
+   },
+   "more": "Молочная кислота — AHA, которая одновременно отшелушивает и увлажняет: она сама входит в натуральный увлажняющий фактор кожи. Ускоряет обновление рогового слоя, выравнивает тон и микрорельеф, а в малых количествах регулирует pH формулы.\n\nОдна из самых мягких AHA, подходит для сухой и чувствительной кожи и для начала кислотного курса. При курсовом применении нужен SPF: кислоты повышают чувствительность к солнцу."
   },
   {
    "id": "c77",
@@ -46519,7 +46608,8 @@
      "кондиционирует кожу"
     ],
     "en": "2-Amino-3-hydroxypropanoic acid"
-   }
+   },
+   "more": "Серин — одна из самых распространённых аминокислот натурального увлажняющего фактора кожи. Он удерживает влагу в роговом слое и участвует в синтезе церамидов.\n\nВ составе обычно работает в комплексе с другими аминокислотами, восполняя НУФ. Мягкий, хорошо переносимый компонент."
   },
   {
    "id": "c78",
@@ -46647,7 +46737,8 @@
      "кондиционирует кожу"
     ],
     "en": "Butanamide, 2,4-dihydroxy-N-(3-hydroxypropyl)-3,3-dimethyl-, (2R)-; dl-Panthenol"
-   }
+   },
+   "more": "Пантенол (провитамин B5) в коже превращается в пантотеновую кислоту — участника синтеза липидов и обновления клеток. Он увлажняет, ускоряет заживление эпидермиса, уменьшает раздражение и покраснение, укрепляет барьер.\n\nОдин из самых универсальных и безопасных компонентов: подходит после пилингов, чисток, аппаратных процедур, при сухости и чувствительности. Хорошо сочетается с ретиноидами и кислотами, смягчая их раздражающий потенциал."
   },
   {
    "id": "c80",
@@ -46698,7 +46789,8 @@
      "регулирует вязкость"
     ],
     "en": "Sodium chloride"
-   }
+   },
+   "more": "Хлорид натрия — обычная соль. В шампунях и гелях для умывания она загущает раствор ПАВ, в эмульсиях стабилизирует текстуру, а в солевых скрабах служит абразивом.\n\nВ малых количествах на кожу не влияет. Часто попадает в состав вместе с сырьём (например, с растворами пептидов и экстрактов)."
   },
   {
    "id": "c81",
@@ -46720,7 +46812,8 @@
      "кондиционирует кожу"
     ],
     "en": "Olean-12-en-29-oic acid, 3-hydroxy-11-oxo-, (3.beta., 20.beta.)-"
-   }
+   },
+   "more": "Глицирретиновая кислота — активный компонент корня солодки. Она выраженно уменьшает воспаление, покраснение и зуд и успокаивает кожу.\n\nУместна при чувствительной, реактивной коже, куперозе и после процедур. Хорошо переносится."
   },
   {
    "id": "c82",
@@ -46733,6 +46826,7 @@
     "home:1708",
     "home:1802",
     "home:1803",
+    "home:1840",
     "home:2016",
     "kit:225",
     "pro:116",
@@ -46747,7 +46841,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Glycerides, palm-oil mono-, di-, and tri- hydrogenated, citrates"
-   }
+   },
+   "more": "Гидрогенизированные пальмовые глицериды цитрат — растительный компонент, который в формулах работает как стабилизатор-антиоксидант и сопровождает витамин E и лецитин: он помогает защитить масла от окисления.\n\nНа коже нейтрален и используется в малых количествах."
   },
   {
    "id": "c83",
@@ -46775,7 +46870,8 @@
      "эмульгатор"
     ],
     "en": "Octadecanoic acid, reaction products with 1,2,3-propanetriol (1:1), neutralized"
-   }
+   },
+   "more": "Глицерилстеарат SE — самоэмульгирующая форма глицерилстеарата (с небольшим добавлением мыла жирной кислоты). Он стабилизирует эмульсии и придаёт кремам плотную мягкую текстуру.\n\nХорошо переносится."
   },
   {
    "id": "c84",
@@ -46857,7 +46953,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Isopropyl palmitate"
-   }
+   },
+   "more": "Изопропилпальмитат — лёгкий эмолент: улучшает скольжение, смягчает, помогает растворить жирорастворимые компоненты и делает текстуру менее жирной.\n\nНа нормальной и сухой коже работает хорошо. Считается потенциально комедогенным в высоких концентрациях, поэтому при склонности к акне оценивайте формулу целиком."
   },
   {
    "id": "c87",
@@ -46885,7 +46982,8 @@
      "эмульгатор"
     ],
     "en": "Hexadecanoic acid"
-   }
+   },
+   "more": "Пальмитиновая кислота — насыщенная жирная кислота, естественный компонент кожного сала и растительных масел. В кремах уплотняет текстуру и стабилизирует эмульсию.\n\nСмягчает кожу, хорошо переносится."
   },
   {
    "id": "c88",
@@ -46961,7 +47059,8 @@
      "эмульгатор"
     ],
     "en": "C16-18 alcohols, ethoxylated (20 mol EO average molar ratio)"
-   }
+   },
+   "more": "Цетеарет-20 — неионогенный эмульгатор, который соединяет водную и масляную фазы в стабильный крем или лосьон. Получают из цетеарилового спирта.\n\nВ косметических концентрациях хорошо переносится. Встречается в классических кремовых формулах и масках."
   },
   {
    "id": "c91",
@@ -47010,7 +47109,8 @@
      "защищает кожу"
     ],
     "en": "Dimethicone"
-   }
+   },
+   "more": "Диметикон — самый распространённый силикон в уходе. Он даёт шелковистое скольжение, визуально выравнивает микрорельеф и образует на коже воздухопроницаемую плёнку, которая уменьшает потерю влаги и защищает от трения.\n\nИнертен, не впитывается и практически не вызывает аллергии. Диметикон не «забивает поры» сам по себе: комедогенность зависит от формулы в целом. Хорошая основа для праймеров, кремов для чувствительной кожи и средств после процедур."
   },
   {
    "id": "c92",
@@ -47023,6 +47123,7 @@
     "home:1803",
     "home:1809",
     "home:1825",
+    "home:1840",
     "home:2523",
     "home:2563",
     "kit:834",
@@ -47036,7 +47137,8 @@
      "кондиционирует кожу"
     ],
     "en": "Prunus Armeniaca Kernel Oil is the fixed oil expressed from the kernels of the Apricot, Prunus armeniaca L., Rosaceae"
-   }
+   },
+   "more": "Масло абрикосовых косточек — лёгкое питательное масло с олеиновой и линолевой кислотами. Оно смягчает, уменьшает сухость, хорошо распределяется и быстро впитывается.\n\nПодходит сухой, чувствительной и зрелой коже, часто используется в массаже. Хорошо переносится."
   },
   {
    "id": "c93",
@@ -47084,7 +47186,8 @@
      "регулирует вязкость"
     ],
     "en": "2-Propenoic acid, polymer with 2,2-bis(hydroxymethyl)propane-1,3-diol 2-propenyl ether"
-   }
+   },
+   "more": "Карбомер — синтетический полимер акриловой кислоты, который после нейтрализации щёлочью превращается в прозрачный гель. Он загущает и стабилизирует гели, сыворотки и эмульсии.\n\nНа коже инертен и не раздражает. Именно карбомер даёт многим гелям их упругую прозрачную текстуру."
   },
   {
    "id": "c94",
@@ -47137,7 +47240,8 @@
       "n": "27a"
      }
     ]
-   }
+   },
+   "more": "Диоксид титана — белый минеральный пигмент и физический УФ-фильтр. В декоративных и тонирующих средствах он даёт белизну и укрывистость, в солнцезащитных отражает и рассеивает ультрафиолет, прежде всего UV-B.\n\nХорошо переносится, подходит чувствительной коже. В ЕС как УФ-фильтр разрешён до 25%; в форме пыли (пудры, спреи) для вдыхания действуют отдельные ограничения."
   },
   {
    "id": "c95",
@@ -47158,7 +47262,9 @@
     "home:1809",
     "home:1811",
     "home:1825",
+    "home:1840",
     "home:1844",
+    "home:1958",
     "home:2016",
     "home:2018",
     "home:2505",
@@ -47219,6 +47325,7 @@
     "pro:551",
     "pro:718",
     "pro:809",
+    "pro:958",
     "pro:960",
     "pro:963",
     "pro:A9117P",
@@ -47242,7 +47349,8 @@
       "max": "(a) 5% (b) 2% (General use) and 4.5% (Professional use) Entry 15d: 1,5%"
      }
     ]
-   }
+   },
+   "more": "Гидроксид натрия в косметике — регулятор pH. Он нейтрализует кислоты и загустители (например, карбомер), чтобы формула приобрела нужную текстуру и комфортную для кожи кислотность.\n\nВ готовом средстве свободной щёлочи не остаётся: она полностью вступает в реакцию. Поэтому присутствие гидроксида натрия в INCI не означает, что средство щелочное или раздражающее."
   },
   {
    "id": "c96",
@@ -47275,7 +47383,8 @@
       "max": "5%"
      }
     ]
-   }
+   },
+   "more": "Бутил метоксидибензоилметан (авобензон) — один из самых эффективных UV-A фильтров, защищает от длинноволнового ультрафиолета, отвечающего за фотостарение и пигментацию. В ЕС разрешён до 5%.\n\nСам по себе разрушается на свету, поэтому в формулах его стабилизируют другими фильтрами. Для полноценной защиты наносите достаточное количество и обновляйте на солнце."
   },
   {
    "id": "c97",
@@ -47303,7 +47412,8 @@
      "эмульгатор"
     ],
     "en": "Glyceryl Linoleate is the monoester of glycerin and linoleic acid. It conforms to the formula"
-   }
+   },
+   "more": "Глицериллинолеат — эфир глицерина и линолевой кислоты (витамин F). Он восполняет липиды барьера, смягчает и уменьшает сухость и шелушение.\n\nПодходит сухой и чувствительной коже. Часто встречается вместе с глицериллиноленатом."
   },
   {
    "id": "c98",
@@ -47331,7 +47441,8 @@
      "кондиционирует кожу"
     ],
     "en": "Ascorbic acid"
-   }
+   },
+   "more": "Аскорбиновая кислота — чистый витамин C, самая изученная и самая активная форма. Она нейтрализует свободные радикалы, участвует в синтезе коллагена, осветляет пигментацию и придаёт сияние.\n\nНестабильна в воде, поэтому её вводят в безводные формы (капсулы, порошки) или в особые формулы. Работает в кислой среде и может пощипывать на чувствительной коже. Хорошо сочетается с витамином E и SPF."
   },
   {
    "id": "c99",
@@ -47365,7 +47476,8 @@
       "max": "b) 0,02 %"
      }
     ]
-   }
+   },
+   "more": "Изоэвгенол — душистое вещество с пряным гвоздичным запахом. Входит в перечень душистых аллергенов ЕС, указывается в составе отдельно, а его содержание в косметике строго ограничено.\n\nОтносится к более сильным аллергенам отдушек. Для клиентов с подтверждённой аллергией на ароматы сверяйте его по INCI."
   },
   {
    "id": "c100",
@@ -47426,7 +47538,8 @@
      "эмульгатор"
     ],
     "en": "Stearic acid, monoester with glycerol"
-   }
+   },
+   "more": "Глицерилстеарат — эмульгатор и эмолент, сложный эфир глицерина и стеариновой кислоты. Он стабилизирует эмульсии, загущает и придаёт кремам мягкую бархатистую текстуру.\n\nХорошо переносится, не раздражает. Природный аналог содержится в нашем собственном кожном сале."
   },
   {
    "id": "c102",
@@ -47502,7 +47615,8 @@
      "регулирует вязкость"
     ],
     "en": "Alcohols, C16-18"
-   }
+   },
+   "more": "Цетеариловый спирт — смесь жирных спиртов (цетилового и стеарилового) растительного происхождения. Он загущает и стабилизирует эмульсии, отвечает за кремовость текстуры и дополнительно смягчает кожу.\n\nК «спиртам» в бытовом смысле отношения не имеет: кожу не сушит и не раздражает. Клиентам, которые видят слово «alcohol» в составе, это стоит объяснить."
   },
   {
    "id": "c103",
@@ -47533,7 +47647,8 @@
      "растворитель"
     ],
     "en": "Dioctyl ether"
-   }
+   },
+   "more": "Дикаприлиловый эфир — очень лёгкий эмолент с быстрым впитыванием. Он улучшает скольжение, уменьшает жирность формулы и придаёт шелковистость.\n\nПодходит для нормальной и комбинированной кожи. Хорошо переносится."
   },
   {
    "id": "c104",
@@ -47581,7 +47696,8 @@
      "регулирует вязкость"
     ],
     "en": "Butyrospermum Parkii Butter is the fat obtained from the fruit of the Shea Tree, Butyrospernum parkii, Sapotaceae"
-   }
+   },
+   "more": "Масло ши получают из орехов дерева карите. Оно богато стеариновой и олеиновой кислотами и неомыляемой фракцией (тритерпены, фитостерины): питает, смягчает, восстанавливает липидный барьер и защищает от сухости.\n\nИдеально для сухой, обезвоженной и обветренной кожи, для рук и тела. Плотное масло, поэтому при жирной коже уместнее в лёгких формулах."
   },
   {
    "id": "c105",
@@ -47620,7 +47736,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Simmondsia Chinensis Seed Oil is the fixed oil expressed or extracted from seeds of the desert shrub, Jojoba, Simmondsia chinensis, Buxaceae"
-   }
+   },
+   "more": "Масло жожоба по химической природе не масло, а жидкий воск. По составу оно близко к восковым эфирам кожного сала, поэтому легко распределяется, смягчает, защищает от потери влаги и не оставляет тяжести.\n\nОчень стабильно, не прогоркает. Подходит всем типам кожи, включая комбинированную и склонную к раздражению; хорошо работает в массажных средствах."
   },
   {
    "id": "c106",
@@ -47656,7 +47773,8 @@
      "регулирует вязкость"
     ],
     "en": "Disodium dihydrogen ethylenediaminetetraacetate"
-   }
+   },
+   "more": "Динатрия ЭДТА — классический хелатор. Он связывает ионы кальция, магния, железа и меди из воды и сырья, защищая формулу от окисления, помутнения и изменения цвета, и усиливает действие консервантов.\n\nИспользуется в малых концентрациях, на коже не накапливается и не раздражает. В современных формулах его часто заменяют на быстро разлагаемые хелаторы (GLDA, фитат натрия)."
   },
   {
    "id": "c107",
@@ -47678,7 +47796,8 @@
      "кондиционирует кожу"
     ],
     "en": "Aloe Barbadensis Leaf Juice Powder is the powder obtained from the dried juice leaves of the aloe, Aloe barbadensis, Liliaceae"
-   }
+   },
+   "more": "Порошок сока алоэ вера — концентрированная высушенная форма сока, которую восстанавливают водой в формуле. Содержит полисахариды, аминокислоты и минералы.\n\nУвлажняет, успокаивает, уменьшает покраснение. Подходит любой коже."
   },
   {
    "id": "c108",
@@ -47692,7 +47811,8 @@
     "home:1809",
     "kit:811",
     "pro:115",
-    "pro:707"
+    "pro:707",
+    "pro:957"
    ],
    "cos": {
     "ref": "34085",
@@ -47713,12 +47833,10 @@
     "home:1809",
     "home:1811",
     "home:1825",
-    "home:1958",
     "kit:225",
     "kit:507",
     "kit:516",
-    "kit:834",
-    "pro:958"
+    "kit:834"
    ],
    "cos": {
     "ref": "41531",
@@ -47808,7 +47926,8 @@
      "регулирует вязкость"
     ],
     "en": "Propane-1,2-diol"
-   }
+   },
+   "more": "Пропиленгликоль — гумектант и растворитель с давней историей применения в косметике и фармации. Удерживает влагу, растворяет активы и улучшает их проникновение в роговой слой.\n\nЗа счёт улучшения проникновения он может усиливать действие активов. У небольшой части людей с очень чувствительной или атопичной кожей бывает раздражение; при подтверждённой непереносимости подбирайте формулы на бутиленгликоле или пропандиоле."
   },
   {
    "id": "c111",
@@ -47964,7 +48083,8 @@
      "эмульгатор"
     ],
     "en": "1,2,3-Propanetricarboxylic acid, 2-hydroxy-, ester with 1,2,3-propanetriol monooctadecanoate"
-   }
+   },
+   "more": "Глицерилстеарат цитрат — мягкий растительный эмульгатор на основе глицерина, стеариновой и лимонной кислот. Он стабилизирует эмульсии и делает кремы лёгкими и нежирными.\n\nХорошо переносится чувствительной кожей, разрешён в натуральной косметике."
   },
   {
    "id": "c118",
@@ -48007,7 +48127,8 @@
      "кондиционирует кожу"
     ],
     "en": "Retinol; vitamin A"
-   }
+   },
+   "more": "Ретинол — чистый витамин A, «золотой стандарт» антивозрастного ухода. В коже он превращается в ретиноевую кислоту: ускоряет обновление эпидермиса, стимулирует синтез коллагена, уменьшает морщины, осветляет пигментацию, нормализует работу сальных желёз.\n\nРетинизацию начинают постепенно (2–3 раза в неделю, вечером), чтобы избежать покраснения и шелушения; днём обязателен SPF. Не применяется при беременности и в период грудного вскармливания. С 2024 года в ЕС ограничено содержание витамина A в косметике, поэтому на упаковках появляется пометка «Содержит витамин A»."
   },
   {
    "id": "c120",
@@ -48043,7 +48164,8 @@
      "плёнкообразователь"
     ],
     "en": "Galactoarabinan"
-   }
+   },
+   "more": "Галактоарабинан — полисахарид из древесины лиственницы. Он работает как антиоксидант, мягко ускоряет обновление кожи, улучшает распределение формулы и поддерживает полезную микробиоту.\n\nХорошо переносится, подходит чувствительной коже."
   },
   {
    "id": "c122",
@@ -48079,7 +48201,6 @@
     "home:1191",
     "home:1705",
     "home:1825",
-    "home:1958",
     "home:2505",
     "home:2530",
     "home:5102",
@@ -48088,8 +48209,7 @@
     "kit:533",
     "kit:710",
     "pro:110",
-    "pro:393",
-    "pro:958"
+    "pro:393"
    ],
    "cos": {
     "ref": "32134",
@@ -48106,7 +48226,8 @@
       "max": "a) 2.5% (acid) b) 1.7% (acid) c) 0.5% (acid)"
      }
     ]
-   }
+   },
+   "more": "Бензойная кислота — консервант против бактерий и грибов, особенно эффективный в кислой среде. В ЕС ограничена 0,5% в несмываемых средствах и 2,5% в смываемых.\n\nВ разрешённых концентрациях хорошо переносится. Разрешена в натуральной косметике."
   },
   {
    "id": "c124",
@@ -48118,7 +48239,6 @@
     "home:1191",
     "home:1705",
     "home:1825",
-    "home:1958",
     "home:2530",
     "home:5102",
     "home:A9005",
@@ -48126,8 +48246,7 @@
     "kit:533",
     "kit:834",
     "kit:C9017P",
-    "kit:C9018P",
-    "pro:958"
+    "kit:C9018P"
    ],
    "cos": {
     "ref": "33185",
@@ -48142,7 +48261,8 @@
       "max": "0.6% (as acid)"
      }
     ]
-   }
+   },
+   "more": "Дегидроуксусная кислота — консервант, эффективный прежде всего против грибов и плесени. В ЕС разрешена до 0,6%.\n\nЧасто работает в паре с бензиловым спиртом или бензойной кислотой. В разрешённых концентрациях хорошо переносится и допускается в натуральной косметике."
   },
   {
    "id": "c125",
@@ -48231,7 +48351,8 @@
      "регулирует вязкость"
     ],
     "en": "Alcohol Denat. is ethyl alcohol that is denatured with one or more denaturing agents in accordance with the national legislation of each European Community (EU) country."
-   }
+   },
+   "more": "Денатурированный спирт — этанол с добавками, которые делают его непригодным для питья. В формулах он растворяет компоненты, ускоряет высыхание, освежает, усиливает проникновение активов и консервацию.\n\nВ начале состава ощутимо подсушивает и обезжиривает, что уместно для жирной кожи и тоников, но нежелательно при сухости и нарушенном барьере. В конце списка его мало, и влияние на кожу минимально."
   },
   {
    "id": "c128",
@@ -48277,7 +48398,8 @@
      "ароматизирующий компонент"
     ],
     "en": "Trisodium citrate"
-   }
+   },
+   "more": "Цитрат натрия — соль лимонной кислоты, буфер. В паре с лимонной кислотой он удерживает pH формулы в заданных рамках, чтобы средство оставалось стабильным, а активы — эффективными. Дополнительно связывает ионы металлов.\n\nНа коже нейтрален и не раздражает."
   },
   {
    "id": "c129",
@@ -48328,7 +48450,8 @@
      "кондиционирует кожу"
     ],
     "en": "Maltodextrin"
-   }
+   },
+   "more": "Мальтодекстрин — полисахарид, который получают из крахмала. В формулах он работает носителем активов (особенно в порошках и альгинатных масках), загустителем и плёнкообразователем.\n\nСоздаёт на коже мягкую плёнку, слегка увлажняет. Хорошо переносится."
   },
   {
    "id": "c131",
@@ -48434,7 +48557,8 @@
      "регулирует вязкость"
     ],
     "en": "Xanthan gum"
-   }
+   },
+   "more": "Ксантановая камедь — природный полисахарид, который получают ферментацией сахаров бактерией Xanthomonas campestris. Она загущает водную фазу, стабилизирует эмульсии и суспензии и даёт приятную гелевую текстуру.\n\nКомпонент инертный и хорошо переносится. На коже образует тонкую влагоудерживающую плёнку; в больших количествах может немного «скатываться» при нанесении слоями."
   },
   {
    "id": "c132",
@@ -48486,7 +48610,8 @@
      "эмульгатор"
     ],
     "en": "Castor oil (Ricinus communis), hydrogenated, ethoxylated (40 mol EO average molar ratio)"
-   }
+   },
+   "more": "ПЭГ-40 гидрогенизированное касторовое масло — солюбилизатор: он растворяет отдушку, эфирные масла и жирорастворимые активы в водных средствах, сохраняя их прозрачность. Получают из касторового масла.\n\nВ составе работает как технологический помощник, а не как питательное масло. Хорошо переносится."
   },
   {
    "id": "c134",
@@ -48531,7 +48656,8 @@
      "кондиционирует кожу"
     ],
     "en": "Ananas Sativus Fruit Extract is an extract of the fruit of the pineapple, Ananas sativus, Bromeliaceae"
-   }
+   },
+   "more": "Экстракт ананаса содержит фермент бромелайн и фруктовые кислоты. Он мягко обновляет кожу и придаёт ей сияние.\n\nОбычно используется в составе энзимных и кислотных комплексов. Хорошо переносится."
   },
   {
    "id": "c136",
@@ -48600,7 +48726,8 @@
       "max": "Salicylic acid: 0,5 % (acid) Salicylic acid salts: 0,5 % (acid)"
      }
     ]
-   }
+   },
+   "more": "Салициловая кислота (BHA) — жирорастворимая кислота: она проникает в устье сальной железы и растворяет пробку из кератина и кожного сала. Работает как кератолитик, уменьшает воспаление, себорегулирует и выравнивает тон.\n\nПервый выбор при жирной коже, комедонах, акне и гиперкератозе. В ЕС ограничена 2% в средствах для лица и не применяется у детей до 3 лет (кроме шампуней). Не рекомендуется при беременности в высоких концентрациях и при аллергии на аспирин. При курсовом применении нужен SPF."
   },
   {
    "id": "c138",
@@ -48900,7 +49027,8 @@
      "регулирует вязкость"
     ],
     "en": "Alginic acid, sodium salt"
-   }
+   },
+   "more": "Альгин (альгинат натрия) — полисахарид бурых водорослей. С ионами кальция он превращается в эластичный гель: на этом основаны альгинатные маски. В кремах и сыворотках формирует на коже тонкую влагоудерживающую плёнку с лёгким подтягивающим эффектом.\n\nХорошо переносится. В процедуре важно точно соблюдать пропорцию порошка и воды и время застывания маски."
   },
   {
    "id": "c152",
@@ -49025,6 +49153,7 @@
     "home:1706",
     "home:1707",
     "home:1713",
+    "home:1840",
     "home:1958",
     "home:C1001",
     "home:C1002",
@@ -49061,7 +49190,8 @@
       "n": "87"
      }
     ]
-   }
+   },
+   "more": "Гексилкоричный альдегид — душистое вещество с запахом жасмина и ромашки, один из самых частых компонентов отдушек. Входит в перечень душистых аллергенов ЕС и указывается в составе отдельно.\n\nАллергенный потенциал невысокий. Для клиентов с подтверждённой аллергией на ароматы сверяйте его по INCI."
   },
   {
    "id": "c159",
@@ -49075,6 +49205,7 @@
     "home:1513",
     "home:1514",
     "home:1705",
+    "home:1840",
     "home:1954",
     "home:2015",
     "home:7212",
@@ -49123,7 +49254,8 @@
       "n": "168"
      }
     ]
-   }
+   },
+   "more": "Лимонен — душистое вещество с цитрусовым запахом, главный компонент масел апельсина и лимона. Входит в перечень душистых аллергенов ЕС и указывается в составе отдельно.\n\nСам лимонен слабый аллерген, но при окислении на воздухе его аллергенность растёт. Для клиентов с подтверждённой аллергией на ароматы сверяйте его по INCI."
   },
   {
    "id": "c160",
@@ -49133,6 +49265,7 @@
    "note": "Аромат: интенсивный лимонный, как лемонграсс. Природно — в лемонграссе, мелиссе, вербене.",
    "items": [
     "home:1705",
+    "home:1840",
     "home:A9003",
     "home:C3102",
     "kit:507",
@@ -49222,6 +49355,7 @@
     "home:1706",
     "home:1707",
     "home:1713",
+    "home:1840",
     "home:1958",
     "kit:507",
     "kit:710",
@@ -49246,7 +49380,8 @@
       "n": "71"
      }
     ]
-   }
+   },
+   "more": "Эвгенол — душистое вещество с запахом гвоздики, главный компонент гвоздичного масла. Входит в перечень душистых аллергенов ЕС и указывается в составе отдельно.\n\nДля клиентов с подтверждённой аллергией на ароматы сверяйте его по INCI."
   },
   {
    "id": "c164",
@@ -49272,7 +49407,8 @@
      "увлажнитель (гумектант)"
     ],
     "en": "Glucose"
-   }
+   },
+   "more": "Глюкоза — сахар-увлажнитель. Она притягивает воду, смягчает кожу и служит питанием для полезной микробиоты.\n\nВ косметике используется в небольших количествах, хорошо переносится."
   },
   {
    "id": "c165",
@@ -49384,7 +49520,8 @@
      "смягчает (эмолент)"
     ],
     "en": "2,6,10,15,19,23-Hexamethyltetracosane"
-   }
+   },
+   "more": "Сквалан — стабильная (гидрированная) форма сквалена, одного из липидов кожного сала. Он восполняет липидный барьер, смягчает, уменьшает потерю влаги и воспаление, не окисляется и не забивает поры.\n\nПодходит всем, в том числе жирной и чувствительной коже. Сквалан бывает растительным (из оливок, сахарного тростника) и раньше получался из печени акулы; в современной косметике используется растительный."
   },
   {
    "id": "c169",
@@ -49423,7 +49560,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Glycine Soja Oil is the oil obtained from the soybean, Glycine soja, Leguminosae, by extraction or expression. It consists esentially of triglycerides of oleic, linoleic and saturated acids"
-   }
+   },
+   "more": "Соевое масло богато линолевой кислотой, фитостеринами и витамином E. Оно питает, восстанавливает барьер и смягчает кожу.\n\nЧасто служит носителем жирорастворимых витаминов (например, ретинола). При подтверждённой аллергии на сою стоит учитывать при подборе."
   },
   {
    "id": "c171",
@@ -49472,7 +49610,8 @@
      "буферный агент (поддерживает pH)"
     ],
     "en": "Acetic acid, hydroxy-"
-   }
+   },
+   "more": "Гликолевая кислота — самая маленькая AHA, поэтому проникает глубже и действует быстрее других. Она ослабляет связи между роговыми чешуйками, ускоряет обновление, выравнивает тон и микрорельеф, при курсовом применении стимулирует синтез коллагена.\n\nВ домашних средствах обычно используется в невысоких концентрациях, в кабинетных пилингах — в более высоких. Начинайте постепенно, учитывайте чувствительность кожи и обязательно используйте SPF во время курса."
   },
   {
    "id": "c173",
@@ -49495,7 +49634,8 @@
      "разглаживает"
     ],
     "en": "Sericin is a protein isolated from the silk produced by the silkworm, Bombyx mori"
-   }
+   },
+   "more": "Серицин — белок шёлка, который обволакивает нити кокона шелкопряда. Он удерживает влагу, разглаживает кожу и придаёт ей шелковистость, сияние и мягкий блеск.\n\nХорошо переносится, подходит для любой кожи, особенно тусклой и сухой."
   },
   {
    "id": "c174",
@@ -49521,7 +49661,8 @@
      "кондиционирует кожу"
     ],
     "en": "Naturally occurring substances, soluble collagen"
-   }
+   },
+   "more": "Растворимый коллаген — нативный белок, который из-за большого размера не проникает в дерму и не встраивается в собственный коллаген. Он работает на поверхности: образует влагоудерживающую плёнку, разглаживает и смягчает кожу.\n\nДаёт ощущение упругости и комфорта, хорошо переносится. Клиентам полезно объяснить разницу между косметическим коллагеном и стимуляцией синтеза собственного."
   },
   {
    "id": "c175",
@@ -49571,23 +49712,6 @@
    }
   },
   {
-   "id": "c177",
-   "n": "ARACHIS HYPOGAEA (PEANUT) OIL",
-   "r": "active",
-   "g": "peanut",
-   "note": "",
-   "items": [
-    "home:1840"
-   ],
-   "cos": {
-    "ref": "31969",
-    "f": [
-     "кондиционирует кожу"
-    ],
-    "en": "Arachis Hypogaea Oil is the refined fixed oil obtained from the seed kernels of one or more of the cultivated varieties of the Peanut, Arachis hypogaea L., Leguminosae"
-   }
-  },
-  {
    "id": "c178",
    "n": "MALIC ACID",
    "r": "active",
@@ -49604,7 +49728,8 @@
      "буферный агент (поддерживает pH)"
     ],
     "en": "Butenedioic acid, hydroxy-, (2S)-"
-   }
+   },
+   "more": "Яблочная кислота — фруктовая AHA. Она мягко отшелушивает, осветляет, уменьшает выработку кожного сала и в небольших количествах регулирует pH формулы.\n\nОбычно работает в комплексе с другими AHA. При курсовом применении нужен SPF."
   },
   {
    "id": "c179",
@@ -49625,26 +49750,8 @@
      "ароматизирующий компонент"
     ],
     "en": "2,3-Dihydroxybutanedioic acid"
-   }
-  },
-  {
-   "id": "c180",
-   "n": "ISOBUTYLPARABEN",
-   "r": "preserv",
-   "g": null,
-   "note": "",
-   "items": [
-    "home:1840",
-    "home:1958",
-    "pro:958"
-   ],
-   "cos": {
-    "ref": "34612",
-    "f": [
-     "антимикробный"
-    ],
-    "en": "Isobutyl 4-hydroxybenzoate"
-   }
+   },
+   "more": "Винная кислота — фруктовая AHA из винограда. Ускоряет отшелушивание, улучшает цвет кожи и в небольших количествах регулирует pH формулы.\n\nОбычно работает в комплексе с другими AHA. При курсовом применении нужен SPF."
   },
   {
    "id": "c181",
@@ -49655,6 +49762,7 @@
    "items": [
     "home:1115",
     "home:1191",
+    "home:1840",
     "home:1844",
     "home:2523",
     "home:2563",
@@ -49703,7 +49811,8 @@
      "регулирует вязкость"
     ],
     "en": "1,3-dihydroxypropane"
-   }
+   },
+   "more": "Пропандиол (1,3-пропандиол) — увлажнитель и растворитель, который получают ферментацией кукурузного сахара. Удерживает влагу, улучшает распределение формулы и усиливает консервацию.\n\nСчитается более мягкой альтернативой пропиленгликолю и подходит чувствительной коже. Даёт лёгкую нелипкую текстуру."
   },
   {
    "id": "c182",
@@ -49751,7 +49860,8 @@
      "пластификатор"
     ],
     "en": "1,7,7-Trimethylbicyclo[2.2.1]-2-heptanone; Bornan-2-one"
-   }
+   },
+   "more": "Камфора — природное соединение из камфорного лавра. Она освежает, слегка охлаждает и обладает противовоспалительным и антибактериальным действием.\n\nВ уходе за проблемной кожей и в очищающих средствах. На очень чувствительной коже может вызывать пощипывание."
   },
   {
    "id": "c184",
@@ -49775,7 +49885,8 @@
      "тонизирует"
     ],
     "en": "Salix Alba Bark Extract is an extract of the bark of the White Willow, Salix alba L., salicaceae"
-   }
+   },
+   "more": "Экстракт коры белой ивы — природный источник салицина и салицилатов. Он оказывает мягкое кератолитическое и противовоспалительное действие.\n\nМягче чистой салициловой кислоты. Уместен при жирной коже и склонности к воспалениям; при аллергии на салицилаты стоит учитывать при подборе."
   },
   {
    "id": "c185",
@@ -50022,7 +50133,6 @@
     "home:1706",
     "home:1707",
     "home:1713",
-    "home:1958",
     "home:2523",
     "home:2563",
     "home:2564",
@@ -50036,8 +50146,6 @@
     "pro:706",
     "pro:707",
     "pro:718",
-    "pro:957",
-    "pro:958",
     "pro:C1002P"
    ],
    "cos": {
@@ -50053,7 +50161,8 @@
       "max": "(b) 1,0 %"
      }
     ]
-   }
+   },
+   "more": "Гидроксицитронеллаль — душистое вещество с запахом ландыша и липового цвета. Входит в перечень душистых аллергенов ЕС, указывается в составе отдельно, а его содержание в косметике ограничено.\n\nДля клиентов с подтверждённой аллергией на ароматы сверяйте его по INCI."
   },
   {
    "id": "c196",
@@ -50064,6 +50173,7 @@
    "items": [
     "home:1312",
     "home:1513",
+    "home:1840",
     "home:1954",
     "home:2015",
     "home:2505",
@@ -50089,7 +50199,8 @@
      "кондиционирует кожу"
     ],
     "en": "Prunus Amygdalus Dulcis Oil is the fixed oil obtained from the ripe seed kernel of the Sweet Almond Tree, Prunus amygdalus var. dulcis, Rosaceae"
-   }
+   },
+   "more": "Масло сладкого миндаля богато олеиновой кислотой и витамином E. Оно смягчает, питает и разглаживает кожу, хорошо распределяется и подходит для массажа.\n\nПодходит сухой и чувствительной коже. Это масло ореха: при подтверждённой аллергии на миндаль или другие орехи стоит учитывать его при подборе."
   },
   {
    "id": "c197",
@@ -50108,7 +50219,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Macadamia Ternifolia Seed Oil is the fixed oil obtained from the nuts of the Bushnut, Macadamia ternifolia, Proteaceae. It consists primarily of the glycerides of the fatty acids"
-   }
+   },
+   "more": "Масло макадамии богато пальмитолеиновой кислотой, которой много в коже в молодом возрасте и становится меньше с годами. Оно смягчает, улучшает восстановление и работает как антиоксидант.\n\nХорошо подходит для сухой и зрелой кожи. Это масло ореха: при аллергии на орехи стоит учитывать при подборе."
   },
   {
    "id": "c198",
@@ -50154,7 +50266,8 @@
      "регулирует вязкость"
     ],
     "en": "beta-d-Glucose homopolymer, carboxymethyl ether, sodium salts"
-   }
+   },
+   "more": "Карбоксиметил бета-глюкан натрия — растворимая форма бета-глюкана из клеточной стенки дрожжей. Он повышает защитные свойства кожи, уменьшает воспаление и раздражение, увлажняет и ускоряет восстановление.\n\nОснова линии Beta Glucan. Подходит для чувствительной, реактивной кожи и после процедур."
   },
   {
    "id": "c200",
@@ -50186,7 +50299,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Aloe Barbadensis Leaf Extract is an extract of the leaves of the aloe, Aloe barbadensis, Liliaceae"
-   }
+   },
+   "more": "Экстракт листьев алоэ вера содержит полисахариды (ацеманнан), аминокислоты и минералы. Он увлажняет, успокаивает, уменьшает покраснение и поддерживает восстановление кожи.\n\nПодходит любой коже, особенно раздражённой и обезвоженной. В составе обычно присутствует в меньшем количестве, чем сок алоэ."
   },
   {
    "id": "c201",
@@ -50230,7 +50344,8 @@
      "антиоксидант"
     ],
     "en": "L-Ascorbic acid, 2-(dihydrogen phosphate), trisodium salt"
-   }
+   },
+   "more": "Аскорбилфосфат натрия (SAP) — стабильная водорастворимая форма витамина C. В коже ферменты отщепляют фосфат, и высвобождается аскорбиновая кислота. Работает как антиоксидант, выравнивает тон, поддерживает синтез коллагена.\n\nДействует мягче чистого витамина C и не требует кислой среды, поэтому подходит чувствительной коже. Обладает антибактериальным действием и уместен при склонности к акне."
   },
   {
    "id": "c203",
@@ -50311,7 +50426,8 @@
      "регулирует вязкость"
     ],
     "en": "Sodium sulphate"
-   }
+   },
+   "more": "Сульфат натрия — неорганическая соль. В косметике чаще всего попадает в состав вместе с сырьём (растворами активов и красителей) или регулирует вязкость.\n\nНа кожу не влияет и не имеет ничего общего с моющими «сульфатами» вроде лаурилсульфата натрия."
   },
   {
    "id": "c206",
@@ -50343,7 +50459,8 @@
       "n": "31"
      }
     ]
-   }
+   },
+   "more": "CI 15985 (жёлтый «солнечный закат») — синтетический краситель, разрешённый в ЕС для косметики. Он придаёт средству оттенок и в уходе на кожу не влияет.\n\nИспользуется в очень малых количествах. Окрашивание кожи после нанесения не происходит."
   },
   {
    "id": "c207",
@@ -50366,7 +50483,8 @@
      "кондиционирует кожу"
     ],
     "en": "Carthamus Tinctorius Seed Oil is the oily liquid obtained from the seeds of Safflower, Carthamus tinctorius L., Compositae. It consists principally of the triglycerides of linoleic acid"
-   }
+   },
+   "more": "Сафлоровое масло — лёгкое масло с высоким содержанием линолевой кислоты. Оно смягчает, восполняет липиды барьера и уменьшает сухость.\n\nПодходит для комбинированной кожи и как носитель жирорастворимых активов. Хорошо переносится."
   },
   {
    "id": "c208",
@@ -50385,7 +50503,8 @@
      "кондиционирует кожу"
     ],
     "en": "Lactis Lipida (EU),Milk Fat"
-   }
+   },
+   "more": "Молочные липиды — жировая фракция молока. Они питают, смягчают кожу, улучшают проникновение активов и поддерживают восстановление.\n\nПодходят для сухой и чувствительной кожи. При подтверждённой аллергии на молочные белки стоит учитывать при подборе."
   },
   {
    "id": "c209",
@@ -50445,7 +50564,8 @@
      "кондиционирует кожу"
     ],
     "en": "Ceramide NP,1,3,4-Octadecanetriol, 2-Octadecanamide,Stearoyl-C18-Phytosphingosine,Stearoyl-4-Hydroxysphinganine"
-   }
+   },
+   "more": "Церамид NP — один из главных церамидов рогового слоя, идентичный собственному церамиду кожи. Церамиды вместе с холестерином и жирными кислотами образуют межклеточный «цемент», который удерживает воду и защищает от раздражителей.\n\nВосстанавливает барьер, уменьшает трансэпидермальную потерю влаги, сухость и чувствительность. Особенно полезен при атопичной, сухой коже и после агрессивных процедур."
   },
   {
    "id": "c211",
@@ -50465,7 +50585,8 @@
      "кондиционирует кожу"
     ],
     "en": "1,3,4-Octadecanetriol, 2-amino-, (2S, 3S, 4R)-"
-   }
+   },
+   "more": "Фитосфингозин — липид, предшественник церамидов, присутствующий в самой коже. Он восстанавливает барьер и обладает противовоспалительным и антимикробным действием.\n\nУместен при проблемной, чувствительной и сухой коже с нарушенным барьером. Хорошо переносится."
   },
   {
    "id": "c212",
@@ -50477,7 +50598,8 @@
     "home:1513",
     "home:1705",
     "kit:516",
-    "pro:513"
+    "pro:513",
+    "pro:957"
    ],
    "cos": {
     "ref": "33650",
@@ -50546,7 +50668,8 @@
      "очищающее ПАВ"
     ],
     "en": "Coco-Glucoside is the product obtained by the condensation of coconut alcohol with glucose."
-   }
+   },
+   "more": "Коко-глюкозид — мягкий ПАВ на основе глюкозы и жирных спиртов кокосового масла. Он очищает и даёт пену без пересушивания, а в небольших количествах работает солюбилизатором.\n\nОдин из самых мягких ПАВ, подходит для чувствительной кожи и натуральной косметики."
   },
   {
    "id": "c215",
@@ -50697,7 +50820,8 @@
      "кондиционирует кожу"
     ],
     "en": "Sodium 5-oxo-2-pyrrolidinecarboxylate"
-   }
+   },
+   "more": "PCA натрия — натриевая соль пирролидонкарбоновой кислоты, один из главных компонентов натурального увлажняющего фактора (НУФ) кожи. Очень гигроскопичен: удерживает воду в роговом слое, делает кожу мягкой и эластичной.\n\nВосполняет НУФ, который теряется при умывании, возрасте и после агрессивных процедур. Подходит всем, особенно обезвоженной коже, в том числе жирной."
   },
   {
    "id": "c221",
@@ -50753,7 +50877,8 @@
      "кондиционирует кожу"
     ],
     "en": "Ribes Nigrum Leaf Extract is an extract obtained from the leaves of the Black Currant, Ribes nigrum L., Saxifragaceae"
-   }
+   },
+   "more": "Экстракт листьев чёрной смородины богат полифенолами. Он работает как антиоксидант и, по данным производителей сырья, защищает гиалуроновую кислоту кожи от разрушения ферментом гиалуронидазой.\n\nХорошо переносится, уместен в увлажняющем и антивозрастном уходе."
   },
   {
    "id": "c224",
@@ -50891,7 +51016,8 @@
      "кондиционирует кожу"
     ],
     "en": "Ricinus Communis Seed Oil is the fixed oil obtained from the seeds of Castor, Ricinus communis, Euphorbiaceae"
-   }
+   },
+   "more": "Касторовое масло содержит рицинолевую кислоту. Оно питает, смягчает и образует на коже защитную плёнку; классический компонент ухода за кожей век, ресницами и губами.\n\nВ формулах дополнительно придаёт блеск и вязкость. Хорошо переносится."
   },
   {
    "id": "c231",
@@ -50927,7 +51053,8 @@
      "антиоксидант"
     ],
     "en": "2-Propen-1-one,1-[4-[[6-O-(6-deoxy-alfa-L-mannopyranosyl)-beta-D-glucopyranosyl]oxy]-2-hydroxy-6-methoxyphenyl]-3-(3-hydroxy-4-methoxyphenyl)-, (E)-"
-   }
+   },
+   "more": "Гесперидин метил халкон — производное флавоноида цитрусовых. Он укрепляет капилляры, уменьшает их проницаемость и помогает уменьшить отёки и тёмные круги под глазами.\n\nВходит в комплекс Eyeliss вместе с дипептидом-2 и пальмитоил тетрапептидом-7. Хорошо переносится."
   },
   {
    "id": "c233",
@@ -50970,7 +51097,8 @@
      "кондиционирует кожу"
     ],
     "en": "Dipeptide-2 is the dipeptide composed of valine and tryptophan"
-   }
+   },
+   "more": "Дипептид-2 (валил-триптофан) улучшает лимфатический дренаж и помогает уменьшить отёки, особенно в зоне вокруг глаз.\n\nВходит в комплекс Eyeliss вместе с гесперидин метил халконом и пальмитоил тетрапептидом-7. Хорошо переносится."
   },
   {
    "id": "c235",
@@ -51001,7 +51129,8 @@
      "кондиционирует кожу"
     ],
     "en": "Palmitoyl Tetrapeptide-7 is the reaction product of palmitic acid and Tetrapeptide-7."
-   }
+   },
+   "more": "Пальмитоил тетрапептид-7 — пептид-матрикин, который снижает выработку провоспалительного интерлейкина-6. Хроническое слабовыраженное воспаление ускоряет разрушение матрикса, поэтому пептид помогает уменьшить глубину морщин и повысить упругость кожи.\n\nЧасто работает в паре с пальмитоил трипептидом-1 (известный комплекс Matrixyl 3000). Хорошо переносится, сочетается с ретиноидами, кислотами и витамином C."
   },
   {
    "id": "c236",
@@ -51145,7 +51274,8 @@
      "ароматизирующий компонент"
     ],
     "en": "Chamomilla Recutita Flower Water is an aqueous solution of the steam distillate obtained from the flowers of Chamomilla recutita (L.), Compositae"
-   }
+   },
+   "more": "Вода цветков ромашки аптечной — гидролат, который остаётся после перегонки эфирного масла. Содержит водорастворимые компоненты ромашки и успокаивает, освежает и уменьшает покраснение.\n\nУместна при чувствительной и раздражённой коже. При аллергии на растения семейства астровых (сложноцветных) стоит учитывать при подборе."
   },
   {
    "id": "c243",
@@ -51188,7 +51318,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Octane-1,2-diol"
-   }
+   },
+   "more": "Каприлилгликоль — увлажняющий и смягчающий компонент, который заодно усиливает действие консервантов. Он помогает уменьшить количество классического консерванта в формуле.\n\nХорошо переносится. Часто встречается в паре с феноксиэтанолом или этилгексилглицерином."
   },
   {
    "id": "c244",
@@ -51367,6 +51498,7 @@
    "g": null,
    "note": "",
    "items": [
+    "home:1958",
     "home:4361",
     "home:7212",
     "home:C2001",
@@ -51380,6 +51512,7 @@
     "kit:C9016P",
     "kit:C9017P",
     "kit:C9018P",
+    "pro:958",
     "pro:C4014P"
    ],
    "cos": {
@@ -51389,7 +51522,8 @@
      "эмульгатор"
     ],
     "en": "Octanoic acid, monoester with glycerol"
-   }
+   },
+   "more": "Глицерилкаприлат — эмолент и мягкий эмульгатор, который одновременно подавляет рост микробов. Его используют как альтернативу классическим консервантам или для снижения их концентрации.\n\nРастительного происхождения, хорошо переносится, разрешён в натуральной косметике."
   },
   {
    "id": "c253",
@@ -51427,7 +51561,8 @@
      "поглощает УФ (защищает формулу)"
     ],
     "en": "Phenol, 2-(2H-Benzotriazol-2-yl)-6-Dodecyl-4-Methyl-, Branched and Linear"
-   }
+   },
+   "more": "Бензотриазолил додецил п-крезол — УФ-абсорбер, который защищает саму формулу, а не кожу. Он поглощает ультрафиолет и предохраняет отдушку, красители и активы от выцветания и разрушения на свету, особенно в прозрачных флаконах.\n\nСолнцезащитным фильтром для кожи не является, SPF не даёт. Используется в очень малых количествах."
   },
   {
    "id": "c254",
@@ -51455,7 +51590,8 @@
      "антиоксидант"
     ],
     "en": "Benzenepropanoic acid, 3,5-bis(1,1-dimethylethyl)-4-hydroxy-, 2,2-bis[[3-[3,5-bis(1,1-dimethylethyl)-4-hydroxyphenyl]-1-oxopropoxy] methyl]-1,3-propanediyl ester"
-   }
+   },
+   "more": "Пентаэритритил тетра-ди-т-бутил гидроксигидроциннамат — антиоксидант-стабилизатор формулы. Он защищает масла и жирорастворимые компоненты от окисления и прогоркания весь срок годности.\n\nИспользуется в очень малых количествах и на кожу практически не влияет."
   },
   {
    "id": "c255",
@@ -51638,7 +51774,8 @@
      "кондиционирует кожу"
     ],
     "en": "3-Amino-N-(2-(1H-imidazol-4-yl)ethyl)propanamide dihydrochloride"
-   }
+   },
+   "more": "Декарбоксикарнозин (Alistin) — устойчивое к ферментам производное карнозина. Он работает как антиоксидант и защищает коллаген от гликации, при которой сахара «склеивают» волокна и кожа теряет упругость.\n\nУместен в антивозрастном уходе, особенно при признаках гликации (тусклость, потеря упругости). Хорошо переносится."
   },
   {
    "id": "c263",
@@ -51798,7 +51935,8 @@
      "кондиционирует кожу"
     ],
     "en": "Caviar Extract is an extract of the eggs of sturgeon, of the family Acipenseridae"
-   }
+   },
+   "more": "Экстракт икры — источник белков, липидов, аминокислот и микроэлементов. В уходе он питает, смягчает и поддерживает упругость кожи.\n\nИспользуется в антивозрастных формулах. Хорошо переносится; при аллергии на рыбу и морепродукты стоит учитывать при подборе."
   },
   {
    "id": "c271",
@@ -51822,7 +51960,8 @@
      "регулирует вязкость"
     ],
     "en": "Chondrus Crispus Extract is an extract of the carrageenan, Chondrus crispus, Gigartinaceae"
-   }
+   },
+   "more": "Экстракт ирландского мха (хондруса курчавого) — красной водоросли — богат полисахаридами-каррагинанами. На коже они образуют тонкую влагоудерживающую плёнку с лёгким подтягивающим эффектом.\n\nУвлажняет и смягчает, хорошо переносится."
   },
   {
    "id": "c272",
@@ -51878,7 +52017,8 @@
      "защищает кожу"
     ],
     "en": "Acmella Oleracea Extract is the extract of the aerial parts of Acmella oleracea, Asteraceae"
-   }
+   },
+   "more": "Экстракт акмеллы содержит спилантол — растительный миорелаксант. Он уменьшает амплитуду сокращения мимических мышц и за счёт этого разглаживает мимические морщины, придаёт ощущение подтянутости.\n\nИспользуется в средствах против мимических морщин и вокруг глаз. При нанесении возможно лёгкое покалывание — это эффект спилантола."
   },
   {
    "id": "c275",
@@ -51925,7 +52065,8 @@
      "кондиционирует кожу"
     ],
     "en": "Limnanthes Alba (Meadowfoam) Seed Oil is the oil extracted from the seeds of the meadowfoam plant, Limnanthes alba, Limnanthaceae."
-   }
+   },
+   "more": "Масло пенника лугового — одно из самых устойчивых к окислению растительных масел благодаря уникальным длинноцепочечным жирным кислотам. Оно смягчает, восполняет липиды и дарит ощущение свежести без жирности.\n\nДополнительно защищает другие масла формулы от прогоркания. Подходит любой коже."
   },
   {
    "id": "c277",
@@ -52072,6 +52213,7 @@
    "g": null,
    "note": "",
    "items": [
+    "home:1840",
     "kit:507",
     "kit:533"
    ],
@@ -52110,9 +52252,7 @@
    "g": null,
    "note": "",
    "items": [
-    "home:1958",
-    "kit:507",
-    "pro:958"
+    "kit:507"
    ],
    "cos": {
     "ref": "36692",
@@ -52314,7 +52454,8 @@
      "разглаживает"
     ],
     "en": "3-Pyridinecarboxamide"
-   }
+   },
+   "more": "Ниацинамид (витамин B3) — один из самых универсальных активов. Он стимулирует синтез церамидов и укрепляет барьер, уменьшает воспаление и выработку кожного сала, сужает поры, выравнивает тон, блокируя передачу меланосом в клетки эпидермиса.\n\nПодходит практически всем: при жирной коже и акне, постакне, пигментации, куперозе, обезвоженности. Хорошо сочетается с ретиноидами, кислотами и витамином C. При высоких концентрациях у отдельных клиентов возможно кратковременное покалывание."
   },
   {
    "id": "c296",
@@ -52338,7 +52479,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Citrullus Lanatus Seed Oil is the fixed oil obtained from the seeds of the Watermelon, Citrullus lanatus, Cucurbitaceae. The Citrullus vulgaris seed oil name is associated with Citrullus lanatus Seed Oil as a technical synonym."
-   }
+   },
+   "more": "Масло семян арбуза — невесомое, быстро впитывающееся масло с высоким содержанием линолевой кислоты. Восстанавливает липиды барьера без жирного блеска.\n\nПодходит для комбинированной и жирной кожи. Хорошо переносится."
   },
   {
    "id": "c297",
@@ -52396,7 +52538,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Carbonic Acid, Dicaprylyl Ester"
-   }
+   },
+   "more": "Дикаприлилкарбонат — лёгкий «сухой» эмолент. Он быстро впитывается, даёт бархатистый финиш без жирного блеска и хорошо растворяет органические УФ-фильтры.\n\nПодходит для комбинированной и жирной кожи, для лёгких флюидов и солнцезащитных средств. Хорошо переносится."
   },
   {
    "id": "c299",
@@ -52451,7 +52594,8 @@
      "регулирует вязкость"
     ],
     "en": "Methanaminium, 1-carboxy-N,N,N-trimethyl-, hydroxide, inner salt"
-   }
+   },
+   "more": "Бетаин — природный осмолит, который получают из сахарной свёклы. Он помогает клеткам удерживать воду при обезвоживании, смягчает кожу и снижает раздражающий потенциал других компонентов формулы, например ПАВ и кислот.\n\nПодходит чувствительной и обезвоженной коже, хорошо переносится."
   },
   {
    "id": "c301",
@@ -52490,7 +52634,8 @@
      "эмульгатор"
     ],
     "en": "Sodium hydrogen N-(1-oxooctadecyl)-L-glutamate"
-   }
+   },
+   "more": "Натрия стеароил глутамат — мягкий эмульгатор на основе стеариновой и глутаминовой кислот. Он стабилизирует эмульсии, делает текстуру лёгкой и нежирной.\n\nОчень мягок к коже, хорошо подходит для формул для чувствительной кожи. Разрешён в натуральной косметике."
   },
   {
    "id": "c302",
@@ -52573,7 +52718,8 @@
      "кондиционирует кожу"
     ],
     "en": "Artemisia Capillaris Flower Extract is an extract of the flowers of Artemisia capillaris, Compositae"
-   }
+   },
+   "more": "Экстракт полыни волосовидной — растения восточной медицины. Он работает как противовоспалительный антиоксидант, уменьшает раздражение и покраснение.\n\nУместен для чувствительной и проблемной кожи. При аллергии на растения семейства астровых (сложноцветных) стоит учитывать при подборе."
   },
   {
    "id": "c306",
@@ -52604,7 +52750,8 @@
      "кондиционирует кожу"
     ],
     "en": "1,2,3-Propanetriol, homopolymer, dodecanoates (1:1) (10 mol glycerol average molar ratio)"
-   }
+   },
+   "more": "Полиглицерил-10 лаурат — мягкий солюбилизатор и эмульгатор на основе растительного глицерина и лауриновой кислоты. Он растворяет отдушку и масла в прозрачных водных формулах.\n\nОчень мягок к коже, используется в формулах для чувствительной кожи и в натуральной косметике."
   },
   {
    "id": "c307",
@@ -52623,7 +52770,8 @@
      "кондиционирует кожу"
     ],
     "en": "N-acetyl-.alpha.-D-glucosamine"
-   }
+   },
+   "more": "Ацетилглюкозамин — аминосахар, предшественник гиалуроновой кислоты. Он увлажняет, мягко ускоряет обновление и выравнивает тон: тормозит созревание тирозиназы.\n\nВ паре с ниацинамидом особенно эффективен против пигментации. Хорошо переносится."
   },
   {
    "id": "c308",
@@ -52655,7 +52803,8 @@
       "max": "1% (as zinc)"
      }
     ]
-   }
+   },
+   "more": "Цинк PCA — соединение цинка с пирролидонкарбоновой кислотой. Цинк уменьшает выработку кожного сала и обладает антибактериальным действием, а PCA увлажняет.\n\nВыбор для жирной кожи, расширенных пор и акне. В синергии с ниацинамидом уменьшает жирность и воспаление, не пересушивая кожу."
   },
   {
    "id": "c309",
@@ -52678,7 +52827,8 @@
      "регулирует вязкость"
     ],
     "en": "Carrageenan, sodium salt"
-   }
+   },
+   "more": "Каррагинан натрия — полисахарид красных водорослей. Он загущает формулу и образует на коже влагоудерживающую плёнку с лёгким подтягивающим эффектом.\n\nХорошо переносится."
   },
   {
    "id": "c310",
@@ -52698,7 +52848,8 @@
      "кондиционирует кожу"
     ],
     "en": "Jania Rubens Extract is an extract of the Seaweed, Jania rubens"
-   }
+   },
+   "more": "Экстракт джании — красной водоросли из Средиземного моря. По данным производителя сырья, он поддерживает энергию митохондрий фибробластов и синтез компонентов матрикса, уплотняет кожу.\n\nИспользуется в антивозрастном уходе. Хорошо переносится."
   },
   {
    "id": "c311",
@@ -52727,7 +52878,8 @@
      "кондиционирует кожу"
     ],
     "en": "L-Lysine, N-(1-oxohexadecyl)glycyl-L-histidyl-"
-   }
+   },
+   "more": "Пальмитоил трипептид-1 — матрикин, фрагмент коллагена, соединённый с пальмитиновой кислотой для лучшего проникновения. Он «сообщает» фибробластам о разрушении матрикса и запускает синтез коллагена и гликозаминогликанов.\n\nЧасто работает в паре с пальмитоил тетрапептидом-7. Подходит для профилактики и коррекции возрастных изменений, хорошо переносится и сочетается с другими активами."
   },
   {
    "id": "c312",
@@ -52778,7 +52930,8 @@
      "кондиционирует кожу"
     ],
     "en": "Sodium 4-oxovalerate"
-   }
+   },
+   "more": "Левулинат натрия — консервант, который получают из растительного сырья. Обычно работает в паре с анисатом натрия или другими мягкими консервантами и разрешён в натуральной косметике.\n\nХорошо переносится. Его присутствие часто означает, что формула обходится без классических синтетических консервантов."
   },
   {
    "id": "c314",
@@ -52797,7 +52950,8 @@
      "кондиционирует кожу"
     ],
     "en": "Bacillus Ferment is the product obtained by the fermentation of Bacillus"
-   }
+   },
+   "more": "Ферментат бактерий рода Bacillus — постбиотик: продукты жизнедеятельности полезных микроорганизмов. Он поддерживает баланс микробиома кожи, её защитные функции и восстановление.\n\nУместен при чувствительной коже и нарушенном барьере. Хорошо переносится."
   },
   {
    "id": "c315",
@@ -52825,7 +52979,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Vitis Vinifera Seed Oil is the fixed oil, consisting primarily of the glycerides of the fatty acids, obtained by pressing the seeds of the Grape, Vitis Vinifera L., Vitaceae"
-   }
+   },
+   "more": "Масло виноградной косточки — лёгкое масло с высоким содержанием линолевой кислоты и полифенолов (проантоцианидинов). Оно смягчает, поддерживает барьер и работает как антиоксидант.\n\nНе оставляет тяжести, поэтому подходит для комбинированной и жирной кожи и для массажа."
   },
   {
    "id": "c316",
@@ -52850,7 +53005,8 @@
      "кондиционирует кожу"
     ],
     "en": "Malus Domestica Fruit Cell Culture Extract is the extract of a culture of the fruit cells of Malus domestica, Rosaceae"
-   }
+   },
+   "more": "Экстракт клеточной культуры яблока — фитостволовые клетки редкого швейцарского сорта Uttwiler Spätlauber, плоды которого долго не теряют свежесть. По данным производителя сырья, экстракт защищает стволовые клетки кожи и продлевает их жизнеспособность.\n\nВ уходе используется как антивозрастной компонент: для уменьшения морщин и повышения эластичности. Хорошо переносится."
   },
   {
    "id": "c317",
@@ -52880,7 +53036,8 @@
      "кондиционирует кожу"
     ],
     "en": "1H-Purine-2,6-dione, 3,7-dihydro-1,3,7-trimethyl-"
-   }
+   },
+   "more": "Кофеин улучшает микроциркуляцию, тонизирует сосуды, уменьшает отёки и пастозность. В средствах для тела его используют и в антицеллюлитном уходе.\n\nПопулярен в средствах для кожи вокруг глаз против отёков. Хорошо переносится."
   },
   {
    "id": "c319",
@@ -52904,7 +53061,8 @@
      "эмульгатор"
     ],
     "en": "Lecithins, hydrogenated"
-   }
+   },
+   "more": "Гидрогенизированный лецитин — стабилизированная форма лецитина, фосфолипид. Он образует ламеллярные структуры, похожие на липиды рогового слоя, поэтому укрепляет барьер и помогает доставить активы.\n\nВ формулах работает и как мягкий эмульгатор. Подходит сухой и чувствительной коже."
   },
   {
    "id": "c320",
@@ -53082,7 +53240,8 @@
      "увлажняет"
     ],
     "en": "alpha-D-Glucopyranoside, alpha-D-glucopyranosyl"
-   }
+   },
+   "more": "Трегалоза — природный дисахарид, который помогает организмам выживать при обезвоживании. Он стабилизирует мембраны клеток и белки при стрессе и длительно удерживает влагу.\n\nПодходит для обезвоженной и чувствительной коже. Хорошо переносится."
   },
   {
    "id": "c329",
@@ -53139,7 +53298,8 @@
      "антимикробный"
     ],
     "en": "Benzeneacetic acid, .alpha.-hydroxy-"
-   }
+   },
+   "more": "Миндальная кислота — AHA с крупной молекулой: она проникает медленно и равномерно, поэтому действует мягче гликолевой. Обновляет кожу, себорегулирует, обладает антибактериальным действием и осветляет пигментацию.\n\nПодходит чувствительной коже, коже с акне и смуглой коже (ниже риск поствоспалительной пигментации). При курсовом применении нужен SPF."
   },
   {
    "id": "c332",
@@ -53167,7 +53327,8 @@
      "успокаивает"
     ],
     "en": "Flavonoids, lemon oil"
-   }
+   },
+   "more": "Биофлавоноиды — растительные полифенолы с антиоксидантным действием, многие из них укрепляют стенки капилляров. В линии MLP Cleansing они входят в комплекс BioDTox вместе с экстрактами алоэ и брокколи.\n\nЗащищают кожу от оксидативного стресса и загрязнений. Хорошо переносятся."
   },
   {
    "id": "c333",
@@ -53190,7 +53351,8 @@
      "вяжущий"
     ],
     "en": "Brassica Oleracea Italica Extract is an extract of the Broccoli plant, Brassica oleracea L. Italica, Brassicaceae"
-   }
+   },
+   "more": "Экстракт брокколи — источник глюкозинолатов, из которых образуется сульфорафан. Сульфорафан активирует собственные детоксикационные и антиоксидантные ферменты кожи.\n\nВ линии MLP Cleansing входит в комплекс BioDTox: помогает коже справляться с загрязнениями и оксидативным стрессом. Хорошо переносится."
   },
   {
    "id": "c334",
@@ -53535,7 +53697,8 @@
      "кондиционирует кожу"
     ],
     "en": "Urtica Dioica Leaf Extract is an extract of the leaves of the Nettle, Urtica dioica L., Urticaceae"
-   }
+   },
+   "more": "Экстракт листьев крапивы содержит флавоноиды, минералы и органические кислоты. Он уменьшает раздражение и покраснение, обладает очищающим и себорегулирующим действием.\n\nУместен для жирной, проблемной и склонной к покраснению кожи. Хорошо переносится."
   },
   {
    "id": "c352",
@@ -53574,7 +53737,8 @@
      "абразив"
     ],
     "en": "Argania Spinosa Shell Powder is the powder obtained from the dried, ground nut shells of Argania spinosa (L.), Sapotaceae"
-   }
+   },
+   "more": "Порошок скорлупы орехов арганы — натуральный абразив. В скрабах и пилингах он механически снимает роговые чешуйки и полирует кожу.\n\nНе применяйте на воспалённой коже с акне, куперозе и сразу после агрессивных процедур. Массируйте мягко, без давления."
   },
   {
    "id": "c354",
@@ -53878,7 +54042,8 @@
      "кондиционирует кожу"
     ],
     "en": "3-O-Ethyl Ascorbic Acid is the organic compound."
-   }
+   },
+   "more": "3-O-этил аскорбиновая кислота — стабильное производное витамина C, растворимое и в воде, и частично в маслах. Оно осветляет пигментацию, работает как антиоксидант и поддерживает синтез коллагена.\n\nСтабильнее чистой аскорбиновой кислоты и мягче к коже. Подходит для борьбы с пигментацией у чувствительной кожи."
   },
   {
    "id": "c369",
@@ -54022,7 +54187,8 @@
      "кондиционирует кожу"
     ],
     "en": "Centella Asiatica Leaf Extract is an extract of the leaves of the Hydrocotyl, Centella asiatica L., Apiaceae"
-   }
+   },
+   "more": "Экстракт центеллы азиатской содержит тритерпены (азиатикозид, мадекассозид). Он ускоряет заживление, уменьшает воспаление и покраснение, укрепляет капилляры и поддерживает синтез коллагена.\n\nУместен при чувствительной коже, куперозе, после процедур и для восстановления барьера. Хорошо переносится."
   },
   {
    "id": "c376",
@@ -54133,7 +54299,8 @@
      "растворитель"
     ],
     "en": "Sea Water is water obtained from the sea or from inland bodies of salt water"
-   }
+   },
+   "more": "Морская вода — источник макро- и микроэлементов: магния, калия, кальция, цинка. Она поддерживает минеральный баланс, увлажняет и тонизирует кожу.\n\nХорошо переносится, подходит любой коже."
   },
   {
    "id": "c382",
@@ -54315,7 +54482,8 @@
      "тонизирует"
     ],
     "en": "Escin"
-   }
+   },
+   "more": "Эсцин — сапонин из семян конского каштана. Он укрепляет стенки сосудов, снижает их проницаемость и уменьшает отёки.\n\nУместен при куперозе, отёчности, тёмных кругах под глазами. Хорошо переносится."
   },
   {
    "id": "c392",
@@ -54340,7 +54508,8 @@
      "тонизирует"
     ],
     "en": "Ruscus Aculeatus Root Extract is an extract of the roots of the Butcheerbroom, Ruscus aculeatus, Liliaceae"
-   }
+   },
+   "more": "Экстракт корня иглицы содержит сапонины (рускогенины). Они сужают капилляры и укрепляют сосудистую стенку, уменьшают отёки и проявления купероза.\n\nУместен при куперозе, отёчности и для кожи вокруг глаз. Хорошо переносится."
   },
   {
    "id": "c393",
@@ -54362,7 +54531,8 @@
      "кондиционирует кожу"
     ],
     "en": "Ammonium glycyrrhizate"
-   }
+   },
+   "more": "Глицирризинат аммония — соль глицирризиновой кислоты из корня солодки. Он уменьшает воспаление, покраснение и раздражение, успокаивает кожу.\n\nУместен при чувствительной коже, куперозе, после процедур и солнца. Хорошо переносится."
   },
   {
    "id": "c394",
@@ -54392,7 +54562,8 @@
      "кондиционирует кожу"
     ],
     "en": "Protein hydrolyzates, yeast. Substance obtained by acidic, alkaline, or enzymatic hydrolysis of saccharomyces cerevisiae composed primarily of amino acids, peptides, and proteins. It may contain impurities consisting chiefly of carbohydrates and lipids along with smaller quantities of miscellaneous organic substances of biological origin"
-   }
+   },
+   "more": "Гидролизат дрожжевого белка — источник аминокислот, пептидов, витаминов группы B и микроэлементов. Он увлажняет, поддерживает обновление и регенерацию, уменьшает признаки усталости и придаёт коже сияние.\n\nХорошо переносится, подходит для тусклой, уставшей кожи."
   },
   {
    "id": "c395",
@@ -54414,7 +54585,8 @@
      "кондиционирует кожу"
     ],
     "en": "Calendula Officinalis Flower Extract is an extract obrained from the flowers of the Calendula, Calendula officinalis L., Compositae"
-   }
+   },
+   "more": "Экстракт цветков календулы содержит флавоноиды, каротиноиды и тритерпены. Он оказывает противовоспалительное и заживляющее действие, успокаивает раздражённую кожу.\n\nУместен при чувствительной коже и после процедур. При аллергии на растения семейства астровых (сложноцветных) стоит учитывать при подборе."
   },
   {
    "id": "c396",
@@ -54451,7 +54623,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Argania Spinosa Kernel Oil is the fixed oil expressed from the kernels, Argania Spinosa (L.), Sapotaceae"
-   }
+   },
+   "more": "Аргановое масло получают из ядер плодов арганового дерева. Оно богато токоферолами, олеиновой и линолевой кислотами: уменьшает трансэпидермальную потерю влаги, устраняет сухость и шелушение.\n\nПодходит для сухой и зрелой кожи. Хорошо переносится."
   },
   {
    "id": "c398",
@@ -55037,7 +55210,8 @@
      "кондиционирует кожу"
     ],
     "en": "Glycosphingolipids are Sphingolipids which contain a carbohydrate group covalently attached to the sphingolipid backbone."
-   }
+   },
+   "more": "Гликосфинголипиды — липиды, родственные церамидам. В формулах KLAPP они работают как «проводники»: образуют везикулы, которые помогают доставить активы глубже в эпидермис, и одновременно поддерживают липидный барьер.\n\nВходят в систему доставки серии Ultimate Skincare вместе с экстрактом ячменя. Хорошо переносятся."
   },
   {
    "id": "c427",
@@ -55361,7 +55535,8 @@
      "уход за полостью рта"
     ],
     "en": "Myo-Inositol, hexakis(dihydrogen phosphate), sodium salt"
-   }
+   },
+   "more": "Фитат натрия — соль фитиновой кислоты из растений (рис, кукуруза). Это природный хелатор: связывает ионы металлов, защищает формулу от окисления и усиливает консерванты.\n\nЛегко разлагается в природе и разрешён в натуральной косметике. На коже нейтрален."
   },
   {
    "id": "c443",
@@ -55381,7 +55556,8 @@
      "кондиционирует кожу"
     ],
     "en": "Alpinia Galanga Extract is the extract of the whole plant, Alpinia galanga."
-   }
+   },
+   "more": "Экстракт альпинии галанги (Hyalufix) — растения семейства имбирных. По данным производителя сырья, он усиливает экспрессию гиалуронансинтазы HAS-2, и кожа сама вырабатывает больше собственной гиалуроновой кислоты.\n\nИспользуется в увлажняющем и антивозрастном уходе. Хорошо переносится."
   },
   {
    "id": "c444",
@@ -55427,7 +55603,8 @@
       "n": "110"
      }
     ]
-   }
+   },
+   "more": "Экстракт коры сосны обыкновенной богат полифенолами (проантоцианидинами). В комплексе Epica вместе с экстрактом листьев чёрной смородины он работает как антиоксидант, улучшает микроциркуляцию и, по данным производителя сырья, тормозит распад гиалуроновой кислоты.\n\nИспользуется в увлажняющем и антивозрастном уходе. Хорошо переносится."
   },
   {
    "id": "c446",
@@ -55481,7 +55658,8 @@
      "кондиционирует кожу"
     ],
     "en": "Alanine"
-   }
+   },
+   "more": "Аланин — аминокислота натурального увлажняющего фактора кожи. Удерживает влагу в роговом слое и поддерживает барьер.\n\nВ составе обычно работает в комплексе аминокислот. Хорошо переносится."
   },
   {
    "id": "c448",
@@ -55509,7 +55687,8 @@
      "кондиционирует кожу"
     ],
     "en": "Glycine"
-   }
+   },
+   "more": "Глицин — самая маленькая аминокислота и главный строительный блок коллагена: каждая третья позиция в его цепи — глицин. Входит в натуральный увлажняющий фактор.\n\nВ составе увлажняет и поддерживает восстановление, работает в комплексе аминокислот."
   },
   {
    "id": "c449",
@@ -55537,7 +55716,8 @@
      "увлажнитель (гумектант)"
     ],
     "en": "(S)-2-Aminopentanedioic acid"
-   }
+   },
+   "more": "Глутаминовая кислота — аминокислота, из которой в коже образуется PCA, один из главных компонентов натурального увлажняющего фактора.\n\nВ составе увлажняет и поддерживает барьер, обычно работает в комплексе аминокислот. Хорошо переносится."
   },
   {
    "id": "c450",
@@ -55573,7 +55753,8 @@
      "для завивки и выпрямления волос"
     ],
     "en": "2-Amino-3-hydroxybutanoic acid"
-   }
+   },
+   "more": "Треонин — аминокислота, которая участвует в синтезе белков кожи, в том числе коллагена и эластина, и входит в натуральный увлажняющий фактор.\n\nВ составе обычно работает в комплексе аминокислот: увлажняет и поддерживает восстановление. Хорошо переносится."
   },
   {
    "id": "c451",
@@ -55601,7 +55782,8 @@
      "кондиционирует кожу"
     ],
     "en": "L-Arginine"
-   }
+   },
+   "more": "Аргинин — аминокислота натурального увлажняющего фактора. Он удерживает влагу, участвует в процессах восстановления кожи и в формулах дополнительно может регулировать pH.\n\nВ составе обычно работает в комплексе аминокислот. Хорошо переносится."
   },
   {
    "id": "c452",
@@ -55632,7 +55814,8 @@
      "кондиционирует кожу"
     ],
     "en": "2-Pyrrolidinecarboxylic acid, (S)-"
-   }
+   },
+   "more": "Пролин — аминокислота, необходимая для синтеза коллагена: вместе с глицином и гидроксипролином он составляет основу коллагеновой цепи. Входит в натуральный увлажняющий фактор.\n\nВ составе увлажняет и поддерживает восстановление кожи, обычно работает в комплексе аминокислот."
   },
   {
    "id": "c453",
@@ -55656,7 +55839,8 @@
      "кондиционирует волосы",
      "кондиционирует кожу"
     ]
-   }
+   },
+   "more": "Лизина гидрохлорид — аминокислота, необходимая для синтеза и сшивки коллагена. В составе увлажняет и поддерживает восстановление кожи.\n\nОбычно работает в комплексе аминокислот. Хорошо переносится."
   },
   {
    "id": "c454",
@@ -55677,7 +55861,8 @@
      "регулирует вязкость"
     ],
     "en": "Tara gum. Caesalpinia Spinosa Gum is a plant material derived from the dried, gummy exudate of Caesalpinia spinosa, Leguminosae"
-   }
+   },
+   "more": "Камедь цезальпинии (тара) — растительный полисахарид. Она формирует на коже тонкую сетку с подтягивающим эффектом и уменьшает потерю влаги.\n\nХорошо переносится."
   },
   {
    "id": "c455",
@@ -55827,7 +56012,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Sesamum Indicum Seed Oil is the oil obtained from the seed of the Sesame, Sesamum indicum L., Pedaliaceae"
-   }
+   },
+   "more": "Кунжутное масло содержит сезамол, сезамин и витамин E. Оно улучшает восстановление, уменьшает потерю влаги и работает как антиоксидант.\n\nХорошо подходит для массажа. При аллергии на кунжут стоит учитывать при подборе."
   },
   {
    "id": "c463",
@@ -55848,7 +56034,8 @@
      "кондиционирует кожу"
     ],
     "en": "5,9,13,17-Nonadecatetraen-2-one 6,10, 14, 18-Tetramethyl"
-   }
+   },
+   "more": "Тепренон (Renovage) — геранилгеранилацетон. По данным производителя сырья, он защищает теломеры и продлевает жизнь клеток кожи, уменьшая признаки преждевременного старения, улучшает барьер и ровность тона.\n\nИспользуется в антивозрастном уходе, хорошо переносится."
   },
   {
    "id": "c464",
@@ -55876,7 +56063,8 @@
      "эмульгатор"
     ],
     "en": "Glycine Soja Protein is a protein obtained from the Soybean, Glycine soja, Leguminosae"
-   }
+   },
+   "more": "Соевый протеин — растительный белок, который образует на коже тонкую влагоудерживающую плёнку, разглаживает и смягчает её.\n\nХорошо переносится. При подтверждённой аллергии на сою стоит учитывать при подборе."
   },
   {
    "id": "c465",
@@ -55903,7 +56091,8 @@
      "кондиционирует кожу"
     ],
     "en": "Dismutase, superoxide"
-   }
+   },
+   "more": "Супероксиддисмутаза (СОД) — фермент собственной антиоксидантной защиты организма. Он превращает супероксид-радикал в менее опасные соединения и таким образом защищает клетки и коллаген от оксидативного стресса.\n\nВ уходе используется как антиоксидант для профилактики фотостарения и защиты от загрязнений. Хорошо переносится."
   },
   {
    "id": "c466",
@@ -55930,7 +56119,8 @@
      "регулирует вязкость"
     ],
     "en": "Sodium salt of the sulfuric acid ester of Dextran"
-   }
+   },
+   "more": "Декстран сульфат натрия — полисахарид. В формулах KLAPP встречается в кремах и масках вместе с серицином и камедью рожкового дерева и работает как увлажняющий и смягчающий компонент.\n\nНа коже нейтрален, хорошо переносится."
   },
   {
    "id": "c467",
@@ -56008,7 +56198,8 @@
      "кондиционирует кожу"
     ],
     "en": "2-Amino-3-methylbutanoic acid"
-   }
+   },
+   "more": "Валин — аминокислота, которая участвует в синтезе белков кожи. В составе увлажняет и поддерживает восстановление.\n\nОбычно работает в комплексе аминокислот. Хорошо переносится."
   },
   {
    "id": "c471",
@@ -56137,7 +56328,8 @@
      "кондиционирует кожу"
     ],
     "en": "Persea Gratissima Oil is the fixed oil obtained by pressing the dehydrated sliced flesh of the avocado pear, Persea gratissima, Lauraceae. It consists principally of the glycerides of fatty acids"
-   }
+   },
+   "more": "Масло авокадо — насыщенное масло с олеиновой кислотой, фитостеринами и витаминами A и E. Оно интенсивно питает, смягчает и ускоряет восстановление сухой кожи.\n\nУместно для сухой, зрелой и обезвоженной кожи. Хорошо переносится."
   },
   {
    "id": "c477",
@@ -56260,7 +56452,8 @@
      "плёнкообразователь"
     ],
     "en": "Pullulan is a polysaccharide produced from starch by cultivating the yeast, Aureobasidium pullulans"
-   }
+   },
+   "more": "Пуллулан — полисахарид, который вырабатывают микроорганизмы. На коже он образует эластичную прозрачную плёнку: даёт мгновенный подтягивающий эффект и удерживает влагу.\n\nУместен в экспресс-средствах «перед выходом» и в сыворотках для упругости. Хорошо переносится."
   },
   {
    "id": "c483",
@@ -56380,7 +56573,8 @@
      "регулирует вязкость"
     ],
     "en": "Pectin"
-   }
+   },
+   "more": "Пектин — растительный полисахарид из фруктов (яблок, цитрусовых). На коже он образует плёнку, которая длительно удерживает влагу.\n\nТакже загущает формулу. Хорошо переносится."
   },
   {
    "id": "c489",
@@ -56634,7 +56828,8 @@
      "кондиционирует кожу"
     ],
     "en": "D-Mannitol"
-   }
+   },
+   "more": "Маннитол — сахароспирт с увлажняющим и антиоксидантным действием: он улавливает гидроксильные радикалы и защищает другие активы (например, гиалуроновую кислоту) от окислительного разрушения. Удерживает влагу и помогает уменьшить отёчность.\n\nМягкий и хорошо переносимый компонент, подходит чувствительной коже."
   },
   {
    "id": "c502",
@@ -56775,7 +56970,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Brassica Oleracea Italica Seed Oil is the oil expressed from the seeds of the Broccoli, Brassica oleracea L. italica, Brassicaceae"
-   }
+   },
+   "more": "Масло семян брокколи содержит эруковую кислоту, благодаря которой даёт ощущение шелковистости без жирности, а также витамины и антиоксиданты.\n\nСмягчает и восполняет липиды. Подходит для комбинированной кожи и в формулах, которые должны быстро впитываться."
   },
   {
    "id": "c509",
@@ -56815,7 +57011,8 @@
      "кондиционирует кожу"
     ],
     "en": "D-Glucono-1,5-lactone"
-   }
+   },
+   "more": "Глюконолактон — полигидроксикислота (PHA). Его крупная молекула проникает медленно, поэтому он мягко уменьшает гиперкератоз и при этом увлажняет и работает как антиоксидант.\n\nПодходит даже чувствительной коже, коже с куперозом и для мягкого курса обновления. Повышает фоточувствительность меньше, чем AHA, но SPF всё равно нужен."
   },
   {
    "id": "c511",
@@ -57182,7 +57379,8 @@
      "ароматизирующий компонент"
     ],
     "en": "Acacia Senegal Gum is the dried, gummy exudate of the acacia, Acacia senegal, Leguminosae"
-   }
+   },
+   "more": "Гуммиарабик (камедь акации сенегальской) — растительный полисахарид. Он стабилизирует формулу и образует на коже тонкую плёнку с подтягивающим эффектом.\n\nХорошо переносится."
   },
   {
    "id": "c528",
@@ -57371,7 +57569,8 @@
      "кондиционирует кожу"
     ],
     "en": "3,4-Pyridinedimethanol, 5-hydroxy-6-methyl-, hydrochloride"
-   }
+   },
+   "more": "Пиридоксина гидрохлорид — витамин B6. Он участвует в обмене аминокислот и липидов и в регуляции работы сальных желёз.\n\nВ уходе используется для жирной и проблемной кожи и в средствах для кожи головы. Хорошо переносится."
   },
   {
    "id": "c538",
@@ -57396,7 +57595,8 @@
      "кондиционирует кожу"
     ],
     "en": "1H-Thieno[3,4-d]imidazole-4-pentanoic acid, hexahydro-2-oxo-, [3aS-(3a.alpha.,4.beta.,6a.alpha.)]-"
-   }
+   },
+   "more": "Биотин (витамин B7) участвует в обмене жирных кислот и поддерживает нормальное состояние кожи и волос.\n\nВ уходе применяется в составе комплексов витаминов группы B. Хорошо переносится."
   },
   {
    "id": "c539",
@@ -57621,7 +57821,8 @@
      "кондиционирует кожу"
     ],
     "en": "Naturally occurring substances, inorganic salts derived from sea water"
-   }
+   },
+   "more": "Морская соль — источник минералов. В средствах для тела и скрабах работает абразивом, в средствах для ванн смягчает воду, в уходе обеспечивает коже минералы.\n\nНа повреждённой коже может пощипывать."
   },
   {
    "id": "c549",
@@ -57641,7 +57842,8 @@
      "кондиционирует кожу"
     ],
     "en": "Acetyl hexapeptide-8 is the synthetic peptide consisting of arginine, methionine, and acetylated glutamic acid residues"
-   }
+   },
+   "more": "Ацетил гексапептид-8 (Argireline) — нейропептид, который уменьшает высвобождение нейромедиатора в нервно-мышечном соединении и тем самым снижает амплитуду мимических сокращений.\n\nРазглаживает мимические морщины: лоб, межбровье, «гусиные лапки». Хорошо подходит как поддерживающий уход между инъекционными процедурами, хорошо переносится."
   },
   {
    "id": "c550",
@@ -58045,7 +58247,8 @@
     "f": [
      "кондиционирует кожу"
     ]
-   }
+   },
+   "more": "Гидроксипинаколона ретиноат (HPR) — эфир ретиноевой кислоты. В отличие от ретинола ему не нужны ферментативные превращения: он напрямую связывается с рецепторами ретиноевой кислоты, поэтому работает быстрее и при этом мягче.\n\nУменьшает морщины, выравнивает тон и текстуру, помогает при акне. Подходит для ретинизации чувствительной кожи; днём нужен SPF. При беременности и грудном вскармливании ретиноиды не применяются."
   },
   {
    "id": "c570",
@@ -58066,7 +58269,8 @@
      "защищает кожу"
     ],
     "en": "1,3-Benzenediol, 5-[(1E)-2-(4-Hydroxyphenyl)ethenyl]-"
-   }
+   },
+   "more": "Ресвератрол — полифенол из кожуры винограда и других растений, мощный антиоксидант. Он защищает кожу от оксидативного стресса и фотостарения, уменьшает воспаление и выравнивает тон.\n\nЧувствителен к свету и окислению, поэтому важно хранение формулы. Хорошо переносится, сочетается с другими антиоксидантами и ретиноидами."
   },
   {
    "id": "c571",
@@ -58088,7 +58292,8 @@
      "ароматизирующий компонент"
     ],
     "en": "Pistacia Lentiscus Gum is a gum obtained from the Mastic, Pistacia lentiscus L., Anacardiaceae"
-   }
+   },
+   "more": "Мастика — смола мастикового дерева с острова Хиос (продукт с защищённым происхождением в ЕС). Она тормозит фермент CYP26A1, который разрушает ретиноевую кислоту в коже, и таким образом продлевает и усиливает действие ретиноидов.\n\nДополнительно оказывает противовоспалительное и себорегулирующее действие. Хорошо переносится."
   },
   {
    "id": "c572",
@@ -58198,7 +58403,8 @@
      "кондиционирует кожу"
     ],
     "en": "4-Pyrimidinecarboxylic Acid, 1,4,5,6,-Tetrahydro-2-Methyl-, (4S)-"
-   }
+   },
+   "more": "Эктоин — экстремолит, который вырабатывают бактерии, живущие в пустынях и солёных озёрах, чтобы выживать при засухе, жаре и ультрафиолете. Он стабилизирует белки и мембраны клеток, удерживает воду и защищает кожу от стресса, ультрафиолета и загрязнений.\n\nОчень мягкий и хорошо изученный компонент: уместен при чувствительной, атопичной, раздражённой коже и после процедур."
   },
   {
    "id": "c577",
@@ -58427,7 +58633,8 @@
      "кондиционирует кожу"
     ],
     "en": "Dimethylsilanol Hyaluronate is the ester of dimethylsilanol and hyaluronic acid."
-   }
+   },
+   "more": "Диметилсиланол гиалуронат — соединение гиалуроновой кислоты с органическим кремнием. Кремний поддерживает структуру коллагеновых и эластиновых волокон, а гиалуроновая кислота удерживает влагу.\n\nУвлажняет, повышает упругость и разглаживает кожу. Хорошо переносится."
   },
   {
    "id": "c589",
@@ -58482,7 +58689,8 @@
      "тонизирует"
     ],
     "en": "Sigesbeckia Orientalis Extract is an extract of the leaves of the Holy Herb, Sigesbeckia orientalis L., Asteraceae"
-   }
+   },
+   "more": "Экстракт сигезбекии восточной — растения, которое в традиционной медицине используют для заживления. Он оказывает противовоспалительное и восстанавливающее действие.\n\nВ уходе помогает уменьшить воспаление и следы постакне. Хорошо переносится."
   },
   {
    "id": "c592",
@@ -58501,7 +58709,8 @@
      "кондиционирует кожу"
     ],
     "en": "Rabdosia Rubescens Extract is the extract of the whole plant, Rabdosia rubescens, Lamiaceae"
-   }
+   },
+   "more": "Экстракт рабдозии — растения традиционной китайской медицины. Он оказывает противовоспалительное действие и в комплексе с экстрактом сигезбекии помогает уменьшить воспаление и следы постакне.\n\nХорошо переносится."
   },
   {
    "id": "c593",
@@ -58532,7 +58741,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Hordeum Vulgare Extract is an extract of the cereal grass of the Barley, Hordeum vulgare L., Graminae"
-   }
+   },
+   "more": "Экстракт ячменя в формулах KLAPP Ultimate Skincare — часть системы доставки вместе с гликосфинголипидами: он помогает проводить активы глубже в эпидермис. Дополнительно содержит полисахариды и белки с увлажняющим действием.\n\nХорошо переносится. Ячмень содержит злаковые белки, что стоит учитывать только при подтверждённой аллергии на злаки."
   },
   {
    "id": "c594",
@@ -58562,7 +58772,8 @@
      "кондиционирует кожу"
     ],
     "en": "Acetyl Tetrapeptide-9 is a reaction product of acetic acid and Tetrapeptide-9"
-   }
+   },
+   "more": "Ацетил тетрапептид-9 — сигнальный пептид, который стимулирует синтез люмикана и коллагена I типа. Люмикан организует коллагеновые волокна, поэтому кожа становится плотнее, а связь эпидермиса с дермой — прочнее.\n\nКлючевой пептид серии Ultimate Skincare. Подходит для зрелой кожи с потерей плотности и тургора, хорошо переносится."
   },
   {
    "id": "c595",
@@ -58625,7 +58836,8 @@
      "кондиционирует кожу"
     ],
     "en": "4H-1-Benzopyran-4-one, 3-[[6-O-(6-deoxy-.alpha.-L-mannopyranosyl)-.beta.-D-glucopyranosyl]oxy]-2-(3,4-dihydroxyphenyl)-5,7-dihydroxy-"
-   }
+   },
+   "more": "Рутин — флавоноид, который укрепляет стенки капилляров, снижает их проницаемость и работает как антиоксидант.\n\nУместен при куперозе, склонности к покраснению и отёкам. Хорошо переносится."
   },
   {
    "id": "c598",
@@ -58663,7 +58875,8 @@
      "смягчает (эмолент)"
     ],
     "en": "Phaseolus Lunatus Seed Extract is an extract of the seeds of the Green Bean, Phaseolus lunatus L., Leguminosae"
-   }
+   },
+   "more": "Экстракт семян лимской фасоли входит в комплекс Regestril вместе с пептидами и рутином. По данным производителя сырья, комплекс улучшает синтез волокон дермального матрикса, уменьшает глубину морщин и укрепляет капилляры.\n\nИспользуется в антивозрастном уходе и при куперозе. Хорошо переносится."
   },
   {
    "id": "c600",
@@ -58993,7 +59206,8 @@
      "кондиционирует кожу"
     ],
     "en": "Adenosine 5'-triphosphate."
-   }
+   },
+   "more": "Аденозинтрифосфат (АТФ) — универсальный источник энергии в клетках. В уходе он поддерживает энергетический обмен и уменьшает признаки усталости кожи.\n\nОснова линии Skinconcellular. Хорошо переносится."
   },
   {
    "id": "c617",
@@ -59012,7 +59226,8 @@
      "кондиционирует кожу"
     ],
     "en": "Carica Papaya Fruit Extract is an extract of the fruit of the Papaya, Carica papaya L., Caricaceae"
-   }
+   },
+   "more": "Экстракт папайи — источник протеолитического фермента папаина. Он мягко растворяет роговые чешуйки, уменьшает гиперкератоз и выравнивает тон.\n\nИспользуется в энзимных пилингах и очищающих средствах. Подходит чувствительной коже как альтернатива кислотам."
   },
   {
    "id": "c618",
@@ -59471,27 +59686,6 @@
    }
   },
   {
-   "id": "c642",
-   "n": "HYDROLYZED CASEIN",
-   "r": "protein",
-   "g": null,
-   "note": "",
-   "items": [
-    "home:1958",
-    "pro:957",
-    "pro:958"
-   ],
-   "cos": {
-    "ref": "34418",
-    "f": [
-     "антистатик",
-     "кондиционирует волосы",
-     "кондиционирует кожу"
-    ],
-    "en": "Caseins, hydrolyzates. The constituent amino acids produced by the hydrolysis of caseins"
-   }
-  },
-  {
    "id": "c643",
    "n": "CERATONIA SILIQUA (LOCUST BEAN) GUM",
    "r": "active",
@@ -59513,7 +59707,8 @@
      "регулирует вязкость"
     ],
     "en": "Ceratonia Siliqua Gum is the ground seed of the ripe fruit of St. John's Bread (carob), Ceratonia siliqua L. (Locust bean), Leguminosae"
-   }
+   },
+   "more": "Камедь рожкового дерева — растительный полисахарид из семян. Она формирует на коже тонкую сетку с подтягивающим эффектом и уменьшает потерю влаги.\n\nВ кремах и масках линии X-Treme работает вместе с серицином. Хорошо переносится."
   },
   {
    "id": "c644",
@@ -59706,49 +59901,6 @@
    }
   },
   {
-   "id": "c654",
-   "n": "BIS-HYDROXYETHYL TROMETHAMINE",
-   "r": "ph",
-   "g": null,
-   "note": "",
-   "items": [
-    "home:1958",
-    "pro:958"
-   ],
-   "cos": {
-    "ref": "54697",
-    "f": [
-     "буферный агент (поддерживает pH)"
-    ],
-    "en": "2-[bis(2-Hydroxyethyl)amino]-2-hydroxymethyl-1,3-propanediol"
-   }
-  },
-  {
-   "id": "c655",
-   "n": "SODIUM ETHYLPARABEN",
-   "r": "preserv",
-   "g": null,
-   "note": "",
-   "items": [
-    "home:1958",
-    "pro:958"
-   ],
-   "cos": {
-    "ref": "37868",
-    "f": [
-     "консервант"
-    ],
-    "en": "Sodium 4-ethoxycarbonylphenoxide",
-    "an": [
-     {
-      "a": "V",
-      "n": "12",
-      "max": "0,4% (as acid) for single ester 0,8% (as acid) for mixtures of esters"
-     }
-    ]
-   }
-  },
-  {
    "id": "c656",
    "n": "ACRYLATE/SODIUM ACRYLOYLDIMETHYL TAURATE COPOLYMER",
    "r": "thick",
@@ -59809,6 +59961,29 @@
      }
     ]
    }
+  },
+  {
+   "id": "c659",
+   "n": "PEG-40 CASTOR OIL",
+   "r": "active",
+   "g": "castor",
+   "note": "",
+   "items": [
+    "home:1840"
+   ]
+  },
+  {
+   "id": "c660",
+   "n": "HYDROLYZED WHEAT GLUTEN",
+   "r": "protein",
+   "g": null,
+   "note": "Белок пшеницы: при подтверждённой аллергии на пшеницу учитывайте при подборе.",
+   "items": [
+    "home:1958",
+    "pro:957",
+    "pro:958"
+   ],
+   "more": "Гидролизованный глютен пшеницы — белок пшеницы, расщеплённый до пептидов. Он образует на коже тонкую влагоудерживающую плёнку, разглаживает и смягчает.\n\nХорошо переносится. Это белок пшеницы: при подтверждённой аллергии на пшеницу учитывайте при подборе."
   }
  ],
  "roles": {
@@ -60019,9 +60194,9 @@
       "ref": "line:skinboost"
      },
      {
-      "t": "Ночная маска-крем Retinol Triple Action",
+      "t": "Крем «День и ночь» Retinol MLP",
       "v": "20 мл",
-      "ref": "home:C2007"
+      "ref": "home:C2001"
      },
      {
       "t": "Капсулы Vitamin C",

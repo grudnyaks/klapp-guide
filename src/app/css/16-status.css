@@ -205,3 +205,6 @@ body.ovl main{overflow:hidden;touch-action:none}
 /* 4.15.3: крупный шрифт (Настройки «Крупный»/«Очень крупный» или системный масштаб Android) — нижняя панель карточки не вылезает за экран */
 .pbar .pb{flex:0 1 auto;min-width:42px;overflow:hidden}.pbar .pb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root[data-fs="big"] .pbar .pb span{display:none}:root[data-fs="big"] .pbar .pb{padding:0;width:42px;justify-content:center}
+.cosd-more{padding-bottom:4px}
+.cosd .cosd-tx{font-size:15px;line-height:1.55}
+.cosd-more+.cosd-ec{border-top:1px solid var(--line);padding-top:10px}
