@@ -6,14 +6,14 @@ const { applyTheme } = require('/root/.claude/skills/synced/989ffd1f-33d6-4aea-a
 // Подписи под экранами: заголовок + строка
 function caps(s, items, x, y, w) {
   const cw = w / items.length;
-  items.forEach((it, i) => s.addText([{ text: it[0], options: { bold: true, fontSize: 16, color: COL.ink, breakLine: true } }, { text: it[1], options: { fontSize: 13, color: COL.mid } }],
+  items.forEach((it, i) => s.addText([{ text: it[0], options: { fontSize: 16, color: COL.ink, breakLine: true } }, { text: it[1], options: { fontSize: 13, color: COL.mid } }],
     { x: x + i * cw + 0.1, y, w: cw - 0.2, h: 0.95, align: 'center', valign: 'top', margin: 0, isTextBox: true }));
 }
 // Нумерованный шаг слева
 function step(s, n, x, y, w, title, text, dark) {
   s.addShape('ellipse', { x, y, w: 0.46, h: 0.46, fill: { color: COL.red }, line: { color: COL.red, width: 0 } });
-  s.addText(String(n), { x, y, w: 0.46, h: 0.46, align: 'center', valign: 'middle', fontFace: MONO, fontSize: 14, color: COL.white, margin: 0, isTextBox: true });
-  s.addText([{ text: title, options: { bold: true, fontSize: 17, color: dark ? COL.white : COL.ink, breakLine: true } }, { text: text, options: { fontSize: 14, color: dark ? 'C9C9C4' : '3A3A3A' } }],
+  s.addText(String(n), { x, y, w: 0.46, h: 0.46, align: 'center', valign: 'middle', fontFace: MONO, fontSize: 15, charSpacing: -0.67, color: COL.white, margin: 0, isTextBox: true });
+  s.addText([{ text: title, options: { fontSize: 17, color: dark ? COL.white : COL.ink, breakLine: true } }, { text: text, options: { fontSize: 14, color: dark ? 'C9C9C4' : '3A3A3A' } }],
     { x: x + 0.68, y: y - 0.04, w: w - 0.68, h: 1.0, valign: 'top', margin: 0, isTextBox: true, paraSpaceAfter: 2 });
 }
 
@@ -32,7 +32,7 @@ function step(s, n, x, y, w, title, text, dark) {
   L.kicker(s, 'Для команды KLAPP · ноябрь 2026', true);
   s.addText('KLAPP Pro', { x: MX, y: 1.7, w: 6.4, h: 1.2, fontSize: 66, color: COL.white, margin: 0, isTextBox: true });
   body(s, 'Фирменное приложение для наших партнёров-косметологов. Что оно умеет, чем помогает вам и как мы его запускаем.', MX, 3.05, 5.9, 1.2, { fontSize: 20, dark: true });
-  s.addText('Версия 4.19 · Android · iPhone · веб', { x: MX, y: 6.55, w: 7, h: 0.3, fontFace: MONO, fontSize: 10, color: COL.dmid, margin: 0, isTextBox: true });
+  s.addText('Версия 4.19 · Android · iPhone · веб', { x: MX, y: 6.55, w: 7, h: 0.3, fontFace: MONO, fontSize: 12, charSpacing: -0.54, color: COL.dmid, margin: 0, isTextBox: true });
   phone(s, 'card', 7.0, 1.45, 4.5); phone(s, 'cab', 10.4, 1.45, 4.5); phone(s, 'n_home', 8.45, 0.8, 5.8);
   s.addNotes('KLAPP Pro — приложение, в котором у косметолога всё для работы с KLAPP: препараты и составы, подбор ухода, карты клиентов, заказ менеджеру и обучение. Сегодня покажу, как оно выглядит глазами косметолога, а потом — что оно меняет для менеджеров, тренеров и маркетинга.');
 
@@ -43,7 +43,7 @@ function step(s, n, x, y, w, title, text, dark) {
                ['FiMic', 'Схема ухода голосовым', 'клиент уносит уход без бренда'], ['FiGlobe', 'Кабинет на сайте', 'отдельное место для заказа']];
   for (let i = 0; i < 6; i++) await row(s, MX + (i % 2) * 3.95, 2.05 + Math.floor(i / 2) * 1.5, 3.75, { icon: six[i][0], title: six[i][1], body: six[i][2], iconBg: COL.ink, tsize: 16, bsize: 13, h: 1.2 });
   s.addShape('roundRect', { x: 8.75, y: 1.95, w: 3.98, h: 4.7, rectRadius: 0.12, fill: { color: COL.soft }, line: { color: COL.soft, width: 0 } });
-  s.addText('Вы это слышите каждый день', { x: 9.05, y: 2.2, w: 3.45, h: 0.5, fontSize: 18, bold: true, color: COL.ink, margin: 0, isTextBox: true });
+  s.addText('Вы это слышите каждый день', { x: 9.05, y: 2.2, w: 3.45, h: 0.5, fontSize: 18, color: COL.ink, margin: 0, isTextBox: true });
   s.addText(['«Какой там артикул?»', '«Этого нет — чем заменить?»', '«Что сказать клиенту про состав?»', '«Скиньте каталог ещё раз»'].map((t, i, a) => ({ text: t, options: { breakLine: i < a.length - 1 } })),
     { x: 9.05, y: 2.85, w: 3.45, h: 3.5, fontSize: 17, color: COL.red, margin: 0, valign: 'top', paraSpaceAfter: 14, isTextBox: true });
   s.addNotes('Узнаёте? Каталоги в PDF, чаты, тетрадь, артикулы по памяти. И вопросы, которые менеджеры и тренеры слышат каждый день. Теперь на все эти вопросы отвечает приложение.');
@@ -54,7 +54,7 @@ function step(s, n, x, y, w, title, text, dark) {
   for (let i = 0; i < 4; i++) {
     const cx = MX + 0.2 + i * 3.08 + 1.33, pw = phoneW(four[i][0], 3.65);
     phone(s, four[i][0], cx - pw / 2, 1.85, 3.65);
-    s.addText(four[i][1], { x: cx - 1.4, y: 5.62, w: 2.8, h: 0.42, fontSize: 19, bold: true, color: COL.ink, align: 'center', margin: 0, isTextBox: true });
+    s.addText(four[i][1], { x: cx - 1.4, y: 5.62, w: 2.8, h: 0.42, fontSize: 19, color: COL.ink, align: 'center', margin: 0, isTextBox: true });
     s.addText(four[i][2], { x: cx - 1.4, y: 6.04, w: 2.8, h: 0.5, fontSize: 14, color: COL.mid, align: 'center', margin: 0, isTextBox: true });
   }
   s.addNotes('Четыре задачи — четыре части приложения. Дальше пройдём их на примере одного рабочего дня.');
@@ -73,8 +73,8 @@ function step(s, n, x, y, w, title, text, dark) {
                ['Домой', 'карточка с уходом и напоминание'], ['Заказ', 'список с артикулами менеджеру']];
   for (let i = 0; i < 5; i++) {
     const x = MX + i * 2.46;
-    s.addText('0' + (i + 1), { x, y: 2.5, w: 2.2, h: 0.9, fontSize: 54, color: COL.red, margin: 0, isTextBox: true });
-    s.addText(day[i][0], { x, y: 3.55, w: 2.2, h: 0.45, fontSize: 21, bold: true, color: COL.white, margin: 0, isTextBox: true });
+    s.addText('0' + (i + 1), { x, y: 2.5, w: 2.2, h: 0.9, fontFace: MONO, fontSize: 54, charSpacing: -2.43, color: COL.red, margin: 0, isTextBox: true });
+    s.addText(day[i][0], { x, y: 3.55, w: 2.2, h: 0.45, fontSize: 21, color: COL.white, margin: 0, isTextBox: true });
     body(s, day[i][1], x, 4.05, 2.15, 1.0, { dark: true, fontSize: 15 });
   }
   s.addNotes('Чтобы не перечислять функции, пройдём один день. Пришла клиентка Анна, 40 лет, купероз и чувствительная кожа. Пять шагов — от подбора до заказа менеджеру.');
@@ -139,14 +139,14 @@ function step(s, n, x, y, w, title, text, dark) {
   phone(s, 'order2', MX + 0.3, 1.5, 5.2);
   s.addShape('roundRect', { x: 4.2, y: 1.75, w: 4.75, h: 4.6, rectRadius: 0.15, fill: { color: 'E7F5E9' }, line: { color: 'E7F5E9', width: 0 } });
   s.addText([
-    { text: 'Заказ KLAPP · 09.11.2026', options: { bold: true, breakLine: true } },
+    { text: 'Заказ KLAPP · 09.11.2026', options: { breakLine: true } },
     { text: 'От: Мария Петрова (Клиника «Эстетика»), специалист, код доступа №K7M2QX', options: { color: COL.mid, breakLine: true } },
     { text: ' ', options: { breakLine: true } },
     { text: '1. арт. 1715 — Антикуперозная сыворотка (Immun, 30 мл) — 2 шт.', options: { breakLine: true } },
     { text: '2. арт. 1705 — Антикуперозный крем (Immun, 30 мл) — 1 шт.', options: { breakLine: true } },
     { text: '3. арт. 202 — Очищающий гель (Clean & Active, 1000 мл) — 1 шт.', options: { breakLine: true } },
     { text: ' ', options: { breakLine: true } },
-    { text: 'Итого: 3 позиции, 4 шт.', options: { bold: true } },
+    { text: 'Итого: 3 позиции, 4 шт.', options: { } },
   ], { x: 4.45, y: 1.95, w: 4.3, h: 4.2, fontSize: 13, color: COL.ink, valign: 'top', margin: 0, isTextBox: true, paraSpaceAfter: 3 });
   await row(s, 9.3, 2.1, 3.45, { icon: 'FiSend', title: 'MAX, Telegram, WhatsApp', body: 'менеджер указан один раз в настройках', tsize: 15, bsize: 13, h: 1.1 });
   await row(s, 9.3, 3.5, 3.45, { icon: 'FiUser', title: 'Подпись с кодом', body: 'видно, кто пишет и на какой ступени', tsize: 15, bsize: 13, h: 1.1 });
@@ -214,7 +214,7 @@ function step(s, n, x, y, w, title, text, dark) {
   for (let i = 0; i < 4; i++) {
     const x = MX + i * 3.08;
     await card(s, x, 2.05, 2.86, 3.7, { icon: gs[i][0], title: gs[i][1], body: gs[i][2], bsize: 15, tsize: 19, tgap: 0.6 });
-    s.addText(String(i + 1), { x: x + 2.0, y: 2.3, w: 0.6, h: 0.4, fontFace: MONO, fontSize: 14, color: COL.red, align: 'right', margin: 0, isTextBox: true });
+    s.addText(String(i + 1), { x: x + 2.0, y: 2.3, w: 0.6, h: 0.4, fontFace: MONO, fontSize: 15, charSpacing: -0.67, color: COL.red, align: 'right', margin: 0, isTextBox: true });
   }
   s.addText('Без кода работает пробный режим. Магазины приложений не нужны.', { x: MX, y: 6.05, w: 12, h: 0.4, fontSize: 15, color: COL.mid, margin: 0, isTextBox: true });
   s.addNotes('Как партнёр начинает: менеджер выдаёт личный код, присылает ссылку. На Android это установка за минуту, на iPhone — через Safari, «На экран „Домой“». Вводит код — и приложение открыто. Короткий тур и подсказки помогут разобраться без нас.');
@@ -222,9 +222,9 @@ function step(s, n, x, y, w, title, text, dark) {
   // 22. Пилот и роли
   s = slide(pres, 'LIGHT', 'Запуск', 'Пилот', 'Пилот на месяц — и что нужно от каждого из нас');
   s.addShape('roundRect', { x: MX, y: 1.95, w: 4.1, h: 4.7, rectRadius: 0.12, fill: { color: COL.ink }, line: { color: COL.ink, width: 0 } });
-  s.addText('Месяц пилота', { x: MX + 0.3, y: 2.15, w: 3.5, h: 0.45, fontSize: 19, bold: true, color: COL.white, margin: 0, isTextBox: true });
+  s.addText('Месяц пилота', { x: MX + 0.3, y: 2.15, w: 3.5, h: 0.45, fontSize: 19, color: COL.white, margin: 0, isTextBox: true });
   const pl = [['Неделя 1', 'участники и коды доступа'], ['Недели 2–4', '10–20 косметологов и 3–5 менеджеров работают в приложении'], ['Конец месяца', 'итоги, отзывы и список правок']];
-  pl.forEach((p, i) => s.addText([{ text: p[0].toUpperCase(), options: { fontFace: MONO, fontSize: 10, color: 'FF8A7F', breakLine: true } }, { text: p[1], options: { fontSize: 15, color: COL.white } }],
+  pl.forEach((p, i) => s.addText([{ text: p[0].toUpperCase(), options: { fontFace: MONO, fontSize: 12, charSpacing: -0.54, color: 'FF8A7F', breakLine: true } }, { text: p[1], options: { fontSize: 15, color: COL.white } }],
     { x: MX + 0.3, y: 2.8 + i * 1.2, w: 3.5, h: 1.1, margin: 0, valign: 'top', isTextBox: true }));
   const todo = [['FiPhoneCall', 'Менеджеры', 'выберите 3–5 активных партнёров, выдайте коды, считайте заказы из приложения'], ['FiAward', 'Тренеры', 'покажите приложение на семинаре и предложите тест по линии'],
                 ['FiTarget', 'Маркетинг', 'проверьте тексты новинок и коллекции в таблице'], ['FiMessageSquare', 'Все', 'собирайте отзывы: что мешает, чего не хватает']];
@@ -235,10 +235,10 @@ function step(s, n, x, y, w, title, text, dark) {
   s = pres.addSlide({ masterName: 'RED', sectionTitle: 'Запуск' });
   s.addText('Спасибо!', { x: MX, y: 1.6, w: 7, h: 1.2, fontSize: 64, color: COL.white, margin: 0, isTextBox: true });
   body(s, 'У вашей кожи много талантов.\nМы раскроем их.', MX, 2.9, 6.5, 1.0, { fontSize: 22, color: COL.white });
-  s.addText([{ text: 'Нашли ошибку или есть идея?', options: { bold: true, breakLine: true } }, { text: 'Скриншот и пара слов — в Telegram @gru_s' }],
+  s.addText([{ text: 'Нашли ошибку или есть идея?', options: { breakLine: true } }, { text: 'Скриншот и пара слов — в Telegram @gru_s' }],
     { x: MX, y: 4.35, w: 7, h: 0.9, fontSize: 18, color: COL.white, margin: 0, isTextBox: true });
   s.addText('Вопросы — и живое демо прямо сейчас', { x: MX, y: 5.5, w: 7, h: 0.5, fontSize: 18, color: COL.white, margin: 0, isTextBox: true });
-  s.addText('KLAPP Pro ' + L.VER + ' · Beauty Alliance', { x: MX, y: 6.85, w: 6, h: 0.3, fontFace: MONO, fontSize: 10, color: COL.white, margin: 0, isTextBox: true });
+  s.addText('KLAPP Pro ' + L.VER + ' · Beauty Alliance', { x: MX, y: 6.85, w: 6, h: 0.3, fontFace: MONO, fontSize: 12, charSpacing: -0.54, color: COL.white, margin: 0, isTextBox: true });
   phone(s, 'n_home', 8.7, 0.6, 6.3);
   s.addNotes('Демо — около 7 минут: новый клиент → подбор → «Для профи» в карточке → назначение → карточка клиенту → заказ менеджеру. Затем вопросы. Любая ошибка или идея — присылайте скриншот в Telegram.');
 

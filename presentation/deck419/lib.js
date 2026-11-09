@@ -33,16 +33,16 @@ function newDeck(title) {
   pres.title = title;
   pres.theme = { headFontFace: 'Jost', bodyFontFace: 'Jost' };
   const foot = (c, label) => [
-    { text: { text: label, options: { x: MX, y: 7.02, w: 6, h: 0.25, fontFace: MONO, fontSize: 9, color: c, margin: 0 } } },
+    { text: { text: label, options: { x: MX, y: 7.0, w: 6, h: 0.28, fontSize: 10, color: c, margin: 0 } } },
   ];
   const titlePh = (c) => ({ placeholder: { options: { name: 'title', type: 'title', x: MX, y: 0.82, w: W - 2 * MX, h: 0.95,
     fontFace: 'Jost', fontSize: 32, color: c, align: 'left', valign: 'top', margin: 0, autoFit: false }, text: '' } });
   pres.defineSlideMaster({ title: 'LIGHT', background: { color: COL.white },
     objects: [titlePh(COL.ink), ...foot(COL.mid, 'KLAPP Pro · ' + VER)],
-    slideNumber: { x: W - MX - 0.6, y: 7.02, w: 0.6, h: 0.25, fontFace: MONO, fontSize: 9, color: COL.mid, align: 'right' } });
+    slideNumber: { x: W - MX - 0.6, y: 7.0, w: 0.6, h: 0.28, fontFace: 'Jost', fontSize: 10, color: COL.mid, align: 'right' } });
   pres.defineSlideMaster({ title: 'DARK', background: { color: COL.ink },
     objects: [titlePh(COL.white), ...foot(COL.dmid, 'KLAPP Pro · ' + VER)],
-    slideNumber: { x: W - MX - 0.6, y: 7.02, w: 0.6, h: 0.25, fontFace: MONO, fontSize: 9, color: COL.dmid, align: 'right' } });
+    slideNumber: { x: W - MX - 0.6, y: 7.0, w: 0.6, h: 0.28, fontFace: 'Jost', fontSize: 10, color: COL.dmid, align: 'right' } });
   pres.defineSlideMaster({ title: 'RED', background: { color: COL.red }, objects: [] });
   pres.defineSlideMaster({ title: 'BLANK_DARK', background: { color: COL.ink }, objects: [] });
   return pres;
@@ -51,7 +51,7 @@ function newDeck(title) {
 // Подпись раздела над заголовком: красный квадрат + моноширинный текст
 function kicker(s, text, dark) {
   s.addShape('rect', { x: MX, y: 0.5, w: 0.09, h: 0.09, fill: { color: COL.red }, line: { color: COL.red, width: 0 }, objectName: 'kicker-mark' });
-  s.addText(text.toUpperCase(), { x: MX + 0.18, y: 0.4, w: 9, h: 0.3, fontFace: MONO, fontSize: 10, charSpacing: 1.5,
+  s.addText(text.toUpperCase(), { x: MX + 0.18, y: 0.4, w: 9, h: 0.3, fontFace: MONO, fontSize: 12, charSpacing: -0.54,
     color: dark ? 'FF8A7F' : COL.red, margin: 0, valign: 'middle', isTextBox: true, objectName: 'kicker' });
 }
 
@@ -81,7 +81,7 @@ async function card(s, x, y, w, h, o) {
     s.addImage({ data: await icon(o.icon, o.iconColor || COL.white), x: x + 0.43, y: y + 0.43, w: 0.3, h: 0.3, altText: '', objectName: 'icon' });
   }
   const ty = o.icon ? y + 1.02 : y + 0.3;
-  s.addText(o.title, { x: tx, y: ty, w: w - 0.6, h: (o.tgap || 0.48) - 0.03, fontSize: o.tsize || 18, bold: true, color: dark ? COL.white : COL.ink, margin: 0, valign: 'top', isTextBox: true, fit: 'none' });
+  s.addText(o.title, { x: tx, y: ty, w: w - 0.6, h: (o.tgap || 0.48) - 0.03, fontSize: o.tsize || 18, color: dark ? COL.white : COL.ink, margin: 0, valign: 'top', isTextBox: true, fit: 'none' });
   if (o.body) s.addText(o.body, { x: tx, y: ty + (o.tgap || 0.48), w: w - 0.6, h: y + h - ty - (o.tgap || 0.48) - 0.2, fontSize: o.bsize || 14,
     color: dark ? 'C9C9C4' : '3A3A3A', margin: 0, valign: 'top', isTextBox: true, lineSpacingMultiple: 1.05 });
 }
@@ -91,13 +91,13 @@ async function row(s, x, y, w, o) {
   const dark = !!o.dark;
   s.addShape('ellipse', { x, y, w: 0.5, h: 0.5, fill: { color: o.iconBg || COL.red }, line: { color: o.iconBg || COL.red, width: 0 }, objectName: 'icon-circle' });
   s.addImage({ data: await icon(o.icon, COL.white), x: x + 0.12, y: y + 0.12, w: 0.26, h: 0.26, altText: '', objectName: 'icon' });
-  s.addText([{ text: o.title, options: { bold: true, fontSize: o.tsize || 17, color: dark ? COL.white : COL.ink, breakLine: true } },
+  s.addText([{ text: o.title, options: { fontSize: o.tsize || 17, color: dark ? COL.white : COL.ink, breakLine: true } },
              { text: o.body || '', options: { fontSize: o.bsize || 14, color: dark ? 'C9C9C4' : '3A3A3A' } }],
     { x: x + 0.72, y: y - 0.04, w: w - 0.72, h: o.h || 0.9, margin: 0, valign: 'top', isTextBox: true, paraSpaceAfter: 2 });
 }
 
 function bigStat(s, x, y, w, num, label, o = {}) {
-  s.addText(num, { x, y, w, h: 0.95, fontSize: o.size || 54, color: o.color || COL.red, margin: 0, valign: 'bottom', isTextBox: true, fit: 'none' });
+  s.addText(num, { x, y, w, h: 0.95, fontFace: MONO, fontSize: o.size || 54, charSpacing: -0.045 * (o.size || 54), color: o.color || COL.red, margin: 0, valign: 'bottom', isTextBox: true, fit: 'none' });
   s.addText(label, { x, y: y + 1.0, w, h: o.lh || 0.7, fontSize: o.lsize || 14, color: o.lcolor || COL.mid, margin: 0, valign: 'top', isTextBox: true });
 }
 
