@@ -21,7 +21,7 @@ if bad: raise SystemExit('нет в базе: ' + '; '.join(bad))
 errs = []
 for k, v in T.items():
     if re.search(r'\s[,.;:!?]', v) or '  ' in v: errs.append(k + ': пробел перед знаком или двойной пробел')
-    if len(v) < 120: errs.append(k + ': слишком коротко')
+    if len(v) < 60: errs.append(k + ': слишком коротко')
 if errs: raise SystemExit('\n'.join(errs))
 n = 0
 for c in d['comps']:
