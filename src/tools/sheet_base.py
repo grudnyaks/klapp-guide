@@ -72,8 +72,14 @@ SG_KEY = {v.lower(): k for k, v in SG_RU.items()}
 ACCS = [('Номер кода', 'i', 's'), ('Имя', 'n', 's'), ('Салон', 's', 's'), ('Выдан', 'd', 's'),
         ('Действует до', 'e', 's'), ('Отключён', 'off', 's'), ('Комментарий', 'note', 's'), ('Ступень', 'st', 's'), ('Тренер', 'tr', 's')]
 ACCESS = 'access.json'
+NOTES = []       # 4.20: предупреждения, которые не останавливают импорт
 ACC_NEW = None   # прочитанный из таблицы журнал (do_import записывает его в access.json)
-OPT_SHEETS = ['Энциклопедия', 'Схемы ухода', 'Состояния кожи', 'Доступы']
+# 4.20: блок «Для профи» (px) и рассказы о компонентах INCI (comps.more)
+PXS = [('Ключ', 'key', 'key'), ('Название', 'n', 'key'), ('Разбор формулы', 'f', 's'), ('Место в уходе', 'use', 's'),
+       ('Как сказать клиенту', 'say', 's')]
+CMS = [('Компонент INCI', 'n', 'key'), ('Рассказ', 'more', 's')]
+PX_FMT = {'home': 'Дом', 'pro': 'Кабинет'}
+OPT_SHEETS = ['Энциклопедия', 'Схемы ухода', 'Состояния кожи', 'Доступы', 'Для профи', 'Компоненты INCI']
 SHEETS = ['Как заполнять', 'Линии', 'Препараты', 'Активы', 'Наборы', 'Шаги процедур', 'Семинары', 'Направления',
           'Тренеры', 'Глоссарий (справка)']
 
@@ -98,6 +104,8 @@ HELP = [
     '• Энциклопедия: править названия и тексты статей (ID не менять).',
     '• Схемы ухода: менять, добавлять, удалять и переставлять схемы. Артикулы — по одному на строку; «Группа» — «По задаче», «По типу кожи» или «По возрасту».',
     '• Доступы: журнал кодов (столбец «Ступень» — ступень программы развития, с которой выдан код; «Тренер» — «да», если код открывает Тренерскую). Строку для нового кода вставляет генератор кодов (кнопка «Строка для таблицы»). Чтобы отключить код — «да» в столбце «Отключён» и запуск выпуска: при следующем открытии приложения код перестанет работать. Лист видят все, у кого есть ссылка на таблицу.',
+    '• Для профи: тексты блока «Для профи» в карточках препаратов и наборов. Ключ: home:арт. — домашний уход, pro:арт. — кабинет, kit:арт. — набор (ключ и название не менять). Пустые все три текста — блок в карточке не показывается. Строки не добавлять: новый ключ будет ошибкой.',
+    '• Компоненты INCI: «Рассказ» — текст под кнопкой «Подробнее» у компонента состава (абзацы через пустую строку). Название компонента не менять. Пустой рассказ — кнопка показывает только ссылку на базу ЕС.',
     '• Состояния кожи (подбор по жалобе): менять название и список рекомендованных артикулов домашнего ухода — порядок важен, первые показываются выше.',
     '',
     'ЧЕГО ПОКА НЕЛЬЗЯ (будет ошибка, база не изменится)',
@@ -249,6 +257,17 @@ def export(out):
           {'Название': 34, 'Пояснение': 70, 'Рутина (арт.)': 16, 'Расширение (арт.)': 16, 'В кабинете (арт.)': 16, 'Группа': 16})
     sheet('Состояния кожи', SYMS, [[x['id'], x['n'], to_cell(x.get('r'), 'arts')] for x in d.get('symptoms', [])],
           {'Название': 34, 'Рекомендации (арт.)': 22})
+    pxr = []
+    for L in d['lines']:
+        for f in ('home', 'pro'):
+            for p in L[f]:
+                x = p.get('px') or {}
+                pxr.append([f'{f}:{p["art"]}', f'{PX_FMT[f]} · {p["name"]} {L["name"]}', x.get('f', ''), x.get('use', ''), x.get('say', '')])
+        for k in L['kits']:
+            x = k.get('px') or {}
+            pxr.append([f'kit:{kit_art(k)}', f'Набор · {k["title"]}', x.get('f', ''), x.get('use', ''), x.get('say', '')])
+    sheet('Для профи', PXS, pxr, {'Ключ': 13, 'Название': 34, 'Разбор формулы': 70, 'Место в уходе': 60, 'Как сказать клиенту': 45})
+    sheet('Компоненты INCI', CMS, [[c['n'], c.get('more', '')] for c in d.get('comps', [])], {'Компонент INCI': 40, 'Рассказ': 110})
     acc = json.load(open(ACCESS, encoding='utf-8')) if os.path.exists(ACCESS) else []
     sheet('Доступы', ACCS, [[x.get(k, '') for _, k, _ in ACCS] for x in acc],
           {'Номер кода': 14, 'Имя': 28, 'Салон': 28, 'Выдан': 13, 'Действует до': 14, 'Отключён': 11, 'Комментарий': 40, 'Ступень': 14, 'Тренер': 10})
@@ -422,6 +441,7 @@ def put(obj, k, t, v):
 def apply(book, d0, e0):
     d, e = copy.deepcopy(d0), copy.deepcopy(e0)
     errs = []
+    NOTES.clear()
     gloss = {g['id'] for g in d['gloss']}
     ALLARTS.clear()
     for L in d['lines']:
@@ -709,6 +729,39 @@ def apply(book, d0, e0):
                 errs.append(f'{w}: нет таких артикулов домашнего ухода: {", ".join(bad)}')
             if n: S[sid]['n'] = n
             S[sid]['r'] = [a for a in arts if a in homeA]
+    if 'Для профи' in book and cols_check(book, 'Для профи', PXS, errs):
+        T = {}
+        for L in d['lines']:
+            for f in ('home', 'pro'):
+                for p in L[f]: T[f'{f}:{p["art"]}'] = p
+            for k in L['kits']: T[f'kit:{kit_art(k)}'] = k
+        seen = set()
+        for i, r in book['Для профи'][1]:
+            w = f'«Для профи», строка {i}'
+            key = norm_str(r.get('Ключ'))
+            if key not in T:
+                NOTES.append(f'{w}: нет препарата или набора «{key}» — строка пропущена (удалите её или верните ключ)'); continue
+            if key in seen:
+                errs.append(f'{w}: ключ «{key}» повторяется'); continue
+            seen.add(key)
+            x = {k: norm_str(r.get(h)) for h, k, t in PXS[2:]}
+            if not any(x.values()):
+                T[key].pop('px', None); continue
+            miss = [h for h, k, t in PXS[2:] if not x[k]]
+            if miss:
+                errs.append(f'{w}: пусто {", ".join("«"+m+"»" for m in miss)} (заполните все три текста или очистите все)'); continue
+            T[key]['px'] = x
+    if 'Компоненты INCI' in book and cols_check(book, 'Компоненты INCI', CMS, errs):
+        C = {c['n']: c for c in d.get('comps', [])}
+        for i, r in book['Компоненты INCI'][1]:
+            w = f'«Компоненты INCI», строка {i}'
+            n = norm_str(r.get('Компонент INCI'))
+            if n not in C:
+                NOTES.append(f'{w}: компонента «{n}» нет в составах — строка пропущена (состав обновили или название изменено)'); continue
+            m = norm_str(r.get('Рассказ'))
+            m = re.sub(r'\n{3,}', '\n\n', m)
+            if m: C[n]['more'] = m
+            else: C[n].pop('more', None)
     global ACC_NEW
     ACC_NEW = None
     if 'Доступы' in book and cols_check(book, 'Доступы', ACCS, errs):
@@ -814,6 +867,20 @@ def diff_report(d0, e0, d, e):
             chg = [x['i'] for x in ACC_NEW if x['i'] in A and A[x['i']] != x]
             gone = [i for i in A if i not in {x['i'] for x in ACC_NEW}]
             out.append('Журнал доступов: ' + ', '.join(t for t in (f'новых строк {len(add)}' if add else '', f'изменено {len(chg)}' if chg else '', f'удалено {len(gone)}' if gone else '', 'порядок строк' if not (add or chg or gone) else '') if t))
+    X0 = {}
+    for L in d0['lines']:
+        for f in ('home', 'pro'):
+            for p in L[f]: X0[f'{f}:{p["art"]}'] = p.get('px')
+        for k in L['kits']: X0[f'kit:{kit_art(k)}'] = k.get('px')
+    for L in d['lines']:
+        for f in ('home', 'pro'):
+            for p in L[f]:
+                if X0.get(f'{f}:{p["art"]}') != p.get('px'): out.append(f'Для профи: {FMT_RU[f].lower()} {p["art"]} «{p["name"]}»')
+        for k in L['kits']:
+            if X0.get(f'kit:{kit_art(k)}') != k.get('px'): out.append(f'Для профи: набор {kit_art(k)} «{k["title"]}»')
+    M0 = {c['n']: c.get('more') for c in d0.get('comps', [])}
+    cm = [c['n'] for c in d.get('comps', []) if M0.get(c['n']) != c.get('more')]
+    if cm: out.append(f'Компоненты INCI: изменены рассказы ({len(cm)}): ' + ', '.join(cm[:8]) + (' …' if len(cm) > 8 else ''))
     S0 = {x['id']: x for x in d0.get('symptoms', [])}
     for x in d.get('symptoms', []):
         if S0.get(x['id']) != x: out.append(f'Состояние кожи: «{x["n"]}»')
@@ -842,6 +909,8 @@ def do_import(src, write):
         if len(errs) > 60:
             print(f' … и ещё {len(errs) - 60}')
         return 1
+    for x in NOTES:
+        print('ВНИМАНИЕ:', x)
     rep = diff_report(d0, e0, d, e)
     if not rep:
         print('Изменений нет: таблица совпадает с базой.')
