@@ -16,10 +16,17 @@ function mgrUrl(text){const c=MGR.c.trim();
    системе как Intent каждый раз (ссылка-«якорь» с target=_blank в WebView срабатывала через раз). Повторное нажатие в течение 1,5 с игнорируем */
 let EXT_T=0;
 function openExt(url){const now=Date.now();if(now-EXT_T<1500)return;EXT_T=now;
+  if(/^mailto:/i.test(url)){try{window.location.href=url;}catch(e){}return;}   /* 4.20: письмо — почтовому приложению телефона */
   const nat=!!(window.androidBridge||(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.bridge));
   if(nat&&/^https?:/i.test(url)){try{window.location.href=url;return;}catch(e){}}
   let w=null;if(!nat){try{w=window.open(url,'_blank');if(w){try{w.opener=null;}catch(e){}return;}}catch(e){}}
   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
+/* 4.20: письма об ошибках — разработчику */
+const DEV_MAIL='grudnyaks@gmail.com';
+function devInfo(){const ua=navigator.userAgent||'';const os=/iPhone|iPad/.test(ua)?'iOS '+((ua.match(/OS (\d+[_\d]*)/)||[])[1]||'').replace(/_/g,'.'):/Android/.test(ua)?'Android '+((ua.match(/Android ([\d.]+)/)||[])[1]||''):'браузер';
+  const how=window.androidBridge?'приложение':(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'значок на экране':'вкладка браузера';
+  return `Версия приложения: __VER__\nУстройство: ${os} · ${how}\nКод доступа: ${ACC&&ACC.i?'№'+ACC.i:'нет'}`;}
+function devMail(subj,body){openExt('mailto:'+DEV_MAIL+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body));}
 let PRO=LS('klapp-pro',{salon:'',phone:'',link:''});
 const proSign=()=>[QZS.name?'Ваш косметолог: '+QZS.name:'',PRO.salon,PRO.phone,PRO.link].map(x=>(x||'').trim()).filter(Boolean).join(' · ');
 const proFoot=t=>{const s=proSign();return (s?s+'. ':'')+t;};

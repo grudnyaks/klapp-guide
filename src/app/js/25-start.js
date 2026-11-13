@@ -7,3 +7,5 @@ window.__klappBoot.then(function(B){
     else throw e;
   }
 });
+/* 4.20: просим браузер не вытеснять данные приложения (карты клиентов) при нехватке места */
+try{if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{if(!p&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}).catch(()=>{});}catch(e){}

@@ -38,7 +38,8 @@ function errSheet(id){const p=itemById[id];if(!p)return;let m=document.getElemen
   m.innerHTML=`<div class="fmtc" role="dialog" aria-label="Сообщить об ошибке"><b>Ошибка в карточке</b><p class="snote" style="margin:0">${esc(p._f==='kit'?'Набор «'+p.sub+'»':p.name)} · ${esc(p._l.name)} · арт. ${esc(p.art)}</p>
    <div class="syms" style="padding:0">${parts.map(x=>`<button data-errp="${x}" aria-pressed="false">${x}</button>`).join('')}</div>
    <textarea id="errt" class="vsel" rows="3" placeholder="Что не так и как должно быть"></textarea>
-   <button class="btn red" data-errsend="${esc(id)}">Отправить</button><button class="cx2" data-fmt="x">Отмена</button></div>`;
+   <p class="snote" style="margin:0">Письмо уйдёт разработчику приложения. Если почта на телефоне не настроена — «Другим способом».</p>
+   <button class="btn red" data-errsend="${esc(id)}">Отправить разработчику</button><button class="btn ghost" data-errsend="${esc(id)}" data-errshare="1">Другим способом</button><button class="cx2" data-fmt="x">Отмена</button></div>`;
   document.body.appendChild(m);}
 function v34Click(d,b){
   if(d.qd!==undefined){const t=todayS();if(DQ.days[t])return true;const q=dayQuestion(t,'qd');const i=+d.qd;DQ.days[t]={a:i,ok:i===q.c};LSset('klapp-daily',DQ);buzz(i===q.c?15:[30,50,30]);render(false);return true;}
@@ -53,7 +54,9 @@ function v34Click(d,b){
   if(d.errp){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);return true;}
   if(d.errsend){const p=itemById[d.errsend];const parts=[...document.querySelectorAll('[data-errp][aria-pressed="true"]')].map(x=>x.dataset.errp);const t=(document.getElementById('errt')||{}).value||'';
     const m=document.getElementById('fmtm');if(m)m.remove();
-    doShare(`KLAPP Pro · ошибка в карточке\n${p._f==='kit'?'Набор «'+p.sub+'»':p.name} (${p._l.name}, арт. ${p.art})\nРаздел: ${parts.join(', ')||'не указан'}\nКомментарий: ${t.trim()||'—'}\n${QZS.name?'От: '+QZS.name+'\n':''}Версия приложения: __VER__`);return true;}
+    const what=`${p._f==='kit'?'Набор «'+p.sub+'»':p.name} (${p._l.name}, арт. ${p.art})`;
+    const body=`${what}\nРаздел: ${parts.join(', ')||'не указан'}\nКомментарий: ${t.trim()||'—'}\n${QZS.name?'От: '+QZS.name+'\n':''}\n${devInfo()}`;
+    if(d.errshare)doShare('KLAPP Pro · ошибка в карточке\n'+body+'\n\nДля разработчика: '+DEV_MAIL);else devMail('KLAPP Pro · ошибка в карточке: '+what,body);return true;}
   if(d.fs){setFont(+d.fs);render(false);return true;}
   if(contentClick(d))return true;
   if(d.thm){setLook(d.thm,null);buzz(8);render(false);return true;}
