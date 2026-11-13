@@ -43,13 +43,25 @@ function accMode(){const t=accToday();
 function isDemo(){try{return accMode()==='demo';}catch(e){return false;}}
 const accLeft=()=>ACC&&ACC.e?Math.round((Date.parse(ACC.e)-Date.parse(accToday()))/864e5):0;
 const accWho=()=>ACC?[ACC.n,ACC.s].filter(Boolean).join(', '):'';
+/* 4.22: роли доступа (поле r в коде): c — косметолог, m — менеджер, t — тренер, p — партнёр, k — куратор.
+   Старые коды без r: tr=1 → тренер, иначе косметолог. Участие в программе лояльности — ступень st 1–4 (st 0 — не участвует;
+   в кодах до 4.22 ступень была всегда, поэтому их владельцы — в программе). */
+const ROLES={c:{n:'Косметолог',t:''},m:{n:'Менеджер',t:'менеджер KLAPP'},t:{n:'Тренер',t:'тренер KLAPP'},p:{n:'Партнёр',t:'партнёр KLAPP'},k:{n:'Куратор',t:'куратор KLAPP Pro'}};
+function accRole(){try{if(!(ACC&&accMode()==='full'))return '';const r=ACC.r||(+ACC.tr===1?'t':'c');return ROLES[r]?r:'c';}catch(e){return '';}}
+const inProgram=()=>{const r=accRole();return !!r&&(+ACC.st>=1&&+ACC.st<=4||+ACC.np!==1);};   /* np=1 — код выдан явно «не участвует»; старые коды без ступени — в программе, «не присвоена» */
+const canSharePro=()=>'mtpk'.includes(accRole()||'x');
+const isCurator=()=>accRole()==='k';
+const roleTitle=()=>{const r=accRole();return r?ROLES[r].t:'';};
+/* подпись куратора — своя, редактируется в Настройках */
+const curSign=()=>isCurator()?String(LS('klapp-sign','')||'').trim().slice(0,80):'';
 /* подпись на бланках и в заказе */
 /* 4.15.6: подпись для менеджера (заказ, отчёты): «Мария Петрова, эксперт, код доступа №K7M2QX» — ступень всегда, даже «новичок» */
 function mgrSign(){const nm=((ACC&&ACC.n)||QZS.name||'').trim()+(ACC&&ACC.s?` (${ACC.s})`:'');
   if(!(ACC&&accMode()==='full'))return nm;
   let st='ступень не присвоена';try{const s=stepNow();if(s.set)st=s.n.toLowerCase();}catch(e){}
-  return [nm,st,+ACC.tr===1?'тренер KLAPP':'','код доступа №'+ACC.i].filter(Boolean).join(', ');}
-const accTag=()=>ACC&&accMode()==='full'?`${accWho()}${+ACC.tr===1?' · тренер KLAPP':+ACC.st>=2?' · '+STEPS[+ACC.st-1].n+' KLAPP':''} · код №${ACC.i}`:'';   /* 4.14: ступень программы — с «Специалиста» */
+  if(curSign())return [nm,curSign(),'код доступа №'+ACC.i].filter(Boolean).join(', ');
+  return [nm,inProgram()?st:'',roleTitle(),'код доступа №'+ACC.i].filter(Boolean).join(', ');}
+const accTag=()=>ACC&&accMode()==='full'?`${accWho()}${curSign()?' · '+curSign():roleTitle()?' · '+roleTitle():inProgram()&&+ACC.st>=2?' · '+STEPS[+ACC.st-1].n+' KLAPP':''} · код №${ACC.i}`:'';   /* 4.22: подпись по роли */   /* 4.14: ступень программы — с «Специалиста» */
 /* первый запуск 4.12: тем, кто уже пользовался приложением, — переходный период */
 (function(){if(accGet('klapp-acc-init'))return;const t=todayS();LSset('klapp-acc-init',t);
   let old=false;try{old=!!localStorage.getItem('klapp-onb')||!!localStorage.getItem('klapp-cab-v1')||!!localStorage.getItem('klapp-quiz-v1');}catch(e){}
@@ -86,7 +98,7 @@ function accCodeScreen(after,why){const o=accOverlay(),m=accMode();
   const ta=o.querySelector('#acccode'),er=o.querySelector('#accerr');let busy=false;
   const tryIt=async()=>{if(busy)return;busy=true;const b=o.querySelector('[data-accok]');b.disabled=true;er.textContent='Проверяю…';const r=await accVerify(ta.value);b.disabled=false;busy=false;
     if(!r.ok){er.textContent=r.why;buzz(20);return;}
-    ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS(),st:+r.p.st>=1&&+r.p.st<=4?+r.p.st:0,tr:+r.p.tr===1?1:0,ml:typeof r.p.ml==='string'&&/^https:\/\//.test(r.p.ml)?r.p.ml.slice(0,300):''};LSset('klapp-acc',ACC);LSset('klapp-grace','');
+    ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS(),st:+r.p.st>=1&&+r.p.st<=4?+r.p.st:0,tr:+r.p.tr===1?1:0,ml:typeof r.p.ml==='string'&&/^https:\/\//.test(r.p.ml)?r.p.ml.slice(0,300):'',r:/^[cmtpk]$/.test(r.p.r||'')?r.p.r:'',np:r.p.st===0?1:0};LSset('klapp-acc',ACC);LSset('klapp-grace','');
     er.textContent='';ta.blur();accClose();toast(`Доступ открыт ${accUntil(ACC.e)}`);buzz(12);
     render(false);if(after)setTimeout(()=>after(true),350);else if(!LS('klapp-onb',''))setTimeout(onbShow,350);else trnCheckHi();};
   o.querySelector('[data-accok]').onclick=tryIt;
@@ -140,9 +152,12 @@ VIEWS.locked=function(s){const home=!s||s.view==='home';setTop(home?'':'Дост
     <p class="snote" style="padding:0 20px">Код выдаёт ваш менеджер KLAPP. <button class="lnk" data-accterms2>Условия использования</button></p>`;};
 /* блок в настройках */
 function accSettings(){const m=accMode();
-  const row=m==='full'?`<div class="accst"><b>${esc(accWho())||'Код доступа'}${+ACC.tr===1?' · тренер KLAPP':''}</b><span>${+ACC.st>=1?'Ступень «'+esc(STEPS[+ACC.st-1].n)+'» · действует':'Действует'} ${accUntil(ACC.e)} · код №${esc(ACC.i)}</span></div>`
+  const row=m==='full'?`<div class="accst"><b>${esc(accWho())||'Код доступа'}${accRole()!=='c'?' · '+esc(ROLES[accRole()].n.toLowerCase()):''}</b><span>${+ACC.st>=1&&+ACC.st<=4?'Ступень «'+esc(STEPS[+ACC.st-1].n)+'» · действует':'Действует'} ${accUntil(ACC.e)} · код №${esc(ACC.i)}</span></div>${isCurator()?`<p class="vh" style="padding:10px 20px 0">Подпись на бланках и в заказе</p><input id="cursign" class="vsel" style="margin:4px 20px 0;width:calc(100% - 40px)" maxlength="80" placeholder="куратор KLAPP Pro" value="${esc(curSign())}"><p class="snote" style="padding:4px 20px 0">Пусто — будет «куратор KLAPP Pro».</p>`:''}`
     :m==='grace'?`<div class="accst"><b>Переходный период</b><span>До ${accDate(accGet('klapp-grace'))} — без кода. Попросите код у менеджера KLAPP.</span></div>`
     :`<div class="accst"><b>Пробный режим</b><span>Открыты только линии и карточки препаратов.</span></div>`;
   return `<div class="grp">Доступ</div>${row}<button class="row" data-accgo><span class="tx"><span class="nm">${m==='full'?'Ввести новый код':'Ввести код доступа'}</span><span class="sb">Код выдаёт менеджер KLAPP</span></span>${I.go}</button>
     <button class="row" data-accterms2><span class="tx"><span class="nm">Условия использования</span></span>${I.go}</button>`;}
-window.__klappAcc={mode:accMode,verify:t=>accVerify(t),get:()=>ACC,rev:()=>[...ACC_REV],tag:()=>accTag(),sign:()=>mgrSign(),order:()=>orderText()};
+window.__klappAcc={role:accRole,program:()=>inProgram(),mode:accMode,verify:t=>accVerify(t),get:()=>ACC,rev:()=>[...ACC_REV],tag:()=>accTag(),sign:()=>mgrSign(),order:()=>orderText()};
+
+/* 4.22: подпись куратора сохраняется при вводе */
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='cursign'){LSset('klapp-sign',e.target.value.trim().slice(0,80));toast('Подпись сохранена');}});

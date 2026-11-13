@@ -32,7 +32,7 @@ function attBest(i){try{return best(attScope(i));}catch(e){return null;}}
 /* плашка статуса (на «Наградах» и «Моём пути») */
 function levelHTML(){const s=stepNow(),x=xpInfo();setTimeout(xpTierCheck,0);
   return `<div class="st-wrap"><button class="st st-l${s.css}" data-stinfo aria-label="Статус: ${esc(s.n)}. Карта развития KLAPP">
-   ${stGem(s.css)}<span class="st-tx"><small>Статус · ${s.m}</small><b>${esc(s.n)}</b><span class="st-sub"><span class="st-xp">${x.xp} XP знаний</span> · <span>${s.set&&ACC&&ACC.e?(ACC.e>='9999'?'ступень бессрочно':'ступень до '+accDate(ACC.e)):'ступень не присвоена'}</span></span>${x.xt?`<span class="st-xt st-xt${x.ti}">★ ${esc(x.xt.replace(' KLAPP',''))}</span>`:''}</span>
+   ${stGem(s.css)}<span class="st-tx"><small>Статус · ${s.m}</small><b>${esc(s.n)}</b><span class="st-sub"><span class="st-xp">${x.xp} XP · ${esc(x.grade)}</span> · <span>${!x.prog?'не в программе':s.set&&ACC&&ACC.e?(ACC.e>='9999'?'ступень бессрочно':'ступень до '+accDate(ACC.e)):'ступень не присвоена'}</span></span>${x.xt?`<span class="st-xt st-xt${x.ti}">★ ${esc(x.xt.replace(' KLAPP',''))}</span>`:''}</span>
    <span class="st-i" aria-hidden="true">?</span></button></div>`;}
 /* «Карта развития» — лестница из 4 ступеней */
 function stInfo(){const s=stepNow(),x=xpInfo();
@@ -74,3 +74,14 @@ function pthClick(d){
   if(d.pthsend!==undefined){pthReport();return true;}
   return false;}
 window.__klappPath={now:()=>stepNow(),steps:STEPS,done:()=>PTH.done};
+
+/* 4.22: «Программа лояльности» — для тех, кто не участвует (вместо «Моего пути») */
+VIEWS.loyal=function(){const x=xpInfo();
+  return `<section class="intro" style="padding-bottom:6px"><h1>Программа лояльности KLAPP</h1><p>Четыре ступени — от новичка до эксперта: скидки на заказы, подарки, обучение и ранний доступ к новинкам. Ступень присваивает менеджер KLAPP по итогам квартала.</p></section>
+   <div class="grp">Ваш опыт в приложении</div>
+   <div class="lyx"><b>${esc(x.grade)}</b><span>${x.xp} XP${x.nextG?` · до «${esc(x.nextG.n)}» ${x.nextG.xp-x.xp} XP`:''}</span></div>
+   <div class="grp">Ступени программы</div>
+   ${STEPS.map(l=>`<details class="qdl lyst"><summary><span class="st-sw st-l${l.css}"></span><span><b>${esc(l.n)}</b><small>${esc(l.m)} · оборот от ${rub(l.turn)} в квартал</small></span>${I.plus}</summary>
+     <div class="lyb"><p class="vh">Как получить</p><p>${esc(l.how)}</p><p class="vh">Что даёт</p><ul>${l.bon.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>${l.edu&&l.edu.length?`<p class="vh">Обучение</p><ul>${l.edu.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}</div></details>`).join('')}
+   <div class="grp">Общие условия</div><ul class="accl">${STEP_COMMON.map(t=>`<li>${STEP_LINKS[t]?`<a href="${STEP_LINKS[t]}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</li>`).join('')}</ul>
+   <p class="snote" style="padding:6px 20px 0">Чтобы вступить, напишите своему менеджеру KLAPP — он выдаст новый код со ступенью, и здесь появится «Мой путь».</p>`;};

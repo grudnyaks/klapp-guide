@@ -4054,7 +4054,7 @@
        ],
        "it": [
         [
-         "AQUA/WATER/EAU",
+         "WATER (AQUA)",
          "c0"
         ],
         [
@@ -4104,16 +4104,16 @@
          "c37"
         ],
         [
-         "AQUA/WATER/EAU",
-         "c0"
-        ],
-        [
-         "PROPYLENE GLYCOL",
-         "c110"
+         "GLYCERIN",
+         "c1"
         ],
         [
          "SALIX ALBA (WILLOW) BARK EXTRACT",
          "c184"
+        ],
+        [
+         "WATER (AQUA)",
+         "c0"
         ],
         [
          "CETYL PEG/PPG-10/1 DIMETHICONE",
@@ -4122,6 +4122,14 @@
         [
          "SALICYLIC ACID",
          "c137"
+        ],
+        [
+         "POTASSIUM SORBATE",
+         "c26"
+        ],
+        [
+         "SODIUM BENZOATE",
+         "c27"
         ],
         [
          "CARAMEL",
@@ -4154,7 +4162,7 @@
        ],
        "it": [
         [
-         "AQUA/WATER/EAU",
+         "WATER (AQUA)",
          "c0"
         ],
         [
@@ -4174,44 +4182,28 @@
          "c133"
         ],
         [
+         "ETHYLHEXYLGLYCERIN",
+         "c13"
+        ],
+        [
          "ALLANTOIN",
          "c71"
         ],
         [
-         "BISABOLOL",
-         "c55"
+         "PHENOXYETHANOL",
+         "c16"
         ],
         [
-         "FRAGRANCE (PARFUM)",
-         "c9"
-        ],
-        [
-         "PROPYLENE GLYCOL",
-         "c110"
-        ],
-        [
-         "BENZYL ALCOHOL",
-         "c125"
-        ],
-        [
-         "METHYLCHLOROISOTHIAZOLINONE",
-         "c189"
-        ],
-        [
-         "METHYLISOTHIAZOLINONE",
-         "c190"
+         "CINNAMYL ALCOHOL",
+         "c28"
         ],
         [
          "BENZYL SALICYLATE",
          "c29"
         ],
         [
-         "CINNAMAL",
-         "c161"
-        ],
-        [
-         "BUTYLPHENYL METHYLPROPIONAL",
-         "c32"
+         "FARNESOL",
+         "c62"
         ],
         [
          "LINALOOL",
@@ -4232,6 +4224,30 @@
         [
          "ALPHA-ISOMETHYL IONONE",
          "c35"
+        ],
+        [
+         "TETRASODIUM GLUTAMATE DIACETATE",
+         "c17"
+        ],
+        [
+         "BISABOLOL",
+         "c55"
+        ],
+        [
+         "FRAGRANCE (PARFUM)",
+         "c9"
+        ],
+        [
+         "PROPYLENE GLYCOL",
+         "c110"
+        ],
+        [
+         "LACTIC ACID",
+         "c76"
+        ],
+        [
+         "SODIUM HYDROXIDE",
+         "c95"
         ]
        ]
       },
@@ -4269,7 +4285,7 @@
        ],
        "it": [
         [
-         "AQUA/WATER/EAU",
+         "WATER (AQUA)",
          "c0"
         ],
         [
@@ -4301,10 +4317,6 @@
          "c50"
         ],
         [
-         "PALMITIC ACID",
-         "c87"
-        ],
-        [
          "CETEARETH-12",
          "c89"
         ],
@@ -4315,6 +4327,10 @@
         [
          "TOCOPHERYL ACETATE",
          "c48"
+        ],
+        [
+         "PALMITIC ACID",
+         "c87"
         ],
         [
          "CYCLOPENTASILOXANE",
@@ -4361,36 +4377,16 @@
          "c16"
         ],
         [
-         "TETRASODIUM GLUTAMATE DIACETATE",
-         "c17"
-        ],
-        [
-         "RETINYL PALMITATE",
-         "c12"
-        ],
-        [
-         "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
-         "c10"
-        ],
-        [
-         "GLYCERYL LINOLENATE",
-         "c108"
+         "CINNAMYL ALCOHOL",
+         "c28"
         ],
         [
          "CITRAL",
          "c160"
         ],
         [
-         "HYDROXYCITRONELLAL",
-         "c195"
-        ],
-        [
          "BENZYL SALICYLATE",
          "c29"
-        ],
-        [
-         "CINNAMAL",
-         "c161"
         ],
         [
          "COUMARIN",
@@ -4399,10 +4395,6 @@
         [
          "GERANIOL",
          "c31"
-        ],
-        [
-         "BUTYLPHENYL METHYLPROPIONAL",
-         "c32"
         ],
         [
          "LINALOOL",
@@ -4423,6 +4415,22 @@
         [
          "ALPHA-ISOMETHYL IONONE",
          "c35"
+        ],
+        [
+         "TETRASODIUM GLUTAMATE DIACETATE",
+         "c17"
+        ],
+        [
+         "RETINYL PALMITATE",
+         "c12"
+        ],
+        [
+         "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
+         "c10"
+        ],
+        [
+         "GLYCERYL LINOLENATE",
+         "c108"
         ]
        ]
       }
@@ -4432,6 +4440,8 @@
       "bisabolol",
       "camphor",
       "castor",
+      "glycerin",
+      "lactic",
       "panthenol",
       "retpalm",
       "salicylic",
@@ -43709,6 +43719,7 @@
     "kit:533",
     "kit:660",
     "kit:710",
+    "kit:811",
     "kit:834",
     "kit:C2016",
     "kit:C9016P",
@@ -45341,6 +45352,7 @@
     "kit:516",
     "kit:660",
     "kit:710",
+    "kit:811",
     "kit:834",
     "kit:C9016P",
     "kit:C9017P",
@@ -45438,6 +45450,7 @@
     "kit:516",
     "kit:660",
     "kit:710",
+    "kit:811",
     "kit:834",
     "kit:C2016",
     "kit:C9016P",
@@ -45498,6 +45511,7 @@
     "home:A9002",
     "home:A9003",
     "kit:516",
+    "kit:811",
     "kit:834",
     "pro:802",
     "pro:803",
@@ -45688,7 +45702,6 @@
     "kit:507",
     "kit:516",
     "kit:660",
-    "kit:811",
     "kit:834",
     "pro:115",
     "pro:812",
@@ -46755,6 +46768,7 @@
    "note": "Аромат: тонкий цветочный, ландыш с зелёными нотами. Природно — в липовом цвете и цикламене.",
    "items": [
     "home:1810",
+    "kit:811",
     "pro:812"
    ],
    "cos": {
@@ -47285,6 +47299,7 @@
     "kit:516",
     "kit:660",
     "kit:710",
+    "kit:811",
     "kit:834",
     "kit:C2016",
     "kit:C9016P",
@@ -48993,7 +49008,6 @@
    "note": "Аромат: слабый сладковатый. Используется и как растворитель отдушки, и как консервант.",
    "items": [
     "home:1191",
-    "kit:811",
     "kit:834",
     "kit:C9016P",
     "kit:C9017P",
@@ -50044,7 +50058,6 @@
    "g": null,
    "note": "Аромат: тёплый пряный — корица.",
    "items": [
-    "kit:811",
     "kit:834"
    ],
    "cos": {
@@ -50739,59 +50752,6 @@
    "more": "ПЭГ-7 глицерил кокоат — мягкий эмолент и солюбилизатор на основе кокосового масла. В очищающих средствах уменьшает пересушивание кожи."
   },
   {
-   "id": "c189",
-   "n": "METHYLCHLOROISOTHIAZOLINONE",
-   "r": "preserv",
-   "g": null,
-   "note": "Консервант смываемых средств в паре с метилизотиазолиноном.",
-   "items": [
-    "kit:811"
-   ],
-   "cos": {
-    "ref": "35333",
-    "f": [
-     "консервант"
-    ],
-    "en": "5-Chloro-2-methyl-2H-isothiazol-3-one",
-    "an": [
-     {
-      "a": "V",
-      "n": "39"
-     }
-    ]
-   },
-   "more": "Метилхлоризотиазолинон — консервант, известный сильный аллерген. В ЕС разрешён только в смываемых средствах в паре с метилизотиазолиноном и в очень низкой концентрации."
-  },
-  {
-   "id": "c190",
-   "n": "METHYLISOTHIAZOLINONE",
-   "r": "preserv",
-   "g": null,
-   "note": "Эффективный консервант смываемых средств; в ЕС разрешён только в смываемой косметике.",
-   "items": [
-    "kit:811"
-   ],
-   "cos": {
-    "ref": "35341",
-    "f": [
-     "консервант"
-    ],
-    "en": "2-Methyl-2H-isothiazol-3-one",
-    "an": [
-     {
-      "a": "V",
-      "n": "57",
-      "max": "0,0015 % Rinse-off products"
-     },
-     {
-      "a": "V",
-      "n": "39"
-     }
-    ]
-   },
-   "more": "Метилизотиазолинон — консервант и известный сильный аллерген. В ЕС запрещён в несмываемых средствах, в смываемых строго ограничен; при аллергии на изотиазолиноны не подходит."
-  },
-  {
    "id": "c191",
    "n": "COCO-CAPRYLATE/CAPRATE",
    "r": "emol",
@@ -50909,7 +50869,6 @@
     "kit:225",
     "kit:507",
     "kit:710",
-    "kit:811",
     "kit:C9017P",
     "pro:110",
     "pro:706",

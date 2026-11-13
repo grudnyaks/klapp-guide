@@ -1,3 +1,17 @@
+/* 4.22: склонение имени клиента — «Анна Смирнова» → «Анны Смирновой» (gen) / «Анне Смирновой» (dat).
+   Простые правила для русских имён и фамилий; непонятное оставляем как есть. */
+function nameCase(full,cs){const ws=String(full||'').trim().split(/\s+/);if(!ws[0]||!/^[А-ЯЁ]/.test(ws[0]))return String(full||'');
+  const f0=ws[0].toLowerCase(),fem=/[ая]$/.test(f0)&&!/^(никита|илья|фома|кузьма|лука|савва|даня|ваня|саша|женя|миша|петя|коля|дима|паша|гоша|лёша|алёша|серёжа|вова|слава)$/.test(f0)||/^(любовь|нинель|эсфирь|юдифь)$/.test(f0);
+  const g=cs==='gen';
+  const first=w=>{const l=w.toLowerCase();
+    if(fem){if(/ия$/.test(l))return w.slice(0,-1)+'и';if(/[гкхжчшщ]а$/.test(l))return w.slice(0,-1)+(g?'и':'е');if(/а$/.test(l))return w.slice(0,-1)+(g?'ы':'е');if(/я$/.test(l))return w.slice(0,-1)+(g?'и':'е');if(/ь$/.test(l))return w.slice(0,-1)+'и';return w;}
+    if(/[ая]$/.test(l))return w.slice(0,-1)+(/я$/.test(l)?(g?'и':'е'):/[гкхжчшщ]а$/.test(l)&&g?'и':(g?'ы':'е'));
+    if(/[йь]$/.test(l))return w.slice(0,-1)+(g?'я':'ю');if(/[бвгджзклмнпрстфхцчшщ]$/.test(l))return w+(g?'а':'у');return w;};
+  const last=w=>{const l=w.toLowerCase();
+    if(fem){if(/(ова|ева|ёва|ина|ына)$/.test(l))return w.slice(0,-1)+'ой';if(/(ская|цкая)$/.test(l))return w.slice(0,-2)+'ой';if(/ая$/.test(l))return w.slice(0,-2)+'ой';return w;}
+    if(/(ов|ев|ёв|ин|ын)$/.test(l))return w+(g?'а':'у');if(/(ский|цкий)$/.test(l))return w.slice(0,-2)+(g?'ого':'ому');if(/[бвгджзклмнпрстфхцчшщ]$/.test(l))return w+(g?'а':'у');return w;};
+  return [first(ws[0])].concat(ws.slice(1,2).map(last),ws.slice(2)).join(' ');}
+window.__klappName=nameCase;
 /* ---------- кабинет косметолога (данные только на устройстве) ---------- */
 const CAB_KEY='klapp-cab-v1';
 let CAB={clients:[],nids:[]};
@@ -64,7 +78,7 @@ function syncNotifs(){clearTimeout(notifTimer);notifTimer=setTimeout(async()=>{
     let perm=await cap.LN.checkPermissions(); if(perm.display!=='granted') perm=await cap.LN.requestPermissions();
     if(perm.display!=='granted') return;
     const list=plans.slice(0,60).map((x,i)=>{const id=(Math.abs([...x.pl.id].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7))%2000000000)+1;CAB.nids.push(id);
-      return {id,title:'Пора напомнить: '+x.c.name,body:'Заканчивается «'+x.k.p.name+'» ('+x.k.p._l.name+') — примерно '+fD(x.k.end)+'.',schedule:{at:x.at,allowWhileIdle:true},extra:{client:x.c.id}};});
+      return {id,title:'Пора напомнить '+nameCase(x.c.name,'dat'),body:'Заканчивается «'+x.k.p.name+'» ('+x.k.p._l.name+') — примерно '+fD(x.k.end)+'.',schedule:{at:x.at,allowWhileIdle:true},extra:{client:x.c.id}};});
     inv.forEach(n=>{CAB.nids.push(n.id);list.push(n);});
     await cap.LN.schedule({notifications:list});
     try{localStorage.setItem(CAB_KEY,JSON.stringify(CAB));}catch(e){}
@@ -333,7 +347,7 @@ function cabClick(d,b){
     cabSave();
     if(isNew){history.replaceState(Object.assign({},state),'');go({tab:'cab',view:'cclient',id:c.id},true);} else history.back();
     return true;}
-  if(d.cdel){const c=cById(d.cdel); if(c){const i=CAB.clients.indexOf(c);CAB.clients.splice(i,1);cabSave();go({tab:'cab',view:'cab'},true);undoToast('Карта «'+c.name+'» удалена',()=>{CAB.clients.splice(i,0,c);cabSave();render(false);});} return true;}
+  if(d.cdel){const c=cById(d.cdel); if(c){const i=CAB.clients.indexOf(c);CAB.clients.splice(i,1);cabSave();go({tab:'cab',view:'cab'},true);undoToast('Карта '+nameCase(c.name,'gen')+' удалена',()=>{CAB.clients.splice(i,0,c);cabSave();render(false);});} return true;}
   if(d.vnew){VDRAFT=null;go({tab:'cab',view:'cvisit',cid:d.vnew},state.view==='vpick');return true;}
   if(d.vopen){const [cid,vid]=d.vopen.split('|');VDRAFT=null;go({tab:'cab',view:'cvisit',cid,vid});return true;}
   if(d.psym){const i=PSYM.indexOf(d.psym);if(i>=0)PSYM.splice(i,1);else PSYM.push(d.psym);b.setAttribute('aria-pressed',i<0);buzz(6);$('#psres').innerHTML=psymRes();return true;}

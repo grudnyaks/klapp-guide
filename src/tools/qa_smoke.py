@@ -70,6 +70,11 @@ with sync_playwright() as p:
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
   e0=len(errs);pg.evaluate(NAV,{'tab':'academy','view':'brand'});pg.wait_for_timeout(200)
   chk('игра: портрет с входом',pg.locator('[data-gmh]').count()==1)
+  pg.evaluate("()=>__klappGame.open()");pg.wait_for_timeout(2200)
+  lk=pg.evaluate("()=>__klappGame.lock()")
+  chk('игра: закрыта до тестов по линиям (4.22)',(not lk['open'])==(pg.locator('.gm-lock').count()==1) and pg.locator('[data-gmplay]').count()==(1 if lk['open'] else 0))
+  pg.locator('#gm [data-gmx]').first.tap();pg.wait_for_timeout(300)
+  pg.evaluate("()=>__klappGame.passLines()");chk('игра: открывается после тестов',pg.evaluate("()=>__klappGame.lock().open"))
   pg.evaluate("()=>__klappGame.open()");pg.wait_for_timeout(2200);pg.locator('[data-gmplay]').tap();pg.wait_for_timeout(300)
   for i in range(12): pg.evaluate("i=>__klappGame.drop(30+(i*71)%280)",i);pg.wait_for_timeout(120)
   # спокойная физика (4.6.2): после бросков препараты не подлетают вверх

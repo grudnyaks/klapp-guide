@@ -1,7 +1,7 @@
 /* ---------- 4.15: Тренерская — закрытый раздел для тренеров KLAPP ----------
    Открывается кодом доступа с полем tr:1 (генератор: «Тренер KLAPP»). Ссылка на архив презентаций — в самом коде (поле ml),
    в приложении её нет: без тренерского кода её не найти. Тексты — черновик Сергея Грудняка для правки. Префикс trn-. */
-const isTrainer=()=>{try{return !!(ACC&&accMode()==='full'&&+ACC.tr===1);}catch(e){return false;}};
+const isTrainer=()=>{try{return 'tk'.includes(accRole()||'x');}catch(e){return false;}};   /* 4.22: тренер и куратор */
 const TRN_MISSION=[
  'Тренер KLAPP — проводник философии бренда: немецкая научная косметология, честные составы и результат, который видит клиент.',
  'Наша задача — не «продать банку», а научить косметолога думать как эксперт: понимать кожу, выбирать протокол и вести клиента курсом.',
@@ -32,6 +32,10 @@ const TRN_SCHOOL=[
  {n:'Аттестация тренера',g:'Подтвердить готовность вести семинары от имени KLAPP.',p:['Открытый урок 30 минут перед ведущим тренером','Оценка: знание продукта, структура, подача, практика, работа с вопросами','Обратная связь и план развития','Допуск к самостоятельным семинарам'],t:'Проведите открытый урок и получите оценочный лист.',x:"На открытом уроке я смотрю не на идеальность, а на три вещи: понимает ли тренер продукт, слышит ли аудиторию и честен ли в рекомендациях. Ошибиться можно, важно, как вы с ошибкой работаете. После урока всегда разбираем, что получилось и что поменять, и ставим план. Я сам учусь на каждом семинаре и жду этого от каждого из вас."}];
 let TRN=LS('klapp-trainer',{done:{},hi:''});if(!TRN||typeof TRN!=='object'||!TRN.done)TRN={done:{},hi:''};
 const trnSave=()=>LSset('klapp-trainer',TRN);
+/* 4.22: регламенты семинаров — файлы на Google Диске Сергея (ссылки с доступом «по ссылке»); пустая ссылка — «скоро» */
+const TRN_DOCS=[
+ {n:'Регламенты семинаров на территории партнёра',d:'Архив из двух файлов: регламент организации семинара (сроки планирования, одна тема на семинар, технический райдер, требования к мастер-классу) и программа обучения 2026–2027 — 19 семинаров в пяти направлениях.',u:'https://drive.google.com/file/d/14ENQnn_Ime9rle9Vdt7hbIjaB4cDazze/view?usp=sharing'}];
+const trnDocs=()=>`<div class="grp">Регламенты семинаров</div>${TRN_DOCS.map((x,i)=>`<div class="trn-doc"><b>${esc(x.n)}</b><p class="snote">${esc(x.d)}</p>${/^https:\/\//.test(x.u)?`<div class="acts2"><a class="btn sm red" href="${esc(x.u)}" target="_blank" rel="noopener">Открыть</a><button class="btn ghost sm" data-trndoc="${i}">Отправить</button></div>`:'<p class="snote"><i>Файл появится здесь в ближайшем обновлении.</i></p>'}</div>`).join('')}`;
 const trnLink=()=>{const u=ACC&&typeof ACC.ml==='string'?ACC.ml:'';return /^https:\/\/[^\s"'<>]+$/.test(u)?u:'';};
 function trnSign(){return `<div class="author trn-sign">${D.img&&D.img.sign?`<img class="sign" src="${D.img.sign}" alt="Подпись">`:''}<p class="who">Сергей Грудняк<br><span>главный тренер KLAPP Skin Care Science Russia</span></p></div>`;}
 VIEWS.trainer=function(){
@@ -39,6 +43,7 @@ VIEWS.trainer=function(){
   const L=trnLink(),done=TRN_SCHOOL.filter((_,i)=>TRN.done['l'+i]).length;
   return `<section class="intro"><p class="kick">Только для тренеров</p><h1>Тренерская</h1><p>${esc(accWho()||'Коллега')}, вы в команде тренеров KLAPP. Здесь — миссия, рекомендации, Школа тренера и материалы для семинаров.</p></section>
    ${L?`<div class="trn-dl"><a class="btn red" href="${esc(L)}" target="_blank" rel="noopener">Скачать архив презентаций для тренера</a><p class="snote">Материалы только для проведения семинаров KLAPP — не пересылайте их.</p></div>`:''}
+   ${trnDocs()}
    <div class="grp">Миссия тренера</div><div class="trn-mis">${TRN_MISSION.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
    <div class="grp">Общие рекомендации</div>${TRN_TIPS.map(([h,t])=>`<details class="qdl trn-tip"><summary>${esc(h)}${I.plus}</summary><p class="snote" style="padding:0 20px 12px">${esc(t)}</p></details>`).join('')}
    <div class="grp">Школа тренера · ${done} из ${TRN_SCHOOL.length}</div>
@@ -61,3 +66,8 @@ function trnClick(d){
   if(d.trngo!==undefined){ovlThen(()=>go({tab:'academy',view:'academy',am:'trainer'}));return true;}
   return false;}
 window.__klappTrainer={on:()=>isTrainer(),school:TRN_SCHOOL,link:()=>trnLink()};
+
+/* 4.22: «Отправить» регламент — ссылкой через меню «Поделиться» */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-trndoc]');if(!b)return;const x=TRN_DOCS[+b.dataset.trndoc];if(!x||!x.u)return;
+  const t=x.n+'\n'+x.u;try{if(navigator.share){navigator.share({title:x.n,text:t}).catch(()=>{});return;}}catch(er){}
+  try{navigator.clipboard.writeText(t);toast('Ссылка скопирована');}catch(er){}});

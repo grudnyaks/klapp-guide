@@ -41,10 +41,14 @@ function xpInfo(){
   xp+=Object.keys(ADV.done||{}).length*5;
   let st={n:'Новичок',i:0};try{st=stepNow();}catch(e){}
   let ti=-1;XP_TIERS.forEach((t,i)=>{if(xp>=t.xp)ti=i;});
-  return {xp,level:st.n,li:st.i,ti,xt:ti>=0?XP_TIERS[ti].n:'',nextT:XP_TIERS[ti+1]||null};
+  let gi=0;XP_GRADES.forEach((g,i)=>{if(xp>=g.xp)gi=i;});
+  const prog=(()=>{try{return inProgram();}catch(e){return false;}})();
+  return {xp,level:prog?st.n:XP_GRADES[gi].n,step:st.n,prog,li:st.i,ti,xt:ti>=0?XP_TIERS[ti].n:'',nextT:XP_TIERS[ti+1]||null,gi,grade:XP_GRADES[gi].n,nextG:XP_GRADES[gi+1]||null};
 }
 /* 4.15: скрытые статусы знаний — только за опыт в приложении, отдельно от ступени программы.
    Пока не достигнут — имя скрыто («Секретный статус»). Первый раз — праздник и запись в «Секретных наградах». */
+/* 4.22: ступени опыта (видны всем) — до секретных статусов Мастер и Амбассадор */
+const XP_GRADES=[{xp:0,n:'Ученик'},{xp:500,n:'Практик'},{xp:1200,n:'Знаток'},{xp:2000,n:'Виртуоз'}];
 const XP_TIERS=[{xp:3000,n:'Мастер KLAPP',k:'master',d:'3000 XP знаний: тесты, вопрос дня, карточки и коллекция линий.'},
   {xp:5000,n:'Амбассадор KLAPP',k:'amb',d:'5000 XP знаний — высший статус знаний в приложении.'}];
 function xpTierCheck(){try{const x=xpInfo();if(x.ti<0)return;QZS.secret=QZS.secret||{};

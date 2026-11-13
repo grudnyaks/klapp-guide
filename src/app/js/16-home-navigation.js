@@ -129,6 +129,14 @@ function dailyHTML(){const n=dayN();
   const pool=GL.filter(g=>!g.base&&g.d&&g._key.size);const g=pool[(n*104729)%pool.length];if(!g)return '';
   return `<button class="daily ing" data-g="${g.id}"><span class="dk">Ингредиент дня</span><b>${esc(g.n)}</b><small>${esc(D.gcats[g.c])} · в ${g._key.size} ${plural(g._key.size,'препарате','препаратах','препаратах')}</small><span class="dd">${nice(cut(g.d,190))}</span></button>`;}
 function dayLine(){const d=new Date();const n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return LINES[n%LINES.length];}
+/* 4.22: предложение на главной — по роли и участию в программе */
+function roleOffer(){let r='';try{r=accRole();}catch(e){}if(!r)return '';
+  const card=(attr,b,t)=>`<button class="ocard ro" ${attr}><span class="tx"><b>${b}</b><span>${t}</span></span>${I.go}</button>`;
+  if(r==='t'||r==='k')return card('data-am2="trainer"','Тренерская','Школа тренера, регламенты семинаров и материалы для занятий');
+  if(r==='m'||r==='p')return card('data-tab="catalog"','Делитесь и кабинетными препаратами',`В карточке препарата для кабинета — «Поделиться»: фирменная картинка или PDF для ${r==='m'?'партнёров и клиентов':'ваших мастеров и клиентов'}`);
+  if(!inProgram())return card('data-am2="path"','Программа лояльности KLAPP','Скидки на заказы, подарки и обучение — посмотрите ступени и условия');
+  const st=stepNow(),nx=STEPS[st.i+1];
+  return nx?card('data-am2="path"',`Мой путь: до «${esc(nx.n)}»`,'Обучение, аттестация и оборот — что уже сделано и что осталось'):'';}
 VIEWS.home=function(){
   setTop('',false);
   const due=cabDueCount(), dl=dayLine(), bg=best('global');
@@ -138,9 +146,10 @@ VIEWS.home=function(){
   const DAY=dayTile();
   const qa=[['vnew','Новый визит',I.cab,'клиент и диагностика'],['oopen','Мой заказ',I.plus,ORD.items.length?ordCount()+' '+plural(ordCount(),'позиция','позиции','позиций'):'список для менеджера'],[DAY.attr,DAY.t,DAY.ic,DAY.sub],['cmpgo','Сравнение',I.pick,CMP.length?CMP.length+' в списке':'2–3 препарата']];
   return accBanner()+`<section class="hhead"><p class="hi">${hi}${(()=>{const n=QZS.name||(ACC&&accMode()==='full'&&ACC.n)||'';return n?', '+esc(n.split(' ')[0]):'';})()} · <button class="lvchip" data-am2="path">${esc(xpInfo().level)}</button></p><h1>KLAPP Pro</h1>
-   <button class="hsearch" data-open="search">${I.search}<span>Препарат, артикул, актив или состояние кожи</span></button></section>
+   <button class="hsearch" data-open="search">${I.search}<span>Препарат, актив, состояние кожи или клиент</span></button></section>
    ${contentBanner()}
    <div class="qgrid">${qa.map(([k,t,ic,sub])=>`<button class="qa" data-${k}>${ic}<b>${t}</b><span>${esc(sub)}</span></button>`).join('')}</div>
+   ${roleOffer()}
    ${(()=>{const t=[bkCard(),due?`<button class="ocard" data-tab="cab"><span class="tx"><b>Пора напомнить клиентам · ${due}</b><span>У них заканчиваются средства — откройте кабинет</span></span>${I.go}</button>`:'',advCard(),glowBanner(),seasonCard()].join('');return t.trim()?`<div class="grp">Сегодня</div>${t}`:'';})()}
    <div class="grp">Каждый день</div>
    ${factHTML()}
@@ -168,11 +177,11 @@ VIEWS.catalog=function(s){
 VIEWS.academy=function(s){
   const am=s.am||'tests';setTimeout(trnCheckHi,0);
   let body;
-  if(am==='trainer'&&isTrainer()) body=VIEWS.trainer(s); else if(am==='tests'||am==='trainer') body=VIEWS.tests(s); else if(am==='path') body=VIEWS.path(s); else if(am==='honors'||am==='coll') body=VIEWS.honors(s)+`<div id="a-coll" style="padding-top:18px">${VIEWS.coll(s)}</div>`;   /* 4.11: коллекция — под наградами */ else if(am==='cards') body=VIEWS.cards(s); else if(am==='coll') body=VIEWS.coll(s); else body=VIEWS.brand(Object.assign({},s,{mode:am,embed:1}));
-  const lvl=(am==='honors'||am==='coll'||am==='path')?levelHTML():'';   /* 4.8.2: статус — только на экране «Награды» */
+  if(am==='trainer'&&isTrainer()) body=VIEWS.trainer(s); else if(am==='tests'||am==='trainer') body=VIEWS.tests(s); else if(am==='path') body=inProgram()?VIEWS.path(s):VIEWS.loyal(s); else if(am==='honors'||am==='coll') body=VIEWS.honors(s)+`<div id="a-coll" style="padding-top:18px">${VIEWS.coll(s)}</div>`;   /* 4.11: коллекция — под наградами */ else if(am==='cards') body=VIEWS.cards(s); else if(am==='coll') body=VIEWS.coll(s); else body=VIEWS.brand(Object.assign({},s,{mode:am,embed:1}));
+  const lvl=(am==='honors'||am==='coll'||(am==='path'&&inProgram()))?levelHTML():'';   /* 4.8.2: статус — только на экране «Награды» */
   if(state.tab==='academy') setTop('',false); else setTop('Академия',true);
   setTimeout(()=>{const sg=document.querySelector('.aseg'),a=sg&&sg.querySelector('[aria-selected="true"]');if(a)sg.scrollLeft=Math.max(0,a.offsetLeft-(sg.clientWidth-a.offsetWidth)/2);},0);
-  const segs=`<div class="seg stk aseg" role="tablist">${[['tests','Тесты'],['cards','Карточки'],['honors','Награды'],['path','Мой путь'],['edu','Обучение'],['team','Тренеры'],['brand','Бренд'],...(isTrainer()?[['trainer','Тренерская']]:[]),['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${am===k||(k==='honors'&&am==='coll')}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
+  const segs=`<div class="seg stk aseg" role="tablist">${[['tests','Тесты'],['cards','Карточки'],['honors','Награды'],['path',inProgram()?'Мой путь':'Программа лояльности'],['edu','Обучение'],['team','Тренеры'],['brand','Бренд'],...(isTrainer()?[['trainer','Тренерская']]:[]),['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${am===k||(k==='honors'&&am==='coll')}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
   if(VIEWS.academy._am!==am){if(VIEWS.academy._am!==undefined)QDX=null;VIEWS.academy._am=am;}
   const qdOpen=!(DQ.days&&DQ.days[todayS()]);
   const qd=((qdOpen&&am!=='path'&&am!=='trainer')||am==='tests')?`<div class="qdwrap">${qdHTML()}</div>`:'';

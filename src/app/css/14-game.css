@@ -90,3 +90,8 @@ html.gm-on body{overflow:hidden}
 .gm-bar{gap:6px}
 .gm-nx small{letter-spacing:0}
 .gm-zp{padding:0 9px;gap:2px}
+/* 4.22: замок игры со счётчиком */
+.gm-lock{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 10px}
+.gm-lk{margin:0;font:500 13px/1.2 'Roboto Mono',monospace;letter-spacing:-.04em;text-transform:uppercase;opacity:.7}
+.gm-ln{margin:0;font:300 15px/1 Jost,sans-serif}.gm-ln b{font:500 44px/1 Jost,sans-serif;margin-right:4px}
+.gm-lbar{width:200px;height:6px;border-radius:3px;background:rgba(0,0,0,.08);overflow:hidden}.gm-lbar i{display:block;height:100%;background:#FF4438;border-radius:3px}
