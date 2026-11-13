@@ -30,6 +30,7 @@ js/07-compare.js
 js/07b-alt.js
 js/08-protocols.js
 js/09-order.js
+js/09b-stock.js
 js/10-sheets.js
 js/11-recommend-card.js
 js/12-recommend.js

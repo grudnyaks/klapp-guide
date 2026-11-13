@@ -69,7 +69,7 @@ function actRow(a){
 function prow(p){
   /* 4.15.3: набор в избранном/недавних — у него title/sub/intro вместо name/desc (раньше строка была пустой) */
   if(p._f==='kit'&&!p.name)p={...p,name:`${p.title||''}${p.sub?' «'+p.sub+'»':''}`,desc:p.intro||'',vol:p.time||''};
-  return `<button class="prow${SEEN.has(p._id)?' seen':''}" data-item="${esc(p._id)}">${thumb(p._id)}<span class="art">${esc(p.art)}</span><span class="tx"><span class="nm">${nice(p.name)}${p.status==='soon'?' <i class="stm">скоро в архив</i>':''}</span><span class="sb">${nice(p.desc)}</span></span><span class="vol">${esc(p.vol)}</span></button>`;
+  return `<button class="prow${SEEN.has(p._id)?' seen':''}" data-item="${esc(p._id)}">${thumb(p._id)}<span class="art">${esc(p.art)}</span><span class="tx"><span class="nm">${nice(p.name)}${p.status==='soon'?' <i class="stm">скоро в архив</i>':''}${stkTag(p)}</span><span class="sb">${nice(p.desc)}</span></span><span class="vol">${esc(p.vol)}</span></button>`;
 }
 
 VIEWS.item=function(s){
@@ -89,7 +89,7 @@ VIEWS.item=function(s){
     <p class="lbl">${esc(grpName(L.group))} · <button data-line="${L.id}">${esc(L.name)}</button></p>
     <h1>${nice(p.name)}</h1>
     ${p.en?`<p class="full mono" style="margin:-4px 0 8px;color:var(--muted);font-weight:300">${esc(p.en)}</p>`:''}
-    <div class="chips"><span class="k">арт. ${esc(p.art)}</span>${p.vol?`<span>${esc(p.vol)}</span>`:''}${p.ph?`<span>pH ${esc(p.ph)}</span>`:''}<button class="altb" data-alt="${esc(p._id)}">⇆ Альтернатива</button></div>
+    <div class="chips"><span class="k">арт. ${esc(p.art)}</span>${p.vol?`<span>${esc(p.vol)}</span>`:''}${p.ph?`<span>pH ${esc(p.ph)}</span>`:''}<button class="altb" data-alt="${esc(p._id)}">⇆ Альтернатива</button></div>${stkPlate(p)}
     <nav class="anch" aria-label="Разделы карточки">${anch.map(([id,l])=>`<button data-anch="${id}">${l}</button>`).join('')}</nav>
     <p class="lead" id="a-top">${nice(p.desc)}</p>
     ${p.org&&p.org.notes?`<div class="pnotes">${p.org.notes.map(n=>`<div>${/встрях/i.test(n)?'↻':'!'}<span>${esc(n)}</span></div>`).join('')}</div>`:''}
@@ -116,7 +116,7 @@ function kitView(k){
     <p class="lbl">${esc(grpName(L.group))} · <button data-line="${L.id}">${esc(L.name)}</button></p>
     <h1>${esc(k.title)}<br>«${esc(k.sub)}»</h1>
     <p class="lbl" style="color:var(--red)">${esc(k.tags)}</p>
-    <div class="kitbtns">${k.steps&&k.steps.length?`<button class="btn sm" data-runk="${esc(k._id)}">▶ Режим процедуры</button>`:''}<button class="btn ghost sm" data-alt="${esc(k._id)}">⇆ Альтернатива</button>${(D.kitvid||{})[k.art]?`<a class="btn red sm vbtn" href="${esc(D.kitvid[k.art])}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Видеопротокол</a>`:''}</div>
+    ${stkPlate(k)}<div class="kitbtns">${k.steps&&k.steps.length?`<button class="btn sm" data-runk="${esc(k._id)}">▶ Режим процедуры</button>`:''}<button class="btn ghost sm" data-alt="${esc(k._id)}">⇆ Альтернатива</button>${(D.kitvid||{})[k.art]?`<a class="btn red sm vbtn" href="${esc(D.kitvid[k.art])}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Видеопротокол</a>`:''}</div>
     <p class="lead">${nice(k.intro)}</p>
     ${k.bullets.length?`<ul class="bul" style="margin-top:8px">${k.bullets.map(b=>`<li>${nice(b)}</li>`).join('')}</ul>`:''}
     <div class="trio"><div><small>Время</small><b>${esc(k.time)}</b></div><div><small>Курс</small><b>${esc(k.course)}</b></div><div><small>Частота</small><b>${esc(k.freq)}</b></div></div>
@@ -198,7 +198,7 @@ function results(q){
   const cps=COMPS.filter(c=>match(norm(c.n))).slice(0,8);
   const syms=(D.symptoms||[]).filter(sy=>match(norm(sy.n)));
   const tag=i=>i._f==='pro'?'кабинет':i._f==='kit'?'процедурный набор':'дом';
-  const irow=i=>`<button class="prow" data-item="${esc(i._id)}">${thumb(i._id)}<span class="art">${hl(i.art,q)}</span><span class="tx"><span class="nm">${i._f==='kit'?'Набор «'+hl(i.sub,q)+'»':hl(i.name,q)}${i.status==='soon'?' <i class="stm">скоро в архив</i>':''}</span><span class="sb">${esc(i._l.name)} · ${tag(i)}</span></span><span class="vol">${esc(i.vol||i.time||'')}</span></button>`;
+  const irow=i=>`<button class="prow" data-item="${esc(i._id)}">${thumb(i._id)}<span class="art">${hl(i.art,q)}</span><span class="tx"><span class="nm">${i._f==='kit'?'Набор «'+hl(i.sub,q)+'»':hl(i.name,q)}${i.status==='soon'?' <i class="stm">скоро в архив</i>':''}${stkTag(i)}</span><span class="sb">${esc(i._l.name)} · ${tag(i)}</span></span><span class="vol">${esc(i.vol||i.time||'')}</span></button>`;
   let out='';
   /* 4.21: клиенты из кабинета — по имени или телефону (данные только на телефоне) */
   const cls=(!isDemo()&&typeof CAB!=='undefined'&&CAB.clients)?CAB.clients.filter(c=>match(norm(c.name||''))||(/\d{3,}/.test(raw)&&String(c.phone||'').replace(/\D/g,'').includes(raw.replace(/\D/g,'')))).slice(0,8):[];

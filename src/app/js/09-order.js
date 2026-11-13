@@ -15,7 +15,7 @@ function ordAdd(id,art,dq){let x=oFind(id,art); if(!x){if(dq<=0)return 0;x={id,a
 function ordCtl(p){
   return `<div class="ordbox">${variants(p).map(v=>{const x=oFind(p._id,v.art);const lab=variants(p).length>1?`<span class="ovl">арт. ${esc(v.art)}${v.label?' · '+esc(v.label):''}</span>`:'';
     return `<div class="ovar">${lab}${x?`<div class="qty"><button data-oq="${esc(p._id)}|${esc(v.art)}|-1" aria-label="Меньше">−</button><b>${x.qty}</b><button data-oq="${esc(p._id)}|${esc(v.art)}|1" aria-label="Больше">+</button></div><span class="oin">в заказе</span>`
-      :`<button class="btn sm ordbtn" data-oq="${esc(p._id)}|${esc(v.art)}|1">＋ В заказ</button>`}</div>`;}).join('')}</div>`;
+      :stkArt(v.art)?`<button class="btn sm ordbtn stkoff" data-stkalt="${esc(p._id)}">⇆ ${stkArt(v.art)==='s'?'Скоро':'Нет'} · замена</button>`:`<button class="btn sm ordbtn" data-oq="${esc(p._id)}|${esc(v.art)}|1">＋ В заказ</button>`}</div>`;}).join('')}</div>`;
 }
 function orderText(){
   const d=new Date().toLocaleDateString('ru-RU');
@@ -24,7 +24,7 @@ function orderText(){
 }
 VIEWS.order=function(s){
   setTop('Мой заказ',true);
-  const rows=ORD.items.map(x=>{const p=itemById[x.id];return `<div class="orow">${thumb(p._id)}<div class="tx"><span class="art">${esc(x.art)}</span><button class="nm" data-item="${esc(p._id)}">${p._f==='kit'?'Набор «'+esc(p.sub)+'»':nice(p.name)}</button><span class="sb">${esc(p._l.name)}${p._f==='kit'?'':' · '+esc(p.vol||'')}</span></div>
+  const rows=ORD.items.map(x=>{const p=itemById[x.id];return `<div class="orow">${thumb(p._id)}<div class="tx"><span class="art">${esc(x.art)}</span><button class="nm" data-item="${esc(p._id)}">${p._f==='kit'?'Набор «'+esc(p.sub)+'»':nice(p.name)}</button><span class="sb">${esc(p._l.name)}${p._f==='kit'?'':' · '+esc(p.vol||'')}${stkArt(x.art)?` · <i class="stk stk-${stkArt(x.art)}">${stkArt(x.art)==='s'?'скоро':'нет в наличии'}</i> <button class="lnk" data-stkalt="${esc(p._id)}">замена</button>`:''}</span></div>
      <div class="qty"><button data-oq="${esc(x.id)}|${esc(x.art)}|-1" aria-label="Меньше">−</button><b>${x.qty}</b><button data-oq="${esc(x.id)}|${esc(x.art)}|1" aria-label="Больше">+</button></div></div>`;}).join('');
   return `<section class="intro" style="padding-bottom:6px"><h1>Мой заказ</h1><p>Соберите список позиций с количеством и отправьте менеджеру — он получит артикулы и количество в одном сообщении.</p></section>
    ${ORD.items.length?`<div class="osum"><b>${ordCount()}</b> ${plural(ordCount(),'позиция','позиции','позиций')} · <b>${ordUnits()}</b> шт.</div>${rows}
@@ -38,7 +38,8 @@ VIEWS.order=function(s){
 function oResults(q){const all=findItems(q,null,promoOn()?GIFTS:[]); if(!all.length&&norm(q).trim().length<2) return '';
   return all.slice(0,40).map(i=>`<div class="orow">${thumb(i._id)}<div class="tx"><span class="nm">${i._f==='kit'?'Набор «'+esc(i.sub)+'»':nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='pro'?'кабинет':i._f==='kit'?'набор':'дом'}</span>${ordCtl(i)}</div></div>`).join('')+moreNote(all.length,40)||'<p class="empty">Ничего не найдено.</p>';}
 function orderClick(d,b){
-  if(d.oq){const parts=d.oq.split('|');const dq=+parts.pop();const art=parts.pop();const id=parts.join('|');const q=ordAdd(id,art,dq);
+  if(d.stkalt){stkSheet(d.stkalt);return true;}   /* 4.23 */
+  if(d.oq){const parts=d.oq.split('|');const dq=+parts.pop();const art=parts.pop();const id=parts.join('|');if(dq>0&&stkArt(art)){stkSheet(id);return true;}   /* 4.23: отсутствующее — не в заказ, а замены */const q=ordAdd(id,art,dq);
     buzz(dq>0?14:8); if(dq>0&&q===1) toast('Добавлено в заказ'); render(false); return true;}
   if('oopen' in d){go({view:'order',tab:'cab'});return true;}
   if('osend' in d){const c=$('#o-com'); if(c){ORD.comment=c.value.trim();ordSave();} doShare(orderText()); return true;}

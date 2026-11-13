@@ -79,7 +79,11 @@ PXS = [('Ключ', 'key', 'key'), ('Название', 'n', 'key'), ('Разб�
        ('Как сказать клиенту', 'say', 's')]
 CMS = [('Компонент INCI', 'n', 'key'), ('Рассказ', 'more', 's')]
 PX_FMT = {'home': 'Дом', 'pro': 'Кабинет'}
-OPT_SHEETS = ['Энциклопедия', 'Схемы ухода', 'Состояния кожи', 'Доступы', 'Для профи', 'Компоненты INCI']
+# 4.23: наличие на складе центрального офиса (по прайсу, раз в неделю)
+STOCKS = [('Артикул', 'art', 'key'), ('Название', 'n', 'key'), ('Где', 'w', 'key'), ('Статус', 'st', 's'), ('Актуально на', 'date', 's')]
+STK_RU = {'': 'в наличии', 'o': 'нет в наличии', 's': 'скоро в продаже'}
+STK_IN = {v: k for k, v in STK_RU.items()}
+OPT_SHEETS = ['Энциклопедия', 'Схемы ухода', 'Состояния кожи', 'Доступы', 'Для профи', 'Компоненты INCI', 'Наличие']
 SHEETS = ['Как заполнять', 'Линии', 'Препараты', 'Активы', 'Наборы', 'Шаги процедур', 'Семинары', 'Направления',
           'Тренеры', 'Глоссарий (справка)']
 
@@ -104,6 +108,7 @@ HELP = [
     '• Энциклопедия: править названия и тексты статей (ID не менять).',
     '• Схемы ухода: менять, добавлять, удалять и переставлять схемы. Артикулы — по одному на строку; «Группа» — «По задаче», «По типу кожи» или «По возрасту».',
     '• Доступы: журнал кодов (столбец «Ступень» — ступень программы развития, с которой выдан код; «Тренер» — «да», если код открывает Тренерскую). Строку для нового кода вставляет генератор кодов (кнопка «Строка для таблицы»). Чтобы отключить код — «да» в столбце «Отключён» и запуск выпуска: при следующем открытии приложения код перестанет работать. Лист видят все, у кого есть ссылка на таблицу.',
+    '• Наличие: что есть на складе центрального офиса. Раз в неделю по свежему прайсу: в «Актуально на» (строка 2) — дата прайса, в «Статус» — «в наличии», «нет в наличии» или «скоро в продаже» (список в ячейке; пусто = нет в наличии). Артикул, название и «Где» не менять. В приложении у отсутствующих «В заказ» заменяется на «Замена», цены не показываются.',
     '• Для профи: тексты блока «Для профи» в карточках препаратов и наборов. Ключ: home:арт. — домашний уход, pro:арт. — кабинет, kit:арт. — набор (ключ и название не менять). Пустые все три текста — блок в карточке не показывается. Строки не добавлять: новый ключ будет ошибкой.',
     '• Компоненты INCI: «Рассказ» — текст под кнопкой «Подробнее» у компонента состава (абзацы через пустую строку). Название компонента не менять. Пустой рассказ — кнопка показывает только ссылку на базу ЕС.',
     '• Состояния кожи (подбор по жалобе): менять название и список рекомендованных артикулов домашнего ухода — порядок важен, первые показываются выше.',
@@ -164,6 +169,23 @@ def to_cell(v, t):
 
 
 # ---------- выгрузка ----------
+def stock_list(d):
+    """4.23: все артикулы каталога для листа «Наличие»: [артикул, название, где]."""
+    out, seen = [], set()
+    for L in d['lines']:
+        for f, w in (('pro', 'Кабинет'), ('home', 'Дом')):
+            for p in L[f]:
+                for a in re.split(r'\s*/\s*', str(p['art'])):
+                    if a and a not in seen:
+                        seen.add(a); out.append([a, f'{L["name"]} · {p["name"]}', w])
+        for k in L['kits']:
+            for v in k.get('arts') or []:
+                a = re.sub(r'^арт\.\s*', '', v).split('·')[0].strip()
+                if a and a not in seen:
+                    seen.add(a); out.append([a, f'{L["name"]} · набор «{k.get("sub") or k.get("title")}»', 'Набор'])
+    return out
+
+
 def export(out):
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill, Alignment
@@ -268,6 +290,18 @@ def export(out):
             pxr.append([f'kit:{kit_art(k)}', f'Набор · {k["title"]}', x.get('f', ''), x.get('use', ''), x.get('say', '')])
     sheet('Для профи', PXS, pxr, {'Ключ': 13, 'Название': 34, 'Разбор формулы': 70, 'Место в уходе': 60, 'Как сказать клиенту': 45})
     sheet('Компоненты INCI', CMS, [[c['n'], c.get('more', '')] for c in d.get('comps', [])], {'Компонент INCI': 40, 'Рассказ': 110})
+    stk = d.get('stock') or {}
+    sd = stk.get('d', '')
+    srows = []
+    for r in stock_list(d):
+        srows.append([r[0], r[1], r[2], STK_RU[(stk.get('s') or {}).get(r[0], '')], ''])
+    if srows and sd:
+        srows[0][4] = sd[8:10] + '.' + sd[5:7] + '.' + sd[:4]
+    ws_st = sheet('Наличие', STOCKS, srows, {'Артикул': 12, 'Название': 52, 'Где': 10, 'Статус': 18, 'Актуально на': 16})
+    from openpyxl.worksheet.datavalidation import DataValidation
+    dv = DataValidation(type='list', formula1='"в наличии,нет в наличии,скоро в продаже"', allow_blank=True)
+    ws_st.add_data_validation(dv)
+    dv.add(f'D2:D{max(2, len(srows) + 1)}')
     acc = json.load(open(ACCESS, encoding='utf-8')) if os.path.exists(ACCESS) else []
     sheet('Доступы', ACCS, [[x.get(k, '') for _, k, _ in ACCS] for x in acc],
           {'Номер кода': 14, 'Имя': 28, 'Салон': 28, 'Выдан': 13, 'Действует до': 14, 'Отключён': 11, 'Комментарий': 40, 'Ступень': 14, 'Тренер': 10})
@@ -762,6 +796,29 @@ def apply(book, d0, e0):
             m = re.sub(r'\n{3,}', '\n\n', m)
             if m: C[n]['more'] = m
             else: C[n].pop('more', None)
+    if 'Наличие' in book and cols_check(book, 'Наличие', STOCKS, errs):
+        known = {r[0] for r in stock_list(d)}
+        sm, sdate = {}, ''
+        for i, r in book['Наличие'][1]:
+            w = f'«Наличие», строка {i}'
+            dv = r.get('Актуально на')
+            if dv not in (None, '') and not sdate:
+                if hasattr(dv, 'strftime'): sdate = dv.strftime('%Y-%m-%d')
+                else:
+                    m = re.match(r'^\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\s*$', str(dv))
+                    if m: sdate = f'{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}'
+                    else: errs.append(f'{w}, «Актуально на»: нужна дата вида 10.11.2026, а там «{dv}»'); continue
+            a = norm_str(r.get('Артикул'))
+            if not a: continue
+            if a not in known:
+                NOTES.append(f'{w}: артикула {a} нет в каталоге приложения — строка пропущена'); continue
+            st = norm_str(r.get('Статус')).lower()
+            if st == '': st = 'нет в наличии'   # по умолчанию — нет в наличии
+            if st not in STK_IN:
+                errs.append(f'{w}, «Статус»: нужно «в наличии», «нет в наличии» или «скоро в продаже», а там «{r.get("Статус")}»'); continue
+            if STK_IN[st]: sm[a] = STK_IN[st]
+        if not sdate: NOTES.append('«Наличие»: не заполнена дата «Актуально на» — в приложении будет без даты')
+        d['stock'] = {'d': sdate, 's': dict(sorted(sm.items()))}
     global ACC_NEW
     ACC_NEW = None
     if 'Доступы' in book and cols_check(book, 'Доступы', ACCS, errs):
@@ -802,6 +859,12 @@ def acc_cell(v):
 # ---------- отчёт об изменениях ----------
 def diff_report(d0, e0, d, e):
     out = []
+    s0, s1 = d0.get('stock') or {}, d.get('stock') or {}
+    if s0 != s1:
+        a0, a1 = s0.get('s') or {}, s1.get('s') or {}
+        out.append(f'Наличие: на {s1.get("d", "—")} нет в наличии {sum(1 for v in a1.values() if v == "o")}, скоро в продаже {sum(1 for v in a1.values() if v == "s")}'
+                   + (f'; появились: {", ".join(sorted(set(a0) - set(a1)))}' if set(a0) - set(a1) else '')
+                   + (f'; пропали: {", ".join(sorted(set(a1) - set(a0)))}' if set(a1) - set(a0) else ''))
     def P(L): return {(f, p['art']): p for x in L for f in ('pro', 'home') for p in x[f]}
     names = {k: h for cols in (LINES, PRODS, KITS, STEPS, ACTS) for h, k, t in cols if k}
     if [L['id'] for L in d0['lines']] != [L['id'] for L in d['lines']]:

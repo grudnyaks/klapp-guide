@@ -9,7 +9,7 @@ const schByTitle=t=>(D.schemes||[]).concat(typeof MYS!=='undefined'?MYS:[]).find
 function schArt(sc,a){const m=SCHX[sc.title];return m&&m[a]?m[a]:a;}
 function schProds(sc,k){return (sc[k]||[]).map(it=>{const a=schArt(sc,it.a);return {orig:it.a,a,p:homeByArt[a],t:it.t,rep:a!==it.a};});}
 function schRow(sc,x,n){const p=x.p;
-  const main=p?`<button class="si" data-item="${esc(p._id)}"><span class="n">${n}</span><span class="t">${nice(p.name)}<small>${esc(p._l.name)}${x.rep?' · <i class="schr">замена</i>':''}${p.status==='soon'?' · <i class="stm">скоро в архив</i>':''}</small></span><span class="a">${esc(x.a)}</span></button>`
+  const main=p?`<button class="si" data-item="${esc(p._id)}"><span class="n">${n}</span><span class="t">${nice(p.name)}<small>${esc(p._l.name)}${x.rep?' · <i class="schr">замена</i>':''}${p.status==='soon'?' · <i class="stm">скоро в архив</i>':''}${stkTag(p)}</small></span><span class="a">${esc(x.a)}</span></button>`
     :`<div class="si"><span class="n">${n}</span><span class="t">${nice(x.t)}</span><span class="a">${esc(x.a)}</span></div>`;
   return `<div class="schrow">${main}<button class="schx" data-schrep="${esc(sc.title)}|${esc(x.orig)}" aria-label="Заменить средство" title="Заменить">⇆</button></div>`;}
 function schemeBody(sc){const r=schProds(sc,'r'),x=schProds(sc,'x'),edited=r.concat(x).some(i=>i.rep);
