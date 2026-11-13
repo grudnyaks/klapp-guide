@@ -283,10 +283,10 @@
       }
      ],
      "ideal": "Возрастная сухая тонкая кожа вокруг глаз с гиперпигментацией и тонкой сеткой морщин.",
-     "inci": "AQUA/WATER/EAU, ALOE BARBADENSIS LEAF JUICE, OCTYLDODECANOL, PETROLATUM, GLYCERIN, LANOLIN, CAPRYLIC/CAPRIC TRIGLYCERIDE, CERA ALBA (BEESWAX), SORBITAN OLEATE, ISOPROPYL MYRISTATE, CERA MICROCRISTALLINA, PEG-45/DODECYL GLYCOL COPOLYMER, PARAFFINUM LIQUIDUM (MINERAL OIL), LANOLIN ALCOHOL, HYDROGENATED CASTOR OIL, STEARALKONIUM HECTORITE, TOCOPHERYL ACETATE, MAGNESIUM SULFATE, FRAGRANCE (PARFUM), STEARIC ACID, TRITICUM VULGARE (WHEAT) GERM OIL, PROPYLENE CARBONATE, RETINYL PALMITATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, SODIUM CETEARYL SULFATE, OLEYL ALCOHOL, BISABOLOL, CITRIC ACID, LECITHIN, ASCORBYL PALMITATE, TOCOPHEROL, BHT, PHENOXYETHANOL, METHYLPARABEN, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, POTASSIUM SORBATE, SODIUM BENZOATE, CINNAMYL ALCOHOL, BENZYL SALICYLATE, COUMARIN, GERANIOL, FARNESOL, BUTYLPHENYL METHYLPROPIONAL, LINALOOL, CITRONELLOL, ALPHA-ISOMETHYL IONONE.",
+     "inci": "WATER (AQUA), ALOE BARBADENSIS LEAF JUICE, OCTYLDODECANOL, PETROLATUM, GLYCERIN, LANOLIN, CAPRYLIC/CAPRIC TRIGLYCERIDE, CERA ALBA (BEESWAX), SORBITAN OLEATE, ISOPROPYL MYRISTATE, CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX), PEG-45/DODECYL GLYCOL COPOLYMER, PARAFFINUM LIQUIDUM (MINERAL OIL), LANOLIN ALCOHOL, HYDROGENATED CASTOR OIL, FRAGRANCE (PARFUM), STEARALKONIUM HECTORITE, TOCOPHERYL ACETATE, MAGNESIUM SULFATE, STEARIC ACID, TRITICUM VULGARE (WHEAT) GERM OIL, PROPYLENE CARBONATE, RETINYL PALMITATE, SODIUM CETEARYL SULFATE, PHENOXYETHANOL, METHYLPARABEN, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, BISABOLOL, CITRIC ACID, LECITHIN, ASCORBYL PALMITATE, BHT, TOCOPHEROL, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, POTASSIUM SORBATE, SODIUM BENZOATE, CINNAMYL ALCOHOL, BENZYL SALICYLATE, COUMARIN, GERANIOL, FARNESOL, LINALOOL, CITRONELLOL, ALPHA-ISOMETHYL IONONE.",
      "it": [
       [
-       "AQUA/WATER/EAU",
+       "WATER (AQUA)",
        "c0"
       ],
       [
@@ -326,7 +326,7 @@
        "c41"
       ],
       [
-       "CERA MICROCRISTALLINA",
+       "CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX)",
        "c42"
       ],
       [
@@ -346,6 +346,10 @@
        "c46"
       ],
       [
+       "FRAGRANCE (PARFUM)",
+       "c9"
+      ],
+      [
        "STEARALKONIUM HECTORITE",
        "c47"
       ],
@@ -356,10 +360,6 @@
       [
        "MAGNESIUM SULFATE",
        "c49"
-      ],
-      [
-       "FRAGRANCE (PARFUM)",
-       "c9"
       ],
       [
        "STEARIC ACID",
@@ -378,16 +378,20 @@
        "c12"
       ],
       [
-       "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
-       "c10"
-      ],
-      [
        "SODIUM CETEARYL SULFATE",
        "c53"
       ],
       [
-       "OLEYL ALCOHOL",
-       "c54"
+       "PHENOXYETHANOL",
+       "c16"
+      ],
+      [
+       "METHYLPARABEN",
+       "c58"
+      ],
+      [
+       "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
+       "c10"
       ],
       [
        "BISABOLOL",
@@ -406,20 +410,12 @@
        "c56"
       ],
       [
-       "TOCOPHEROL",
-       "c20"
-      ],
-      [
        "BHT",
        "c57"
       ],
       [
-       "PHENOXYETHANOL",
-       "c16"
-      ],
-      [
-       "METHYLPARABEN",
-       "c58"
+       "TOCOPHEROL",
+       "c20"
       ],
       [
        "ETHYLPARABEN",
@@ -460,10 +456,6 @@
       [
        "FARNESOL",
        "c62"
-      ],
-      [
-       "BUTYLPHENYL METHYLPROPIONAL",
-       "c32"
       ],
       [
        "LINALOOL",
@@ -1384,7 +1376,7 @@
          "c126"
         ],
         [
-         "ALCOHOL DENAT.",
+         "ALCOHOL DENAT. (SD ALCOHOL 39-C)",
          "c127"
         ],
         [
@@ -1408,7 +1400,7 @@
          "c131"
         ],
         [
-         "BIS-PEG 15-METHYL ETHER DIMETHICONE",
+         "BIS-PEG-15 METHYL ETHER DIMETHICONE",
          "c132"
         ],
         [
@@ -1452,12 +1444,12 @@
          "c137"
         ],
         [
-         "DISODIUM EDTA",
-         "c106"
-        ],
-        [
          "FRAGRANCE (PARFUM)",
          "c9"
+        ],
+        [
+         "DISODIUM EDTA",
+         "c106"
         ],
         [
          "SODIUM HYDROXIDE",
@@ -1476,11 +1468,11 @@
          "c80"
         ],
         [
-         "PASSIFLORA (PASSION FRUIT) EDULIS FRUIT EXTRACT",
+         "PASSIFLORA EDULIS FRUIT EXTRACT",
          "c139"
         ],
         [
-         "CI 77891(TITANIUM DIOXIDE)",
+         "CI 77891 (TITANIUM DIOXIDE)",
          "c94"
         ],
         [
@@ -1488,7 +1480,7 @@
          "c140"
         ],
         [
-         "CI 47005 (ACID YELLOW 3)",
+         "CI 47005 (QUINOLINE YELLOW SS)",
          "c141"
         ],
         [
@@ -1524,22 +1516,16 @@
          ]
         },
         {
-         "n": "Генистеин, лецитин",
+         "n": "Изофлавоны сои, лецитин",
          "g": [
-          "lecithin",
-          "genistein"
+          "soy",
+          "lecithin"
          ]
         },
         {
          "n": "Гиалуроновая кислота",
          "g": [
           "ha"
-         ]
-        },
-        {
-         "n": "Ацетил гексапептид-51 амид",
-         "g": [
-          "ah51"
          ]
         }
        ],
@@ -1549,12 +1535,12 @@
          "c0"
         ],
         [
-         "BUTYLENE GLYCOL",
-         "c72"
-        ],
-        [
          "CAPRYLIC/CAPRIC TRIGLYCERIDE",
          "c3"
+        ],
+        [
+         "BUTYLENE GLYCOL",
+         "c72"
         ],
         [
          "GLYCERIN",
@@ -1589,12 +1575,8 @@
          "c105"
         ],
         [
-         "PRUNUS ARMENIACA (APRICOT) KERNEL OIL",
-         "c92"
-        ],
-        [
-         "POLYSORBATE 60",
-         "c118"
+         "PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL",
+         "c196"
         ],
         [
          "CARBOMER",
@@ -1607,10 +1589,6 @@
         [
          "TOCOPHERYL ACETATE",
          "c48"
-        ],
-        [
-         "TOCOPHEROL",
-         "c20"
         ],
         [
          "XANTHAN GUM",
@@ -1653,16 +1631,12 @@
          "c14"
         ],
         [
-         "BUTYLPHENYL METHYLPROPIONAL",
-         "c32"
+         "SODIUM HYALURONATE",
+         "c24"
         ],
         [
          "BENZYL SALICYLATE",
          "c29"
-        ],
-        [
-         "SODIUM HYALURONATE",
-         "c24"
         ],
         [
          "ALPHA-ISOMETHYL IONONE",
@@ -1677,6 +1651,10 @@
          "c99"
         ],
         [
+         "TOCOPHEROL",
+         "c20"
+        ],
+        [
          "COUMARIN",
          "c30"
         ],
@@ -1685,16 +1663,12 @@
          "c28"
         ],
         [
-         "GENISTEIN",
-         "c149"
+         "SOY ISOFLAVONES",
+         "c670"
         ],
         [
          "LINALOOL",
          "c33"
-        ],
-        [
-         "ACETYL HEXAPEPTIDE-51 AMIDE",
-         "c150"
         ]
        ]
       },
@@ -1741,8 +1715,12 @@
          "c151"
         ],
         [
-         "LITHIUM MAGNESIUM SODIUM SILICATE",
+         "LITHIUM MAGNESIUM SODIUM SILICATE (NANO)",
          "c152"
+        ],
+        [
+         "XANTHAN GUM",
+         "c131"
         ],
         [
          "MICA",
@@ -1753,11 +1731,7 @@
          "c125"
         ],
         [
-         "XANTHAN GUM",
-         "c131"
-        ],
-        [
-         "TITANIUM DIOXIDE (CI 77891)",
+         "CI 77891 (TITANIUM DIOXIDE)",
          "c94"
         ],
         [
@@ -1777,8 +1751,8 @@
          "c124"
         ],
         [
-         "IRON OXIDES",
-         "c153"
+         "CI 77491 (IRON OXIDE RED)",
+         "c256"
         ],
         [
          "WINE EXTRACT (CHAMPAGNE)",
@@ -1787,10 +1761,6 @@
         [
          "CONCHIOLIN POWDER",
          "c155"
-        ],
-        [
-         "SODIUM SALICYLATE",
-         "c156"
         ],
         [
          "VITIS VINIFERA (GRAPE) LEAF EXTRACT",
@@ -1811,38 +1781,6 @@
         [
          "BENZYL SALICYLATE",
          "c29"
-        ],
-        [
-         "CITRONELLOL",
-         "c34"
-        ],
-        [
-         "COUMARIN",
-         "c30"
-        ],
-        [
-         "ALPHA-ISOMETHYL IONONE",
-         "c35"
-        ],
-        [
-         "CITRAL",
-         "c160"
-        ],
-        [
-         "CINNAMAL",
-         "c161"
-        ],
-        [
-         "GERANIOL",
-         "c31"
-        ],
-        [
-         "BENZYL BENZOATE",
-         "c162"
-        ],
-        [
-         "EUGENOL",
-         "c163"
         ],
         [
          "⟦ПОРОШОК АКТИВАТОР⟧ GLUCOSE",
@@ -1971,20 +1909,16 @@
          "c48"
         ],
         [
-         "TOCOPHEROL",
-         "c20"
-        ],
-        [
          "RETINYL PALMITATE",
          "c12"
         ],
         [
-         "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
-         "c10"
-        ],
-        [
          "FRAGRANCE (PARFUM)",
          "c9"
+        ],
+        [
+         "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
+         "c10"
         ],
         [
          "BUTYL METHOXYDIBENZOYLMETHANE",
@@ -1993,10 +1927,6 @@
         [
          "DIETHYLAMINO HYDROXYBENZOYL HEXYL BENZOATE",
          "c19"
-        ],
-        [
-         "DISODIUM EDTA",
-         "c106"
         ],
         [
          "ETHYLHEXYLGLYCERIN",
@@ -2011,6 +1941,10 @@
          "c169"
         ],
         [
+         "DISODIUM EDTA",
+         "c106"
+        ],
+        [
          "GLYCINE SOJA (SOYBEAN) OIL",
          "c170"
         ],
@@ -2019,24 +1953,20 @@
          "c8"
         ],
         [
-         "BUTYLPHENYL METHYLPROPIONAL",
-         "c32"
+         "BENZYL SALICYLATE",
+         "c29"
         ],
         [
          "ASCORBYL PALMITATE",
          "c56"
         ],
         [
-         "ASCORBIC ACID",
-         "c98"
-        ],
-        [
          "SODIUM HYALURONATE",
          "c24"
         ],
         [
-         "BENZYL SALICYLATE",
-         "c29"
+         "ASCORBIC ACID",
+         "c98"
         ],
         [
          "ALPHA-ISOMETHYL IONONE",
@@ -2047,32 +1977,32 @@
          "c171"
         ],
         [
-         "HYDROXYISOHEXYL 3-CYCLOHEXENE CARBOXALDEHYDE",
-         "c109"
-        ],
-        [
          "GLYCOLIC ACID",
          "c172"
-        ],
-        [
-         "CITRIC ACID",
-         "c23"
         ],
         [
          "ISOEUGENOL",
          "c99"
         ],
         [
-         "CINNAMYL ALCOHOL",
-         "c28"
-        ],
-        [
          "COUMARIN",
          "c30"
         ],
         [
+         "CINNAMYL ALCOHOL",
+         "c28"
+        ],
+        [
+         "CITRIC ACID",
+         "c23"
+        ],
+        [
          "SERICIN",
          "c173"
+        ],
+        [
+         "TOCOPHEROL",
+         "c20"
         ],
         [
          "SOLUBLE COLLAGEN",
@@ -2091,16 +2021,12 @@
          "c34"
         ],
         [
-         "RETINOL (0,01%)",
+         "RETINOL",
          "c119"
         ],
         [
          "GERANIOL",
          "c31"
-        ],
-        [
-         "BENZYL ALCOHOL",
-         "c125"
         ],
         [
          "BENZYL BENZOATE",
@@ -2109,19 +2035,26 @@
         [
          "POTASSIUM SORBATE",
          "c26"
+        ],
+        [
+         "SODIUM METABISULFITE",
+         "c291"
+        ],
+        [
+         "BHT",
+         "c57"
         ]
        ]
       }
      ],
      "gi": [
-      "ah51",
       "allantoin",
+      "almond",
       "apricot",
       "castor",
       "citric",
       "collagen",
       "enzymes",
-      "genistein",
       "glycerin",
       "glycolic",
       "grapeextract",
@@ -2149,7 +2082,7 @@
       "vite"
      ],
      "px": {
-      "f": "Протокол строится по схеме «очистить — насытить — запечатать». Пилинг с молочной и салициловой кислотами и ферментами (субтилизин, липаза) мягко снимает роговой слой, поэтому следующие активы проникают лучше. Бустер-эмульсия с ретинола пальмитатом, генистеином и пептидом даёт омолаживающий импульс, золотая альгинатная маска фиксирует его, разглаживает и осветляет, а укрепляющий комплекс с маслами, скваланом и витаминами A, E и C питает и закрепляет результат.",
+      "f": "Протокол строится по схеме «очистить — насытить — запечатать». Пилинг с молочной и салициловой кислотами и ферментами (субтилизин, липаза) мягко снимает роговой слой, поэтому следующие активы проникают лучше. Бустер-эмульсия с ретинола пальмитатом, изофлавонами сои и экстрактом кресс-салата даёт омолаживающий импульс, золотая альгинатная маска фиксирует его, разглаживает и осветляет, а укрепляющий комплекс с маслами, скваланом и витаминами A, E и C питает и закрепляет результат.",
       "use": "Курс 3–5 процедур раз в 7–10 дней. По материалам бренда набор подходит и тонкой чувствительной коже с куперозом. Пощипывание и гиперемия на этапе пилинга — нормальная проходящая реакция. Дома логично продолжить линией A Classic: ночной крем 1802, дневной 1809, эффект-маска 1811 раз в неделю. Ретинола пальмитат в домашнем уходе — вечером, днём SPF.",
       "say": "Процедура для сияния и подтянутости: кожа сразу светлее и свежее, а курс заметно уменьшает признаки возраста."
      }
@@ -3252,10 +3185,10 @@
        "x": 1
       }
      ],
-     "inci": "AQUA/WATER/EAU, ALOE BARBADENSIS LEAF JUICE, OCTYLDODECANOL, PETROLATUM, GLYCERIN, LANOLIN, CAPRYLIC/CAPRIC TRIGLYCERIDE, CERA ALBA (BEESWAX), SORBITAN OLEATE, ISOPROPYL MYRISTATE, CERA MICROCRISTALLINA, PEG-45/DODECYL GLYCOL COPOLYMER, PARAFFINUM LIQUIDUM (MINERAL OIL), LANOLIN ALCOHOL, HYDROGENATED CASTOR OIL, STEARALKONIUM HECTORITE, TOCOPHERYL ACETATE, TOCOPHEROL, MAGNESIUM SULFATE, FRAGRANCE (PARFUM), STEARIC ACID, TRITICUM VULGARE (WHEAT) GERM OIL, PROPYLENE CARBONATE, RETINYL PALMITATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, SODIUM CETEARYL SULFATE, OLEYL ALCOHOL, BISABOLOL, CITRIC ACID, LECITHIN, ASCORBYL PALMITATE, BHT, PHENOXYETHANOL, METHYLPARABEN, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, POTASSIUM SORBATE, SODIUM BENZOATE, CINNAMYL ALCOHOL, BENZYL SALICYLATE, COUMARIN, GERANIOL, FARNESOL, BUTYLPHENYL METHYLPROPIONAL, LINALOOL, CITRONELLOL, ALPHA-ISOMETHYL IONONE.",
+     "inci": "WATER (AQUA), ALOE BARBADENSIS LEAF JUICE, OCTYLDODECANOL, PETROLATUM, GLYCERIN, LANOLIN, CAPRYLIC/CAPRIC TRIGLYCERIDE, CERA ALBA (BEESWAX), SORBITAN OLEATE, ISOPROPYL MYRISTATE, CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX), PEG-45/DODECYL GLYCOL COPOLYMER, PARAFFINUM LIQUIDUM (MINERAL OIL), LANOLIN ALCOHOL, HYDROGENATED CASTOR OIL, FRAGRANCE (PARFUM), STEARALKONIUM HECTORITE, TOCOPHERYL ACETATE, MAGNESIUM SULFATE, STEARIC ACID, TRITICUM VULGARE (WHEAT) GERM OIL, PROPYLENE CARBONATE, RETINYL PALMITATE, SODIUM CETEARYL SULFATE, PHENOXYETHANOL, METHYLPARABEN, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, BISABOLOL, CITRIC ACID, LECITHIN, ASCORBYL PALMITATE, BHT, TOCOPHEROL, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, POTASSIUM SORBATE, SODIUM BENZOATE, CINNAMYL ALCOHOL, BENZYL SALICYLATE, COUMARIN, GERANIOL, FARNESOL, LINALOOL, CITRONELLOL, ALPHA-ISOMETHYL IONONE.",
      "it": [
       [
-       "AQUA/WATER/EAU",
+       "WATER (AQUA)",
        "c0"
       ],
       [
@@ -3295,7 +3228,7 @@
        "c41"
       ],
       [
-       "CERA MICROCRISTALLINA",
+       "CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX)",
        "c42"
       ],
       [
@@ -3315,6 +3248,10 @@
        "c46"
       ],
       [
+       "FRAGRANCE (PARFUM)",
+       "c9"
+      ],
+      [
        "STEARALKONIUM HECTORITE",
        "c47"
       ],
@@ -3323,16 +3260,8 @@
        "c48"
       ],
       [
-       "TOCOPHEROL",
-       "c20"
-      ],
-      [
        "MAGNESIUM SULFATE",
        "c49"
-      ],
-      [
-       "FRAGRANCE (PARFUM)",
-       "c9"
       ],
       [
        "STEARIC ACID",
@@ -3351,16 +3280,20 @@
        "c12"
       ],
       [
-       "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
-       "c10"
-      ],
-      [
        "SODIUM CETEARYL SULFATE",
        "c53"
       ],
       [
-       "OLEYL ALCOHOL",
-       "c54"
+       "PHENOXYETHANOL",
+       "c16"
+      ],
+      [
+       "METHYLPARABEN",
+       "c58"
+      ],
+      [
+       "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
+       "c10"
       ],
       [
        "BISABOLOL",
@@ -3383,12 +3316,8 @@
        "c57"
       ],
       [
-       "PHENOXYETHANOL",
-       "c16"
-      ],
-      [
-       "METHYLPARABEN",
-       "c58"
+       "TOCOPHEROL",
+       "c20"
       ],
       [
        "ETHYLPARABEN",
@@ -3429,10 +3358,6 @@
       [
        "FARNESOL",
        "c62"
-      ],
-      [
-       "BUTYLPHENYL METHYLPROPIONAL",
-       "c32"
       ],
       [
        "LINALOOL",
@@ -45698,13 +45623,10 @@
    "note": "Аромат: свежий ландыш (известен как лилиаль). С марта 2022 года запрещён в косметике ЕС — встречается в составах, выпущенных раньше.",
    "items": [
     "home:1115",
-    "home:1810",
     "kit:507",
     "kit:516",
     "kit:660",
-    "kit:834",
     "pro:115",
-    "pro:812",
     "pro:963"
    ],
    "cos": {
@@ -46450,29 +46372,6 @@
    "more": "Натрия цетеарил сульфат — в кремах работает эмульгатором в паре с жирными спиртами, помогая стабилизировать эмульсию. В таких количествах кожу не пересушивает."
   },
   {
-   "id": "c54",
-   "n": "OLEYL ALCOHOL",
-   "r": "fatalc",
-   "g": null,
-   "note": "",
-   "items": [
-    "home:1810",
-    "pro:812"
-   ],
-   "cos": {
-    "ref": "78022",
-    "f": [
-     "ароматизирующий компонент",
-     "отдушка",
-     "смягчает (эмолент)",
-     "растворитель",
-     "регулирует вязкость"
-    ],
-    "en": "(Z)-Octadec-9-enol"
-   },
-   "more": "Олеиловый спирт — ненасыщенный жирный спирт. Смягчает, улучшает распределение формулы и помогает проникновению компонентов."
-  },
-  {
    "id": "c55",
    "n": "BISABOLOL",
    "r": "active",
@@ -46562,6 +46461,7 @@
     "home:A9002",
     "kit:307",
     "kit:516",
+    "kit:834",
     "pro:513",
     "pro:718",
     "pro:812"
@@ -48601,8 +48501,7 @@
    "items": [
     "kit:225",
     "kit:507",
-    "kit:516",
-    "kit:834"
+    "kit:516"
    ],
    "cos": {
     "ref": "41531",
@@ -48847,7 +48746,6 @@
    "note": "",
    "items": [
     "home:1825",
-    "kit:834",
     "pro:551"
    ],
    "cos": {
@@ -49718,42 +49616,6 @@
    "more": "Акрилаты/C10-30 алкилакрилат кросполимер — загуститель и стабилизатор эмульсий. Даёт прозрачные гели и лёгкие кремы."
   },
   {
-   "id": "c149",
-   "n": "GENISTEIN",
-   "r": "active",
-   "g": "genistein",
-   "note": "",
-   "items": [
-    "kit:834"
-   ],
-   "cos": {
-    "ref": "85188",
-    "f": [
-     "кондиционирует кожу"
-    ],
-    "en": "5,7-dihydroxy-3-(4-hydroxyphenyl)-4-benzopyrone"
-   },
-   "more": "Генистеин — изофлавон сои с эстрогеноподобным действием. Он работает как антиоксидант и, по данным исследований, поддерживает плотность и упругость зрелой кожи.\n\nИспользуется в уходе за кожей в период менопаузы. Хорошо переносится."
-  },
-  {
-   "id": "c150",
-   "n": "ACETYL HEXAPEPTIDE-51 AMIDE",
-   "r": "active",
-   "g": "ah51",
-   "note": "",
-   "items": [
-    "kit:834"
-   ],
-   "cos": {
-    "ref": "91448",
-    "f": [
-     "кондиционирует кожу"
-    ],
-    "en": "Acetyl Hexapeptide-51 Amide is the acetylated derivative of Hexapeptide-51 in which the C-terminus of the peptide is an amide."
-   },
-   "more": "Ацетил гексапептид-51 амид — пептид-«геропротектор». По данным производителя сырья, он активирует собственные защитные механизмы клеток и продлевает их жизнеспособность.\n\nИспользуется в антивозрастном уходе. Хорошо переносится."
-  },
-  {
    "id": "c151",
    "n": "ALGIN",
    "r": "active",
@@ -49812,8 +49674,7 @@
    "g": null,
    "note": "",
    "items": [
-    "kit:307",
-    "kit:834"
+    "kit:307"
    ],
    "more": "Оксиды железа — минеральные пигменты (красный, жёлтый, чёрный). В тонирующих средствах создают оттенок, близкий к коже, и дополнительно экранируют видимый свет; инертны и хорошо переносятся."
   },
@@ -49855,32 +49716,6 @@
     "en": "Conchiolin Powder is the powder obtained from pearl oyster"
    },
    "more": "Порошок конхиолина — белок перламутра раковин. Придаёт коже мягкое сияние и гладкость."
-  },
-  {
-   "id": "c156",
-   "n": "SODIUM SALICYLATE",
-   "r": "preserv",
-   "g": null,
-   "note": "",
-   "items": [
-    "kit:834"
-   ],
-   "cos": {
-    "ref": "38052",
-    "f": [
-     "денатурирующая добавка",
-     "консервант"
-    ],
-    "en": "Sodium salicylate",
-    "an": [
-     {
-      "a": "V",
-      "n": "3",
-      "max": "Salicylic acid: 0,5 % (acid) Salicylic acid salts: 0,5 % (acid)"
-     }
-    ]
-   },
-   "more": "Салицилат натрия — консервант и мягкий кератолитик. При аллергии на салицилаты учитывайте при подборе."
   },
   {
    "id": "c157",
@@ -50031,8 +49866,7 @@
     "home:C3102",
     "kit:507",
     "kit:516",
-    "kit:811",
-    "kit:834"
+    "kit:811"
    ],
    "cos": {
     "ref": "32857",
@@ -50050,32 +49884,6 @@
     ]
    },
    "more": "Цитраль — душистое вещество с запахом лимона, компонент масел лимонной травы и лимона. Входит в перечень душистых аллергенов ЕС и указывается в составе отдельно; при аллергии на ароматы сверяйте по INCI."
-  },
-  {
-   "id": "c161",
-   "n": "CINNAMAL",
-   "r": "allergen",
-   "g": null,
-   "note": "Аромат: тёплый пряный — корица.",
-   "items": [
-    "kit:834"
-   ],
-   "cos": {
-    "ref": "32846",
-    "f": [
-     "денатурирующая добавка",
-     "вкусовая добавка",
-     "отдушка"
-    ],
-    "en": "Cinnamaldehyde; 2-Propenal, 3-phenyl-",
-    "an": [
-     {
-      "a": "III",
-      "n": "76"
-     }
-    ]
-   },
-   "more": "Коричный альдегид — душистое вещество с запахом корицы. Относится к более сильным аллергенам отдушек, указывается в составе отдельно, его содержание в косметике ограничено; при аллергии на ароматы сверяйте по INCI."
   },
   {
    "id": "c162",
@@ -50123,7 +49931,6 @@
     "home:1958",
     "kit:507",
     "kit:710",
-    "kit:834",
     "pro:706",
     "pro:707",
     "pro:718",
@@ -50913,6 +50720,7 @@
     "home:C9003",
     "kit:507",
     "kit:516",
+    "kit:834",
     "kit:C9017P",
     "pro:382",
     "pro:386",
@@ -52391,6 +52199,7 @@
     "home:2560 / 2561",
     "home:7212",
     "home:C9006",
+    "kit:834",
     "kit:C9018P"
    ],
    "cos": {
@@ -53130,6 +52939,7 @@
     "home:A9006",
     "kit:507",
     "kit:710",
+    "kit:834",
     "pro:706"
    ],
    "cos": {
@@ -61194,6 +61004,17 @@
     "home:1825"
    ],
    "more": "BHA (бутилгидроксианизол) — антиоксидант для формулы: защищает масла и витамины от окисления. Используется в очень малых количествах. Не путать с BHA — бета-гидроксикислотами."
+  },
+  {
+   "id": "c670",
+   "n": "SOY ISOFLAVONES",
+   "r": "other",
+   "g": null,
+   "note": "",
+   "items": [
+    "kit:834"
+   ],
+   "more": "Изофлавоны сои (в том числе генистеин и даидзеин) — растительные антиоксиданты с мягким эстрогеноподобным действием. Поддерживают упругость и плотность зрелой кожи. Это соевый компонент: при аллергии на сою учитывайте при подборе."
   }
  ],
  "roles": {
