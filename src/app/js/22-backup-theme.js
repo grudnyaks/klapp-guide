@@ -59,9 +59,9 @@ const UI_HUES=[['Роза',345],['Персик',20],['Песок',40],['Мята
 function lookHTML(){return `<div class="grp">Оформление</div><p class="lkh">Тема</p>
   <div class="fsz">${[['auto','Как в системе'],['light','Светлая'],['dark','Тёмная']].map(([v,l])=>`<button data-thm="${v}" aria-pressed="${TH===v}">${l}</button>`).join('')}</div>
   ${TH==='auto'&&window.androidBridge&&verCmp(apkVer(),'4.8')<0?`<p class="dz-note">Чтобы «Как в системе» следовал тёмной теме телефона, установите новую версию приложения (APK 4.8) — её даст менеджер.</p>`:''}
-  <p class="lkh">Дизайн</p>
+  ${isDemo()?'<p class="snote" style="padding:4px 20px 0">Дизайны и фоны — с кодом доступа.</p>':`<p class="lkh">Дизайн</p>
   <div class="uis">${UIS.map(([v,l,sb])=>`<button data-uiset="${v}" aria-pressed="${UIX===v}"><span class="uip uip-${v}" aria-hidden="true"${v==='custom'?` style="${uiHuePv()}"`:''}><i></i><i></i><i></i><u></u></span><b>${l}</b><small>${sb}</small></button>`).join('')}</div>
-  ${UIX==='custom'?`<p class="lkh">Своя гамма <em>эксперимент</em></p><div class="dz-hues" role="group" aria-label="Цвет гаммы">${UI_HUES.map(([n,h])=>`<button data-uihue="${h}" aria-pressed="${+LS('klapp-ui-hue',345)===h}" style="--h:${h}"><i></i><small>${n}</small></button>`).join('')}</div><p class="dz-note">Фон и стекло подстраиваются под выбранный цвет, фирменный красный KLAPP остаётся.</p>`:''}`;}
+  ${UIX==='custom'?`<p class="lkh">Своя гамма <em>эксперимент</em></p><div class="dz-hues" role="group" aria-label="Цвет гаммы">${UI_HUES.map(([n,h])=>`<button data-uihue="${h}" aria-pressed="${+LS('klapp-ui-hue',345)===h}" style="--h:${h}"><i></i><small>${n}</small></button>`).join('')}</div><p class="dz-note">Фон и стекло подстраиваются под выбранный цвет, фирменный красный KLAPP остаётся.</p>`:''}`}`;}
 function uiHuePv(){const v=window.__klappHueVars?window.__klappHueVars(LS('klapp-ui-hue',345),false):null;if(!v)return '';
   return `--pv-bg:radial-gradient(70% 60% at 100% 0%,${v['--g1'].replace(/,[\d.]+\)$/,',.8)')},transparent 70%),radial-gradient(70% 60% at 0% 45%,${v['--g2'].replace(/,[\d.]+\)$/,',.85)')},transparent 70%),radial-gradient(70% 60% at 90% 100%,${v['--g3'].replace(/,[\d.]+\)$/,',.8)')},transparent 70%),${v['--g-bg']}`;}
 /* --- размер шрифта --- */

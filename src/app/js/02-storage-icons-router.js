@@ -73,10 +73,11 @@ let GLOW_ON=false,SWIPE_DIR=0;
 function render(fresh){
   const due=cabDueCount();
   const curTab=TABMAP[state.tab]||state.tab;
-  tabsEl.innerHTML=TABS.map(([k,l,ic])=>`<button data-tab="${k}" ${curTab===k?'aria-current="page"':''}>${ic}${k==='cab'&&due?`<i class="b">${due}</i>`:''}${k==='academy'&&!(DQ.days&&DQ.days[todayS()])?'<i class="b dot"></i>':''}<span>${l}</span><i></i></button>`).join('');
+  const th=TABS.map(([k,l,ic])=>`<button data-tab="${k}" ${curTab===k?'aria-current="page"':''}>${ic}${k==='cab'&&due?`<i class="b">${due}</i>`:''}${k==='academy'&&!(DQ.days&&DQ.days[todayS()])?'<i class="b dot"></i>':''}<span>${l}</span><i></i></button>`).join('');
+  if(render._tabs!==th){tabsEl.innerHTML=th;render._tabs=th;}   /* 4.21: панель вкладок — только при изменении */
   if(state.view!=='run'&&typeof RUN!=='undefined'&&RUN){clearInterval(RUN.tm);RUN=null;wakeOff();}
   const key=JSON.stringify(state), same=!fresh&&render._last===key, keepY=main.scrollTop;
-  const v=(isDemo()&&!DEMO_VIEWS.has(state.view))?VIEWS.locked:(VIEWS[state.view]||VIEWS.lines); GLOW_ON=false; main.innerHTML=v(state); glowMode(GLOW_ON);
+  const v=(isDemo()&&!DEMO_VIEWS.has(state.view))?VIEWS.locked:(VIEWS[state.view]||VIEWS.lines); GLOW_ON=false; {const h=v(state); if(fresh||h!==render._html||!main.firstChild){main.innerHTML=h;render._html=h;}} glowMode(GLOW_ON);   /* 4.21: тот же экран не перерисовываем */
   {const sg=main.querySelector('.seg.stk');main.style.setProperty('--segh',sg?sg.offsetHeight+'px':'0px');
    main.classList.remove('sw-l','sw-r');if(SWIPE_DIR){void main.offsetWidth;main.classList.add(SWIPE_DIR>0?'sw-l':'sw-r');SWIPE_DIR=0;}}
   main.scrollTop=same?keepY:((!fresh&&scrolls[key])?scrolls[key]:0);

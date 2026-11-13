@@ -17,9 +17,11 @@ function streakInfo(){
   for(let i=0;i<400;i++){ if(days[d]){cur++;} else if(isWeekend(d)){} else if(freezes>0){freezes--;} else break; d=addD(d,-1); }
   return {cur,answered,freezes:Math.min(2,Math.floor(answered/7))};
 }
+let QDX=null;   /* 4.21: дата, на которую вопрос дня развёрнут после ответа */
 function qdHTML(){
   const t=todayS(), q=dayQuestion(t,'qd'); if(!q) return '';
   const a=DQ.days[t], st=streakInfo();
+  if(a&&QDX!==t) return `<button class="qday qdmini ${a.ok?'ok':'no'}" data-qdx aria-label="Показать вопрос дня"><span class="fk">Вопрос дня</span><span>${a.ok?'✓ Верно':'Ответ дан'}</span><span class="qds">🔥 ${st.cur} ${plural(st.cur,'день','дня','дней')}</span>${I.plus||''}</button>`;   /* 4.21: отвеченный — тонкой плашкой */
   const opts=q.opts.map((o,i)=>{let c='';if(a){if(i===q.c)c='ok';else if(i===a.a)c='no';}return `<button class="qdo ${c}" data-qd="${i}" ${a?'disabled':''}>${nice(o)}</button>`;}).join('');
   return `<div class="qday"><div class="qdh"><span class="fk">Вопрос дня</span><span class="qds" title="Серия дней">🔥 ${st.cur} ${plural(st.cur,'день','дня','дней')}${st.freezes?` · ❄ ${st.freezes}`:''}</span></div>
    <p class="qdq">${nice(q.q)}</p><div class="qdos">${opts}</div>
@@ -67,7 +69,7 @@ VIEWS.coll=function(){const C=collection();const done=C.filter(c=>c.done).length
 let FC=LS('klapp-fc',{box:{},next:{},reviews:0,newDay:{}});
 const FC_INT=[0,1,3,7,14,30];
 function fcDeck(){if(fcDeck.d)return fcDeck.d;const D2=[];
-  GL.filter(g=>!g.base&&g.d&&g._key.size).forEach(g=>D2.push({id:'g:'+g.id,f:`Что делает «${unq(g.n)}»?`,b:firstSent(g.d,320),k:'Актив',g:g.id}));
+  GL.filter(g=>!g.base&&g.d&&g._key.size).forEach(g=>D2.push({id:'g:'+g.id,f:`«${unq(g.n)}» — что это и чем полезно коже?`,b:cut(String(g.d),320),k:'Актив',g:g.id}));
   ALLP.forEach(p=>{const a=(p.actives||[]).filter(x=>!x.x).map(x=>x.n).slice(0,3);if(a.length>=2)D2.push({id:'p:'+p._id,f:`Ключевые активы: ${unq(p.name)} (${p._l.name})`,b:a.join(', '),k:'Препарат',item:p._id});
     if(p.ideal&&p._f==='pro')D2.push({id:'i:'+p._id,f:`Идеальный клиент: ${unq(p.name)} (${p._l.name})`,b:cut(p.ideal,160),k:'Идеальный клиент',item:p._id});});
   LINES.forEach(L=>{if(L.tagline)D2.push({id:'l:'+L.id,f:`Задача линии ${L.name}`,b:L.tagline,k:'Линия',line:L.id});});

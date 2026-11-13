@@ -173,7 +173,7 @@ const grade=p=>p>=90?'Эксперт по ассортименту':p>=75?'Ув�
 let QZ=null;
 /* 4.8: после ответа экран сам докручивается до кнопки «Следующий вопрос» — она не прячется под нижним меню */
 function qzReveal(){requestAnimationFrame(()=>{const b=document.querySelector('[data-qnext]');if(!b)return;const r=b.getBoundingClientRect(),t=document.getElementById('tabs');
-  const lim=Math.min(innerHeight,t&&t.offsetHeight?t.getBoundingClientRect().top:innerHeight)-14;if(r.bottom>lim)main.scrollBy({top:r.bottom-lim,behavior:'smooth'});});}
+  const lim=Math.min(innerHeight,t&&t.offsetHeight?t.getBoundingClientRect().top:innerHeight)-14;if(r.bottom>lim)main.scrollBy({top:r.bottom-lim,behavior:'auto'});});}
 VIEWS.tests=function(){
   setTop('',false);
   const card=(sc,sub)=>{const b=best(sc);return `<button class="qcard" data-qstart="${sc}"><span class="tx"><span class="nm">${esc(scopeTitle(sc))}</span><span class="sb">${sub}</span></span>${awardChip(sc)}<span class="qbest${b===null?' none':''}">${b===null?'—':b+'%'}</span></button>`;};

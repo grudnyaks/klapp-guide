@@ -40,6 +40,8 @@
  background:radial-gradient(55% 40% at 100% 0%,var(--g1),transparent 72%),radial-gradient(55% 42% at 0% 32%,var(--g2),transparent 72%),radial-gradient(60% 45% at 100% 72%,var(--g3),transparent 72%),radial-gradient(55% 40% at 5% 100%,var(--g4),transparent 72%)}
 /* закреплённые панели — матовое стекло с размытием */
 :root[data-ui] body::before,:root[data-ui] .top,:root[data-ui] .seg,:root[data-ui] .cseg,:root[data-ui] .rail,:root[data-ui] .sbox,:root[data-ui] .pbar,:root[data-ui] .cmpbar{background:var(--glass-hi);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);border-color:var(--glass-line)}
+/* 4.21: лёгкое размытие у второстепенных панелей — меньше нагрузки на слабых телефонах */
+:root[data-ui] .seg,:root[data-ui] .cseg,:root[data-ui] .rail,:root[data-ui] .sbox,:root[data-ui] .pbar,:root[data-ui] .cmpbar{-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}
 :root[data-ui] .tabs{margin:0 12px 8px;padding-bottom:0;border:1px solid var(--glass-line);border-radius:26px;background:var(--glass-hi);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:var(--glass-sh),var(--glass-in)}
 :root[data-ui] .tabs button[aria-current="page"] i{border-radius:50%}
 /* строки списков — отдельные стеклянные плашки (без размытия: так быстрее на длинных списках) */
@@ -47,7 +49,7 @@
 :root[data-ui] .trainer{margin:0 12px 10px;border:1px solid var(--glass-line);border-radius:20px;background:var(--glass);box-shadow:var(--glass-in)}
 :root[data-ui] .grp+.row,:root[data-ui] .grp+.qcard,:root[data-ui] .grp+.prow,:root[data-ui] .grp+.card{margin-top:6px}
 /* крупные плитки и карточки */
-:root[data-ui] .acad button,:root[data-ui] .hcat button,:root[data-ui] .uis button{background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-sh),var(--glass-in);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6)}
+:root[data-ui] .acad button,:root[data-ui] .hcat button,:root[data-ui] .uis button{background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-sh),var(--glass-in)}
 :root[data-ui] .uis button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),var(--glass-sh)}
 :root[data-ui] .vcard,:root[data-ui] .semc,:root[data-ui] .qday,:root[data-ui] .qa,:root[data-ui] .fcst span,:root[data-ui] .qopt,:root[data-ui] .ocard.alt{background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-in)}
 :root[data-ui] .ocard{border:1px solid var(--glass-line);border-radius:20px;box-shadow:var(--glass-sh),var(--glass-in)}

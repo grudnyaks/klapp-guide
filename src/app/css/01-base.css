@@ -39,6 +39,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .mono{font-family:"Roboto Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;letter-spacing:var(--mono-ls)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 html{touch-action:manipulation}
+html,body,main{overscroll-behavior:none}
 button,[role="button"],[data-fcflip],[data-line],[data-qstart],summary,.il{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button *,summary *{pointer-events:none}button [data-g],button [data-item],button [data-line]{pointer-events:auto}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}

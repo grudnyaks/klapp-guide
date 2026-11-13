@@ -172,7 +172,8 @@ VIEWS.academy=function(s){
   const lvl=(am==='honors'||am==='coll'||am==='path')?levelHTML():'';   /* 4.8.2: статус — только на экране «Награды» */
   if(state.tab==='academy') setTop('',false); else setTop('Академия',true);
   setTimeout(()=>{const sg=document.querySelector('.aseg'),a=sg&&sg.querySelector('[aria-selected="true"]');if(a)sg.scrollLeft=Math.max(0,a.offsetLeft-(sg.clientWidth-a.offsetWidth)/2);},0);
-  const segs=`<div class="seg stk aseg" role="tablist">${[['tests','Тесты'],['path','Мой путь'],['cards','Карточки'],['honors','Награды'],['edu','Обучение'],['team','Тренеры'],['brand','Бренд'],...(isTrainer()?[['trainer','Тренерская']]:[]),['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${am===k||(k==='honors'&&am==='coll')}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
+  const segs=`<div class="seg stk aseg" role="tablist">${[['tests','Тесты'],['cards','Карточки'],['honors','Награды'],['path','Мой путь'],['edu','Обучение'],['team','Тренеры'],['brand','Бренд'],...(isTrainer()?[['trainer','Тренерская']]:[]),['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${am===k||(k==='honors'&&am==='coll')}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
+  if(VIEWS.academy._am!==am){if(VIEWS.academy._am!==undefined)QDX=null;VIEWS.academy._am=am;}
   const qdOpen=!(DQ.days&&DQ.days[todayS()]);
   const qd=((qdOpen&&am!=='path'&&am!=='trainer')||am==='tests')?`<div class="qdwrap">${qdHTML()}</div>`:'';
   return segs+lvl+qd+body;

@@ -7,7 +7,7 @@
 .bkst{margin:0;padding:0 20px 6px;font-size:14px;font-weight:500}
 /* 3.11 */
 .seg.stk{position:sticky;top:0;z-index:8;background:var(--paper)}
-:root[data-ui] .seg.stk{background:var(--glass-hi);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
+:root[data-ui] .seg.stk{background:var(--glass-hi);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}
 #main .rail,#main .sbox{top:var(--segh,0px)}
 #main.sw-l>*:not(.seg){animation:swl .26s ease-out}#main.sw-r>*:not(.seg){animation:swr .26s ease-out}
 @keyframes swl{from{transform:translateX(28px);opacity:.35}to{transform:none;opacity:1}}@keyframes swr{from{transform:translateX(-28px);opacity:.35}to{transform:none;opacity:1}}

@@ -171,7 +171,7 @@ VIEWS.step=function(s){
 
 VIEWS.search=function(s){
   setTop('Поиск',true);
-  return `<div class="sbox"><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Название, артикул или актив" value="${esc(s.q||'')}" aria-label="Поиск по ассортименту"></div><div id="res">${results(s.q||'')}</div>`;
+  return `<div class="sbox"><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Препарат, актив или клиент" value="${esc(s.q||'')}" aria-label="Поиск по ассортименту"></div><div id="res">${results(s.q||'')}</div>`;
 };
 function hl(text,q){const t=nice(text); if(!q) return t; const words=q.split(/\s+/).filter(w=>w.length>1); let out=t; words.forEach(w=>{const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');out=out.replace(re,'<mark>$1</mark>');}); return out;}
 function mkMatch(raw){raw=String(raw||'').trim();const nq=norm(raw);const variants=[nq,norm(swapLayout(raw)),norm(translit(raw))].filter((v,i,a)=>v&&a.indexOf(v)===i);
@@ -189,7 +189,7 @@ function findItems(q,pred,extra){const M=mkMatch(q);if(M.nq.length<2&&!/^\d/.tes
 const moreNote=(n,shown)=>n>shown?`<p class="snote" style="padding:8px 20px 0">Показаны ${shown} из ${n} — уточните запрос, чтобы сузить список.</p>`:'';
 function results(q){
   const raw=String(q||'').trim(); const nq=norm(raw);
-  if(!nq) return `<div class="shint">Ищите по названию, артикулу, активу или состоянию кожи. Ошибки и неверная раскладка — не страшно.${RSRCH.length?`<p class="sublbl" style="margin-top:12px">Недавние запросы</p>${RSRCH.map(x=>`<button data-q="${esc(x)}">${esc(x)}</button>`).join('')}`:''}<p class="sublbl" style="margin-top:12px">Например</p>${['ниацинамид','купероз','ретинол','C1001','пептиды','сухость'].map(x=>`<button data-q="${x}">${x}</button>`).join('')}</div>`;
+  if(!nq) return `<div class="shint">Ищите по названию, артикулу, активу, состоянию кожи или имени клиента. Ошибки и неверная раскладка — не страшно.${RSRCH.length?`<p class="sublbl" style="margin-top:12px">Недавние запросы</p>${RSRCH.map(x=>`<button data-q="${esc(x)}">${esc(x)}</button>`).join('')}`:''}<p class="sublbl" style="margin-top:12px">Например</p>${['ниацинамид','купероз','ретинол','C1001','пептиды','сухость'].map(x=>`<button data-q="${x}">${x}</button>`).join('')}</div>`;
   const variants=[nq,norm(swapLayout(raw)),norm(translit(raw))].filter((v,i,a)=>v&&a.indexOf(v)===i);
   const match=mkMatch(raw).match;
   const lines=LINES.filter(L=>match(norm(L.name+' '+L.full+' '+L.task+' '+L.tagline)));
@@ -200,6 +200,9 @@ function results(q){
   const tag=i=>i._f==='pro'?'кабинет':i._f==='kit'?'процедурный набор':'дом';
   const irow=i=>`<button class="prow" data-item="${esc(i._id)}">${thumb(i._id)}<span class="art">${hl(i.art,q)}</span><span class="tx"><span class="nm">${i._f==='kit'?'Набор «'+hl(i.sub,q)+'»':hl(i.name,q)}${i.status==='soon'?' <i class="stm">скоро в архив</i>':''}</span><span class="sb">${esc(i._l.name)} · ${tag(i)}</span></span><span class="vol">${esc(i.vol||i.time||'')}</span></button>`;
   let out='';
+  /* 4.21: клиенты из кабинета — по имени или телефону (данные только на телефоне) */
+  const cls=(!isDemo()&&typeof CAB!=='undefined'&&CAB.clients)?CAB.clients.filter(c=>match(norm(c.name||''))||(/\d{3,}/.test(raw)&&String(c.phone||'').replace(/\D/g,'').includes(raw.replace(/\D/g,'')))).slice(0,8):[];
+  if(cls.length) out+=`<div class="grp">Клиенты · ${cls.length}</div>`+cls.map(c=>`<button class="row" data-cl="${c.id}"><span class="tx"><span class="nm">${hl(c.name,q)}</span><span class="sb">${esc([c.phone,c.skin].filter(Boolean).join(' · '))||'карта клиента'}</span></span>${I.go}</button>`).join('');
   if(syms.length) out+=syms.map(sy=>`<div class="grp">Состояние кожи: ${esc(sy.n)}</div>`+sy.r.map(a=>homeByArt[a]).filter(Boolean).slice(0,6).map(irow).join('')).join('');
   if(lines.length) out+=`<div class="grp">Линии</div>`+lines.map(L=>`<button class="row" data-line="${L.id}"><span class="tx"><span class="nm">${hl(L.name,q)}</span><span class="sb">${esc(L.task)}</span></span>${mx(L)}</button>`).join('');
   if(items.length) out+=`<div class="grp">Препараты и наборы · ${items.length}</div>`+items.slice(0,80).map(irow).join('');

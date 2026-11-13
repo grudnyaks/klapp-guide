@@ -35,6 +35,7 @@ function pxBody(X,W){
    ${pxWarnList(W)}
    ${X&&X.say?`<div class="px-say"><small>Как сказать клиенту</small><p>«${nice(X.say)}»</p><button class="px-cp" data-pxcopy="${esc(X.id)}">Скопировать</button></div>`:''}`;}
 function pxBlock(p){
+  if(isDemo()) return '';   /* 4.21: в пробном режиме «Для профи» нет */
   if(!p.px&&!(p.it&&p.it.length)) return '';
   const X=p.px?Object.assign({id:p._id},p.px):null;
   return `<section class="sec px" id="a-px"><h2>Для профи</h2>${pxBody(X,pxWarn(p))}</section>`;
