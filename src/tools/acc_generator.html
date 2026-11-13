@@ -57,6 +57,7 @@ details{margin:24px 0 0}summary{cursor:pointer;color:var(--muted)}
 </details>
 </main>
 <script>
+const SRC0='<!DOCTYPE html>\n'+document.documentElement.outerHTML;   /* 4.22: исходник страницы — для «Сохранить генератор с ключом» */
 let JWK=null;try{JWK=__JWK__;}catch(e){}   /* 4.22: без ключа — подключить из прежнего генератора */
 const SITE='https://grudnyaks.github.io/klapp-guide_web/';
 const TPL0=`Здравствуйте, {имя}!
@@ -87,7 +88,10 @@ const rid=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValu
 let LAST=null;
 $('d').value=iso(new Date());$('role').onchange=()=>{$('mlw').hidden=!'tk'.includes($('role').value);};
 if(!JWK){$('keyw').hidden=false;}
-$('keyf').onchange=async()=>{const f=$('keyf').files[0];if(!f)return;const t=await f.text();const m=/const JWK=(\{[^;]*?\});/.exec(t)||/JWK=(\{"x"[^;]*?\});/.exec(t);try{const k=JSON.parse(m[1]);if(!k.d||!k.kid)throw 0;JWK=k;$('keyw').innerHTML='<b class="ok">Ключ подключён.</b> Можно создавать коды.';}catch(e){alert('В этом файле ключ не найден. Выберите файл прежнего генератора.');}};$('tpl').value=st('kp-tpl')||TPL0;
+function saveGen(){const T='__JW'+'K__';const i=SRC0.indexOf('try{JWK='+T+';}');if(i<0){alert('Не получилось собрать файл. Напишите Claude.');return;}
+  const html=SRC0.slice(0,i)+'try{JWK='+JSON.stringify(JWK)+';}'+SRC0.slice(i+('try{JWK='+T+';}').length);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='KLAPP_generator.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+$('keyf').onchange=async()=>{const f=$('keyf').files[0];if(!f)return;const t=await f.text();const m=/const JWK=(\{[^;]*?\});/.exec(t)||/JWK=(\{"x"[^;]*?\});/.exec(t);try{const k=JSON.parse(m[1]);if(!k.d||!k.kid)throw 0;JWK=k;$('keyw').innerHTML='<b class="ok">Ключ подключён.</b> Можно создавать коды. Чтобы дальше работать с одним файлом, сохраните генератор с ключом внутри — после этого прежний файл не нужен.<br><button class="red" id="savegen" style="margin-top:8px">Сохранить генератор с ключом</button>';$('savegen').onclick=saveGen;}catch(e){alert('В этом файле ключ не найден. Выберите файл прежнего генератора.');}};$('tpl').value=st('kp-tpl')||TPL0;
 async function make(){
   $('err').textContent='';const n=$('n').value.trim().replace(/\s+/g,' '),s=$('s').value.trim().replace(/\s+/g,' '),d=$('d').value||iso(new Date()),m=+$('m').value;
   if(!n){$('err').textContent='Впишите имя косметолога.';$('n').focus();return;}
