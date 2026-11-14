@@ -95,7 +95,7 @@ function altDet(x){const f=x.sf.map(k=>ALT_FAMN[k]).filter(Boolean),a=x.sa.slice
     <button class="btn sm red" data-altgo="${esc(x.q._id)}">Открыть препарат</button></div>`;}
 function altSheet(id){const p=itemById[id];if(!p)return;const L=alternatives(p);
   let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm';
-  const nm=q=>q._f==='kit'?`${esc(q._l.name)} «${esc(q.sub)}»`:nice(q.name);
+  const nm=q=>q._f==='kit'?`${kitLbl(q)}`:nice(q.name);
   m.innerHTML=`<div class="fmtc altc" role="dialog" aria-label="Альтернатива"><b>Чем заменить</b>${p._f==='pro'?'':`<p class="snote" style="margin:0 0 6px">${p._f==='kit'?'Наборы с похожими задачами и составом.':'Домашний уход того же типа с похожим действием и составом.'}</p>`}
    ${L.length?L.map((x,j)=>`<div class="altit"><button class="prow altrow" data-altx="${j}" data-altid="${esc(x.q._id)}" aria-expanded="false"><span class="alttop"><span class="art">${esc(x.q.art)}</span>${x.same?'<i class="stm altb1">домашняя версия</i>':x.home?'<i class="stm altb1">домашний уход</i>':x.cab?'<i class="stm altb2">кабинетный</i>':''}${x.part?'<i class="stm altb3">частичная замена</i>':''}</span>${thumb(x.q._id)}<span class="tx"><span class="nm">${nm(x.q)}</span><span class="sb">${esc(x.q._l.name)}</span></span><span class="altchev" aria-hidden="true">${I.go}</span></button>${altDet(x)}</div>`).join('')
      :'<p class="empty" style="padding:8px 0">Равноценной замены в ассортименте нет — у этого препарата уникальная задача или формула.</p>'}

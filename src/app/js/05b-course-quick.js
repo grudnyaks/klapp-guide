@@ -11,7 +11,7 @@ function clientCourse(c){
   const from=addD(last.date,kc.dmin),to=addD(last.date,kc.dmax),t=todayS();
   const done=n>=kc.max,lapsed=!done&&dDiff(to,t)>21;
   return {k,kc,n,last,from,to,next:n+1,state:done?'done':lapsed?'lapsed':t<from?'wait':t<=to?'now':'late'};}
-const kitTitle=k=>k._l.name+' «'+k.sub+'»';
+const kitTitle=k=>kitLblT(k);
 /* «7–10 ноября» / «30 октября – 2 ноября» */
 function fRange(a,b){const x=pD(a),y=pD(b);if(x.getMonth()===y.getMonth()&&x.getFullYear()===y.getFullYear())return x.getDate()+'–'+fD(b);return fD(a)+' – '+fD(b);}
 function cabInvite(){const out=[];CAB.clients.forEach(c=>{const co=clientCourse(c);if(co&&(co.state==='now'||co.state==='late'))out.push({c,co});});return out.sort((a,b)=>a.co.to<b.co.to?-1:1);}

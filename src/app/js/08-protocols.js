@@ -39,7 +39,7 @@ VIEWS.proto=function(s){
   <div class="cbtns" style="padding-top:16px"><button class="btn red" data-psave2>Сохранить протокол</button></div>`;
 };
 VIEWS.protov=function(s){
-  const p=PROTOS.find(x=>x.id===s.id); if(!p) return VIEWS.pick({mode:'step'});
+  const p=PROTOS.find(x=>x.id===s.id); if(!p) return VIEWS.pick({mode:'proto'});
   setTop(p.name,true);
   const tot=prTotal(p);
   let n=0;

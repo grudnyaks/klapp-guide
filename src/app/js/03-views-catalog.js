@@ -28,7 +28,7 @@ VIEWS.line=function(s){
     const steps={}; L.pro.forEach(p=>{(steps[p.step]=steps[p.step]||[]).push(p);});
     body=Object.keys(steps).sort().map(n=>`<div class="grp">${esc(CATNAME(+n))}</div>`+steps[n].map(prow).join('')).join('');
   } else if(cur==='kit'){
-    body=L.kits.map(k=>`<button class="prow${SEEN.has(k._id)?' seen':''}" data-item="${esc(k._id)}">${thumb(k._id)}<span class="art">${esc(k.art)}</span><span class="tx"><span class="nm">«${esc(k.sub)}»${k.status==='soon'?' <i class="stm">скоро в архив</i>':''}</span><span class="sb">${esc(k.tags)}</span></span><span class="vol">${esc(k.time)}</span></button>`).join('');
+    body=L.kits.map(k=>`<button class="prow${SEEN.has(k._id)?' seen':''}" data-item="${esc(k._id)}">${thumb(k._id)}<span class="art">${esc(k.art)}</span><span class="tx"><span class="nm">«${esc(k.sub)}»${k.status==='soon'?' <i class="stm">скоро в архив</i>':''}</span><span class="sb">${esc(k.tags)}</span></span><span class="vol">${esc(k.time)}</span></button>`).join('')+recHomeBtn();
   } else {
     body=L.home.map(prow).join('');
   }
@@ -132,6 +132,10 @@ function kitView(k){
   <div class="pbar">${ordCtl(k)}${k.steps&&k.steps.length?`<button class="pb" data-runk="${esc(k._id)}">▶ <span>Процедура</span></button>`:''}<button class="pb" data-recsh="${esc(k._id)}" aria-label="Поделиться: моя рекомендация">${I.share}<span>Поделиться</span></button></div>`;
 }
 
+/* 4.24: «Подбор» — три раздела с подвкладками: Профуход / Наборы / Дом */
+const PICK_G=[['pro','Профуход',[['step','По шагам'],['proto','Протоколы']]],['kits','Наборы',[['kits','Все наборы'],['kitst','По задаче']]],['home','Дом',[['sym','По состоянию'],['spec','По задаче'],['schemes','Схемы']]]];
+const pickGrp=m=>(PICK_G.find(g=>g[2].some(x=>x[0]===m))||PICK_G[2])[0];
+const recHomeBtn=()=>`<div class="rechome"><p>Процедура — только половина результата. Подберите клиенту уход между визитами.</p><button class="btn red" data-mode="sym">Рекомендовать домашний уход</button></div>`;
 VIEWS.pick=function(s){
   setTop('',false);
   const mode=s.mode||'sym';
@@ -146,15 +150,22 @@ VIEWS.pick=function(s){
    `<div class="filters" role="group" aria-label="Тип схем" style="padding-top:4px">${[['task','По задаче'],['type','По типу кожи'],['age','По возрасту'],['my','Мои']].map(([k,l])=>`<button class="fbtn" data-sgrp="${k}" aria-pressed="${(s.sg||'task')===k}">${l}</button>`).join('')}</div>`+
    ((s.sg||'task')==='my'?mySchemesHTML():D.schemes.filter(sc=>sc.grp===(s.sg||'task')).map((sc,i)=>`<details class="scheme" data-scht="${esc(sc.title)}" ${SCH_OPEN.has(sc.title)?'open':''}><summary><h3>${esc(sc.title)}</h3>${I.plus}</summary><div class="body">${schemeBody(sc)}</div></details>`).join(''))+
    `<p class="snote" style="padding:14px 20px 0">Схема — стартовая точка. Возрастные схемы ориентировочные: подбирайте уход по состоянию кожи, а не только по паспортному возрасту.</p>`;
+  } else if(mode==='proto'){
+    body=protoListHTML()+recHomeBtn();
   } else if(mode==='step'){
-    body=protoListHTML()+D.steps.map((st,i)=>{const n=LINES.reduce((a,L)=>a+L.pro.filter(p=>p.step===i+1).length,0);
-      return `<button class="card" data-step="${i+1}"><div class="hd"><span class="no">${i+1}</span><h3>${esc(st.n)}</h3></div><p>${esc(st.d)}</p><div class="tags"><span>${n} ${plural(n,'препарат','препарата','препаратов')}</span></div></button>`}).join('');
+    body=D.steps.map((st,i)=>{const n=LINES.reduce((a,L)=>a+L.pro.filter(p=>p.step===i+1).length,0);
+      return `<button class="card" data-step="${i+1}"><div class="hd"><span class="no">${i+1}</span><h3>${esc(st.n)}</h3></div><p>${esc(st.d)}</p><div class="tags"><span>${n} ${plural(n,'препарат','препарата','препаратов')}</span></div></button>`}).join('')+recHomeBtn();
+  } else if(mode==='kitst'){
+    /* 4.24: наборы по задаче — по направлениям линий */
+    const kr=k=>`<button class="prow" data-item="${esc(k._id)}">${thumb(k._id)}<span class="art">${esc(k.art)}</span><span class="tx"><span class="nm">${kitLbl(k)}${stkTag(k)}</span><span class="sb">${esc(k.ideal.slice(0,2).join('; '))}</span></span><span class="vol">${esc(k.time)}</span></button>`;
+    body=D.specs.map(sp=>{const ks=ITEMS.filter(i=>i._f==='kit'&&i._l.spec===sp.n);return ks.length?`<div class="grp">${esc(sp.n)}</div>${ks.map(kr).join('')}`:'';}).join('')+recHomeBtn();
   } else {
     const all=ITEMS.filter(i=>i._f==='kit');
-    body=all.map(k=>`<button class="prow" data-item="${esc(k._id)}">${thumb(k._id)}<span class="art">${esc(k.art)}</span><span class="tx"><span class="nm">${esc(k._l.name)} «${esc(k.sub)}»</span><span class="sb">${esc(k.ideal.slice(0,2).join('; '))}</span></span><span class="vol">${esc(k.time)}</span></button>`).join('');
+    body=all.map(k=>`<button class="prow" data-item="${esc(k._id)}">${thumb(k._id)}<span class="art">${esc(k.art)}</span><span class="tx"><span class="nm">${kitLbl(k)}</span><span class="sb">${esc(k.ideal.slice(0,2).join('; '))}</span></span><span class="vol">${esc(k.time)}</span></button>`).join('');
   }
-  return `<section class="intro"><h1>Подбор</h1><p>${mode==='sym'?'Что беспокоит клиента? Отметьте одно или несколько состояний — подберём домашний уход и процедуру в кабинете.':mode==='schemes'?'Готовые схемы домашнего ухода по задаче, типу кожи и возрасту.':mode==='spec'?'Девять задач кожи — и линии домашнего ухода, которые их решают.':mode==='step'?'Кабинетные препараты по категориям — и ваши авторские протоколы.':'Процедурные наборы: всё для одной процедуры в индивидуальной упаковке.'}</p></section>
-   <div class="seg stk" role="tablist">${[['sym','Состояние'],['spec','Дом'],['step','Кабинет'],['kits','Набор'],['schemes','Схемы']].map(([k,l])=>`<button role="tab" aria-selected="${mode===k}" data-mode="${k}">${l}</button>`).join('')}</div>${body}`;
+  return `<section class="intro"><h1>Подбор</h1><p>${mode==='sym'?'Что беспокоит клиента? Отметьте одно или несколько состояний — подберём домашний уход и процедуру в кабинете.':mode==='schemes'?'Готовые схемы домашнего ухода по задаче, типу кожи и возрасту.':mode==='spec'?'Девять задач кожи — и линии домашнего ухода, которые их решают.':mode==='step'?'Кабинетные препараты по шагам процедуры.':mode==='proto'?'Ваши авторские протоколы: свои шаги, препараты KLAPP и свои средства.':mode==='kitst'?'Процедурные наборы по задачам кожи.':'Процедурные наборы: всё для одной процедуры в индивидуальной упаковке.'}</p></section>
+   <div class="seg stk" role="tablist">${PICK_G.map(([g,l,subs])=>`<button role="tab" aria-selected="${pickGrp(mode)===g}" data-mode="${subs[0][0]}">${l}</button>`).join('')}</div>
+   <div class="filters psub" role="group" aria-label="Раздел">${PICK_G.find(x=>x[0]===pickGrp(mode))[2].map(([k,l])=>`<button class="fbtn" data-mode="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>${body}`;
 };
 VIEWS.spec=function(s){
   const sp=D.specs[s.i]; setTop(sp.n,true);
@@ -223,7 +234,7 @@ function psymRes(){ if(!PSYM.length) return '<p class="snote" style="padding:12p
   const lids=[];L.slice(0,5).forEach(o=>{if(!lids.includes(o.p._l.id))lids.push(o.p._l.id);});
   const kits=ITEMS.filter(i=>i._f==='kit'&&lids.includes(i._l.id)).sort((a,b)=>lids.indexOf(a._l.id)-lids.indexOf(b._l.id)).slice(0,6);
   return `<p class="sublbl" style="padding:16px 20px 4px">Домой · ${L.length}</p><div class="psr">${L.map(o=>`<button class="prow" data-item="${esc(o.p._id)}">${thumb(o.p._id)}<span class="art">${esc(o.p.art)}</span><span class="tx"><span class="nm">${nice(o.p.name)}</span><span class="sb">${esc(o.p._l.name)} · ${esc(o.w.join(', ').toLowerCase())}</span></span></button>`).join('')}</div>
-   ${kits.length?`<p class="sublbl" style="padding:16px 20px 4px">В кабинете · процедуры тех же линий</p>${kits.map(k=>`<button class="prow" data-item="${esc(k._id)}">${thumb(k._id)}<span class="art">${esc(k.art)}</span><span class="tx"><span class="nm">${esc(k._l.name)} «${esc(k.sub)}»</span><span class="sb">${esc((k.ideal||[]).slice(0,1).join(''))}</span></span><span class="vol">${esc(k.time||'')}</span></button>`).join('')}`:''}
+   ${kits.length?`<p class="sublbl" style="padding:16px 20px 4px">В кабинете · процедуры тех же линий</p>${kits.map(k=>`<button class="prow" data-item="${esc(k._id)}">${thumb(k._id)}<span class="art">${esc(k.art)}</span><span class="tx"><span class="nm">${kitLbl(k)}</span><span class="sb">${esc((k.ideal||[]).slice(0,1).join(''))}</span></span><span class="vol">${esc(k.time||'')}</span></button>`).join('')}`:''}
    <p class="snote" style="padding:14px 20px 0">Нужна готовая рутина утро–вечер? Откройте <button class="lnk" data-mode="schemes">схемы ухода</button>.</p>`;}
 let ccat='all';
 const RAIL=(keys,pre)=>`<nav class="rail grail" aria-label="Алфавит">${keys.map(c=>`<button data-jump="${pre}${c}">${c==='A–Z'?'A–Z':c}</button>`).join('')}</nav>`;

@@ -64,3 +64,7 @@ ITEMS.forEach(i=>{
   i._s=norm([i.name||i.title,i.sub,i.art,(i.arts||[]).join(' '),i.desc||i.intro,(i.actives||[]).map(a=>a.n?a.n+' '+a.t:a).join(' '),(i.effects||[]).join(' '),i.ideal&&[].concat(i.ideal).join(' '),i._l.name,i._l.full,(i.steps||[]).map(s=>s.name+' '+s.actives.map(a=>a.n).join(' ')).join(' ')].join(' '));
 });
 
+
+/* 4.24: название набора — «Линия «Подзаголовок»»; если подзаголовок уже начинается с линии («ASA Peel Face Treatment») — без повтора */
+const kitLblT=k=>{const L=(k._l&&k._l.name)||'',s=k.sub||'';return s.toLowerCase().startsWith(L.toLowerCase())?s:L+' «'+s+'»';};
+const kitLbl=k=>esc(kitLblT(k));

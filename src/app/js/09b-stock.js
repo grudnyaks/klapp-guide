@@ -19,7 +19,7 @@ const stkPlate=p=>{const s=stkOf(p);if(!s)return '';const alt=stkAlts(p);
 /* замены, которые есть на складе */
 function stkAlts(p){let L=[];try{L=alternatives(p);}catch(e){}return L.filter(x=>!stkOf(x.q));}
 function stkSheet(id){const p=itemById[id];if(!p)return;const s=stkOf(p),L=stkAlts(p);
-  const nm=q=>q._f==='kit'?`${esc(q._l.name)} «${esc(q.sub)}»`:nice(q.name);
+  const nm=q=>q._f==='kit'?`${kitLbl(q)}`:nice(q.name);
   sheet(`<b>${STK_N[s]||'Нет в наличии'}</b><p class="snote" style="margin:-4px 0 8px">${nm(p)} · на складе KLAPP по данным на ${stkDate()}. ${s==='s'?'Скоро поступит в продажу. ':''}В заказ его пока не добавить.</p>
    ${L.length?`<p class="sublbl" style="padding:4px 0">Замена в наличии</p>${L.map(x=>`<div class="stkr"><button class="prow" data-item="${esc(x.q._id)}">${thumb(x.q._id)}<span class="art">${esc(x.q.art)}</span><span class="tx"><span class="nm">${nm(x.q)}</span><span class="sb">${esc(x.q._l.name)}${x.same?' · домашняя версия':x.part?' · частичная замена':''}</span></span></button>${ordCtl(x.q)}</div>`).join('')}`
      :`<div class="stkp stk-o"><b>Нет ни препарата, ни замены</b><span>Уточните сроки поставки у менеджера KLAPP.</span></div>`}
