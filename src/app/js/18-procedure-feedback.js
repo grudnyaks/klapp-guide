@@ -24,8 +24,8 @@ VIEWS.run=function(s){const R=runSteps(s.src,s.id);if(!R)return VIEWS.home();
 function runTick(){if(!RUN||!RUN.tm)return;RUN.left=Math.max(0,RUN.left-1);const el=document.getElementById('rtime');if(el)el.textContent=String(Math.floor(RUN.left/60)).padStart(2,'0')+':'+String(RUN.left%60).padStart(2,'0');
   if(RUN.left<=0){clearInterval(RUN.tm);RUN.tm=null;buzz([200,100,200]);try{const c=audioCtx();if(c){tone(c,c.currentTime+.02,880,.25,'sine',.15);tone(c,c.currentTime+.32,880,.25,'sine',.15);tone(c,c.currentTime+.62,1175,.5,'sine',.15);}}catch(e){}toast('Время этапа вышло');render(false);}}
 function runClick(d){
-  if(d.runp){go({view:'run',src:'proto',id:d.runp});return true;}
-  if(d.runk){go({view:'run',src:'kit',id:d.runk});return true;}
+  if(d.runp){try{statEv('процедура','свой протокол');}catch(e){}go({view:'run',src:'proto',id:d.runp});return true;}
+  if(d.runk){try{statEv('процедура','набор '+((itemById[d.runk]||{}).art||''));}catch(e){}go({view:'run',src:'kit',id:d.runk});return true;}
   if('rtimer' in d&&RUN){if(RUN.tm){clearInterval(RUN.tm);RUN.tm=null;}else{audioCtx();RUN.tm=setInterval(runTick,1000);}render(false);return true;}
   if('rreset' in d&&RUN){clearInterval(RUN.tm);RUN.tm=null;RUN.left=null;render(false);return true;}
   if(d.rgo&&RUN){const R=runSteps(state.src,state.id);const n=R.steps.length;const k=RUN.i+(+d.rgo);clearInterval(RUN.tm);RUN.tm=null;RUN.left=null;
@@ -46,7 +46,7 @@ function v34Click(d,b){
   if(d.qdx!==undefined){QDX=QDX===todayS()?null:todayS();render(false);return true;}
   if(d.qd!==undefined){const t=todayS();if(DQ.days[t])return true;const q=dayQuestion(t,'qd');const i=+d.qd;DQ.days[t]={a:i,ok:i===q.c};QDX=t;LSset('klapp-daily',DQ);statEv('вопрос дня',i===q.c?'верно':'неверно');{const hg=hidCheck();if(hg.length)setTimeout(()=>flash(hg.map(k=>({hid:k}))),700);}buzz(i===q.c?15:[30,50,30]);render(false);return true;}
   if(d.fcflip!==undefined&&FCS&&!FCS.flip&&!b.closest('[data-g],[data-item],[data-line]')){FCS.flip=true;render(false);setTimeout(()=>{const w=document.querySelector('.fc~.wnav');if(w)w.scrollIntoView({block:'nearest',behavior:'smooth'});},80);return true;}
-  if(d.fcans!==undefined){fcAnswer(d.fcans==='1');return true;}
+  if(d.fcans!==undefined){fcAnswer(d.fcans==='1');try{statCount('карточки');}catch(e){}return true;}
   if('season' in d){go({view:'season'});return true;}
   if('advent' in d){go({view:'advent'});return true;}
   if(d.advd){go({view:'advday',d:d.advd});return true;}

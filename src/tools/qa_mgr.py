@@ -1,0 +1,142 @@
+"""4.31: кабинет менеджера/партнёра/куратора (база, заказы, ступени, ожидания, сводка). Основа — qa_access.
+Прежний текст: 4.12: проверка доступа по коду (условия, код, пробный режим, переходный период, срок, стоп-лист, подделка).
+Ключи — одноразовые, создаются здесь же: в копию приложения подставляется тестовый открытый ключ.
+Запуск: python3 tools/qa_access.py file:///…/klapp-guide.html"""
+import sys, json, base64, re, datetime, tempfile, os
+from playwright.sync_api import sync_playwright
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
+
+U = sys.argv[1]
+SRC = U[len('file://'):] if U.startswith('file://') else U
+B = lambda b: base64.urlsafe_b64encode(b).rstrip(b'=').decode()
+KEY = ec.generate_private_key(ec.SECP256R1()); OTHER = ec.generate_private_key(ec.SECP256R1())
+pn = KEY.public_key().public_numbers()
+TODAY = datetime.date.today()
+D = lambda n: (TODAY + datetime.timedelta(days=n)).isoformat()
+
+def code(i='T3ST01', n='Иванова Анна', s='Салон «Тест»', e=None, k='s1', key=KEY, st=None, o=None, tr=None, ml=None, r=None):
+    pl = {'v': 1, 'k': k, 'i': i, 'n': n, 's': s, 'd': TODAY.isoformat(), 'e': e or D(90)}
+    if r: pl['r'] = r
+    if st: pl['st'] = st
+    if o: pl['o'] = o
+    if tr: pl['tr'] = 1
+    if ml: pl['ml'] = ml
+    p = B(json.dumps(pl, ensure_ascii=False, separators=(',', ':')).encode())
+    r, s_ = decode_dss_signature(key.sign(('KP1.' + p).encode(), ec.ECDSA(hashes.SHA256())))
+    return f'KP1.{p}.{B(r.to_bytes(32, "big") + s_.to_bytes(32, "big"))}'
+
+h = open(SRC, encoding='utf-8').read()
+a = "const ACC_KEYS={s1:{x:'"; i0 = h.index(a); i1 = h.index('}}', i0)
+h = h[:i0] + "const ACC_KEYS={s1:{x:'%s',y:'%s'}}" % (B(pn.x.to_bytes(32, 'big')), B(pn.y.to_bytes(32, 'big'))) + h[i1 + 2:]
+h = h.replace("const ACC_REV=new Set(((D&&D.revoked)||[]).map(String));", "const ACC_REV=new Set(((D&&D.revoked)||[]).map(String).concat(['REV001']));", 1)
+assert 'REV001' in h
+# 4.27: тестовый приёмник статистики (запросы перехватываются, наружу не уходят)
+import re as _re
+h, _nst = _re.subn(r'"stats":\{"url":"[^"]*"\}', '"stats":{"url":"https://script.google.com/macros/s/QA/exec"}', h, count=1)
+assert _nst == 1
+tmp = os.path.join(tempfile.mkdtemp(), 'acc.html'); open(tmp, 'w', encoding='utf-8').write(h)
+T = 'file://' + tmp
+
+bad = []
+def chk(name, ok, extra=''):
+    print(('✓ ' if ok else '✗ ') + name + (f' — {extra}' if extra and not ok else ''))
+    if not ok: bad.append(name)
+
+def fresh(pg, pre=None):
+    pg.goto(T); pg.evaluate('()=>localStorage.clear()')
+    if pre: pg.evaluate(pre)
+    pg.reload(); pg.wait_for_timeout(1400)
+
+def enter(pg, text):
+    pg.fill('#acccode', text); pg.wait_for_timeout(900)   # код в тексте → проверка сама, без кнопки
+    if pg.is_visible('[data-accok]') and not pg.evaluate("()=>(document.getElementById('accerr')||{}).textContent"):
+        pg.click('[data-accok]'); pg.wait_for_timeout(700)
+    return pg.evaluate("()=>{const e=document.getElementById('accerr');return e?e.textContent:''}")
+
+
+ORDER = """Заказ KLAPP · 14.11.2026
+От: Мария Петрова (Клиника «Эстетика»), код доступа №K0412
+
+1. арт. 1825 — Крем-флюид «Микроретинол» (A Classic, 50 мл) — 2 шт.
+2. арт. 2015 — Крем (Immun, 50 мл) — 1 шт.
+
+Итого: 2 позиции, 3 шт.
+Комментарий: к пятнице"""
+def T_(pg, sel): return pg.inner_text(sel).replace('\u00a0',' ').replace('\u202f',' ').lower()
+def login(pg, r, n):
+    fresh(pg, "()=>localStorage.setItem('klapp-stat',JSON.stringify({ok:0}))"); pg.click('[data-accterms]'); pg.wait_for_timeout(400)
+    e = enter(pg, code(i='MGR' + r.upper(), n=n, r=r)); pg.evaluate("()=>{['onb','acc','fmtm'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
+    return e
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844})
+    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    e = login(pg, 'm', 'Ольга Менеджер')
+    chk('код менеджера принят', pg.evaluate("()=>__klappAcc.role()") == 'm', e)
+    pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
+    chk('вместо кабинета косметолога — «Кабинет менеджера»', 'Кабинет менеджера' in pg.inner_text('#main') and 'Кабинет косметолога' not in pg.inner_text('#main'))
+    pg.evaluate("()=>{const c=document.getElementById('fmtm');if(c)c.remove();}")
+    # новый косметолог
+    pg.click('[data-mbnew]'); pg.wait_for_timeout(300)
+    pg.fill('#mbf-n', 'Мария Петрова'); pg.fill('#mbf-salon', 'Клиника «Эстетика»'); pg.fill('#mbf-city', 'Тюмень'); pg.fill('#mbf-phone', '+7 900 111-22-33'); pg.fill('#mbf-code', 'K0412')
+    pg.select_option('#mbf-st', '1'); pg.click('[data-mbsave]'); pg.wait_for_timeout(500)
+    chk('карточка косметолога открылась', pg.evaluate("()=>history.state.view") == 'mgrc' and 'Мария Петрова' in pg.inner_text('#main'))
+    chk('калькулятор: до ступени «Специалист»', 'Специалист' in pg.inner_text('.mbcalc') and '90' in pg.inner_text('.mbcalc'), pg.inner_text('.mbcalc')[:200])
+    # разбор заказа
+    P = pg.evaluate("t=>__klappMb.parse(t)", ORDER)
+    chk('разбор: 2 позиции, код и косметолог найден', len(P['items']) == 2 and P['items'][0] == ['1825', 2] and P['from']['code'] == 'K0412' and bool(P['cid']), str(P)[:300])
+    pg.evaluate("()=>history.back()"); pg.wait_for_timeout(500)
+    pg.click('[data-mbpaste]'); pg.wait_for_timeout(400); pg.fill('#mbp', ORDER); pg.click('[data-mbpgo]'); pg.wait_for_timeout(400)
+    chk('форма заказа: позиции показаны', pg.locator('.mbits div').count() == 2)
+    pg.fill('#mbo-sum', '80000'); pg.wait_for_timeout(200)
+    chk('калькулятор в форме: осталось 10 000', '10 000' in T_(pg,'#mbo-calc'), pg.inner_text('#mbo-calc'))
+    pg.click('[data-mbosave]'); pg.wait_for_timeout(500)
+    chk('после заказа: оборот 80 000 и 10 000 до ступени', '80 000' in T_(pg,'.mbcalc') and '10 000' in T_(pg,'.mbcalc'), pg.inner_text('.mbcalc')[:200])
+    chk('связь отмечена заказом', 'заказ' in pg.inner_text('#main'))
+    # неделя и сегменты
+    pg.evaluate("()=>{const M=__klappMb.get();M.cos.push({id:'zz1',n:'Анна Давно',add:'2026-01-10',last:'2026-09-01',st:0,log:[],orders:[{id:'o1',d:'2026-06-01',sum:5000},{id:'o2',d:'2026-07-01',sum:5000}]});__klappMb.set(M);}")
+    W = pg.evaluate("()=>__klappMb.week()")
+    chk('неделя: «на пороге» и «давно без связи»', ['Мария Петрова', 'edge'] in W and any(x[0] == 'Анна Давно' for x in W), str(W))
+    pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
+    chk('блок «Неделя менеджера»', 'неделя менеджера' in T_(pg,'#main'))
+    pg.click('[data-mbseg="sleep"]'); pg.wait_for_timeout(300)
+    chk('сегмент «Уснувшие»: только Анна', pg.locator('#mblist .mbrow').count() == 1 and 'Анна Давно' in pg.inner_text('#mblist'))
+    pg.click('[data-mbseg="all"]'); pg.wait_for_timeout(300); pg.fill('#mbq', 'эстет'); pg.wait_for_timeout(400)
+    chk('поиск по салону', pg.locator('#mblist .mbrow').count() == 1)
+    chk('бейдж вкладки = пора связаться', pg.evaluate("()=>{const b=document.querySelector('[data-tab=\"cab\"] .b');return b?b.textContent:''}") in ('1', '2'))
+    # ожидания
+    oid = pg.evaluate("()=>{const s=__klappStory.items('^(home|kit):');for(const id of s){const p=document;}return null}")
+    pg.evaluate("()=>{const a=Object.keys(window.__klappStk?__klappStk:{});}")
+    out_id = pg.evaluate("()=>{try{return (window.__klappStock&&__klappStock.out&&__klappStock.out()[0])||null}catch(e){return null}}")
+    pg.screenshot(path='/tmp/mb_main.png')
+    pg.click('[data-mbc]'); pg.wait_for_timeout(400); pg.screenshot(path='/tmp/mb_card.png'); pg.evaluate("()=>history.back()"); pg.wait_for_timeout(400)
+    # ожидания: препарат не в наличии → «Ждут» → выбрать косметолога
+    out_id = pg.evaluate("()=>__klappStory.items('^(home|pro|kit):').find(id=>__klappStock.of(id)==='o')")
+    chk('есть препарат не в наличии', bool(out_id), str(out_id))
+    pg.evaluate("id=>{history.pushState({tab:'catalog',view:'item',id,_d:2},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}", out_id); pg.wait_for_timeout(600)
+    chk('в карточке плашка менеджера «Ждут»', pg.locator('.mbplate [data-mbwait]').count() == 1)
+    pg.click('.mbplate [data-mbwait]'); pg.wait_for_timeout(300); pg.locator('.mbwi').first.click(); pg.wait_for_timeout(300)
+    pg.evaluate("()=>{const c=document.getElementById('fmtm');if(c)c.remove();}")
+    pg.screenshot(path='/tmp/mb_item.png')
+    chk('плашка: ожидают 1', 'ожидают поступления: 1' in T_(pg, '.mbplate'), T_(pg,'.mbplate'))
+    pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
+    chk('в кабинете блок «Ждут поступления»', 'ждут поступления' in T_(pg, '#main'))
+    # отчёт
+    rep = pg.evaluate("()=>__klappMb.rep()")
+    chk('отчёт за месяц: оборот 80 000', '80 000' in rep.replace('\u00a0',' ').replace('\u202f',' '), rep[:200])
+    # копия: в резервной копии есть база
+    # партнёр
+    e = login(pg, 'p', 'Пётр Партнёр'); pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
+    chk('партнёр: «Кабинет партнёра»', 'Кабинет партнёра' in pg.inner_text('#main'))
+    # куратор: два кабинета
+    e = login(pg, 'k', 'Катя Куратор'); pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
+    chk('куратор: переключатель и кабинет косметолога', pg.locator('.mbsw').count() == 1 and 'Кабинет косметолога' in pg.inner_text('#main'))
+    pg.click('[data-cabm="m"]'); pg.wait_for_timeout(400)
+    chk('куратор: кабинет менеджера', 'Кабинет менеджера' in pg.inner_text('#main') and pg.locator('.mbsw').count() == 1)
+    # косметолог — без кабинета менеджера
+    e = login(pg, 'c', 'Косметолог Тест'); pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
+    chk('косметолог: обычный кабинет без переключателя', 'Кабинет косметолога' in pg.inner_text('#main') and pg.locator('.mbsw').count() == 0)
+    chk('ошибок JS нет', not errs, str(errs[:3]))
+    b.close()
+print('ИТОГ:', 'всё чисто' if not bad else 'ошибки: ' + ', '.join(bad))

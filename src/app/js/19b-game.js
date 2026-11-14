@@ -227,7 +227,7 @@ function gmGold(){
   else gmMsg('Снова <b>Exo|Gen</b> — путь пройден ещё раз!',true);
 }
 function gmEnd(){
-  if(!GM||GM.ended)return;GM.ended=true;QZS.gm.save=null;qzSave();const rec=GM.score>(QZS.gm.best||0);if(rec){QZS.gm.best=GM.score;qzSave();}
+  if(!GM||GM.ended)return;GM.ended=true;try{statEv('игра','счёт '+GM.score);}catch(e){}QZS.gm.save=null;qzSave();const rec=GM.score>(QZS.gm.best||0);if(rec){QZS.gm.best=GM.score;qzSave();}
   const m=document.createElement('div');m.className='gm-end';
   m.innerHTML=`<p class="gm-k">Игра окончена</p><h3>${GM.score}</h3><p>${rec&&GM.score?'Новый рекорд!':'Рекорд: '+(QZS.gm.best||0)}</p><p class="gm-d">Дальше всего: ${esc(gmLine(GM.seen))}</p>${(()=>{const c=gmCharges().left;return GM.revived>=3?'':`<button class="btn" data-gmboost="revive" ${c<2?'disabled':''}>Второй шанс · ⚡ 2</button><p class="gm-sv">${c<2?'Зарядов: '+c+' — их дают за учёбу в Академии':'Зарядов: '+c}</p>`;})()}<button class="btn red" data-gmagain>Ещё раз</button><button class="gm-lnk" data-gmx>Выйти</button>`;
   document.querySelector('.gm-box').appendChild(m);buzz(30);

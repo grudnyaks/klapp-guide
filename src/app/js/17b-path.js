@@ -80,7 +80,7 @@ function pthLines(){const st=stepNow(),nx=STEPS[st.i+1]||st,b=attBest(Math.min(s
     `Цель: ${nx.n}`,`Обучение: ${st.edu.map(e=>(PTH.done['edu:'+e]?'✓ ':'— ')+e).join('; ')}`,`Аттестация на «${nx.n}»: ${b===null?'не пройдена':b+'%'+(b>=ATT_PASS?' — сдана':'')}`,`Опыт знаний: ${x.xp} XP${x.xt?' · '+x.xt:''}`];}
 function pthReport(){shareInvite(pthLines().join('\n'));}
 function pthClick(d){
-  if(d.pthk){const k=d.pthk;if(PTH.done[k])delete PTH.done[k];else PTH.done[k]=new Date().toLocaleDateString('ru-RU');pthSave();buzz(8);render(false);return true;}
+  if(d.pthk){const k=d.pthk;if(PTH.done[k])delete PTH.done[k];else{PTH.done[k]=new Date().toLocaleDateString('ru-RU');try{statEv('обучение',String(k).replace(/^edu:/,'').slice(0,120));}catch(e){}}pthSave();buzz(8);render(false);return true;}
   if(d.pthgo!==undefined){ovlThen(()=>go({tab:'academy',view:'academy',am:'path'}));return true;}
   if(d.pthsend!==undefined){pthReport();return true;}
   return false;}

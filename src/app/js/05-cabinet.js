@@ -73,9 +73,9 @@ function syncNotifs(){clearTimeout(notifTimer);notifTimer=setTimeout(async()=>{
     const plans=[];CAB.clients.forEach(c=>(c.plans||[]).forEach(pl=>{if(pl.status!=='active')return;const k=planCalc(pl);if(!k)return;const at=pD(k.remind);at.setHours(10,0,0,0);if(at>new Date())plans.push({c,pl,k,at});}));
     if(CAB.nids.length) await cap.LN.cancel({notifications:CAB.nids.map(id=>({id}))}).catch(()=>{});
     CAB.nids=[];
-    const inv=inviteNotifs();
+    const inv=inviteNotifs().concat(typeof mbNotifs==='function'?mbNotifs():[]);   /* 4.31: + «пора связаться» менеджеру */
     /* 4.27: раз в неделю — напоминание сохранить копию клиентов (через 7 дней после последней копии, в 10:00) */
-    if(CAB.clients.length){let at=new Date((BK.last||Date.now())+7*864e5);at.setHours(10,0,0,0);if(at<=new Date()){at=new Date(Date.now()+864e5);at.setHours(10,0,0,0);}
+    if(CAB.clients.length||(typeof MB!=='undefined'&&MB.cos.length)){let at=new Date((BK.last||Date.now())+7*864e5);at.setHours(10,0,0,0);if(at<=new Date()){at=new Date(Date.now()+864e5);at.setHours(10,0,0,0);}
       inv.push({id:1999000001,title:'Сохраните копию клиентов',body:'Карты клиентов хранятся только на этом телефоне. Сохраните копию на Google Диск или в iCloud — это одно касание.',schedule:{at,allowWhileIdle:true},extra:{bk:1}});}
     if(!plans.length&&!inv.length){try{localStorage.setItem(CAB_KEY,JSON.stringify(CAB));}catch(e){} return;}
     let perm=await cap.LN.checkPermissions(); if(perm.display!=='granted') perm=await cap.LN.requestPermissions();
@@ -87,7 +87,7 @@ function syncNotifs(){clearTimeout(notifTimer);notifTimer=setTimeout(async()=>{
     try{localStorage.setItem(CAB_KEY,JSON.stringify(CAB));}catch(e){}
   }catch(e){console.warn(e);}
 },400);}
-window.__cap.then(cap=>{if(cap&&cap.LN){try{cap.LN.addListener('localNotificationActionPerformed',ev=>{const ex=ev&&ev.notification&&ev.notification.extra||{};if(ex.bk){go({tab:'cab'});return;}const id=ex.client;if(id&&cById(id))go({tab:'cab',view:'cclient',id});});}catch(e){}}});
+window.__cap.then(cap=>{if(cap&&cap.LN){try{cap.LN.addListener('localNotificationActionPerformed',ev=>{const ex=ev&&ev.notification&&ev.notification.extra||{};if(ex.bk||ex.mb){go({tab:'cab'});return;}const id=ex.client;if(id&&cById(id))go({tab:'cab',view:'cclient',id});});}catch(e){}}});
 /* ---- экраны ---- */
 VIEWS.cab=function(s){
   setTop('',false);
@@ -298,7 +298,7 @@ async function doShare(text){
   try{await navigator.clipboard.writeText(text);toast('Назначение скопировано');}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Назначение скопировано');}catch(_){}t.remove();}
 }
 async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK);syncNotifs();setTimeout(()=>render(false),800);
-  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},recent:LS('klapp-recent',[]),cph:CPH,
+  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,mb:MB,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},recent:LS('klapp-recent',[]),cph:CPH,
     prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',345),fs:FS,card:cardStyle(),hints:HINTS,onb:LS('klapp-onb',null)}},null,1);
   const name='klapp-guide-backup-'+todayS()+'.json';
   const cap=await window.__cap;
@@ -307,9 +307,10 @@ async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK
 }
 function doImport(file){
   const r=new FileReader();
-  r.onload=()=>{try{const o=JSON.parse(r.result); if(!o||!Array.isArray(o.clients)) throw 0; safeCab(o); if(Array.isArray(o.protocols))o.protocols=o.protocols.map(p=>safeRec(p,'p')).filter(Boolean); if(Array.isArray(o.my))o.my=o.my.map(p=>safeRec(p,'my:')).filter(Boolean);
+  r.onload=()=>{try{const o=JSON.parse(r.result); if(!o||!Array.isArray(o.clients)) throw 0; const mbn=o.mb&&Array.isArray(o.mb.cos)?o.mb.cos.length:0; safeCab(o); if(Array.isArray(o.protocols))o.protocols=o.protocols.map(p=>safeRec(p,'p')).filter(Boolean); if(Array.isArray(o.my))o.my=o.my.map(p=>safeRec(p,'my:')).filter(Boolean);
       const np=Array.isArray(o.protocols)?o.protocols.length:0;
-      if(!confirm('Загрузить из файла: '+o.clients.length+' '+plural(o.clients.length,'карту клиента','карты клиентов','карт клиентов')+(np?', '+np+' '+plural(np,'протокол','протокола','протоколов'):'')+'? Совпадающие записи обновятся, остальные сохранятся.')) return;
+      if(!confirm('Загрузить из файла: '+o.clients.length+' '+plural(o.clients.length,'карту клиента','карты клиентов','карт клиентов')+(np?', '+np+' '+plural(np,'протокол','протокола','протоколов'):'')+(mbn?', '+mbn+' '+plural(mbn,'косметолога','косметологов','косметологов')+' в базе':'')+'? Совпадающие записи обновятся, остальные сохранятся.')) return;
+      if(mbn){o.mb.cos.forEach(nc=>{if(!nc||!SAFE_ID.test(String(nc.id||''))||typeof nc.n!=='string')return;const i=MB.cos.findIndex(x=>x.id===nc.id);if(i>=0)MB.cos[i]=nc;else MB.cos.push(nc);});if(Array.isArray(o.mb.waits))o.mb.waits.forEach(w=>{if(w&&SAFE_ID.test(String(w.id||''))&&!MB.waits.some(x=>x.id===w.id))MB.waits.push(w);});mbSave();}
       if(Array.isArray(o.my)){o.my.forEach(m=>{if(!m||!isMy(m.id)||!m.name)return;const i=MY.findIndex(x=>x.id===m.id);if(i>=0)MY[i]=m;else MY.push(m);});mySave();}
       o.clients.forEach(nc=>{const i=CAB.clients.findIndex(x=>x.id===nc.id); if(i>=0) CAB.clients[i]=nc; else CAB.clients.push(nc);});
       if(o.cph&&typeof o.cph==='object'){Object.keys(o.cph).forEach(k=>{if(SAFE_ID.test(k)&&Array.isArray(o.cph[k]))CPH[k]=o.cph[k].filter(p=>p&&SAFE_ID.test(String(p.id||''))&&/^\d{4}-\d{2}-\d{2}$/.test(p.d||'')&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.u||'')).slice(0,40);});cphSave();}

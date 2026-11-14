@@ -1,7 +1,7 @@
 /* ---------- 3.9: копия данных, менеджер, подпись косметолога ---------- */
 let BK=LS('klapp-backup',{last:0,snooze:0});
 const bkDays=()=>BK.last?Math.floor((Date.now()-BK.last)/864e5):null;
-const bkNeed=()=>CAB.clients.length>0&&(!BK.last||bkDays()>=7)&&Date.now()>(BK.snooze||0);
+const bkNeed=()=>(CAB.clients.length>0||(typeof MB!=='undefined'&&MB.cos.length>0))&&(!BK.last||bkDays()>=7)&&Date.now()>(BK.snooze||0);
 function bkLine(){const d=bkDays();return BK.last?`Последняя копия: ${new Date(BK.last).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} · ${d===0?'сегодня':d+' '+plural(d,'день','дня','дней')+' назад'}`:'Копию ещё не сохраняли';}
 function bkCard(){if(!bkNeed())return '';return `<div class="bkcard"><span class="hic">${I.safe}</span><span class="tx"><b>Сохраните копию клиентов</b><span>${esc(bkLine())}. Карты клиентов хранятся только на этом телефоне — сохраните копию на Google Диск, в iCloud или в «Избранное» Telegram.</span><span class="bkb"><button class="btn red sm" data-cexport>Сохранить копию</button><button class="btn ghost sm" data-bksnooze>Позже</button></span></span></div>`;}
 let MGR=LS('klapp-mgr',{n:'',ch:'wa',c:''});

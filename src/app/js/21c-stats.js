@@ -7,7 +7,9 @@ const STAT_URL=(D.stats&&D.stats.url)||'',STAT_KEY='acPajbwgcvXmZCHisNbkYxtV',ST
 const statOn=()=>{try{const o=LS('klapp-stat',null);return !!(STAT_URL&&o&&o.ok===1&&ACC&&ACC.i);}catch(e){return false;}};
 const statPl=()=>{try{const p=window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform();if(p&&p!=='web')return p;}catch(e){}return /iPhone|iPad/.test(navigator.userAgent)?'iphone-web':/Android/.test(navigator.userAgent)?'android-web':'web';};
 let STQ=LS(STAT_Q,[]);if(!Array.isArray(STQ))STQ=[];
-const STS={t0:Date.now(),tabs:{}};
+const STS={t0:Date.now(),tabs:{},cnt:{}};
+/* 4.31: мелкие действия не шлём строкой каждое — считаем и добавляем к строке «сессия» */
+function statCount(k){if(!statOn())return;STS.cnt[k]=(STS.cnt[k]||0)+1;}
 function statEv(t,d){if(!statOn())return;STQ.push([new Date().toISOString(),t,String(d==null?'':d).slice(0,200)]);if(STQ.length>400)STQ=STQ.slice(-400);LSset(STAT_Q,STQ);if(STQ.length>=25)statSend();}
 let statBusy=false;
 function statSend(beacon){if(!statOn()||!STQ.length||statBusy||navigator.onLine===false)return;
@@ -17,12 +19,12 @@ function statSend(beacon){if(!statOn()||!STQ.length||statBusy||navigator.onLine=
   statBusy=true;fetch(STAT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body,keepalive:body.length<60000}).then(done).catch(()=>{}).finally(()=>{statBusy=false;});}
 /* сессия: старт, разделы, длительность при уходе в фон */
 function statTab(t){if(t)STS.tabs[t]=(STS.tabs[t]||0)+1;}
-function statSess(){const sec=Math.round((Date.now()-STS.t0)/1000);if(sec>=5)statEv('сессия',sec+' с · '+Object.entries(STS.tabs).map(([k,v])=>k+' '+v).join(', '));STS.t0=Date.now();STS.tabs={};}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){statSess();statSend(true);}else{STS.t0=Date.now();statEv('запуск','возврат');setTimeout(statSend,3000);}});
+function statSess(){const sec=Math.round((Date.now()-STS.t0)/1000),act=Object.entries(STS.cnt);if(sec>=20||act.length)statEv('сессия',Math.round(sec/6)/10+' мин · разделы: '+(Object.entries(STS.tabs).map(([k,v])=>k+' '+v).join(', ')||'—')+(act.length?' · действия: '+act.map(([k,v])=>k+' '+v).join(', '):''));STS.t0=Date.now();STS.tabs={};STS.cnt={};}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){statSess();statSend(true);}else{STS.t0=Date.now();setTimeout(statSend,3000);}});
 /* внешние ссылки — только адрес сайта */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="http"],a[href^="tg:"]');if(!a)return;try{const u=new URL(a.href);statEv('ссылка',u.protocol==='tg:'?'telegram':u.hostname.replace(/^www\./,''));}catch(e){}},true);
 /* согласие: спрашиваем один раз, когда есть код и адрес приёмника; поменять — в Настройках */
-const STAT_TXT='Чтобы делать приложение лучше, KLAPP Pro отправляет в KLAPP обезличенную по клиентам статистику: когда вы открываете приложение и сколько им пользуетесь, какие разделы открываете, результаты тестов, факт отправки заказа (число позиций, без состава), что отправляете клиентам (карточка, сторис, схема) и переходы на сайт. Вместе со статистикой передаются номер и имя из вашего кода доступа. Данные ваших клиентов не передаются никогда. Согласие можно отозвать в Настройках в любой момент.';
+const STAT_TXT='Чтобы делать приложение лучше, KLAPP Pro отправляет в KLAPP обезличенную по клиентам статистику: когда вы открываете приложение и сколько им пользуетесь, какие разделы открываете, результаты тестов и игры, отмеченное обучение, запуск процедур по шагам, сколько карточек повторили, факт отправки заказа (число позиций, без состава), что отправляете клиентам (карточка, сторис, схема) и переходы на сайт. Вместе со статистикой передаются номер и имя из вашего кода доступа. Данные ваших клиентов не передаются никогда. Согласие можно отозвать в Настройках в любой момент.';
 function statAsk(){if(!STAT_URL||!ACC||!ACC.i||LS('klapp-stat',null))return false;
   sheet(`<b>Статистика использования</b><p class="snote" style="margin:-2px 0 10px;line-height:1.45">${STAT_TXT}</p>
    <button class="btn red" data-statok="1">Согласен</button><button class="btn ghost" data-statok="0">Не отправлять</button>`);return true;}

@@ -32,7 +32,7 @@ function menuHomeJob(m){const H=mHome(m);return {title:'Домашний ухо�
   canvas:()=>drawSheet({kicker:'Ваш домашний уход',title:'После процедуры «'+m.n+'»',sub:m.hn||'Вводите новые средства постепенно, днём используйте SPF.',sections:[{h:'Средства',items:H.map(p=>({ph:p._id,t:p.name,s:[p._l.name,p.when||''].filter(Boolean).join(' · ')}))}],foot:proFoot('Если появится дискомфорт — напишите мне.')})};}
 function menuClick(d){
   if(d.mview){go({view:'menu',id:d.mview});return true;}
-  if(d.runm){go({view:'run',src:'menu',id:d.runm});return true;}
+  if(d.runm){try{statEv('процедура','протокол меню');}catch(e){}go({view:'run',src:'menu',id:d.runm});return true;}
   if(d.mord){const m=menuById[d.mord];if(!m)return true;const L=[],miss=[];
     Object.entries(m.order||{}).forEach(([a,q])=>{const it=mArt(a);if(!it)miss.push(a);else L.push({id:it._id,art:a,qty:q});});
     const r=ordBulk(L);if(miss.length&&!r.miss)setTimeout(()=>toast('Добавьте вручную: арт. '+miss.join(', ')),1800);return true;}

@@ -15,7 +15,7 @@ const STK_N={o:'Нет в наличии',s:'Скоро в продаже'};
 const stkTag=p=>{const s=stkOf(p);return s?` <i class="stk stk-${s}">${s==='s'?'скоро':'нет в наличии'}</i>`:'';};
 /* плашка в карточке */
 const stkPlate=p=>{const s=stkOf(p);if(!s)return '';const alt=stkAlts(p);
-  return `<div class="stkp stk-${s}"><span class="stkt"><b>${STK_N[s]}</b><span>на складе KLAPP по данным на ${stkDate()}${alt.length?' · есть замена':' · замены в наличии тоже нет'}</span></span>${alt.length?`<button class="btn sm" data-stkalt="${esc(p._id)}">Замены</button>`:`<button class="btn sm" data-stkwait="${esc(p._id)}">Жду</button>`}</div>`;};
+  return `<div class="stkp stk-${s}"><span class="stkt"><b>${STK_N[s]}</b><span>на складе KLAPP по данным на ${stkDate()}${alt.length?' · есть замена':' · замены в наличии тоже нет'}</span></span>${alt.length?`<button class="btn sm" data-stkalt="${esc(p._id)}">Замены</button>`:`<button class="btn sm" data-stkwait="${esc(p._id)}">Жду</button>`}</div>${typeof mbPlate==='function'?mbPlate(p):''}`;};
 /* замены, которые есть на складе */
 function stkAlts(p){let L=[];try{L=alternatives(p);}catch(e){}return L.filter(x=>!stkOf(x.q));}
 function stkSheet(id){const p=itemById[id];if(!p)return;const s=stkOf(p),L=stkAlts(p);
