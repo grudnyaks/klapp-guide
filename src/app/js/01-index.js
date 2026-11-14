@@ -45,7 +45,7 @@ if(D.steps&&D.steps[6]) D.steps[6].n='Финишное средство';
 const CATNAME=n=>({1:'Поверхностное очищение',2:'Тонизация',3:'Глубокое очищение',4:'Маска',5:'Сыворотка / концентрат',6:'Крем для век',7:'Финишное средство'})[n]||'';
 /* 4.28 (этап 8): картинки коллекции и тренеров — файлы content/img/…; если файла нет в этой сборке — берём с сайта и храним в телефоне */
 const IMC=(BOOT&&BOOT.im)||{};
-function imgResolve(){const im=D.img||{};['promo','trainers'].forEach(g=>{const o=im[g];if(!o)return;Object.keys(o).forEach(k=>{const v=o[k];if(typeof v==='string'&&v.indexOf('content/img/')===0){const n=v.slice(12);if(IMC[n])o[k]=IMC[n];}});});}
+function imgResolve(){const im=D.img||{};['promo','trainers','gen'].forEach(g=>{const o=im[g];if(!o)return;Object.keys(o).forEach(k=>{const v=o[k];if(typeof v==='string'&&v.indexOf('content/img/')===0){const n=v.slice(12);if(IMC[n])o[k]=IMC[n];}});});}
 imgResolve();
 const PH={}; const KPH=(BOOT&&BOOT.ph)||{}; const PH_KEYS=(()=>{try{return new Set(Object.keys(JSON.parse(document.getElementById('photos').textContent.replace(/"data:[^"]*"/g,'0'))).concat(Object.keys(KPH)));}catch(e){return new Set(Object.keys(KPH));}})();
 function loadPhotos(){try{const el=document.getElementById('photos');if(el&&!loadPhotos.done){loadPhotos.done=1;Object.assign(PH,JSON.parse(el.textContent));Object.keys(KPH).forEach(id=>{if(KPH[id]&&KPH[id].u)PH[id]=KPH[id].u;});render(false);}}catch(e){}}

@@ -34,13 +34,14 @@ def content_payload():
     d=json.load(open('data3.json')); d['kitvid']=json.load(open('kit_video.json')); d['edu']=json.load(open('edu.json'))
     _im=json.load(open('imgs.json')); d['img']={'trainers':_im['trainers']}
     if 'promo' in _im: d['img']['promo']=_im['promo']
+    if 'gen' in _im: d['img']['gen']=_im['gen']   # 4.32: генератор анонсов и сертификатов
     img_paths(d['img'])
     return d
 PHH={k:hashlib.sha256(open('photos900/'+v,'rb').read()).hexdigest()[:16] for k,v in PF.items()}
 # 4.28 (этап 8): картинки коллекции и тренеров — отдельными файлами content/img/<хэш>.<расш>, а не base64 в базе
 import base64 as _b64, re as _re
 _IM=json.load(open('imgs.json')); IMF={}   # 'promo/1349' -> (имя файла, байты)
-for _g in ('promo','trainers'):
+for _g in ('promo','trainers','gen'):
     for _k,_v in (_IM.get(_g) or {}).items():
         _m=_re.match(r'data:image/(webp|jpeg|png);base64,(.*)$',_v,_re.S)
         if not _m: continue   # шрифт и прочее — остаются внутри

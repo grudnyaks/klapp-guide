@@ -30,7 +30,7 @@ document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'){
 const IMFIX=new Set();
 async function imRepair(n){if(!n||IMFIX.has(n))return;IMFIX.add(n);const base=cUrl();if(!base||navigator.onLine===false)return;
   try{const r=await fetch(base+'img/'+n);if(!r.ok)return;const u=await blobToURL(await r.blob());IMC[n]=u;try{await window.__kcSet('imgs',IMC);}catch(e){}
-    const p='content/img/'+n;['promo','trainers'].forEach(g=>{const o=(D.img||{})[g];if(o)Object.keys(o).forEach(k=>{if(o[k]===p)o[k]=u;});});Object.keys(PH).forEach(id=>{if(PH[id]===p)PH[id]=u;});render(false);}catch(e){}}
+    const p='content/img/'+n;['promo','trainers','gen'].forEach(g=>{const o=(D.img||{})[g];if(o)Object.keys(o).forEach(k=>{if(o[k]===p)o[k]=u;});});Object.keys(PH).forEach(id=>{if(PH[id]===p)PH[id]=u;});render(false);}catch(e){}}
 async function contentCheck(manual){
   const base=cUrl(); if(CBUSY) return;
   if(!base){if(manual)toast(inClaude()?'В версии внутри Claude база обновляется вместе со страницей':'Адрес обновлений не настроен в этой сборке');return;}

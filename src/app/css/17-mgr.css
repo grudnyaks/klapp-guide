@@ -34,3 +34,18 @@
 .mbrep b{display:block;font-family:'Roboto Mono',monospace;font-size:20px;font-weight:500}.mbrep span{font-size:12.5px;color:var(--muted)}
 .mbrep div:first-child{grid-column:1/-1;background:var(--red);color:#fff}.mbrep div:first-child span{color:#fff;opacity:.85}
 .mbct{padding:0 20px;margin-top:0}
+/* 4.32: генератор анонсов и сертификатов — префикс gen */
+.gensw{display:flex;gap:6px;padding:10px 20px 4px}.gensw button{flex:1;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.gensw button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.gentp{display:flex;gap:8px;overflow-x:auto;padding:8px 20px;scrollbar-width:none}.gentp::-webkit-scrollbar{display:none}
+.gentp button{flex:none;min-width:74px;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left}
+.gentp button b{display:block;font-family:'Roboto Mono',monospace;font-size:18px;font-weight:400;color:var(--red)}.gentp button span{font-size:12px;white-space:nowrap}
+.gentp button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}.gentp button[aria-pressed="true"] b{color:#fff}
+.genpv{margin:6px 20px 10px;display:flex;justify-content:center;align-items:center;min-height:200px;border-radius:16px;background:var(--soft);padding:12px;color:var(--muted);font-size:13px}
+.genpv img{display:block;max-width:100%;max-height:62vh;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.genf{padding:0 20px}.gvf{display:block;margin:0 0 10px}.gvf>span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.genin{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px}
+textarea.genin{resize:vertical;line-height:1.4}select.genin+input.genin{margin-top:6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.genfaces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.genfaces button{padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:none;aspect-ratio:3/4}
+.genfaces img{display:block;width:100%;height:100%;object-fit:cover}.genfaces button[aria-pressed="true"]{border-color:var(--red)}

@@ -31,7 +31,7 @@ details{margin:24px 0 0}summary{cursor:pointer;color:var(--muted)}
 <label><span>Салон или клиника</span><input id="s" autocomplete="off" placeholder="Клиника «Эстетика»"></label></div>
 <div class="row"><label><span>Срок доступа</span><select id="m"><option value="1">1 месяц</option><option value="3" selected>3 месяца</option><option value="6">6 месяцев</option><option value="12">12 месяцев</option><option value="0">Бессрочно (VIP)</option></select></label>
 <label><span>Начало</span><input id="d" type="date"></label></div>
-<div class="row"><label><span>Роль</span><select id="role"><option value="c" selected>Косметолог</option><option value="m">Менеджер</option><option value="t">Тренер</option><option value="p">Партнёр</option><option value="k">Куратор</option></select></label>
+<div class="row"><label><span>Роль</span><select id="role"><option value="c" selected>Косметолог</option><option value="m">Менеджер</option><option value="t">Тренер</option><option value="p">Партнёр</option><option value="k">Куратор</option><option value="r">Региональный менеджер</option></select></label>
 <label><span>Программа лояльности</span><select id="st"><option value="0" selected>Не участвует</option><option value="1">Новичок</option><option value="2">Специалист</option><option value="3">Профессионал</option><option value="4">Эксперт</option></select></label></div>
 <div class="row">
 <label id="mlw" hidden><span>Ссылка на архив презентаций (тренер и куратор)</span><input id="ml" autocomplete="off" value="https://drive.google.com/file/d/189Q2ohrkjhN42yN3W80sdsNV1VRPPXzG/view?usp=drive_link"></label></div>
@@ -83,7 +83,7 @@ const b64u=u=>{let s='';u=new Uint8Array(u);for(let i=0;i<u.length;i++)s+=String
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ru=s=>s>='9999'?'бессрочно':s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4);
 const STN=['Новичок','Специалист','Профессионал','Эксперт'];
-const ROLEN={c:'Косметолог',m:'Менеджер',t:'Тренер',p:'Партнёр',k:'Куратор'};
+const ROLEN={c:'Косметолог',m:'Менеджер',t:'Тренер',p:'Партнёр',k:'Куратор',r:'Региональный менеджер'};
 const stn=x=>+x>=1?STN[+x-1]:'не участвует';
 const VIP='9999-12-31',until=e=>e===VIP?'бессрочно':'до '+ru(e);
 const addM=(s,m)=>{const [y,mo,da]=s.split('-').map(Number);const d=new Date(y,mo-1+m,da);if(d.getDate()!==da)d.setDate(0);return iso(d);};

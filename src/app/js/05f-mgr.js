@@ -7,9 +7,9 @@ const MB_KEY='klapp-mb';
 let MB=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem(MB_KEY)||'null');}catch(e){}return o&&Array.isArray(o.cos)?o:{cos:[],waits:[],set:{days:21}};})();
 MB.waits=Array.isArray(MB.waits)?MB.waits:[];MB.set=Object.assign({days:21},MB.set||{});
 const mbSave=()=>{try{localStorage.setItem(MB_KEY,JSON.stringify(MB));}catch(e){toast('Не удалось сохранить — мало памяти');}try{syncNotifs();}catch(e){}};
-const mbRole=()=>{let r='';try{r=accRole();}catch(e){}return 'mpk'.includes(r||'x')?r:'';};
-const mbOnly=()=>{const r=mbRole();return r==='m'||r==='p';};          /* кабинет косметолога скрыт */
-const mbWho=()=>mbRole()==='p'?'партнёра':'менеджера';
+const mbRole=()=>{let r='';try{r=accRole();}catch(e){}return 'mpkr'.includes(r||'x')?r:'';};
+const mbOnly=()=>{const r=mbRole();return r==='m'||r==='p'||r==='r';};          /* кабинет косметолога скрыт */
+const mbWho=()=>mbRole()==='p'?'партнёра':mbRole()==='r'?'регионального менеджера':'менеджера';
 const mbCos=id=>MB.cos.find(c=>c.id===id);
 const mbRub=n=>Math.round(+n||0).toLocaleString('ru-RU')+' ₽';
 const mbQ=(d)=>{const x=d?pD(d):new Date();return x.getFullYear()+'-Q'+(Math.floor(x.getMonth()/3)+1);};
@@ -49,7 +49,7 @@ VIEWS.mgr=function(s){setTop('',false);
   return `${mbSwitch(s)}<section class="intro"><h1>Кабинет ${mbWho()}</h1><p>Ваши косметологи, связь, заказы и путь к ступеням программы. База хранится только на этом телефоне.</p></section>
    ${bkCard()}
    ${MB.cos.length?hint('mb1','Как вести базу','После каждого заказа нажмите «Вставить заказ» — приложение само разберёт сообщение из «Моего заказа» и посчитает, сколько косметологу осталось до следующей ступени.'):''}
-   <div class="mbtop"><button class="btn red sm" data-mbpaste>${I.plus} Вставить заказ</button><button class="btn ghost sm" data-mbnew>${I.plus} Косметолог</button><button class="btn ghost sm" data-mbrep>Отчёт за месяц</button></div>
+   <div class="mbtop"><button class="btn red sm" data-mbpaste>${I.plus} Вставить заказ</button><button class="btn ghost sm" data-mbnew>${I.plus} Косметолог</button><button class="btn ghost sm" data-mbrep>Отчёт за месяц</button>${genOk()?'<button class="btn ghost sm" data-genopen>Анонс · сертификат</button>':''}</div>
    ${w.length?`<div class="grp">Неделя ${mbWho()} · ${w.length}</div><div class="mbweek">${w.slice(0,8).map(x=>`<button class="row" data-mbc="${esc(x.c.id)}"><span class="tx"><span class="nm">${esc(x.c.n)}</span><span class="sb">${esc(x.t)}</span></span><i class="mbtag mbt-${x.k}">${esc(x.l)}</i></button>`).join('')}</div>`:''}
    ${mbWaitsHTML()}
    <div class="grp">Косметологи · ${MB.cos.length}</div>

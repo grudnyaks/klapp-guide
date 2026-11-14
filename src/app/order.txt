@@ -53,6 +53,7 @@ js/17c-trainer.js
 js/18-procedure-feedback.js
 js/19-glow.js
 js/19b-game.js
+js/19c-gen.js
 js/20-content-update.js
 js/20b-code-update.js
 js/21-settings-help.js

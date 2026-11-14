@@ -139,10 +139,11 @@ function offersOn(){const L=(D.offers||[]);if(!L.length)return [];const td=today
 function offersHTML(){return offersOn().map(o=>{const u=String(o.u||'').trim(),it=u&&!/^https?:/i.test(u)?(itemById['home:'+u]||itemById['pro:'+u]||itemById['kit:'+u]||null):null;
   const act=/^https?:\/\//i.test(u)?`<a class="btn red sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(o.b||'Подробнее')}</a>`:it?`<button class="btn red sm" data-item="${esc(it._id)}">${esc(o.b||'Посмотреть')}</button>`:'';
   return `<div class="offc"><button class="offx" data-offx="${esc(offKey(o))}" aria-label="Скрыть">×</button><b>${esc(o.t)}</b>${o.x?`<p>${esc(o.x)}</p>`:''}${act}</div>`;}).join('');}
-function roleOffer(){let r='';try{r=accRole();}catch(e){}if(!r)return '';
+function roleOffer(){let r='';try{r=accRole();}catch(e){}if(!r)return '';if(genOk()&&r!=='t'&&r!=='k')return genEntry()+roleOffer0(r);return roleOffer0(r);}
+function roleOffer0(r){
   const card=(attr,b,t)=>`<button class="ocard ro" ${attr}><span class="tx"><b>${b}</b><span>${t}</span></span>${I.go}</button>`;
   if(r==='t'||r==='k')return card('data-am2="trainer"','Тренерская','Школа тренера, регламенты семинаров и материалы для занятий');
-  if(r==='m'||r==='p')return card('data-tab="catalog"','Делитесь и кабинетными препаратами',`В карточке препарата для кабинета — «Поделиться»: фирменная картинка или PDF для ${r==='m'?'партнёров и клиентов':'ваших мастеров и клиентов'}`);
+  if(r==='m'||r==='p'||r==='r')return card('data-tab="catalog"','Делитесь и кабинетными препаратами',`В карточке препарата для кабинета — «Поделиться»: фирменная картинка или PDF для ${r==='m'?'партнёров и клиентов':'ваших мастеров и клиентов'}`);
   if(!inProgram())return card('data-am2="path"','Программа лояльности KLAPP','Скидки на заказы, подарки и обучение — посмотрите ступени и условия');
   const st=stepNow(),nx=STEPS[st.i+1];
   return nx?card('data-am2="path"',`Мой путь: до «${esc(nx.n)}»`,'Обучение, аттестация и оборот — что уже сделано и что осталось'):'';}

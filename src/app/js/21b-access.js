@@ -46,11 +46,11 @@ const accWho=()=>ACC?[ACC.n,ACC.s].filter(Boolean).join(', '):'';
 /* 4.22: роли доступа (поле r в коде): c — косметолог, m — менеджер, t — тренер, p — партнёр, k — куратор.
    Старые коды без r: tr=1 → тренер, иначе косметолог. Участие в программе лояльности — ступень st 1–4 (st 0 — не участвует;
    в кодах до 4.22 ступень была всегда, поэтому их владельцы — в программе). */
-const ROLES={c:{n:'Косметолог',t:''},m:{n:'Менеджер',t:'менеджер KLAPP'},t:{n:'Тренер',t:'тренер KLAPP'},p:{n:'Партнёр',t:'партнёр KLAPP'},k:{n:'Куратор',t:'куратор KLAPP Pro'}};
+const ROLES={c:{n:'Косметолог',t:''},m:{n:'Менеджер',t:'менеджер KLAPP'},t:{n:'Тренер',t:'тренер KLAPP'},p:{n:'Партнёр',t:'партнёр KLAPP'},k:{n:'Куратор',t:'куратор KLAPP Pro'},r:{n:'Региональный менеджер',t:'региональный менеджер KLAPP'}};
 function accRole(){try{if(!(ACC&&accMode()==='full'))return '';const r=ACC.r||(+ACC.tr===1?'t':'c');return ROLES[r]?r:'c';}catch(e){return '';}}
 const inProgram=()=>{const r=accRole();return !!r&&(+ACC.st>=1&&+ACC.st<=4||+ACC.np!==1);};   /* np=1 — код выдан явно «не участвует»; старые коды без ступени — в программе, «не присвоена» */
-const canSharePro=()=>'mtpk'.includes(accRole()||'x');
-const signWho=()=>({m:'менеджер',p:'партнёр',t:'тренер'})[accRole()]||'косметолог';   /* 4.30: подпись на карточках и сторис по роли */
+const canSharePro=()=>'mtpkr'.includes(accRole()||'x');
+const signWho=()=>({m:'менеджер',r:'менеджер',p:'партнёр',t:'тренер'})[accRole()]||'косметолог';   /* 4.30: подпись на карточках и сторис по роли */
 const isCurator=()=>accRole()==='k';
 const roleTitle=()=>{const r=accRole();return r?ROLES[r].t:'';};
 /* подпись куратора — своя, редактируется в Настройках */
@@ -99,7 +99,7 @@ function accCodeScreen(after,why){const o=accOverlay(),m=accMode();
   const ta=o.querySelector('#acccode'),er=o.querySelector('#accerr');let busy=false;
   const tryIt=async()=>{if(busy)return;busy=true;const b=o.querySelector('[data-accok]');b.disabled=true;er.textContent='Проверяю…';const r=await accVerify(ta.value);b.disabled=false;busy=false;
     if(!r.ok){er.textContent=r.why;buzz(20);return;}
-    ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS(),st:+r.p.st>=1&&+r.p.st<=4?+r.p.st:0,tr:+r.p.tr===1?1:0,ml:typeof r.p.ml==='string'&&/^https:\/\//.test(r.p.ml)?r.p.ml.slice(0,300):'',r:/^[cmtpk]$/.test(r.p.r||'')?r.p.r:'',np:r.p.st===0?1:0};LSset('klapp-acc',ACC);LSset('klapp-grace','');
+    ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS(),st:+r.p.st>=1&&+r.p.st<=4?+r.p.st:0,tr:+r.p.tr===1?1:0,ml:typeof r.p.ml==='string'&&/^https:\/\//.test(r.p.ml)?r.p.ml.slice(0,300):'',r:/^[cmtpkr]$/.test(r.p.r||'')?r.p.r:'',np:r.p.st===0?1:0};LSset('klapp-acc',ACC);LSset('klapp-grace','');
     er.textContent='';ta.blur();accClose();toast(`Доступ открыт ${accUntil(ACC.e)}`);buzz(12);
     render(false);if(after)setTimeout(()=>after(true),350);else if(!LS('klapp-onb',''))setTimeout(onbShow,350);else trnCheckHi();};
   o.querySelector('[data-accok]').onclick=tryIt;
