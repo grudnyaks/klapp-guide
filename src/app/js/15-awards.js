@@ -55,7 +55,7 @@ function honors(){
 }
 function awardChip(sc){const b=best(sc);const aw=awardOf(sc,b);return aw?`<span class="awc" title="${KINDN[aw.kind]} · ${RANKN[aw.rank]}">${awSVG(aw.kind,aw.rank,26)}</span>`:'';}
 VIEWS.honors=function(){
-  setTop('Доска почёта',true);
+  setTop('Доска почёта',true);{const hg=hidCheck();if(hg.length)setTimeout(()=>flash(hg.map(k=>({hid:k}))),500);}
   const h=honors(); const sc=['global','cat:home','cat:pro','cat:kit'].concat(LINES.map(L=>'line:'+L.id));
   const tile=s=>{const aw=awardOf(s,h.best[s]);const kind=s==='global'?'crown':s.startsWith('cat:')?'cup':'medal';
     return `<button class="awt ${aw?'':'lock'}" data-qstart="${s}">${awSVG(kind,aw?aw.rank:'lock',52)}<span>${esc(s.startsWith('line:')?byId[s.slice(5)].name:scopeTitle(s).replace('Глобальный тест по ассортименту','Весь ассортимент'))}</span><small>${h.best[s]!==undefined?h.best[s]+'%':'—'}</small></button>`;};
@@ -67,6 +67,7 @@ VIEWS.honors=function(){
    <div class="grp">Кубки по категориям</div><div class="awg">${['cat:home','cat:pro','cat:kit'].map(tile).join('')}</div>
    <div class="grp">Медали по линиям</div><div class="awg">${LINES.map(L=>tile('line:'+L.id)).join('')}</div>
    <div class="grp">Секретные награды</div><div class="awg">${XP_TIERS.filter(t=>QZS.secret&&QZS.secret[t.k]).reverse().map(t=>`<button class="awt sec ${t.k==='master'?'gold':''}" data-celreplay="${t.k}">${awSVG('crown',t.k==='master'?'gold':'diamond',56)}<span>${esc(t.n)}</span><small>${new Date(QZS.secret[t.k]).toLocaleDateString('ru-RU')}</small></button>`).join('')}${QZS.secret&&QZS.secret.gold?`<button class="awt sec gold" data-celreplay="gold">${gerhardSVG(64,'gold')}<span>Золотой Герхард</span><small>${new Date(QZS.secret.gold).toLocaleDateString('ru-RU')}</small></button>`:''}${QZS.secret&&QZS.secret.ruby?`<button class="awt sec ruby" data-celreplay="ruby">${gerhardSVG(64,'ruby')}<span>Рубиновый Герхард</span><small>${new Date(QZS.secret.ruby).toLocaleDateString('ru-RU')}</small></button>`:`<div class="awt lock"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#f4f4f2" stroke="#cfcfcb" stroke-dasharray="3 3"/><text x="32" y="40" text-anchor="middle" font-size="22" fill="#bdbdb8" font-family="Roboto Mono">?</text></svg><span>Сезонная награда</span><small>ищите в декабре</small></div>`}${QZS.secret&&QZS.secret.gerhard?`<button class="awt sec" data-celreplay="gerhard">${gerhardSVG(64)}<span>Бриллиантовый Герхард</span><small>${new Date(QZS.secret.gerhard).toLocaleDateString('ru-RU')}</small></button>`:`<div class="awt lock"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#f4f4f2" stroke="#cfcfcb" stroke-dasharray="3 3"/><text x="32" y="40" text-anchor="middle" font-size="22" fill="#bdbdb8" font-family="Roboto Mono">?</text></svg><span>Секретная награда</span><small>условие скрыто</small></div>`}</div>
+   ${hidHonors()}
    ${h.zero||h.low?`<div class="grp">Особые номинации</div>${h.zero?`<div class="joke">${awSVG('zero','',44)}<div><b>${JOKES.zero.n}${h.zero>1?' × '+h.zero:''}</b><span>${JOKES.zero.d}</span></div></div>`:''}${h.low?`<div class="joke">${awSVG('low','',44)}<div><b>${JOKES.low.n}${h.low>1?' × '+h.low:''}</b><span>${JOKES.low.d}</span></div></div>`:''}`:''}`;
 };
 function honorsJob(){const h=honors();
@@ -75,6 +76,7 @@ function honorsJob(){const h=honors();
   const grp={};h.list.forEach(x=>{const k=x.kind+':'+x.rank;(grp[k]=grp[k]||[]).push(x);});
   const items=Object.keys(grp).sort((a,b)=>{const [ka,ra]=a.split(':'),[kb,rb]=b.split(':');return KO[ka]-KO[kb]||RO[ra]-RO[rb];}).map(k=>{const L=grp[k].sort((a,b)=>b.p-a.p),[kind,rank]=k.split(':');
     return {ic:awSVG(kind,rank,64),t:`${KINDN[kind]} · ${RANKN[rank]}${L.length>1?' × '+L.length:''}`,s:L.map(x=>`${nm(x)} (${x.p}%)`).join(', ')};});
+  items.unshift(...hidItems());
   XP_TIERS.forEach(t=>{if(QZS.secret&&QZS.secret[t.k])items.unshift({ic:awSVG('crown',t.k==='master'?'gold':'diamond',64),t:t.n,s:'Секретный статус знаний: '+t.xp+' XP'});});
   if(QZS.secret&&QZS.secret.ruby) items.unshift({ic:gerhardSVG(64,'ruby'),t:'Рубиновый Герхард',s:'Сезонная награда: все 24 окошка адвент-календаря'});
   items.unshift({t:'Статус: '+xpInfo().level,s:xpInfo().xp+' XP · коллекция линий: '+collection().filter(c=>c.done).length+' из '+LINES.length+' · серия вопросов дня: '+streakInfo().cur});
@@ -128,6 +130,7 @@ function celebrate(kind){
   setTimeout(()=>{const b=el.querySelector('[data-celok]');b.hidden=false;b.classList.add('in');},cfg.hold);
   el._stop=stop;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-celok]');if(!b)return;const el=b.closest('.celeb');if(el){el._stop&&el._stop();el.classList.add('out');setTimeout(()=>el.remove(),450);}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-celok]');if(!b)return;const el=b.closest('.celeb');if(el){el._stop&&el._stop();el.classList.add('out');setTimeout(()=>{el.remove();flash();},450);}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hidshow]');if(b)flash([{hid:b.dataset.hidshow}]);});
 
 window.__klappHonors=att=>{if(att){QZS.att=att;}return honorsJob().text;};

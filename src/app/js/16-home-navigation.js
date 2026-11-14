@@ -152,7 +152,7 @@ VIEWS.home=function(){
    ${roleOffer()}
    ${(()=>{const t=[bkCard(),due?`<button class="ocard" data-tab="cab"><span class="tx"><b>Пора напомнить клиентам · ${due}</b><span>У них заканчиваются средства — откройте кабинет</span></span>${I.go}</button>`:'',advCard(),glowBanner(),seasonCard()].join('');return t.trim()?`<div class="grp">Сегодня</div>${t}`:'';})()}
    <div class="grp">Каждый день</div>
-   ${factHTML()}
+   ${factHTML()}${isDemo()?'':'<div class="cbtns factst"><button class="btn ghost sm" data-tipsty="fact">Сделать сторис из факта</button></div>'}
    ${rec.length?`<div class="grp">Недавно смотрели</div><div class="hscroll">${rec.map(p=>`<button class="hcard" data-item="${esc(p._id)}"><span class="hph">${PH[p._id]?`<img src="${PH[p._id]}" alt="" loading="lazy">`:''}</span><b>${p._f==='kit'?'«'+esc(p.sub)+'»':nice(p.name)}</b><span>${esc(p._l.name)}</span></button>`).join('')}</div>`:''}
    ${fv.length?`<div class="grp">Избранное</div>${fv.map(prow).join('')}<div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-open="saved">Всё избранное</button></div>`:''}
    <div class="grp">Академия</div>

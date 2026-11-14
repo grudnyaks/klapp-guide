@@ -39,6 +39,9 @@ function settings39(){const ch=MGR.ch;const ph=ch==='tg'?'@username в Telegram'
   <div class="vgrid" style="padding:0 20px"><label class="vf"><span>Телефон</span><input id="pro-phone" value="${esc(PRO.phone||'')}" placeholder="+7 …" inputmode="tel"></label><label class="vf"><span>Соцсети или сайт</span><input id="pro-link" value="${esc(PRO.link||'')}" placeholder="@ваш_профиль или сайт"></label></div>
   <div class="signprev"><small>Так подпись увидят клиенты</small><span id="signprev">${esc(proSign()||'Заполните имя и контакты')}</span></div>
   <div class="prophoto"><span class="pav">${PROPH?`<img src="${PROPH}" alt="Ваше фото">`:I.cam}</span><span class="tx"><b>Ваше фото</b><small>По желанию. Появится внизу «Моей рекомендации», шпаргалки клиенту и результата теста — рядом с контактами.</small><span class="pbtns"><label class="btn ghost sm">${PROPH?'Заменить':'Добавить фото'}<input type="file" accept="image/*" id="pro-photo-in" hidden></label>${PROPH?'<button class="btn ghost sm" data-prophdel>Убрать</button>':''}</span></span></div>
+  <div class="grp">Карточки и сторис для клиентов</div><p class="snote" style="padding:0 20px 8px">Стиль «Моей рекомендации» и сторис. Его можно поменять и прямо при отправке.</p>
+  ${stStyleSeg()}
+  <div class="cbtns" style="padding-top:4px"><button class="btn ghost sm" data-tipsty="quote">Сторис «Совет эксперта»</button></div>
   <div class="grp">Резервная копия</div><p class="snote" style="padding:0 20px">${esc(bkLine())}. В копию входят карты клиентов (с отметками о согласии), протоколы, мои препараты, ваши правки схем ухода, заказ и сравнение, избранное, тесты, награды и рекорд игры, карточки и вопросы дня, ваши контакты, фото, менеджер и настройки вида.</p>
   <div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-cexport>Сохранить копию</button></div>`;}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;

@@ -33,12 +33,14 @@ js/09-order.js
 js/09b-stock.js
 js/10-sheets.js
 js/11-recommend-card.js
+js/11b-story.js
 js/12-recommend.js
 js/12b-schemes.js
 js/12c-myschemes.js
 js/13-export-share.js
 js/14-client-sheet.js
 js/15-awards.js
+js/15b-hidden.js
 js/16-home-navigation.js
 js/17-gamification.js
 js/17b-path.js

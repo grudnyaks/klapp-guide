@@ -17,6 +17,7 @@ document.addEventListener('click',e=>{
   if(pdClick(d)) return;
   if(cabClick(d,b)) return;
   if(d.fmt){runFormat(d.fmt);return;}
+  if(storyClick(d,b))return;
   if(d.recsh){recAsk(d.recsh);return;}
   if(d.recgo){recGo(d.recgo);return;}
   if('prophdel' in d){PROPH='';PROPH_IMG=null;try{localStorage.removeItem('klapp-pro-photo');}catch(e){}render(false);toast('Фото убрано');return;}

@@ -293,7 +293,7 @@ async function doShare(text){
 }
 async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK);setTimeout(()=>render(false),800);
   const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},recent:LS('klapp-recent',[]),
-    prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',345),fs:FS,hints:HINTS,onb:LS('klapp-onb',null)}},null,1);
+    prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',345),fs:FS,card:cardStyle(),hints:HINTS,onb:LS('klapp-onb',null)}},null,1);
   const name='klapp-guide-backup-'+todayS()+'.json';
   const cap=await window.__cap;
   if(cap&&cap.FS&&cap.SH){try{const r=await cap.FS.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});await cap.SH.share({title:'Резервная копия KLAPP Pro',files:[r.uri]});return;}catch(e){console.warn(e);}}
@@ -314,6 +314,7 @@ function doImport(file){
       /* 4.11: игра, секретные награды, просмотренное в тестах, настройки вида */
       if(o.tests&&typeof o.tests==='object'){const t=o.tests;
         if(t.gm&&typeof t.gm==='object'){QZS.gm=QZS.gm||{};QZS.gm.best=Math.max(+QZS.gm.best||0,+t.gm.best||0);QZS.gm.plays=Math.max(+QZS.gm.plays||0,+t.gm.plays||0);QZS.gm.seen=Math.max(+QZS.gm.seen||0,+t.gm.seen||0);}
+        if(t.hid&&typeof t.hid==='object'){QZS.hid=QZS.hid||{};Object.keys(t.hid).forEach(k=>{if(!QZS.hid[k]&&HID.some(h=>h.k===k))QZS.hid[k]=String(t.hid[k]);});}
         if(t.secret&&typeof t.secret==='object'){QZS.secret=QZS.secret||{};Object.keys(t.secret).forEach(k=>{if(!QZS.secret[k])QZS.secret[k]=t.secret[k];});}
         if(t.bestc&&typeof t.bestc==='object'&&!QZS.bestc)QZS.bestc=t.bestc; if(t.seen&&typeof t.seen==='object'&&!Array.isArray(t.seen)){QZS.seen=Object.assign({},t.seen,QZS.seen||{});}
         qzSave();}
@@ -324,7 +325,7 @@ function doImport(file){
       if(Array.isArray(o.mysch)){const have=new Set(MYS.map(x=>x.title));mysClean(o.mysch).forEach(x=>{if(!have.has(x.title)&&!(D.schemes||[]).some(b=>b.title===x.title)){MYS.push(x);have.add(x.title);}});mysSave();}
       if(o.schemes&&typeof o.schemes==='object'){Object.keys(o.schemes).forEach(k=>{if(!SCHX[k]&&o.schemes[k]&&typeof o.schemes[k]==='object')SCHX[k]=o.schemes[k];});schSave();}
       if(Array.isArray(o.compare)&&!CMP.length){o.compare.filter(id=>itemById[id]).slice(0,3).forEach(id=>CMP.push(id));try{cmpSave();}catch(e){}}
-      if(o.prefs&&typeof o.prefs==='object'){const p=o.prefs;if(p.hints&&typeof p.hints==='object'){Object.assign(HINTS,p.hints);LSset('klapp-hints',HINTS);}
+      if(o.prefs&&typeof o.prefs==='object'){const p=o.prefs;if(CARD_ST[p.card])LSset('klapp-card',p.card);if(p.hints&&typeof p.hints==='object'){Object.assign(HINTS,p.hints);LSset('klapp-hints',HINTS);}
         if(p.onb!=null&&LS('klapp-onb',null)==null)LSset('klapp-onb',p.onb);
         if(typeof p.hue==='number')LSset('klapp-ui-hue',p.hue); if(typeof p.fs==='number'&&p.fs>=.8&&p.fs<=1.5)setFont(p.fs);
         if(typeof p.theme==='string'&&typeof p.ui==='string')setLook(p.theme,UIS.some(u=>u[0]===p.ui)?p.ui:'classic');}

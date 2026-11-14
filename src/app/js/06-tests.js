@@ -211,7 +211,7 @@ function finishQuiz(){
   else if(att.pct===0&&!QZS.seen.zero){QZS.seen.zero=1;att.fx='zero';}
   else if(att.pct>0&&att.pct<20&&!QZS.seen.low){QZS.seen.low=1;att.fx='low';}
   if(att.fx) audioCtx();
-  QZS.att.push(att); QZS.bestc=testBest(); if(QZS.att.length>200) QZS.att=QZS.att.slice(-200); qzSave(); QZ=null;
+  const prevB=best(att.scope); QZS.att.push(att); att.flash=newAward(att.scope,att.pct,prevB); att.hid=hidCheck(att); QZS.bestc=testBest(); if(QZS.att.length>200) QZS.att=QZS.att.slice(-200); qzSave(); QZ=null;
   go({tab:'tests',view:'qres',id:att.id,anim:1},true);
 }
 VIEWS.qres=function(s){
@@ -241,7 +241,8 @@ function animateResult(){
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches; const dur=reduce?300:1900; const t0=performance.now();
   const ease=t=>1-Math.pow(1-t,3);
   function f(now){const t=Math.min(1,(now-t0)/dur), v=ease(t)*pct; num.textContent=Math.round(v); arc.style.strokeDashoffset=(C*(1-v/100)).toFixed(1);
-    if(t<1) requestAnimationFrame(f); else {el.classList.add('done'); const g=document.getElementById('qgrade'); if(g) g.style.opacity=1; const aw=el.querySelector('.qaw'); if(aw){aw.style.opacity=1;aw.classList.add('pop');} const at=QZS.att.find(x=>x.id===state.id); if(at&&at.fx&&!at.fxDone){at.fxDone=1;qzSave();setTimeout(()=>celebrate(at.fx),500);} if(pct>=80) el.classList.add('win');}}
+    if(t<1) requestAnimationFrame(f); else {el.classList.add('done'); const g=document.getElementById('qgrade'); if(g) g.style.opacity=1; const aw=el.querySelector('.qaw'); if(aw){aw.style.opacity=1;aw.classList.add('pop');} const at=QZS.att.find(x=>x.id===state.id); const fl=at&&!at.flDone?[...(at.flash?[at.flash]:[]),...(at.hid||[]).map(k=>({hid:k}))]:[];if(at&&fl.length){at.flDone=1;qzSave();}
+    if(at&&at.fx&&!at.fxDone){at.fxDone=1;qzSave();FLQ=FLQ.concat(fl);setTimeout(()=>celebrate(at.fx),500);}else if(fl.length)setTimeout(()=>flash(fl),550); if(pct>=80) el.classList.add('win');}}
   requestAnimationFrame(f);
 }
 async function resultImage(a){

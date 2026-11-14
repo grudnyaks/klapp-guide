@@ -163,6 +163,24 @@ with sync_playwright() as p:
   n1=pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-order-v1')||'{\"items\":[]}').items.length")
   chk('наличие: отсутствующее не попало в заказ',n0==n1)
   chk('наличие: цены не показываются','₽' not in pg.inner_text('.pbar') and 'цена' not in tx.lower())
+  # 4.25: стили карточек, сторис, скрытые награды и «Вспышка»
+  pg.evaluate("()=>document.querySelectorAll('#gm,.fmtm,.sheet,.flash').forEach(e=>e.remove())")
+  for stl in ['classic','cream','night']:
+    for fmt in ['card','story']:
+      wh=pg.evaluate("async([s,f])=>{const c=await __klappStory.rec('home:1811',{fmt:f,style:s,note:'тест'});return c?[c.width,c.height]:null}",[stl,fmt])
+      chk(f'карточка {fmt} {stl} рисуется',bool(wh) and (fmt=='card' or abs(wh[1]/wh[0]-1920/1080)<.01),wh)
+  for tpl in ['quote','question','fact']:
+    pg.evaluate("t=>__klappStory.ask(t)",tpl);pg.wait_for_timeout(500)
+    chk(f'сторис «{tpl}»: окно и превью',pg.locator('#recpv img').count()==1)
+  pg.locator('[data-recst="night"]').first.tap();pg.wait_for_timeout(300)
+  chk('стиль запоминается',pg.evaluate("__klappStory.style()")=='night')
+  pg.evaluate("()=>document.querySelectorAll('.fmtm').forEach(e=>e.remove())")
+  chk('скрытые награды: 6 штук',len(pg.evaluate("__klappHid.list()"))==6)
+  pg.evaluate("__klappHid.flash([{hid:'owl'}])");pg.wait_for_timeout(300)
+  chk('«Вспышка» показывается',pg.locator('.flash').count()==1)
+  pg.locator('.flash').tap();pg.wait_for_timeout(500)
+  chk('«Вспышка» закрывается',pg.locator('.flash').count()==0)
+  for x in [x for x in bad if any(k in x for k in ('карточка','сторис','стиль','скрыт','Вспышка'))]: print('  ✗',x)
   for x in bad[20:]+([x for x in bad if 'наличие' in x]): print('  ✗',x)
   print('ИТОГ:','всё чисто' if not bad else f'{len(bad)} проблем');b.close()
   sys.exit(1 if bad else 0)

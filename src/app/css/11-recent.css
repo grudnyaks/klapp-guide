@@ -34,3 +34,11 @@
 .signprev{margin:8px 20px 0;padding:12px 14px;border-radius:12px;border:1.5px dashed var(--line);font-size:14px}.signprev small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
 .lnk{color:var(--red);text-decoration:underline;text-underline-offset:3px;font:inherit;padding:0}
 .seg{overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+/* 4.25: стили карточек и сторис */
+.fmtc.recs .stsg{padding:0 0 8px}
+.recpv.story img,.fmtc.isstory .recpv img{max-height:430px}
+.stdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.st-classic{background:#fff}.st-cream{background:#f3ece3}.st-night{background:radial-gradient(circle,#ff4438 0 32%,#111113 38%)}
+.fmtc .storyonly{display:none}.fmtc.isstory .storyonly{display:inline}.fmtc.isstory .cardonly,.fmtc.isstory .recfor{display:none}
+.vgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}.vgrid3 .vf{min-width:0}
+.cbtns.factst{padding:8px 20px 0}
