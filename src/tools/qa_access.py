@@ -163,7 +163,7 @@ with sync_playwright() as p:
     g.fill('#n', 'Ольга VIP'); g.select_option('#m', '0'); g.click('#go'); g.wait_for_timeout(800)
     gm = g.input_value('#msg')
     chk('VIP: в сообщении «бессрочно»', 'открыт бессрочно' in gm, gm[:120])
-    pg.wait_for_timeout(500); pg.evaluate("()=>{localStorage.setItem('klapp-onb','\"9.9\"');const o=document.getElementById('onb');if(o)o.remove();}")
+    pg.wait_for_timeout(900); pg.evaluate("()=>{localStorage.setItem('klapp-onb','\"9.9\"');['onb','fmtm'].forEach(i=>{const o=document.getElementById(i);if(o)o.remove();});}")
     pg.click('[data-tab="catalog"]'); pg.wait_for_timeout(300); pg.click('[data-open="settings"]'); pg.wait_for_timeout(400)
     pg.click('button[data-accgo]'); pg.wait_for_timeout(400)
     e = enter(pg, gm); ac = pg.evaluate("()=>__klappAcc.get()")
