@@ -118,6 +118,7 @@ const sklHead=(k,t,s)=>`<div class="skl-h"><span class="skl-k">${esc(k)}</span><
 VIEWS.skl=function(s){const L=sklAll(),done=L.filter(l=>SKL.done[l.id]).length,cv=sklConv(),wk=sklWeek('rec');
   return `<div class="sklw">${sklHead('закрытый раздел · куратор',SKL_NAME,'Как рекомендовать домашний уход так, чтобы клиентка благодарила — и возвращалась.')}
    <div class="skl-prog"><div><b>${done}</b><span>из ${L.length} уроков</span></div><div class="skl-bar"><i style="width:${Math.round(done/L.length*100)}%"></i></div></div>
+   ${sklRecHTML()}
    <div class="skl-ph"><span class="skl-k">фраза дня</span><p>«${esc(sklPhraseDay())}»</p></div>
    <div class="skl-ch"><div><span class="skl-k">вызов недели</span><b>3 рекомендации</b><small>карточки ухода или сторис клиенткам</small></div><div class="skl-ring" style="--p:${Math.min(100,wk/3*100)}"><span>${Math.min(wk,3)}/3</span></div></div>
    <div class="skl-g">Модули</div>
@@ -200,7 +201,7 @@ function sklClick(d,b){
   return false;}
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!('sklcalc' in t.dataset))return;const k=t.dataset.sklcalc,f=SKL_CF.find(x=>x[0]===k);SKL.calc[k]=+t.value;sklSave();
   const v=document.getElementById('sklv-'+k);if(v)v.textContent=(+t.value).toLocaleString('ru-RU')+(f?f[5]:'');const o=document.getElementById('sklout');if(o)o.innerHTML=sklCalcOut();});
-window.__klappSkl={ok:sklOk,state:()=>SKL,conv:sklConv,act:sklAct,mods:()=>SKL_M.map(m=>[m.id,m.L.length]),reset:()=>{SKL={done:{},open:{},ev:{},dlg:{},calc:{n:40,p:15,g:40,c:4500,m:30}};sklSave();}};
+window.__klappSkl={rec:()=>{const x=sklNextRec();return x&&{lid:x.l&&x.l.id,go:x.go,k:x.k};},sig:()=>sklSignals(),ok:sklOk,state:()=>SKL,conv:sklConv,act:sklAct,mods:()=>SKL_M.map(m=>[m.id,m.L.length]),reset:()=>{SKL={done:{},open:{},ev:{},dlg:{},calc:{n:40,p:15,g:40,c:4500,m:30}};sklSave();}};
 {const _cc=VIEWS.cclient;VIEWS.cclient=function(s){const h=_cc.apply(this,arguments);if(!sklOk())return h;const c=cById(s.id);if(!c)return h;const i=h.indexOf('<div class="grp">Назначения');return i<0?h+sklClientBlock(c):h.slice(0,i)+sklClientBlock(c)+h.slice(i);};}
 
 /* ---------- 4.38: сертификат, опыт, подсказки в работе, фраза в карточке, напоминание после визита, статистика ---------- */
@@ -247,3 +248,26 @@ function sklFollow(){const out=[];(CAB.clients||[]).forEach(c=>{const v=(c.visit
 {const _cab=VIEWS.cab;VIEWS.cab=function(s){const h=_cab.apply(this,arguments);try{if(!sklOk()||!CAB.clients)return h;const L=sklFollow();if(!L.length)return h;
   const b=`<div class="grp">Код доверия · спросить о коже · ${L.length}</div>`+L.map(({c,v,dd})=>`<div class="skl-fu"><span><b>${esc(c.name)}</b><small>визит ${fD(v.date)} · домашний уход не приобретён · ${dd} ${plural(dd,'день','дня','дней')} назад</small></span><button class="btn ghost sm" data-crmmsg="${esc(c.id)}|hc|${esc(v.id)}">Написать</button></div>`).join('');
   const i=h.indexOf('<div class="grp">');return i<0?h+b:h.slice(0,i)+b+h.slice(i);}catch(e){return h;}};}
+
+/* 4.40: «Что пройти дальше» — по работе в Кабинете: много «не приобретён» и «не ответила» → «Возражения»,
+   низкая конверсия → «Как говорить о домашнем уходе», слабый тренажёр → тренажёр; иначе — следующий урок по порядку */
+function sklSignals(){const from=iso(new Date(Date.now()-30*864e5));let think=0,marked=0,y=0,visits=0;
+  (CAB.clients||[]).forEach(c=>{(c.visits||[]).forEach(v=>{if(String(v.date)<from)return;visits++;if(v.hc==='y'||v.hc==='n'){marked++;if(v.hc==='y')y++;}});
+    (c.log||[]).forEach(e=>{if(String(e.d)>=from&&e.r==='no'&&(e.k==='remind'||e.k==='hc'))think++;});});
+  const best=Math.max(-99,...Object.values(SKL.dlg||{}).map(x=>x.best));
+  return {think,marked,y,visits,pct:marked?Math.round(y/marked*100):null,dlg:Object.keys(SKL.dlg||{}).length?best:null};}
+const sklFirstOpen=mid=>{const m=SKL_M.find(x=>x.id===mid);return m?m.L.find(l=>!SKL.done[l.id]):null;};
+function sklNextRec(){const S=sklSignals(),r=(mid,why,k)=>{const l=sklFirstOpen(mid);return l?{l,why,k}:null;};
+  let x=null;const low=S.marked>=5&&S.pct<30,th=S.think>=3;
+  const wC=`Домашний уход приобретают ${S.pct}% клиенток — ориентир: каждая третья. Начнём с того, как о нём говорить.`;
+  const wT=`За месяц ${S.think} ${plural(S.think,'клиентка','клиентки','клиенток')} не ответили на напоминание или отложили покупку. Разберём «дорого» и «подумаю».`;
+  if(low)x=r('m3',wC,'Конверсия');
+  if(!x&&th)x=r('m5',wT,'«Подумаю»');
+  if(!x&&low)x=r('m5','Как говорить о домашнем уходе — пройдено, а конверсия пока ниже ориентира. Следующий шаг — ответы на возражения.','Конверсия');
+  if(!x&&S.visits>=3&&S.marked===0)x={go:'visit',why:'В визитах ещё нет отметок «Домашний уход: приобретён / не приобретён». Отмечайте их — и школа подскажет, что подтянуть.',k:'Отметки'};
+  if(!x&&S.dlg!=null&&S.dlg<3)x={go:'dlg',why:'В тренажёре пока не получилось завоевать доверие. Попробуйте ещё раз — на лёгком уровне с подсказками.',k:'Тренажёр'};
+  if(!x){const l=sklAll().find(l=>!SKL.done[l.id]);if(l){const m=SKL_M.find(mm=>mm.L.includes(l));x={l,why:'Следующий урок по порядку — модуль «'+m.t+'».',k:'Дальше'};}}
+  return x;}
+function sklRecHTML(){const x=sklNextRec();if(!x)return '';
+  const btn=x.l?`<button class="btn skl-btn" data-skll="${x.l.id}">${esc(x.l.t)}</button>`:x.go==='dlg'?'<button class="btn skl-btn" data-sklgo="dlg">Открыть тренажёр</button>':'';
+  return `<div class="skl-rec"><span class="skl-k">что пройти дальше · ${esc(x.k)}</span><p>${esc(x.why)}</p>${btn}</div>`;}
