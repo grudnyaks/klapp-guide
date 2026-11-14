@@ -16,6 +16,7 @@ css/14-game.css
 css/15-designs.css
 css/16-status.css
 css/17-mgr.css
+css/18-school.css
 shell/boot.html
 js/01-index.js
 js/02-storage-icons-router.js
@@ -54,6 +55,7 @@ js/18-procedure-feedback.js
 js/19-glow.js
 js/19b-game.js
 js/19c-gen.js
+js/19d-school.js
 js/20-content-update.js
 js/20b-code-update.js
 js/21-settings-help.js

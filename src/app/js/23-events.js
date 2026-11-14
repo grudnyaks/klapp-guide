@@ -14,6 +14,7 @@ document.addEventListener('click',e=>{
   if('back' in d){history.back();return;}
   if(d.open){go({view:d.open});return;}
   if(mbClick(d,b)) return;
+  if(sklClick(d,b)) return;
   if(genClick(d)) return;
   if(crmClick(d,b)) return;
   if(quickClick(d)) return;

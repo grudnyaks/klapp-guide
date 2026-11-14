@@ -10,7 +10,7 @@ let STQ=LS(STAT_Q,[]);if(!Array.isArray(STQ))STQ=[];
 const STS={t0:Date.now(),tabs:{},cnt:{}};
 /* 4.31: мелкие действия не шлём строкой каждое — считаем и добавляем к строке «сессия» */
 function statCount(k){if(!statOn())return;STS.cnt[k]=(STS.cnt[k]||0)+1;}
-function statEv(t,d){if(!statOn())return;STQ.push([new Date().toISOString(),t,String(d==null?'':d).slice(0,200)]);if(STQ.length>400)STQ=STQ.slice(-400);LSset(STAT_Q,STQ);if(STQ.length>=25)statSend();}
+function statEv(t,d){try{if(typeof sklOnEv==='function')sklOnEv(t,d);}catch(e){}if(!statOn())return;STQ.push([new Date().toISOString(),t,String(d==null?'':d).slice(0,200)]);if(STQ.length>400)STQ=STQ.slice(-400);LSset(STAT_Q,STQ);if(STQ.length>=25)statSend();}
 let statBusy=false;
 function statSend(beacon){if(!statOn()||!STQ.length||statBusy||navigator.onLine===false)return;
   const batch=STQ.slice(0,200),body=JSON.stringify({k:STAT_KEY,u:{i:ACC.i,n:ACC.n||'',s:ACC.s||'',r:(typeof accRole==='function'&&accRole())||'',st:ACC.st||''},v:'__VER__',pl:statPl(),ev:batch});
