@@ -49,10 +49,15 @@ def fresh(pg, pre=None):
     if pre: pg.evaluate(pre)
     pg.reload(); pg.wait_for_timeout(1400)
 
+ACCW = []
 def enter(pg, text):
     pg.fill('#acccode', text); pg.wait_for_timeout(900)   # код в тексте → проверка сама, без кнопки
     if pg.is_visible('[data-accok]') and not pg.evaluate("()=>(document.getElementById('accerr')||{}).textContent"):
         pg.click('[data-accok]'); pg.wait_for_timeout(700)
+    pg.wait_for_timeout(300)
+    if pg.locator('#accw').count():   # 4.39: предупреждение «код — только ваш»
+        ACCW.append(pg.evaluate("()=>document.querySelector('#accw [data-accw]').disabled"))
+        pg.evaluate("()=>{const b=document.querySelector('#accw [data-accw]');b.disabled=false;b.click();}"); pg.wait_for_timeout(800)
     return pg.evaluate("()=>{const e=document.getElementById('accerr');return e?e.textContent:''}")
 
 

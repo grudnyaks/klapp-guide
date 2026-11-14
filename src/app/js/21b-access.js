@@ -101,7 +101,7 @@ function accCodeScreen(after,why){const o=accOverlay(),m=accMode();
     if(!r.ok){er.textContent=r.why;buzz(20);return;}
     ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS(),st:+r.p.st>=1&&+r.p.st<=4?+r.p.st:0,tr:+r.p.tr===1?1:0,ml:typeof r.p.ml==='string'&&/^https:\/\//.test(r.p.ml)?r.p.ml.slice(0,300):'',r:/^[cmtpkr]$/.test(r.p.r||'')?r.p.r:'',np:r.p.st===0?1:0};LSset('klapp-acc',ACC);LSset('klapp-grace','');
     er.textContent='';ta.blur();accClose();toast(`Доступ открыт ${accUntil(ACC.e)}`);buzz(12);
-    render(false);if(after)setTimeout(()=>after(true),350);else if(!LS('klapp-onb',''))setTimeout(onbShow,350);else trnCheckHi();};
+    render(false);accWarn(()=>{if(after)setTimeout(()=>after(true),350);else if(!LS('klapp-onb',''))setTimeout(onbShow,350);else trnCheckHi();});};
   o.querySelector('[data-accok]').onclick=tryIt;
   /* вставили текст с кодом — проверяем сразу, без лишней кнопки */
   ta.addEventListener('input',()=>{er.textContent='';if(ACC_RE.test(ta.value.replace(/\s+/g,'')))tryIt();});
@@ -162,3 +162,16 @@ window.__klappAcc={role:accRole,program:()=>inProgram(),mode:accMode,verify:t=>a
 
 /* 4.22: подпись куратора сохраняется при вводе */
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='cursign'){LSset('klapp-sign',e.target.value.trim().slice(0,80));toast('Подпись сохранена');}});
+
+/* 4.39: сразу после ввода кода — крупное предупреждение: код личный, передача = отключение доступа (стоп-лист D.revoked).
+   Один раз на каждый номер кода; кнопка становится активной через 3 секунды — чтобы текст успели прочитать. */
+function accWarn(next){next=next||(()=>{});if(!ACC||!ACC.i||LS('klapp-accw','')===String(ACC.i)){next();return;}
+  let o=document.getElementById('accw');if(o)o.remove();o=document.createElement('div');o.id='accw';o.className='accw';o.setAttribute('role','alertdialog');o.setAttribute('aria-labelledby','accwt');
+  o.innerHTML=`<div class="accw-c"><div class="accw-i" aria-hidden="true"><svg viewBox="0 0 64 64" width="64" height="64"><rect x="14" y="28" width="36" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M22 28v-7a10 10 0 0 1 20 0v7" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="40" r="4" fill="currentColor"/><path d="M32 44v5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></div>
+   <p class="accw-k">важно · прочитайте</p><h2 id="accwt">Ваш код —<br>только ваш</h2>
+   <p class="accw-big">Если код окажется у другого человека, доступ к KLAPP Pro отключат — <b>и у него, и у вас</b>.</p>
+   <ul class="accw-l"><li>В коде — ваше имя${ACC.n?' ('+esc(ACC.n)+')':''} и ступень программы.</li><li>Каждый заказ из приложения подписан номером кода № ${esc(ACC.i)}.</li><li>Нужен доступ коллеге — новый код выдаст менеджер KLAPP.</li></ul>
+   <button class="btn accw-b" data-accw disabled>Понятно, код — только мой <span id="accwn">3</span></button></div>`;
+  document.body.appendChild(o);try{buzz(30);}catch(e){}
+  let n=3;const b=o.querySelector('[data-accw]'),sp=o.querySelector('#accwn');const tk=setInterval(()=>{n--;if(n>0)sp.textContent=n;else{clearInterval(tk);sp.remove();b.disabled=false;b.focus();}},1000);
+  b.onclick=()=>{LSset('klapp-accw',String(ACC.i));o.classList.add('out');setTimeout(()=>{o.remove();next();},250);};}
