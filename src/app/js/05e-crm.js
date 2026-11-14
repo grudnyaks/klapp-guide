@@ -16,6 +16,10 @@ function crmOpen(ch,c,text){const d=crmDigits(c.phone);
 /* --- готовые сообщения: три тона --- */
 const CRM_TONES=[['soft','Мягко'],['use','С пользой'],['visit','С поводом']];
 function crmTexts(c,kind,ref){const nm=crmFirst(c),hi=nm?nm+', здравствуйте!':'Здравствуйте!',sg=proSign()?'\n\n'+proSign():'';
+  if(kind==='hc'){/* 4.38: после визита без домашнего ухода — спросить о коже */
+    return {soft:`${hi} Как ваша кожа после процедуры? Всё ли спокойно, нет ли стянутости? Напишите — мне важно, как вы себя чувствуете.${sg}`,
+      use:`${hi} Как кожа после процедуры? Чтобы результат держался дольше, дома достаточно одного средства — могу подсказать какое, коротко и без лишнего.${sg}`,
+      visit:`${hi} Как кожа после процедуры? Если хотите, на следующем визите сравним фото и подберём домашний уход, который продлит результат.${sg}`};}
   if(kind==='remind'){const pl=(c.plans||[]).find(p=>p.id===ref),k=pl&&planCalc(pl);if(!k)return null;const p=k.p,n='«'+p.name+'»',when=k.left>0?'примерно '+fD(k.end):'уже на днях';
     const eff=(p.effects||[]).slice(0,2).map(s=>String(s).replace(/[.;]+$/,'').toLowerCase()).join(', ');
     return {soft:`${hi} Как ваша кожа, всё ли нравится в уходе? По моим расчётам ${n} скоро закончится. Если захотите продолжить без перерыва — напишите, я подготовлю для вас новую упаковку.${sg}`,
@@ -28,7 +32,7 @@ function crmTexts(c,kind,ref){const nm=crmFirst(c),hi=nm?nm+', здравств�
 let CRMM=null;
 function crmMsg(cid,kind,ref){const c=cById(cid);if(!c)return;const T=crmTexts(c,kind,ref);if(!T){toast('Не удалось собрать сообщение');return;}
   CRMM={cid,kind,ref:ref||'',tone:LS('klapp-crm-tone','soft'),T};if(!T[CRMM.tone])CRMM.tone='soft';const d=crmDigits(c.phone);
-  sheet(`<b>${kind==='remind'?'Напомнить о средстве':'Пригласить на процедуру'}</b><p class="snote" style="margin:-4px 0 6px">${esc(c.name)} · текст можно поправить перед отправкой.</p>
+  sheet(`<b>${kind==='remind'?'Напомнить о средстве':kind==='hc'?'Спросить о коже':'Пригласить на процедуру'}</b><p class="snote" style="margin:-4px 0 6px">${esc(c.name)} · текст можно поправить перед отправкой.</p>
    <div class="fsz stsg" role="group" aria-label="Тон">${CRM_TONES.map(([k,l])=>`<button data-crmtone="${k}" aria-pressed="${CRMM.tone===k}">${l}</button>`).join('')}</div>
    <textarea id="crmtxt" class="crmtxt" rows="7">${esc(T[CRMM.tone])}</textarea>
    ${d?`<button class="btn red" data-crmsend="wa">Отправить в WhatsApp</button><button class="btn" data-crmsend="tg">Открыть Telegram</button>`:'<p class="snote">Телефон клиента не указан — отправьте удобным способом.</p>'}
@@ -97,7 +101,7 @@ function crmClick(d,b){
   if(d.crmmsg){const [cid,kind,ref]=d.crmmsg.split('|');crmMsg(cid,kind,ref);return true;}
   if(d.crmtone&&CRMM){CRMM.tone=d.crmtone;LSset('klapp-crm-tone',CRMM.tone);document.querySelectorAll('[data-crmtone]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.crmtone===CRMM.tone));const t=$('#crmtxt');if(t)t.value=CRMM.T[CRMM.tone];return true;}
   if(d.crmsend&&CRMM){const c=cById(CRMM.cid);if(!c)return true;const text=(($('#crmtxt')||{}).value||'').trim();if(!text){toast('Текст пустой');return true;}
-    crmLog(c,{k:CRMM.kind,ref:CRMM.ref,ch:d.crmsend});cabSave();statEv('касание',CRMM.kind==='remind'?'напоминание':'приглашение');const m=document.getElementById('fmtm');if(m)m.remove();
+    crmLog(c,{k:CRMM.kind,ref:CRMM.ref,ch:d.crmsend});cabSave();statEv('касание',CRMM.kind==='remind'?'напоминание':CRMM.kind==='hc'?'после визита':'приглашение');const m=document.getElementById('fmtm');if(m)m.remove();
     const w=crmWeek();if(w===CRM_GOAL)setTimeout(()=>toast('Цель недели выполнена: '+CRM_GOAL+' касаний ✓'),1200);
     crmOpen(d.crmsend,c,text);CRMM=null;render(false);return true;}
   if(d.crmres){const [cid,kind,ref,r]=d.crmres.split('|');const c=cById(cid);if(!c)return true;const e=crmLast(c,kind,ref,30);if(e)e.r=r;

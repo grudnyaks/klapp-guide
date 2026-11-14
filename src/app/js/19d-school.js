@@ -23,6 +23,16 @@ const SKL_M=[
   {id:'l14',t:'Что запомнит клиентка',c:['После визита клиентка помнит малую часть сказанного. Дайте ей это с собой.','Карточка ухода с вашим именем и контактами — и инструкция, и напоминание о вас.','В конце повторите одно главное: «утром — сыворотка, вечером — крем».','Договоритесь о следующем шаге: «через четыре недели — контроль».'],
    ph:'Я отправлю вам карточку — там всё по шагам, и мой номер, если будут вопросы.',
    q:[['Что лучше всего помогает клиентке выполнить назначение?',['Подробный рассказ на приёме','Карточка ухода с собой и дата контроля','Пробник'],1,'Письменное назначение и дата контроля — то, что реально работает дома.']],a:'rec'}]},
+ {id:'m2',t:'Диагностика — начало рекомендации',s:'Спросить, показать, назначить',L:[
+  {id:'l21',t:'Спросите, прежде чем советовать',c:['Первые две минуты — вопросы, а не советы: «Что вам сейчас больше всего мешает в коже?»','Спросите, что она уже пробовала и что не подошло. Это сэкономит вам половину разговора.','Слушайте больше, чем говорите: примерно 70 на 30. Записывайте её словами — в анкету визита.','Повторите её жалобу своими словами: «Правильно понимаю: к вечеру стягивает и появляются пятна?» — и она почувствует, что её услышали.'],
+   ph:'Что вам сейчас больше всего мешает в коже — с чего начнём?',
+   q:[['С чего лучше начать консультацию?',['С рассказа о новинках','С открытого вопроса о том, что беспокоит','С цены процедуры'],1,'Открытый вопрос даёт задачу, а задача — основу рекомендации.']],a:'visit'},
+  {id:'l22',t:'Покажите, что вы видите',c:['Клиентка верит тому, что видит сама. Дайте зеркало, покажите зону при хорошем свете.','Называйте простыми словами: «вот здесь кожа обезвожена» вместо терминов.','Свяжите увиденное с её жалобой: «поэтому к вечеру и стягивает».','Сделайте фото «до» — через месяц оно станет вашим лучшим аргументом.'],
+   ph:'Посмотрите: вот здесь кожа обезвожена — поэтому к вечеру и стягивает.',
+   q:[['Что убеждает клиентку сильнее всего?',['Научный термин','То, что она увидела сама','Мнение подруги'],1,'Увиденное своими глазами работает лучше любых слов.']],a:'visit'},
+  {id:'l23',t:'Из диагноза — в назначение',c:['Одна главная задача на сейчас: «Начнём с барьера — остальное подтянется».','Каждое средство в назначении отвечает на её жалобу. Нет связи — не назначайте.','Подбор → «По состоянию»: отметьте её состояния, приложение предложит уход.','Отправьте назначение с вашей подписью — диагноз и план останутся у неё в телефоне.'],
+   ph:'Главная задача сейчас — барьер. Начнём с неё, остальное подтянется.',
+   q:[['Как связать диагностику и рекомендацию?',['Назначить всё, что есть в наличии','Каждое средство — ответ на её жалобу','Назначить самое дорогое'],1,'Связь «жалоба → средство» делает рекомендацию понятной и честной.']],a:'rec'}]},
  {id:'m3',t:'Как говорить о домашнем уходе',s:'Формула, язык выгод и правило одной линии',L:[
   {id:'l31',t:'Формула «задача → процедура → дом → результат»',c:['Задача: «тусклость и неровный тон».','Процедура: «сегодня сделали пилинг и витаминную маску».','Дом: «утром — сыворотка с витамином C, она продолжит то, что мы начали».','Результат: «через 4 недели — ровнее тон и сияние. Сравним по фото».'],
    ph:'Сегодня мы начали, а дома одно средство продолжит — через месяц сравним.',
@@ -39,6 +49,16 @@ const SKL_M=[
   {id:'l35',t:'Вернуться к уходу',c:['Через 2–4 недели спросите: «Как кожа с новым кремом?» Это забота, а не продажа.','Кабинет сам подскажет, кому пора докупить: блок «Пора напомнить».','Если клиентке понравилось — предложите следующий шаг: усилитель или курс концентрата.','Если нет — скорректируйте. Исправленное назначение укрепляет доверие сильнее, чем удачное.'],
    ph:'Как ведёт себя кожа с новым уходом? Расскажите — подскажу, что дальше.',
    q:[['Клиентке не подошёл крем. Что лучше?',['Промолчать, чтобы не навязываться','Предложить замену и объяснить, почему так бывает','Сказать, что нужно подождать ещё'],1,'Коррекция показывает, что вы ведёте её кожу, а не продаёте.']],a:'msg'}]},
+ {id:'m4',t:'Курс вместо разовой процедуры',s:'Почему один раз не работает и как держать курс',L:[
+  {id:'l41',t:'Почему один раз не работает',c:['Кожа обновляется примерно за месяц. Одна процедура — старт, курс — результат.','Сравнение, которое понимают все: одна тренировка не делает фигуру, регулярность — делает.','Назовите число процедур и интервал сразу: «шесть процедур раз в неделю».','Скажите, что будет после курса и как это проверить: фото «до» и «после».'],
+   ph:'Одна процедура даёт старт, курс из шести — результат, который держится.',
+   q:[['Как лучше предложить курс?',['«Можно ещё прийти, если захотите»','Число процедур, интервал и что будет в конце','Скидка на абонемент без объяснений'],1,'Конкретный план снимает сомнения: клиентка видит путь и результат.']],a:'visit'},
+  {id:'l42',t:'План курса — на бумаге',c:['Запишите план: даты, что меняется после каждой процедуры, что делать дома между ними.','Домашний уход между процедурами — часть курса, а не «дополнительная покупка».','Контрольное фото — в середине и в конце курса.','Отправьте план клиентке — назначение или схему, с вашей подписью.'],
+   ph:'Вот ваш план: шесть процедур раз в неделю, дома — два средства, через месяц сравним фото.',
+   q:[['Что делает курс понятным для клиентки?',['Устное обещание','Записанный план с датами и домашним уходом','Подарок за запись'],1,'Записанный план — это и инструкция, и обязательство.']],a:'rec'},
+  {id:'l43',t:'Держать клиентку между процедурами',c:['Через 2–3 дня после процедуры — короткое сообщение: «Как кожа?»','За день до следующей процедуры — напоминание. Пропуск ломает курс.','Отмечайте прогресс вслух: «Смотрите, покраснение ушло».','Кабинет сам подскажет, кому пора на следующую процедуру курса.'],
+   ph:'Как кожа после процедуры? Напомню: следующая — в четверг.',
+   q:[['Когда лучше написать клиентке после процедуры?',['Только перед следующей записью','Через 2–3 дня — спросить о самочувствии','Не писать, чтобы не навязываться'],1,'Сообщение через пару дней — забота, которая удерживает курс.']],a:'msg'}]},
  {id:'m5',t:'Возражения',s:'«Дорого», «подумаю», «у меня всё есть» и другие',L:[
   {id:'l51',t:'«Дорого»',c:['Согласитесь с чувством, а не с выводом: «Понимаю, это вложение».','Уточните: «Дорого по сравнению с чем?» — часто сравнивают с масс-маркетом.','Переведите в курс и день, вспомните результат процедуры, который уход сохранит.','Предложите старт с одного средства. Не давайте скидку сразу — она обесценивает рекомендацию.'],
    ph:'Понимаю. Давайте начнём с одного средства — самого важного для вашей задачи.',
@@ -68,7 +88,13 @@ const SKL_P=[
   ['А что в составе?',[['Хорошие компоненты',-1,'Общие слова её не убедят.'],['Два главных актива — что они делают и в какой концентрации',2,'Конкретика — её язык.'],['Посмотрите на упаковке',-1,'Вы отказались от разговора.']]],
   ['Ниацинамид у меня уже есть в сыворотке из масс-маркета.',[['Масс-маркет не работает',-2,'Критика её выбора.'],['Отлично, оставим её — подберу то, что дополнит, без дублирования',2,'Уважение и точность.'],['Тогда вам ничего не нужно',-1,'Вы закрыли разговор сами.']]],
   ['Как я пойму, что работает?',[['Почувствуете',0,'Для неё это слишком размыто.'],['Сделаем фото сегодня и через четыре недели при том же свете',2,'Проверяемый результат — лучший аргумент.'],['Работает у всех',-1,'Обобщение без доказательств.']]]],
-  end:['Марина вежливо отказалась. Ей нужны факты, а не общие слова.','Марина хочет изучить состав сама. Отправьте карточку — и предложите фото-контроль.','Марина берёт средство и записывается на контроль по фото.']}];
+  end:['Марина вежливо отказалась. Ей нужны факты, а не общие слова.','Марина хочет изучить состав сама. Отправьте карточку — и предложите фото-контроль.','Марина берёт средство и записывается на контроль по фото.']},
+ {id:'p3',n:'Ольга',sub:'спешит, у неё 10 минут',ini:'О',st:[
+  ['У меня десять минут, давайте быстро.',[['Конечно. Главное — одно средство, расскажу за минуту',2,'Вы уважаете её время и не отказываетесь от главного.'],['Тогда в следующий раз',-1,'Следующего раза может не быть — вы упустили момент.'],['Вот пять средств, посмотрите дома',-2,'Пять средств без объяснений — это прайс, а не рекомендация.']]],
+  ['А зачем оно мне?',[['Чтобы результат сегодняшней процедуры держался — через три недели увидите',2,'Польза и срок — коротко и по делу.'],['Там отличный состав, сейчас расскажу про активы…',-1,'Ей некогда слушать лекцию.'],['Все берут',-1,'«Все берут» — не причина для неё.']]],
+  ['Мне некогда разбираться, как этим пользоваться.',[['Утром и вечером после умывания — и всё. Карточку пришлю в WhatsApp',2,'Просто и с собой.'],['Там всё написано на упаковке',-1,'Вы переложили заботу на неё.'],['Давайте я подробно запишу инструкцию',0,'Подробно — это долго. Карточка быстрее.']]],
+  ['Ладно. А если забуду купить новое?',[['Я сама напомню, когда средство будет заканчиваться',2,'Приложение напомнит за вас — она это оценит.'],['Не забудете',0,'Пустое обещание.'],['Возьмите сразу три',-2,'Давление вместо заботы.']]]],
+  end:['Ольга убежала без ухода. Ей нужно коротко: одно средство, польза и срок.','Ольга возьмёт карточку и подумает. Напишите ей через три дня.','Ольга берёт средство и просит напомнить, когда закончится.']}];
 /* стиль общения с клиенткой — не ярлык, а подсказка: что говорить и показывать */
 const SKL_T=[
  {id:'res',n:'Результат',how:'Спрашивает «через сколько будет видно?», любит цифры и сроки.',say:'Срок и измеримый результат, план курса, фото «до и после».',no:'Ощущения и размытые обещания.',tone:'«С поводом»: напомните о контроле результата.'},
@@ -76,7 +102,7 @@ const SKL_T=[
  {id:'econ',n:'Разумная экономия',how:'Сравнивает цены, спрашивает, на сколько хватит.',say:'Одно главное средство, стоимость курса и дня, сколько хватает флакона.',no:'Наборы «на всё» и спонтанные скидки.',tone:'«С пользой»: совет, как продлить результат.'},
  {id:'exp',n:'Исследователь',how:'Читает составы и блоги, задаёт вопросы про активы.',say:'Активы и концентрации, механизм, состав INCI и энциклопедия в приложении.',no:'Спор с её знаниями и общие фразы.',tone:'«С пользой»: факт об активе её средства.'}];
 const sklPhrases=()=>SKL_M.flatMap(m=>m.L.map(l=>l.ph));
-const sklPhrase=()=>{const P=sklPhrases(),d=Math.floor(Date.now()/864e5);return P[d%P.length];};
+const sklPhraseDay=()=>{const P=sklPhrases(),d=Math.floor(Date.now()/864e5);return P[d%P.length];};
 const sklLes=id=>{for(const m of SKL_M){const l=m.L.find(x=>x.id===id);if(l)return [m,l];}return [null,null];};
 const sklActDone=l=>{const t=SKL.open[l.id];return !!t&&(SKL.ev[l.a]||[]).some(d=>d>=t);};
 const sklAll=()=>SKL_M.flatMap(m=>m.L);
@@ -92,10 +118,11 @@ const sklHead=(k,t,s)=>`<div class="skl-h"><span class="skl-k">${esc(k)}</span><
 VIEWS.skl=function(s){const L=sklAll(),done=L.filter(l=>SKL.done[l.id]).length,cv=sklConv(),wk=sklWeek('rec');
   return `<div class="sklw">${sklHead('закрытый раздел · куратор',SKL_NAME,'Как рекомендовать домашний уход так, чтобы клиентка благодарила — и возвращалась.')}
    <div class="skl-prog"><div><b>${done}</b><span>из ${L.length} уроков</span></div><div class="skl-bar"><i style="width:${Math.round(done/L.length*100)}%"></i></div></div>
-   <div class="skl-ph"><span class="skl-k">фраза дня</span><p>«${esc(sklPhrase())}»</p></div>
+   <div class="skl-ph"><span class="skl-k">фраза дня</span><p>«${esc(sklPhraseDay())}»</p></div>
    <div class="skl-ch"><div><span class="skl-k">вызов недели</span><b>3 рекомендации</b><small>карточки ухода или сторис клиенткам</small></div><div class="skl-ring" style="--p:${Math.min(100,wk/3*100)}"><span>${Math.min(wk,3)}/3</span></div></div>
    <div class="skl-g">Модули</div>
    ${SKL_M.map((m,i)=>{const n=m.L.filter(l=>SKL.done[l.id]).length;return `<button class="skl-mod" data-sklm="${m.id}"><span class="skl-n">${['I','II','III','IV','V'][i]}</span><span class="skl-tx"><b>${esc(m.t)}</b><small>${esc(m.s)}</small></span><span class="skl-c">${n}/${m.L.length}</span></button>`;}).join('')}
+   ${(()=>{const ok=done>=L.length;return `<button class="skl-cert ${ok?'ok':''}" data-sklcert ${ok?'':'disabled'}><span class="skl-k">сертификат</span><b>${ok?'Сертификат «Код доверия» — ваш':'Сертификат «Код доверия»'}</b><small>${ok?'Поделиться · +100 опыта в «Мой путь»':'Откроется после всех '+L.length+' уроков · осталось '+(L.length-done)}</small></button>`;})()}
    <div class="skl-g">Практика</div>
    <div class="skl-tiles">
     <button data-sklgo="dlg"><span class="skl-k">тренажёр</span><b>Диалог с клиенткой</b><small>${SKL_P.length} характера · шкала доверия</small></button>
@@ -116,9 +143,13 @@ VIEWS.skll=function(s){const [m,l]=sklLes(s.id);if(!l)return VIEWS.skl({});setTo
    <div class="skl-task ${sklActDone(l)?'ok':''}"><span class="skl-k">задание в работе</span><b>${esc(ACTS[l.a])}</b><small>${sklActDone(l)?'Выполнено — засчитано автоматически.':'Засчитается само, когда вы сделаете это в приложении.'}</small></div>
    <div class="cbtns"><button class="btn skl-btn" data-skldone="${l.id}" ${allOk?'':'disabled'}>${SKL.done[l.id]?'Урок пройден ✓':'Урок пройден'}</button></div></div>`;};
 let SKDLG=null;
+const sklLv=()=>SKL.lv==='hard'?'hard':'easy';
+/* на сложном уровне порядок ответов перемешан — свой для каждой реплики */
+const sklOrd=(D,n)=>{const o=[...Array(n).keys()];if(D.lv!=='hard')return o;let h=(D.i+1)*7919+(D.pid.charCodeAt(1)||0)*104729;for(let i=n-1;i>0;i--){h=(h*1103515245+12345)%2147483648;const j=h%(i+1);[o[i],o[j]]=[o[j],o[i]];}return o;};
+function sklNext(){const p=SKL_P.find(x=>x.id===SKDLG.pid),o=p.st[SKDLG.i][1][SKDLG.pick];SKDLG.log.push([p.st[SKDLG.i][0],o[0],o[1],o[2]]);SKDLG.tr+=o[1];SKDLG.i++;SKDLG.pick=null;render(false);}
 VIEWS.skld=function(s){setTop('Тренажёр',true);
-  if(!SKDLG||SKDLG.pid!==s.id){const p=SKL_P.find(x=>x.id===s.id);if(!p)return `<div class="sklw">${sklHead('тренажёр','Диалог с клиенткой','Выберите собеседницу. Отвечайте так, как ответили бы на приёме, — в конце разбор.')}${SKL_P.map(p=>`<button class="skl-mod" data-sklp="${p.id}"><span class="skl-av">${p.ini}</span><span class="skl-tx"><b>${esc(p.n)}</b><small>${esc(p.sub)}${SKL.dlg[p.id]?' · лучший результат '+SKL.dlg[p.id].best+'/8':''}</small></span>${I.go}</button>`).join('')}</div>`;
-    SKDLG={pid:p.id,i:0,tr:0,log:[],pick:null};}
+  if(!SKDLG||SKDLG.pid!==s.id){const p=SKL_P.find(x=>x.id===s.id);if(!p)return `<div class="sklw">${sklHead('тренажёр','Диалог с клиенткой','Выберите собеседницу. Отвечайте так, как ответили бы на приёме, — в конце разбор.')}<div class="skl-lv" role="group" aria-label="Сложность">${[['easy','Лёгкий','подсказка после каждого ответа'],['hard','Сложный','ответы перемешаны, разбор только в конце']].map(([k,l,h])=>`<button data-skllv="${k}" aria-pressed="${sklLv()===k}"><b>${l}</b><small>${h}</small></button>`).join('')}</div>${SKL_P.map(p=>`<button class="skl-mod" data-sklp="${p.id}"><span class="skl-av">${p.ini}</span><span class="skl-tx"><b>${esc(p.n)}</b><small>${esc(p.sub)}${SKL.dlg[p.id]?' · лучший результат '+SKL.dlg[p.id].best+'/8':''}</small></span>${I.go}</button>`).join('')}</div>`;
+    SKDLG={pid:p.id,i:0,tr:0,log:[],pick:null,lv:sklLv()};}
   const p=SKL_P.find(x=>x.id===SKDLG.pid),D=SKDLG,meter=`<div class="skl-tr"><span>доверие</span><div><i style="width:${Math.max(4,Math.min(100,(D.tr+8)/16*100))}%"></i></div></div>`;
   const hist=D.log.map(([c,a])=>`<div class="skl-b c">${esc(c)}</div><div class="skl-b me">${esc(a)}</div>`).join('');
   if(D.i>=p.st.length){const sc=D.tr,k=sc>=6?2:sc>=3?1:0;const b=SKL.dlg[p.id]||{best:-99,first:sc};if(sc>b.best)b.best=sc;SKL.dlg[p.id]=b;sklSave();
@@ -128,7 +159,7 @@ VIEWS.skld=function(s){setTop('Тренажёр',true);
   const [q,opts]=p.st[D.i];
   return `<div class="sklw"><div class="skl-who"><span class="skl-av">${p.ini}</span><div><b>${esc(p.n)}</b><small>${esc(p.sub)} · реплика ${D.i+1} из ${p.st.length}</small></div></div>${meter}
    <div class="skl-chat">${hist}<div class="skl-b c">${esc(q)}</div></div>
-   ${D.pick==null?`<div class="skl-opts">${opts.map((o,j)=>`<button data-skla="${j}">${esc(o[0])}</button>`).join('')}</div>`
+   ${D.pick==null?`<div class="skl-opts">${sklOrd(D,opts.length).map(j=>`<button data-skla="${j}">${esc(opts[j][0])}</button>`).join('')}</div>`
     :`<div class="skl-fb ${opts[D.pick][1]>0?'ok':opts[D.pick][1]<0?'no':''}"><b>${opts[D.pick][1]>0?'+':''}${opts[D.pick][1]} к доверию</b><p>${esc(opts[D.pick][2])}</p></div><div class="cbtns"><button class="btn skl-btn" data-sklnext>Дальше</button></div>`}</div>`;};
 function sklCalcOut(){const C=SKL.calc,r=v=>Math.round(v).toLocaleString('ru-RU')+' ₽',now=C.n*C.p/100*C.c,goal=C.n*C.g/100*C.c,inc=x=>x*C.m/100,k=Math.max(0,Math.round((C.g-C.p)/100*C.n));
   return `<div class="skl-out"><div><span class="skl-k">сейчас в месяц</span><b>${r(inc(now))}</b><small>оборот ${r(now)}</small></div><div class="hl"><span class="skl-k">с целью</span><b>${r(inc(goal))}</b><small>оборот ${r(goal)}</small></div></div>
@@ -147,7 +178,7 @@ VIEWS.sklt=function(s){setTop('Стиль общения',true);
   return `<div class="sklw">${sklHead('стиль общения','Четыре подхода к клиентке','Не ярлык, а подсказка: как говорить, что показать и чего избегать. Отметить подход можно в карте клиентки.')}
    ${SKL_T.map(t=>`<div class="skl-type"><b>${esc(t.n)}</b><dl><dt>Как узнать</dt><dd>${esc(t.how)}</dd><dt>Что говорить</dt><dd>${esc(t.say)}</dd><dt>Чего избегать</dt><dd>${esc(t.no)}</dd><dt>Сообщение</dt><dd>${esc(t.tone)}</dd></dl></div>`).join('')}</div>`;};
 /* в визите (шаг «Домашний уход») и в карте клиентки — только при открытой школе */
-const sklHcBlock=d=>`<div class="skl-hc"><span>Домашний уход</span><div class="fsz stsg" role="group" aria-label="Домашний уход">${[['y','приобретён'],['n','не приобретён']].map(([k,l])=>`<button data-vhc="${k}" aria-pressed="${d.hc===k}">${l}</button>`).join('')}</div></div>`;
+const sklHcBlock=(d,c)=>`<div class="skl-hc">${sklVisitHint(c)}<span>Домашний уход</span><div class="fsz stsg" role="group" aria-label="Домашний уход">${[['y','приобретён'],['n','не приобретён']].map(([k,l])=>`<button data-vhc="${k}" aria-pressed="${d.hc===k}">${l}</button>`).join('')}</div></div>`;
 function sklClientBlock(c){const t=SKL_T.find(x=>x.id===c.ptype);
   return `<div class="grp">Как с ней говорить</div><div class="fsz stsg skl-pt" role="group">${SKL_T.map(x=>`<button data-cptype="${c.id}|${x.id}" aria-pressed="${c.ptype===x.id}">${esc(x.n)}</button>`).join('')}</div>${t?`<p class="snote" style="padding:6px 20px 0"><b>Говорить:</b> ${esc(t.say)}<br><b>Избегать:</b> ${esc(t.no)}<br><b>Сообщение:</b> ${esc(t.tone)}</p>`:''}`;}
 function sklClick(d,b){
@@ -159,12 +190,60 @@ function sklClick(d,b){
   if(d.sklgo){const v={dlg:'skld',calc:'sklc',conv:'sklv',types:'sklt'}[d.sklgo];if(d.sklgo==='dlg')SKDLG=null;go({tab:'academy',view:v});return true;}
   if(d.sklq){const [lid,i,j]=d.sklq.split('|');const qa=Object.assign({},state.qa||{});qa[+i]=+j;go(Object.assign({},state,{qa}),true);return true;}
   if(d.skldone){SKL.done[d.skldone]=todayS();sklSave();try{statEv('обучение','школа: '+d.skldone);}catch(e){}toast('Урок пройден');render(false);return true;}
+  if(d.sklcp){const p=itemById[d.sklcp];if(p){try{navigator.clipboard.writeText(sklPhrase(p));toast('Фраза скопирована');}catch(e){}}return true;}
   if(d.sklcopy){const [,l]=sklLes(d.sklcopy);if(l){try{navigator.clipboard.writeText(l.ph);toast('Фраза скопирована');}catch(e){}}return true;}
   if(d.sklp){SKDLG=null;if(d.sklre)SKDLG=null;go({tab:'academy',view:'skld',id:d.sklp},!!d.sklre);return true;}
-  if(d.skla!=null&&SKDLG&&SKDLG.pick==null){SKDLG.pick=+d.skla;render(false);return true;}
-  if('sklnext' in d&&SKDLG){const p=SKL_P.find(x=>x.id===SKDLG.pid),o=p.st[SKDLG.i][1][SKDLG.pick];SKDLG.log.push([p.st[SKDLG.i][0],o[0],o[1],o[2]]);SKDLG.tr+=o[1];SKDLG.i++;SKDLG.pick=null;render(false);return true;}
+  if(d.skla!=null&&SKDLG&&SKDLG.pick==null){SKDLG.pick=+d.skla;if(SKDLG.lv==='hard'){sklNext();return true;}render(false);return true;}
+  if(d.skllv){SKL.lv=d.skllv;sklSave();render(false);return true;}
+  if('sklcert' in d){sklCertShare();return true;}
+  if('sklnext' in d&&SKDLG){sklNext();return true;}
   return false;}
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!('sklcalc' in t.dataset))return;const k=t.dataset.sklcalc,f=SKL_CF.find(x=>x[0]===k);SKL.calc[k]=+t.value;sklSave();
   const v=document.getElementById('sklv-'+k);if(v)v.textContent=(+t.value).toLocaleString('ru-RU')+(f?f[5]:'');const o=document.getElementById('sklout');if(o)o.innerHTML=sklCalcOut();});
 window.__klappSkl={ok:sklOk,state:()=>SKL,conv:sklConv,act:sklAct,mods:()=>SKL_M.map(m=>[m.id,m.L.length]),reset:()=>{SKL={done:{},open:{},ev:{},dlg:{},calc:{n:40,p:15,g:40,c:4500,m:30}};sklSave();}};
 {const _cc=VIEWS.cclient;VIEWS.cclient=function(s){const h=_cc.apply(this,arguments);if(!sklOk())return h;const c=cById(s.id);if(!c)return h;const i=h.indexOf('<div class="grp">Назначения');return i<0?h+sklClientBlock(c):h.slice(0,i)+sklClientBlock(c)+h.slice(i);};}
+
+/* ---------- 4.38: сертификат, опыт, подсказки в работе, фраза в карточке, напоминание после визита, статистика ---------- */
+/* опыт в общий путь: урок — 15, сертификат — 100 (только пока раздел открыт) */
+function sklXP(){if(!sklOk())return 0;const L=sklAll(),n=L.filter(l=>SKL.done[l.id]).length;return n*15+(n>=L.length?100:0);}
+function sklCertCanvas(){const c=document.createElement('canvas');c.width=1600;c.height=1130;const x=c.getContext('2d'),G='#cfae6b';
+  x.fillStyle='#0e0d0c';x.fillRect(0,0,1600,1130);const g=x.createRadialGradient(1300,160,0,1300,160,900);g.addColorStop(0,'rgba(207,174,107,.22)');g.addColorStop(1,'rgba(207,174,107,0)');x.fillStyle=g;x.fillRect(0,0,1600,1130);
+  x.strokeStyle='rgba(207,174,107,.55)';x.lineWidth=2;x.strokeRect(48,48,1504,1034);x.strokeStyle='rgba(207,174,107,.25)';x.strokeRect(62,62,1476,1006);
+  x.fillStyle='#ff4438';x.beginPath();x.arc(132,150,9,0,7);x.fill();
+  x.fillStyle=G;x.font='400 24px "Roboto Mono"';try{x.letterSpacing='6px';}catch(e){}x.fillText('KLAPP · SKIN CARE SCIENCE',156,158);try{x.letterSpacing='0px';}catch(e){}
+  x.fillStyle='#fff';x.font='300 110px Jost';x.fillText('Сертификат',120,340);x.fillStyle=G;x.font='500 64px Jost';x.fillText('«Код доверия»',124,430);
+  x.fillStyle='#bdb5a8';x.font='300 34px Jost';x.fillText('школа рекомендаций домашнего ухода KLAPP',124,500);
+  const nm=(typeof QZS!=='undefined'&&QZS.name)||(typeof ACC!=='undefined'&&ACC&&ACC.n)||'';
+  x.fillStyle='rgba(207,174,107,.5)';x.fillRect(124,640,900,2);x.fillStyle='#fff';x.font='400 58px Jost';x.fillText(nm||' ',124,620);
+  x.fillStyle='#9c9286';x.font='300 26px Jost';x.fillText('имя участника',124,684);
+  const L=sklAll(),dl=[SKL_M.length+' модулей',L.length+' уроков','тренажёр диалогов с клиентками'];x.fillStyle='#efe8dc';x.font='300 32px Jost';dl.forEach((t,i)=>x.fillText('— '+t,124,800+i*50));
+  const last=Object.values(SKL.done).sort().pop()||todayS();x.fillStyle='#9c9286';x.font='300 26px Jost';x.fillText('Дата: '+new Date(last).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}),124,1000);
+  x.save();x.translate(1300,820);x.strokeStyle=G;x.lineWidth=3;x.beginPath();x.arc(0,0,130,0,7);x.stroke();x.lineWidth=1.5;x.beginPath();x.arc(0,0,112,0,7);x.stroke();
+  x.fillStyle=G;x.textAlign='center';x.font='600 46px Jost';x.fillText('KLAPP',0,-8);x.font='400 18px "Roboto Mono"';x.fillText('КОД ДОВЕРИЯ',0,30);x.fillText(String(new Date(last).getFullYear()),0,58);x.restore();
+  return c;}
+async function sklCertShare(){const L=sklAll();if(L.some(l=>!SKL.done[l.id])){toast('Сначала пройдите все уроки');return;}
+  try{const c=sklCertCanvas();await shareFile('KLAPP-kod-doveriya.png','image/png',c.toDataURL('image/png').split(',')[1],'Сертификат «Код доверия»');}catch(e){toast('Не получилось сохранить');}}
+/* фраза в карточке препарата: задача, срок результата, на сколько хватит */
+function sklTask(p){const e=(p.effects||[])[0]||'';const t=String(p.ideal||'').trim()||e;return t.replace(/[.;]+$/,'').replace(/^./,ch=>ch.toLowerCase());}
+function sklWhen(p){const t=ptype(p),n=norm(p.name||''),w=norm(p.when||'');
+  if(/курс/.test(w))return 'Курс — '+String(p.when).toLowerCase().replace(/^курс\s*/,'')+': эффект заметен уже к концу курса.';
+  if(t==='clean'||t==='toner')return 'Кожа станет чище и спокойнее уже через неделю.';
+  if(t==='peel')return 'Кожа ровнее после первого применения, стойко — через месяц регулярного ухода.';
+  if(t==='mask')return 'Эффект сразу после маски, стойкий — при регулярности.';
+  if(t==='spf'||/spf/.test(n))return 'Защищает каждый день — и сохраняет результат процедур.';
+  return 'Первые изменения — через 2–3 недели, стойкий результат — через 1–2 месяца.';}
+function sklLasts(p){const cm=p.cm||{};if(!cm.qty||!cm.dose||!cm.fpd)return '';const d=cm.qty/(cm.dose*cm.fpd);if(d<10)return '';
+  const w=Math.round(d/7);return d>=75?'Упаковки хватает примерно на '+Math.round(d/30)+' '+plural(Math.round(d/30),'месяц','месяца','месяцев')+'.':'Упаковки хватает примерно на '+w+' '+plural(w,'неделю','недели','недель')+'.';}
+const sklNm=p=>/«/.test(p.name)||String(p.name).trim().split(/\s+/).length>1?p.name:p.name+' '+p._l.name;
+function sklPhrase(p){const task=sklTask(p);return [(task?(/(действие|эффект)$/.test(task)?'Что даст коже: '+task+'.':'Ваша задача — '+task+'.'):'')+' Дома это продолжит «'+sklNm(p)+'»: '+(homeHow(p)||'').replace(/^./,ch=>ch.toLowerCase()),sklWhen(p),sklLasts(p)].map(x=>x.trim()).filter(Boolean).join(' ');}
+function sklItemBlock(p){const ph=sklPhrase(p);return `<div class="skl-ib"><span class="skl-k">код доверия · как рекомендовать</span><p>«${esc(ph)}»</p><button class="skl-lnk" data-sklcp="${esc(p._id)}">Скопировать</button></div>`;}
+{const _it=VIEWS.item;VIEWS.item=function(s){const h=_it.apply(this,arguments);try{if(!sklOk())return h;const p=itemById[s.id];if(!p||p._f!=='home')return h;
+  let i=h.indexOf('<section class="sec"');if(i<0)i=h.indexOf('<div class="grp">');return i<0?h+sklItemBlock(p):h.slice(0,i)+sklItemBlock(p)+h.slice(i);}catch(e){return h;}};}
+/* в визите: подсказка по стилю клиентки; «не приобретён» — через 3 дня кабинет напомнит написать */
+function sklVisitHint(c){const t=c&&SKL_T.find(x=>x.id===c.ptype);return t?`<p class="skl-vh"><b>${esc(t.n)}:</b> ${esc(t.say)}</p>`:`<p class="skl-vh"><b>Фраза дня:</b> «${esc(sklPhraseDay())}»</p>`;}
+
+function sklFollow(){const out=[];(CAB.clients||[]).forEach(c=>{const v=(c.visits||[]).slice().sort((a,b)=>a.date<b.date?1:-1)[0];if(!v||v.hc!=='n')return;
+  const dd=dDiff(v.date,todayS());if(dd<3||dd>21)return;if((c.log||[]).some(e=>e.k==='hc'&&e.ref===v.id))return;out.push({c,v,dd});});return out;}
+{const _cab=VIEWS.cab;VIEWS.cab=function(s){const h=_cab.apply(this,arguments);try{if(!sklOk()||!CAB.clients)return h;const L=sklFollow();if(!L.length)return h;
+  const b=`<div class="grp">Код доверия · спросить о коже · ${L.length}</div>`+L.map(({c,v,dd})=>`<div class="skl-fu"><span><b>${esc(c.name)}</b><small>визит ${fD(v.date)} · домашний уход не приобретён · ${dd} ${plural(dd,'день','дня','дней')} назад</small></span><button class="btn ghost sm" data-crmmsg="${esc(c.id)}|hc|${esc(v.id)}">Написать</button></div>`).join('');
+  const i=h.indexOf('<div class="grp">');return i<0?h+b:h.slice(0,i)+b+h.slice(i);}catch(e){return h;}};}

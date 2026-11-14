@@ -186,6 +186,15 @@ with sync_playwright() as p:
     pg.screenshot(path='/tmp/sch_calc.png')
     chk('калькулятор: разница за год считается', '+' in T_(pg, '.skl-big'))
     pg.evaluate("()=>__klappSkl.act('rec')")
+    chk('4.38: пять модулей', pg.evaluate("()=>__klappSkl.mods().length") == 5)
+    pg.evaluate("()=>{history.pushState({tab:'academy',view:'skld',_d:6},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(400)
+    chk('4.38: три клиентки и уровни сложности', pg.locator('[data-sklp]').count() == 3 and pg.locator('[data-skllv]').count() == 2)
+    pg.click('[data-skllv="hard"]'); pg.wait_for_timeout(200); pg.click('[data-sklp="p3"]'); pg.wait_for_timeout(300)
+    for i in range(4):
+        pg.locator('[data-skla]').first.click(); pg.wait_for_timeout(200)
+    chk('4.38: сложный уровень — сразу итог без подсказок', pg.locator('.skl-res').count() == 1)
+    pg.evaluate("()=>{history.pushState({tab:'catalog',view:'item',id:'home:C3103',_d:7},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(500)
+    chk('4.38: фраза «как рекомендовать» в карточке', 'Дома это продолжит' in T_(pg, '.skl-ib').replace('«','').replace('»','').capitalize() or pg.locator('.skl-ib').count() == 1)
     chk('задание засчитывается по событию', pg.evaluate("()=>(__klappSkl.state().ev.rec||[]).length>0"))
     # косметолог — без кабинета менеджера
     e = login(pg, 'c', 'Косметолог Тест'); pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)

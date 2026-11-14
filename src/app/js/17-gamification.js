@@ -39,7 +39,8 @@ function xpInfo(){
   xp+=(FC.reviews||0);
   xp+=collection().filter(c=>c.done).length*30;
   xp+=Object.keys(ADV.done||{}).length*5;
-  try{xp+=crmXP();}catch(e){}   /* 4.29: опыт за работу с клиентами */
+  try{xp+=crmXP();}catch(e){}
+  try{if(typeof sklXP==='function')xp+=sklXP();}catch(e){}   /* 4.38: «Код доверия» */   /* 4.29: опыт за работу с клиентами */
   let st={n:'Новичок',i:0};try{st=stepNow();}catch(e){}
   let ti=-1;XP_TIERS.forEach((t,i)=>{if(xp>=t.xp)ti=i;});
   let gi=0;XP_GRADES.forEach((g,i)=>{if(xp>=g.xp)gi=i;});
