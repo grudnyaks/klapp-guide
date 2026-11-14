@@ -130,3 +130,5 @@ a.btn{text-decoration:none}
 @keyframes flShine{from{left:-60%}to{left:130%}}
 @keyframes flUp{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.flr,.fla,.fls::after,.flb h2,.flt,.flb small{animation:none}}
+/* 4.26: карточки-кнопки (Подбор → По шагам) — отступы как у остальных карточек */
+button.card{padding:16px 20px}button.card .tags{margin:8px 0 0 36px}

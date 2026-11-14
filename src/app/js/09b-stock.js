@@ -24,4 +24,21 @@ function stkSheet(id){const p=itemById[id];if(!p)return;const s=stkOf(p),L=stkAl
    ${L.length?`<p class="sublbl" style="padding:4px 0">Замена в наличии</p>${L.map(x=>`<div class="stkr"><button class="prow" data-item="${esc(x.q._id)}">${thumb(x.q._id)}<span class="art">${esc(x.q.art)}</span><span class="tx"><span class="nm">${nm(x.q)}</span><span class="sb">${esc(x.q._l.name)}${x.same?' · домашняя версия':x.part?' · частичная замена':''}</span></span></button>${ordCtl(x.q)}</div>`).join('')}`
      :`<div class="stkp stk-o"><b>Нет ни препарата, ни замены</b><span>Уточните сроки поставки у менеджера KLAPP.</span></div>`}
    <p class="snote" style="margin:8px 0 0">Перед заменой сверьте показания и противопоказания.</p><button class="btn ghost" data-sheetx>Закрыть</button>`);}
-window.__klappStock={of:id=>stkOf(itemById[id]),date:()=>STK&&STK.d,alts:id=>stkAlts(itemById[id]).map(x=>x.q._id)};
+/* 4.26: пакетное добавление (схемы, протоколы): в наличии — сразу в заказ, отсутствующие — окно с заменами;
+   без выбранной замены они в заказ не попадают */
+function ordBulk(list){let n=0;const miss=[];
+  list.forEach(({id,art,qty})=>{const p=itemById[id];if(!p)return;if(stkArt(art)){if(!miss.some(m=>m.id===id))miss.push({id,art});return;}if(!oFind(id,art)){ordAdd(id,art,qty||1);n++;}});
+  render(false);
+  if(miss.length)stkBulkSheet(miss,n);else toast(n?`В заказ: ${n} ${plural(n,'позиция','позиции','позиций')}`:'Эти средства уже в заказе');
+  return {n,miss:miss.length};}
+function stkBulkSheet(miss,n){const nm=q=>q._f==='kit'?kitLbl(q):nice(q.name);
+  sheet(`<b>${miss.length===1?'Одной позиции':'Части позиций'} временно нет на складе</b>
+   <p class="snote" style="margin:-4px 0 8px">По данным на ${stkDate()}${n?`. В заказ добавлено: ${n} ${plural(n,'позиция','позиции','позиций')}`:''}. <b>Если не выберете замену — ${miss.length===1?'этот препарат не добавится':'эти препараты не добавятся'} в заказ.</b></p>
+   ${miss.map(({id,art})=>{const p=itemById[id],L=stkAlts(p);return `<div class="stkbk"><div class="stkbh"><span class="art">${esc(art)}</span><b>${nm(p)}</b><i class="stk stk-${stkArt(art)}">${stkArt(art)==='s'?'скоро':'нет в наличии'}</i></div>
+     ${L.length?L.map(x=>`<div class="stkr"><button class="prow" data-item="${esc(x.q._id)}">${thumb(x.q._id)}<span class="art">${esc(x.q.art)}</span><span class="tx"><span class="nm">${nm(x.q)}</span><span class="sb">${esc(x.q._l.name)}${x.same?' · домашняя версия':x.part?' · частичная замена':''}</span></span></button>${ordCtl(x.q)}</div>`).join(''):'<p class="snote" style="margin:4px 0 0">Замены в наличии нет — уточните сроки поставки у менеджера.</p>'}</div>`;}).join('')}
+   <p class="snote" style="margin:8px 0 0">Перед заменой сверьте показания и противопоказания.</p><button class="btn red" data-oopen>Открыть заказ</button><button class="btn ghost" data-sheetx>Готово</button>`);}
+/* позиции, которых уже нет на складе, убираем из сохранённого заказа и показываем это в «Моём заказе» */
+let STK_RM=[];
+function stkPurge(){if(!STK)return;const rm=ORD.items.filter(x=>stkArt(x.art));if(!rm.length)return;ORD.items=ORD.items.filter(x=>!stkArt(x.art));ordSave();rm.forEach(x=>{if(!STK_RM.some(y=>y.art===x.art))STK_RM.push(x);});}
+stkPurge();
+window.__klappStock={bulk:l=>ordBulk(l),purged:()=>STK_RM.map(x=>x.art),of:id=>stkOf(itemById[id]),date:()=>STK&&STK.d,alts:id=>stkAlts(itemById[id]).map(x=>x.q._id)};

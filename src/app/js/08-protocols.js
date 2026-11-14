@@ -54,7 +54,7 @@ VIEWS.protov=function(s){
   <div class="cbtns" style="padding-top:20px"><button class="btn ghost sm" data-pdel2="${p.id}" style="border-color:var(--red);color:var(--red)">Удалить протокол</button></div>`;
 };
 function protoListHTML(){
-  return `<div class="grp">Авторские протоколы${PROTOS.length?' · '+PROTOS.length:''}</div>
+  return `<div class="grp">Мои протоколы${PROTOS.length?' · '+PROTOS.length:''}</div>
    ${PROTOS.map(p=>`<button class="row" data-pview="${p.id}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sb">${p.steps.length} ${plural(p.steps.length,'этап','этапа','этапов')}${prTotal(p)?' · ≈ '+prTotal(p)+' мин':''}${p.goal?' · '+esc(cut(p.goal,60)):''}</span></span>${I.go}</button>`).join('')}
    <div class="cbtns" style="padding-top:12px"><button class="btn red" data-pnew2>${I.plus} Составить протокол</button></div>
    <div class="grp">Кабинетные препараты по категориям</div>`;

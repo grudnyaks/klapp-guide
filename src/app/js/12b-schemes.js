@@ -34,8 +34,7 @@ function schJob(sc){const r=schProds(sc,'r').filter(i=>i.p),x=schProds(sc,'x').f
   return {title:'Схема клиенту',file:'klapp-shema',short:'Схема ухода: '+sc.title,text:txt,
    canvas:()=>drawSheet({kicker:'Схема домашнего ухода',title:sc.title,sub:sc.note||'',sections:[{h:'Каждый день — утро и вечер',items:r.map(it)},{h:'Дополнительно — курсами и по графику',items:x.map(it)}],foot:proFoot('Вводите новые средства постепенно, по одному. Если появится дискомфорт — напишите мне.')})};}
 function schOrder(sc,all){const L=schProds(sc,'r').concat(all?schProds(sc,'x'):[]).filter(i=>i.p);let n=0;
-  L.forEach(i=>{const v=variants(i.p)[0];if(!oFind(i.p._id,v.art)){ordAdd(i.p._id,v.art,1);n++;}});
-  toast(n?`В заказ: ${n} ${plural(n,'позиция','позиции','позиций')}`:'Эти средства уже в заказе');render(false);}
+  ordBulk(L.map(i=>{const vs=variants(i.p),v=vs.find(v=>!stkArt(v.art))||vs[0];return {id:i.p._id,art:v.art,qty:1};}));}
 function schClick(d){
   if(d.schrep){const [t,a]=d.schrep.split('|');schRepSheet(t,a);return true;}
   if(d.schpick){const [t,o,a]=d.schpick.split('|');SCHX[t]=SCHX[t]||{};if(a===o)delete SCHX[t][o];else SCHX[t][o]=a;if(!Object.keys(SCHX[t]).length)delete SCHX[t];schSave();

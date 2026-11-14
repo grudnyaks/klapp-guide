@@ -42,3 +42,17 @@
 .fmtc .storyonly{display:none}.fmtc.isstory .storyonly{display:inline}.fmtc.isstory .cardonly,.fmtc.isstory .recfor{display:none}
 .vgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}.vgrid3 .vf{min-width:0}
 .cbtns.factst{padding:8px 20px 0}
+/* 4.26: готовые протоколы из «Меню составных процедур» */
+.msec{padding:14px 20px 4px;font:500 11px/1.2 "Roboto Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mrow .mtag{font-style:normal;font-size:11px;padding:2px 7px;border-radius:9px;background:var(--soft,rgba(255,68,56,.1));color:var(--red);margin-left:4px;white-space:nowrap}
+.mguide{margin:2px 20px 6px}.mguide ol{margin:6px 0 4px;padding-left:20px}.mguide li{margin:0 0 8px;font-size:14px;line-height:1.4}.mguide li b{display:block;font-weight:500}.mguide li span{color:var(--muted)}
+.msub{font-weight:500}.mby{font-size:13px;color:var(--red);margin-top:4px}
+.mstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.mstat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px;min-width:0}
+.mstat small{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}.mstat b{font-weight:500;font-size:13.5px;line-height:1.25;display:block}
+.meff{display:flex;flex-wrap:wrap;gap:6px;padding:0}.meff span{padding:5px 11px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:13px;line-height:1.25}
+.midea{margin:6px 20px 4px;padding:14px 16px;border-left:3px solid var(--red);background:var(--card);border-radius:0 14px 14px 0;font-size:15px;line-height:1.45}
+.sigo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}.sigo span{font-size:13px;color:var(--muted);margin-right:2px}
+.sigo button{padding:7px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:13.5px;color:var(--ink)}
+.sigo button[aria-pressed="true"]{background:var(--ink);color:var(--card,#fff);border-color:var(--ink)}.sigo button:disabled{opacity:.4}
+.sigo button[data-sigo="off"][aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}

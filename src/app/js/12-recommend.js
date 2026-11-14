@@ -14,15 +14,15 @@ function recData(id){const p=itemById[id];if(!p)return null;
   return null;}
 async function recCanvas(id,o){await fontsReady();if(o&&o.fmt==='story')return storyFromRec(id,o);if(id.startsWith('gift:'))glowFont();const R=recData(id);if(!R)return null;
   if(PH[id]){try{const im=new Image();im.src=PH[id];await im.decode();R.img=im;}catch(e){}}
-  R.sign={name:QZS.name||'',salon:PRO.salon||'',phone:PRO.phone||'',link:PRO.link||''};R.photo=await proPhotoImg();R.forName=(o&&o.forName)||'';R.note=(o&&o.note)||'';R.style=(o&&o.style)||'';
+  {const sd=await sigData();R.sign=sd.sign;R.photo=sd.photo;}R.forName=(o&&o.forName)||'';R.note=(o&&o.note)||'';R.style=(o&&o.style)||'';
   return drawRec(R);}
 function recAsk(id){const p=itemById[id];if(!p||!recData(id))return;RECF.id=id;const glow=p._f==='gift';if(glow)RECF.fmt='card';
   sheet(`<b>Моя рекомендация</b><p class="snote" style="margin:-6px 0 2px">${esc(recName(p))} — фирменная карточка для клиента${glow?'':' или сторис'}.</p>
   ${glow?'':`<div class="fsz stsg" role="group" aria-label="Формат">${[['card','Карточка'],['story','Сторис']].map(([k,l])=>`<button data-recfmt="${k}" aria-pressed="${RECF.fmt===k}">${l}</button>`).join('')}</div>${stStyleSeg()}`}
   <div class="recpv" id="recpv"><span>Готовлю превью…</span></div>
-  <label class="vf recfor"><span>Кому · по желанию</span><input id="rec-for" placeholder="Например: Марии" autocomplete="off" maxlength="40"></label>
+  <label class="vf recfor"><span>Кому · по желанию</span><input id="rec-for" placeholder="Имя клиента, например: Мария" autocomplete="off" maxlength="40"></label>
   <label class="vf"><span class="cardonly">Ваш комментарий · по желанию</span><span class="storyonly">Подпись на сторис · по желанию</span><textarea id="rec-note" rows="3" maxlength="300" placeholder="Например: утром и вечером, через 4 недели — контрольный визит"></textarea></label>
-  ${!proSign()&&!PROPH?'<p class="snote">Подпись и фото для карточки — в Настройках, «Мои контакты для клиентов».</p>':''}
+  <div id="sigw">${sigSeg()}</div>
   <button class="btn red" data-recgo="png|${esc(id)}">Отправить картинкой</button><button class="btn cardonly" data-recgo="pdf|${esc(id)}">Отправить PDF</button><button class="cx2" data-fmt="x">Отмена</button>`);
   const fc=document.querySelector('#fmtm .fmtc');if(fc){fc.classList.add('recs');fc.classList.toggle('isstory',RECF.fmt==='story');}
   let t=0;const upd=()=>{clearTimeout(t);t=setTimeout(()=>recPreview(id),450);};['rec-for','rec-note'].forEach(k=>{const el=$('#'+k);if(el)el.addEventListener('input',upd);});recPreview(id);}

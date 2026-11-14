@@ -93,7 +93,7 @@ async function drawRec(R){
   for(const o of ops){
     if(o.k==='hdr'){const HI=glow?'#fff':INK,HG=glow?'rgba(255,255,255,.72)':GREY;setF('600 54px Jost');x.fillStyle=HI;x.textAlign='left';x.fillText('KLAPP',P,104);setF('400 17px Jost');LS('5px');x.fillStyle=HG;x.fillText('SKIN CARE SCIENCE',P+2,134);
       x.textAlign='right';setF('500 21px Jost');LS('3px');x.fillStyle=HI;const t='МОЯ РЕКОМЕНДАЦИЯ';x.fillText(t,W-P,96);const tw=x.measureText(t).width;x.fillStyle=RED;x.fillRect(W-P-tw-30,80,16,16);
-      if(R.forName){setF('300 26px Jost');x.fillStyle=HG;x.fillText('для '+R.forName,W-P,132);}x.textAlign='left';LS('0px');}
+      if(R.forName){setF('300 26px Jost');x.fillStyle=HG;x.fillText('для '+nameCase(R.forName,'gen'),W-P,132);}x.textAlign='left';LS('0px');}
     else if(o.k==='glowband'){const g=x.createLinearGradient(0,0,0,o.h);g.addColorStop(0,'#14298C');g.addColorStop(1,'#0B1650');x.fillStyle=g;x.fillRect(0,0,W,o.h);
       const r1=x.createRadialGradient(W*0.86,-40,10,W*0.86,-40,620);r1.addColorStop(0,'rgba(52,92,232,.85)');r1.addColorStop(1,'rgba(52,92,232,0)');x.fillStyle=r1;x.fillRect(0,0,W,o.h);
       const r2=x.createRadialGradient(-60,o.h*0.7,10,-60,o.h*0.7,520);r2.addColorStop(0,'rgba(108,58,196,.45)');r2.addColorStop(1,'rgba(108,58,196,0)');x.fillStyle=r2;x.fillRect(0,0,W,o.h);

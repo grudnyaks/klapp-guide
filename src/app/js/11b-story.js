@@ -107,7 +107,7 @@ async function drawStory(S){await fontsReady();
 function storyBadge(R){const e=(R.effects||[]).map(s=>String(s).replace(/[.;]+$/,'')).find(s=>s.length<=26);return e?e.charAt(0).toLowerCase()+e.slice(1):'мой выбор';}
 async function storyFromRec(id,o){const R=recData(id);if(!R)return null;
   if(PH[id]){try{const im=new Image();im.src=PH[id];await im.decode();R.img=im;}catch(e){}}
-  return drawStory({tpl:'product',style:o.style,R,note:o.note,badge:cardStyleBadge(o.style,R),sign:{name:QZS.name||'',salon:PRO.salon||'',phone:PRO.phone||'',link:PRO.link||''},photo:await proPhotoImg()});}
+  const sd=await sigData();return drawStory({tpl:'product',style:o.style,R,note:o.note,badge:cardStyleBadge(o.style,R),sign:sd.sign,photo:sd.photo});}
 const cardStyleBadge=(st,R)=>st==='night'?(R.kind==='kit'?'Процедура в моём кабинете':'Рекомендую'):storyBadge(R);
 
 /* --- «Совет эксперта» --- */
@@ -125,7 +125,7 @@ function tipAsk(src){const fact=(src==='fact'||String(src).indexOf('g:')===0)?ti
   ${stStyleSeg()}
   <div class="recpv story" id="recpv"><span>Готовлю превью…</span></div>
   <div id="tipf">${tipFields()}</div>
-  ${!proSign()&&!PROPH?'<p class="snote">Имя, контакты и фото — в Настройках, «Мои контакты для клиентов».</p>':''}
+  <div id="sigw">${sigSeg()}</div>
   <button class="btn red" data-tipgo>Отправить картинкой</button><button class="cx2" data-fmt="x">Отмена</button>`);
   const fc=document.querySelector('#fmtm .fmtc');if(fc)fc.classList.add('recs');tipBind();tipPreview();}
 const stStyleSeg=()=>`<div class="fsz stsg" role="group" aria-label="Стиль">${Object.keys(CARD_ST).map(k=>`<button data-recst="${k}" aria-pressed="${cardStyle()===k}"><i class="stdot st-${k}" aria-hidden="true"></i>${CARD_ST[k].n}</button>`).join('')}</div>`;
@@ -143,11 +143,13 @@ function tipData(){const t=TIP.tpl,g=k=>String(TIP[t+'_'+k]||'').trim(),F=TIP.fa
   if(t==='quote')return {text:g('text')||'Осень — лучшее время для ретинола: солнце мягче, а кожа успевает восстановиться до зимы.',rule:g('rule')};
   if(t==='question')return {q:g('q')||'Можно ли ретинол осенью?',a:g('a')||'Да — осень лучшее время для ретиноидов. Вводите постепенно и поддерживайте барьер.',pts:[1,2,3].map(i=>g('p'+i))};
   return {term:TIP.fact_term!==undefined?String(TIP.fact_term).trim():F.term,text:TIP.fact_ftext!==undefined?String(TIP.fact_ftext).trim():F.text,kicker:F.kicker,tags:g('tags').split(/\s*,\s*/).filter(Boolean)};}
-async function tipCanvas(){return drawStory({tpl:TIP.tpl,style:cardStyle(),tip:tipData(),sign:{name:QZS.name||'',salon:PRO.salon||'',phone:PRO.phone||'',link:PRO.link||''},photo:await proPhotoImg()});}
+async function tipCanvas(){const sd=await sigData();return drawStory({tpl:TIP.tpl,style:cardStyle(),tip:tipData(),sign:sd.sign,photo:sd.photo});}
 async function tipPreview(){const box=$('#recpv');if(!box||!TIP)return;const n=tipPreview.n=(tipPreview.n||0)+1;const c=await tipCanvas();if(!$('#recpv')||n!==tipPreview.n)return;$('#recpv').innerHTML=`<img src="${c.toDataURL('image/jpeg',0.8)}" alt="Превью сторис">`;}
 function storyClick(d,b){
   if(d.tipsty){if(isDemo()){toast('Сторис — с кодом доступа');return true;}tipAsk(d.tipsty);return true;}
   if(d.tiptpl&&TIP){TIP.tpl=d.tiptpl;document.querySelectorAll('[data-tiptpl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tiptpl===TIP.tpl));const f=$('#tipf');if(f){f.innerHTML=tipFields();tipBind();}tipPreview();return true;}
+  if(d.sigo){const o=sigOpt();if(d.sigo==='off')o.off=!o.off;else o[d.sigo]=!o[d.sigo];LSset('klapp-sigo',{ph:o.ph?1:0,nm:o.nm?1:0,ct:o.ct?1:0,nk:o.nk?1:0,off:o.off?1:0});
+    const w=$('#sigw');if(w)w.innerHTML=sigSeg();if($('#tipf'))tipPreview();else if($('#recpv')&&RECF.id)recPreview(RECF.id);return true;}
   if(d.recst){setCardStyle(d.recst);document.querySelectorAll('[data-recst]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.recst===d.recst));
     if($('#tipf'))tipPreview();else if($('#recpv')&&RECF.id)recPreview(RECF.id);else render(false);return true;}
   if(d.recfmt){RECF.fmt=d.recfmt;document.querySelectorAll('[data-recfmt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.recfmt===RECF.fmt));
@@ -155,4 +157,11 @@ function storyClick(d,b){
   if('tipgo' in d&&TIP){const t=TIP.tpl;SHEET_JOB={title:'Сторис',file:'KLAPP-storis-'+t,short:STORY_T[t],canvas:()=>tipCanvas()};runFormat('png');return true;}
   return false;}
 let RECF={id:'',fmt:'card'};
+/* 4.26: что показывать в подписи — фото, имя, контакты, ник; «Инкогнито» — без личных данных */
+const sigOpt=()=>{const o=LS('klapp-sigo',null)||{};return {ph:o.ph!==0,nm:o.nm!==0,ct:o.ct!==0,nk:o.nk!==0,off:o.off===1};};
+async function sigData(){const o=sigOpt();if(o.off)return {sign:{name:'',salon:'',phone:'',link:''},photo:null};
+  return {sign:{name:o.nm?QZS.name||'':'',salon:o.nm?PRO.salon||'':'',phone:o.ct?PRO.phone||'':'',link:o.nk?PRO.link||'':''},photo:o.ph?await proPhotoImg():null};}
+function sigSeg(){const o=sigOpt(),av=[['ph','Фото',!!PROPH],['nm','Имя',!!(QZS.name||PRO.salon)],['ct','Контакты',!!PRO.phone],['nk','Ник',!!PRO.link]].filter(a=>a[2]);
+  if(!av.length)return '<p class="snote">Имя, контакты, ник и фото для подписи — в Настройках, «Мои контакты для клиентов».</p>';
+  return `<div class="sigo" role="group" aria-label="Подпись"><span>Подпись:</span>${av.map(([k,l])=>`<button data-sigo="${k}" aria-pressed="${!o.off&&o[k]}" ${o.off?'disabled':''}>${l}</button>`).join('')}<button data-sigo="off" aria-pressed="${o.off}">Инкогнито</button></div>`;}
 window.__klappStory={draw:drawStory,styles:()=>Object.keys(CARD_ST),style:cardStyle,tip:()=>TIP&&{tpl:TIP.tpl,data:tipData()},rec:(id,o)=>recCanvas(id,o),ask:t=>tipAsk(t),tipCanvas:()=>tipCanvas(),items:re=>Object.keys(itemById).filter(k=>new RegExp(re).test(k))};

@@ -31,11 +31,22 @@ const attScope=i=>'att:'+(i+1);   /* att:2 — на «Специалиста» (
 function attBest(i){try{return best(attScope(i));}catch(e){return null;}}
 /* плашка статуса (на «Наградах» и «Моём пути») */
 function levelHTML(){const s=stepNow(),x=xpInfo();setTimeout(xpTierCheck,0);
+  /* 4.26: вне программы лояльности — путь опыта в приложении (Ученик → Практик → Знаток → Виртуоз), без ступени программы */
+  if(!x.prog){const g0=XP_GRADES[x.gi].xp,pc=x.nextG?Math.round((x.xp-g0)/(x.nextG.xp-g0)*100):100;
+    return `<div class="st-wrap"><button class="st st-l${Math.min(3,x.gi)} st-xpl" data-stinfo aria-label="Опыт: ${esc(x.grade)}. Путь опыта">
+     ${stGem(Math.min(3,x.gi))}<span class="st-tx"><small>Опыт в приложении</small><b>${esc(x.grade)}</b><span class="st-sub"><span class="st-xp">${x.xp} XP</span> · <span>${x.nextG?'до «'+esc(x.nextG.n)+'» — '+(x.nextG.xp-x.xp)+' XP':'высшая ступень опыта'}</span></span><span class="xpbar" aria-hidden="true"><i style="width:${Math.max(3,pc)}%"></i></span>${x.xt?`<span class="st-xt st-xt${x.ti}">★ ${esc(x.xt.replace(' KLAPP',''))}</span>`:''}</span>
+     <span class="st-i" aria-hidden="true">?</span></button></div>`;}
   return `<div class="st-wrap"><button class="st st-l${s.css}" data-stinfo aria-label="Статус: ${esc(s.n)}. Карта развития KLAPP">
    ${stGem(s.css)}<span class="st-tx"><small>Статус · ${s.m}</small><b>${esc(s.n)}</b><span class="st-sub"><span class="st-xp">${x.xp} XP · ${esc(x.grade)}</span> · <span>${!x.prog?'не в программе':s.set&&ACC&&ACC.e?(ACC.e>='9999'?'ступень бессрочно':'ступень до '+accDate(ACC.e)):'ступень не присвоена'}</span></span>${x.xt?`<span class="st-xt st-xt${x.ti}">★ ${esc(x.xt.replace(' KLAPP',''))}</span>`:''}</span>
    <span class="st-i" aria-hidden="true">?</span></button></div>`;}
 /* «Карта развития» — лестница из 4 ступеней */
 function stInfo(){const s=stepNow(),x=xpInfo();
+  if(!x.prog){sheet(`<p class="wnk">Путь опыта</p><b class="wnt">Четыре ступени — от ученика до виртуоза</b>
+   <div class="st-ladder">${XP_GRADES.map((g,i)=>`<div class="st-step ${i===x.gi?'cur':i<x.gi?'done':''}"><span class="st-sw st-l${Math.min(3,i)}"></span><span class="st-sn"><b>${esc(g.n)}</b><small>${g.xp?'от '+g.xp+' XP':'старт'}</small></span>${i===x.gi?'<em>вы здесь</em>':i<x.gi?'<em class="ok">✓</em>':''}</div>`).join('')}</div>
+   <p class="wnk" style="margin-top:14px">Статусы знаний</p>
+   <div class="st-hid">${XP_TIERS.map((t,i)=>{const got=x.xp>=t.xp,show=got||i<=x.ti+1;return show?`<div class="st-step ${got?'done':''}"><span class="st-sw st-x${i}"></span><span class="st-sn"><b>${got?esc(t.n):'Секретный статус'}</b><small>${got?'получен':'откроется на '+t.xp+' XP · у вас '+x.xp}</small></span>${got?'<em class="ok">★</em>':'<em>?</em>'}</div>`:'';}).join('')}</div>
+   <p class="st-note">Опыт (XP) начисляется за тесты, вопрос дня, карточки, коллекцию линий и советы. Он показывает ваши знания в приложении и не зависит от программы лояльности KLAPP — в ней ступень присваивает менеджер.</p>
+   <button class="btn red" data-pthgo>Программа лояльности</button><button class="btn ghost" data-sheetx>Закрыть</button>`);return;}
   sheet(`<p class="wnk">Программа развития KLAPP</p><b class="wnt">Четыре ступени — от новичка до эксперта</b>
    <div class="st-ladder">${STEPS.map((l,i)=>`<div class="st-step ${i===s.i?'cur':i<s.i?'done':''}"><span class="st-sw st-l${l.css}"></span><span class="st-sn"><b>${esc(l.n)}</b><small>${l.m} · оборот от ${rub(l.turn)} в квартал</small></span>${i===s.i?'<em>вы здесь</em>':i<s.i?'<em class="ok">✓</em>':''}</div>`).join('')}</div>
    <p class="wnk" style="margin-top:14px">Статусы знаний</p>

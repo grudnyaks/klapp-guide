@@ -151,7 +151,7 @@ VIEWS.pick=function(s){
    ((s.sg||'task')==='my'?mySchemesHTML():D.schemes.filter(sc=>sc.grp===(s.sg||'task')).map((sc,i)=>`<details class="scheme" data-scht="${esc(sc.title)}" ${SCH_OPEN.has(sc.title)?'open':''}><summary><h3>${esc(sc.title)}</h3>${I.plus}</summary><div class="body">${schemeBody(sc)}</div></details>`).join(''))+
    `<p class="snote" style="padding:14px 20px 0">Схема — стартовая точка. Возрастные схемы ориентировочные: подбирайте уход по состоянию кожи, а не только по паспортному возрасту.</p>`;
   } else if(mode==='proto'){
-    body=protoListHTML()+recHomeBtn();
+    body=menuListHTML()+protoListHTML()+recHomeBtn();
   } else if(mode==='step'){
     body=D.steps.map((st,i)=>{const n=LINES.reduce((a,L)=>a+L.pro.filter(p=>p.step===i+1).length,0);
       return `<button class="card" data-step="${i+1}"><div class="hd"><span class="no">${i+1}</span><h3>${esc(st.n)}</h3></div><p>${esc(st.d)}</p><div class="tags"><span>${n} ${plural(n,'препарат','препарата','препаратов')}</span></div></button>`}).join('')+recHomeBtn();
@@ -163,7 +163,7 @@ VIEWS.pick=function(s){
     const all=ITEMS.filter(i=>i._f==='kit');
     body=all.map(k=>`<button class="prow" data-item="${esc(k._id)}">${thumb(k._id)}<span class="art">${esc(k.art)}</span><span class="tx"><span class="nm">${kitLbl(k)}</span><span class="sb">${esc(k.ideal.slice(0,2).join('; '))}</span></span><span class="vol">${esc(k.time)}</span></button>`).join('');
   }
-  return `<section class="intro"><h1>Подбор</h1><p>${mode==='sym'?'Что беспокоит клиента? Отметьте одно или несколько состояний — подберём домашний уход и процедуру в кабинете.':mode==='schemes'?'Готовые схемы домашнего ухода по задаче, типу кожи и возрасту.':mode==='spec'?'Девять задач кожи — и линии домашнего ухода, которые их решают.':mode==='step'?'Кабинетные препараты по шагам процедуры.':mode==='proto'?'Ваши авторские протоколы: свои шаги, препараты KLAPP и свои средства.':mode==='kitst'?'Процедурные наборы по задачам кожи.':'Процедурные наборы: всё для одной процедуры в индивидуальной упаковке.'}</p></section>
+  return `<section class="intro"><h1>Подбор</h1><p>${mode==='sym'?'Что беспокоит клиента? Отметьте одно или несколько состояний — подберём домашний уход и процедуру в кабинете.':mode==='schemes'?'Готовые схемы домашнего ухода по задаче, типу кожи и возрасту.':mode==='spec'?'Девять задач кожи — и линии домашнего ухода, которые их решают.':mode==='step'?'Кабинетные препараты по шагам процедуры.':mode==='proto'?'Готовые протоколы KLAPP с домашним уходом и ваши авторские протоколы.':mode==='kitst'?'Процедурные наборы по задачам кожи.':'Процедурные наборы: всё для одной процедуры в индивидуальной упаковке.'}</p></section>
    <div class="seg stk" role="tablist">${PICK_G.map(([g,l,subs])=>`<button role="tab" aria-selected="${pickGrp(mode)===g}" data-mode="${subs[0][0]}">${l}</button>`).join('')}</div>
    <div class="filters psub" role="group" aria-label="Раздел">${PICK_G.find(x=>x[0]===pickGrp(mode))[2].map(([k,l])=>`<button class="fbtn" data-mode="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>${body}`;
 };
