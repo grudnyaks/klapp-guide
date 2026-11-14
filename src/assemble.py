@@ -34,8 +34,25 @@ def content_payload():
     d=json.load(open('data3.json')); d['kitvid']=json.load(open('kit_video.json')); d['edu']=json.load(open('edu.json'))
     _im=json.load(open('imgs.json')); d['img']={'trainers':_im['trainers']}
     if 'promo' in _im: d['img']['promo']=_im['promo']
+    img_paths(d['img'])
     return d
 PHH={k:hashlib.sha256(open('photos900/'+v,'rb').read()).hexdigest()[:16] for k,v in PF.items()}
+# 4.28 (этап 8): картинки коллекции и тренеров — отдельными файлами content/img/<хэш>.<расш>, а не base64 в базе
+import base64 as _b64, re as _re
+_IM=json.load(open('imgs.json')); IMF={}   # 'promo/1349' -> (имя файла, байты)
+for _g in ('promo','trainers'):
+    for _k,_v in (_IM.get(_g) or {}).items():
+        _m=_re.match(r'data:image/(webp|jpeg|png);base64,(.*)$',_v,_re.S)
+        if not _m: continue   # шрифт и прочее — остаются внутри
+        _bt=_b64.b64decode(_m.group(2)); IMF[_g+'/'+_k]=(hashlib.sha256(_bt).hexdigest()[:16]+'.'+{'jpeg':'jpg'}.get(_m.group(1),_m.group(1)),_bt)
+def img_paths(im):
+    for gk,(fn,_) in IMF.items():
+        g,k=gk.split('/',1)
+        if g in im and k in im[g]: im[g][k]='content/img/'+fn
+    return im
+def img_write(root):
+    os.makedirs(root+'/content/img',exist_ok=True)
+    for fn,bt in IMF.values(): open(root+'/content/img/'+fn,'wb').write(bt)
 CP=content_payload()
 CP_TXT=json.dumps(CP,ensure_ascii=False,separators=(',',':'))
 _h=hashlib.sha256((CP_TXT+json.dumps(PHH,sort_keys=True)).encode()).hexdigest()
@@ -49,7 +66,7 @@ def build(mode):
     d=json.load(open('data3.json')); d['img']=json.load(open('imgs.json')); d['kitvid']=json.load(open('kit_video.json')); d['edu']=json.load(open('edu.json'))
     folder='photos520' if mode=='web' else 'photos900'
     if mode=='web': photos={k:'data:image/webp;base64,'+base64.b64encode(open(folder+'/'+v,'rb').read()).decode() for k,v in PF.items()}
-    else: photos={k:'content/ph/'+PHH[k]+'.webp' for k in PF}  # с 3.9: фото — отдельные файлы (APK и сайт), страница легче
+    else: photos={k:'content/ph/'+PHH[k]+'.webp' for k in PF}; img_paths(d['img'])  # с 3.9: фото — отдельные файлы (APK и сайт), страница легче; с 4.28 — и картинки коллекции/тренеров
     data=json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('</','<'+chr(92)+'/')
     h=tpl.replace('__DATA__',data).replace('__PHOTOS__',json.dumps(photos,separators=(',',':')))
     for k,v in d['img']['pat'].items(): h=h.replace('__PAT_'+k+'__',v)
@@ -62,6 +79,7 @@ if os.path.isdir(A):
     open(A+'/index.html','w').write(h2)
     shutil.rmtree(A+'/content',ignore_errors=True); os.makedirs(A+'/content/ph',exist_ok=True)
     for k,v in PF.items(): shutil.copy('photos900/'+v,A+'/content/ph/'+PHH[k]+'.webp')
+    img_write(A)
 else: open(os.path.join(OUT,'index-apk.html'),'w').write(h2)
 shutil.rmtree(A+'/img',ignore_errors=True)
 print('apk',len(h2)//1024,'KB')
@@ -70,6 +88,7 @@ print('apk',len(h2)//1024,'KB')
 W=os.path.join(OUT,'web'); shutil.rmtree(W,ignore_errors=True); os.makedirs(W+'/content/ph',exist_ok=True)
 cfile=f'content-{CV}.json'; cbytes=CP_TXT.encode('utf-8'); open(W+'/content/'+cfile,'wb').write(cbytes)
 for k,v in PF.items(): shutil.copy('photos900/'+v,W+'/content/ph/'+PHH[k]+'.webp')
+img_write(W)
 man={'cv':CV,'date':CDATE,'app':C_MINAPP,'file':cfile,'sha':hashlib.sha256(cbytes).hexdigest(),'size':len(cbytes),'notes':C_NOTES,'ph':PHH}
 json.dump(man,open(W+'/content/manifest.json','w'),ensure_ascii=False,separators=(',',':'))
 open(W+'/index.html','w').write(h2)

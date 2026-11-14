@@ -40,6 +40,7 @@ function oResults(q){const all=findItems(q,null,promoOn()?GIFTS:[]); if(!all.len
   return all.slice(0,40).map(i=>`<div class="orow">${thumb(i._id)}<div class="tx"><span class="nm">${i._f==='kit'?'Набор «'+esc(i.sub)+'»':nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='pro'?'кабинет':i._f==='kit'?'набор':'дом'}</span>${ordCtl(i)}</div></div>`).join('')+moreNote(all.length,40)||'<p class="empty">Ничего не найдено.</p>';}
 function orderClick(d,b){
   if(d.stkalt){stkSheet(d.stkalt);return true;}
+  if(d.stkwait){stkWait(d.stkwait.split(',').filter(Boolean));return true;}
   if('stkrmx' in d){STK_RM=[];render(false);return true;}   /* 4.23 */
   if(d.oq){const parts=d.oq.split('|');const dq=+parts.pop();const art=parts.pop();const id=parts.join('|');if(dq>0&&stkArt(art)){stkSheet(id);return true;}   /* 4.23: отсутствующее — не в заказ, а замены */const q=ordAdd(id,art,dq);
     buzz(dq>0?14:8); if(dq>0&&q===1) toast('Добавлено в заказ'); render(false); {const ob=b&&b.closest&&b.closest('#fmtm .ordbox');if(ob&&itemById[id])ob.outerHTML=ordCtl(itemById[id]);} return true;}

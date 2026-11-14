@@ -56,3 +56,7 @@
 .sigo button{padding:7px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:13.5px;color:var(--ink)}
 .sigo button[aria-pressed="true"]{background:var(--ink);color:var(--card,#fff);border-color:var(--ink)}.sigo button:disabled{opacity:.4}
 .sigo button[data-sigo="off"][aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+/* 4.28: предложения на главной */
+.offc{position:relative;margin:0 16px 10px;padding:14px 44px 14px 16px;border-radius:18px;border:1px solid rgba(255,68,56,.3);background:linear-gradient(135deg,rgba(255,68,56,.09),rgba(255,68,56,.02))}
+.offc b{display:block;font:500 16px/1.3 Jost,sans-serif}.offc p{margin:5px 0 10px;font-size:14px;line-height:1.4;color:var(--muted)}.offc .btn{margin:0}
+.offx{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;font-size:18px;color:var(--muted)}

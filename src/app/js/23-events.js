@@ -22,6 +22,7 @@ document.addEventListener('click',e=>{
   if(cabClick(d,b)) return;
   if(d.fmt){runFormat(d.fmt);return;}
   if(storyClick(d,b))return;
+  if(d.offx){const X=LS('klapp-offx',[]);if(!X.includes(d.offx)){X.push(d.offx);LSset('klapp-offx',X.slice(-50));}render(false);return;}
   if(menuClick(d))return;
   if(d.recsh){recAsk(d.recsh);return;}
   if(d.recgo){recGo(d.recgo);return;}

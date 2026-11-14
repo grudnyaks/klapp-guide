@@ -18,7 +18,7 @@ function otaSwitchNow(){try{sessionStorage.removeItem('klapp-ota-on');sessionSto
   if(window.Capacitor&&window.Capacitor.nativePromise)window.Capacitor.nativePromise('WebView','setServerAssetPath',{path:'public'}).catch(()=>location.reload());else location.reload();}
 async function codeCheck(manual){
   if(!window.androidBridge||OTA_BUSY)return;const root=otaRoot();if(!root){if(manual)toast('Адрес обновлений не настроен');return;}
-  if(!manual&&Date.now()-(+LS('klapp-code-check',0))<6*3600*1000)return;
+  if(!manual&&Date.now()-(+LS('klapp-code-check',0))<5*60*1000)return;   /* 4.28: было раз в 6 часов */
   OTA_BUSY=true;
   try{
     const r=await fetch(root+'code/manifest.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('manifest '+r.status);
@@ -40,13 +40,18 @@ async function codeCheck(manual){
       try{x=await fetch(p);if(!x.ok)x=null;}catch(e){x=null;}
       if(!x){try{x=await fetch(root+p);if(!x.ok)x=null;}catch(e){x=null;}}
       if(x){await W(p,(await blobToURL(await x.blob())).split(',')[1],0);}}
+    /* 4.28: картинки коллекции и тренеров — тоже в папку обновления */
+    for(const p of [...new Set(t.match(/content\/img\/[0-9a-f]{16}\.(?:webp|jpg|png)/g)||[])]){let x=null;try{x=await fetch(p);if(!x.ok)x=null;}catch(e){x=null;}
+      if(!x){try{x=await fetch(root+p);if(!x.ok)x=null;}catch(e){x=null;}}
+      if(x){try{await W(p,(await blobToURL(await x.blob())).split(',')[1],0);}catch(e){}}}
     await W('index.html',t,1);
     const u=await FS.getUri({path:dir,directory:'DATA'});const path=decodeURIComponent(String(u.uri||'').replace(/^file:\/\//,''));if(!path)throw new Error('путь');
     try{const run=(window.__OTA&&window.__OTA.on)?window.__OTA.ver:'';const L=await FS.readdir({path:'ota',directory:'DATA'});
       for(const e of (L.files||[])){const n=typeof e==='string'?e:e.name;if(n!==String(m.ver)&&n!==run)await FS.rmdir({path:'ota/'+n,directory:'DATA',recursive:true}).catch(()=>{});}}catch(e){}
     otaPut({ver:m.ver,dir:path,state:'ready',tries:0,apk:m.apk_min||''});
     otaBanner(m.ver);
-  }catch(e){console.warn('code',e);if(manual)toast(e&&e.message==='wait'?'Обновление ещё выкладывается на сайт — попробуйте через 10–15 минут':e&&e.message==='подпись'?'Обновление не прошло проверку подписи — установлено не будет':'Не удалось проверить обновления: нет связи с сайтом');}
+  }catch(e){console.warn('code',e);LSset('klapp-code-check',Date.now()-3*60*1000);   /* 4.28: не вышло (сайт ещё выкладывается, нет сети) — повтор через 2 минуты */if(manual)toast(e&&e.message==='wait'?'Обновление ещё выкладывается на сайт — попробуйте через 10–15 минут':e&&e.message==='подпись'?'Обновление не прошло проверку подписи — установлено не будет':'Не удалось проверить обновления: нет связи с сайтом');}
   finally{OTA_BUSY=false;}
 }
-if(window.androidBridge){setTimeout(()=>codeCheck(false),15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')codeCheck(false);});}
+if(window.androidBridge){setTimeout(()=>codeCheck(false),6000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')codeCheck(false);});
+  setInterval(()=>{if(document.visibilityState==='visible')codeCheck(false);},3*60*1000);}   /* 4.28: и пока приложение просто открыто */

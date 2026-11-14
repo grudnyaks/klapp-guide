@@ -130,6 +130,15 @@ function dailyHTML(){const n=dayN();
   return `<button class="daily ing" data-g="${g.id}"><span class="dk">Ингредиент дня</span><b>${esc(g.n)}</b><small>${esc(D.gcats[g.c])} · в ${g._key.size} ${plural(g._key.size,'препарате','препаратах','препаратах')}</small><span class="dd">${nice(cut(g.d,190))}</span></button>`;}
 function dayLine(){const d=new Date();const n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return LINES[n%LINES.length];}
 /* 4.22: предложение на главной — по роли и участию в программе */
+/* 4.28: предложения на главной из листа «Предложения» — по датам, роли, ступени; можно скрыть крестиком */
+const offKey=o=>String(o.t||'')+'|'+String(o.from||'');
+function offersOn(){const L=(D.offers||[]);if(!L.length)return [];const td=todayS(),X=LS('klapp-offx',[]);let r='',prog=false,st=0;
+  try{r=accRole()||'';prog=inProgram();st=+((ACC&&ACC.st)||0);}catch(e){}
+  const ok=w=>w==='all'||(w==='demo'&&!r)||(w===r)||(w==='prog'&&prog)||(w==='noprog'&&!!r&&!prog)||(/^s[1-4]$/.test(w)&&prog&&st===+w.slice(1));
+  return L.filter(o=>(!o.from||o.from<=td)&&(!o.to||o.to>=td)&&(o.who||['all']).some(ok)&&!X.includes(offKey(o))).slice(0,2);}
+function offersHTML(){return offersOn().map(o=>{const u=String(o.u||'').trim(),it=u&&!/^https?:/i.test(u)?(itemById['home:'+u]||itemById['pro:'+u]||itemById['kit:'+u]||null):null;
+  const act=/^https?:\/\//i.test(u)?`<a class="btn red sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(o.b||'Подробнее')}</a>`:it?`<button class="btn red sm" data-item="${esc(it._id)}">${esc(o.b||'Посмотреть')}</button>`:'';
+  return `<div class="offc"><button class="offx" data-offx="${esc(offKey(o))}" aria-label="Скрыть">×</button><b>${esc(o.t)}</b>${o.x?`<p>${esc(o.x)}</p>`:''}${act}</div>`;}).join('');}
 function roleOffer(){let r='';try{r=accRole();}catch(e){}if(!r)return '';
   const card=(attr,b,t)=>`<button class="ocard ro" ${attr}><span class="tx"><b>${b}</b><span>${t}</span></span>${I.go}</button>`;
   if(r==='t'||r==='k')return card('data-am2="trainer"','Тренерская','Школа тренера, регламенты семинаров и материалы для занятий');
@@ -149,7 +158,7 @@ VIEWS.home=function(){
    <button class="hsearch" data-open="search">${I.search}<span>Препарат, актив, состояние кожи или клиент</span></button></section>
    ${contentBanner()}
    <div class="qgrid">${qa.map(([k,t,ic,sub])=>`<button class="qa" data-${k}>${ic}<b>${t}</b><span>${esc(sub)}</span></button>`).join('')}</div>
-   ${roleOffer()}
+   ${offersHTML()}${roleOffer()}
    ${(()=>{const t=[bkCard(),due?`<button class="ocard" data-tab="cab"><span class="tx"><b>Пора напомнить клиентам · ${due}</b><span>У них заканчиваются средства — откройте кабинет</span></span>${I.go}</button>`:'',advCard(),glowBanner(),seasonCard()].join('');return t.trim()?`<div class="grp">Сегодня</div>${t}`:'';})()}
    <div class="grp">Каждый день</div>
    ${factHTML()}${isDemo()?'':'<div class="cbtns factst"><button class="btn ghost sm" data-tipsty="fact">Сделать сторис из факта</button></div>'}
