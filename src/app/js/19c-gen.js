@@ -3,7 +3,7 @@
    Картинки — D.img.gen (лица из модулей бренда, логотипы, печать, подписи), фото тренеров — D.img.trainers. Подвала с контактами нет,
    только тонкая красная плашка BEAUTY ALLIANCE. Состояние формы — LS klapp-gen. Префикс gen. */
 const genOk=()=>{let r='';try{r=accRole();}catch(e){}return 'tpkr'.includes(r||'x');};
-const GEN_T=[['A1','Образец','Классика бренда: красный блок, лицо, дата'],['A2','Крупная дата','Редакционный: огромная дата моноширинным'],['A3','Красный','Полный красный фон, лицо в круге'],['A4','Билет','Приглашение-билет с отрывной линией'],
+const GEN_T=[['A1','Образец','Классика бренда: красный блок, лицо, дата'],['A2','Крупная дата','Редакционный: огромная дата моноширинным'],['A4','Билет','Приглашение-билет с отрывной линией'],
   ['A5','Ночь','Тёмный фон и красное свечение'],['A6','Спикер','Цветное фото тренера крупно'],['A7','Сетка','Строгая сетка: город, дата, время'],['A8','Пост 4:5','Для ленты: лицо и красная панель'],
   ['C1','Сертификат','Классический бланк Beauty Alliance'],['C2','Сертификат','Красная шапка, сетка дата / город / часы']];
 const GEN_TR={grudnyak:['Врач-косметолог, дерматовенеролог, главный тренер KLAPP Russia, руководитель департамента обучения Skin Care Beauty Alliance','главный тренер KLAPP Skin Care Science, врач-дерматовенеролог'],
@@ -12,8 +12,10 @@ const GEN_TR={grudnyak:['Врач-косметолог, дерматовенер
 const GEN_DIR=['Светлана Васильева','Исполнительный директор ООО «Бьюти Альянс»'];
 let GEN=null;
 function genState(){if(GEN)return GEN;const o=LS('klapp-gen',{})||{};const sem=((D.edu||{}).sem||[]);
-  GEN=Object.assign({kind:'ann',ta:'A1',tc:'C1',title:(sem[0]||{}).t||'',city:'',date:iso(new Date(Date.now()+14*864e5)),t1:'11:00',t2:'15:00',addr:'Адрес уточняйте у своего менеджера',tel:(PRO&&PRO.phone)||'',
-    tr:'grudnyak',reg:'',face:1,names:'',prog:(sem[0]||{}).t||'',cdate:todayS(),ccity:'',hours:'',num:1},o);return GEN;}
+  GEN=Object.assign({kind:'ann',ta:'A1',tc:'C1',title:(sem[0]||{}).t||'',city:'',date:iso(new Date(Date.now()+14*864e5)),t1:'11:00',t2:'15:00',addr:'Адрес уточняйте у своего менеджера',tel:'',
+    tr:'grudnyak',reg:'',face:1,names:'',prog:(sem[0]||{}).t||'',cdate:todayS(),ccity:'',hours:'',num:1},o);
+  if(!GEN.v){GEN.tel='';GEN.v=2;}if(GEN.ta==='A3')GEN.ta='A1';   /* 4.35: телефон не подставляется из профиля; шаблон 3 убран */
+  return GEN;}
 const genSave=()=>LSset('klapp-gen',GEN);
 const genTr=()=>(((D.edu||{}).tr)||[]).find(t=>t.id===GEN.tr)||(((D.edu||{}).tr)||[])[0]||{id:'',n:''};
 const genReg=(cert)=>{const t=genTr(),d=GEN_TR[t.id]||[t.r||'',t.r||''];return (GEN.reg&&!cert?GEN.reg:'')||d[cert?0:1];};
@@ -53,15 +55,15 @@ async function genDraw(tpl,o){await fontsReady();o=o||{};
     pic(logo,600,60,330);x.save();x.translate(1046,70);x.rotate(Math.PI/2);mono('klapprussia.ru',20,INK,0,0,{ls:0.12});x.restore();
     cover(face,80,350,842,900,.5,.25);
     box(680,860,400,200,RED);T(d.long,'600 52px Jost','#fff',720,890,340,54,{up:1,max:1});T(time,'300 44px Jost','#fff',720,966,340,48,{max:1});
-    shadow(1);box(160,1170,700,280,'#fff');shadow(0);T(city?'г. '+city:'','600 34px Jost',INK,204,1206,612,40,{max:1});T(G.addr,'400 26px Jost','#555',204,1252,612,32,{max:2});
-    box(204,1320,612,1,'#ddd');T('Запись\nпо телефону','400 24px Jost','#555',204,1346,250,30);T(G.tel,'600 40px Jost',INK,420,1360,396,44,{al:'right',max:1});
+    if(city||G.addr||G.tel){shadow(1);box(160,1170,700,280,'#fff');shadow(0);let iy=1206;if(city){T('г. '+city,'600 34px Jost',INK,204,iy,612,40,{max:1});iy+=46;}if(G.addr)T(G.addr,'400 26px Jost','#555',204,iy,612,32,{max:2});
+    if(G.tel){if(city||G.addr)box(204,1320,612,1,'#ddd');T('Запись\nпо телефону','400 24px Jost','#555',204,1346,250,30);T(G.tel,'600 40px Jost',INK,420,1360,396,44,{al:'right',max:1});}}
     x.save();x.beginPath();x.rect(80,1500,250,300);x.clip();cover(trp,80,1500,250,300,.5,.05);x.restore();
     mono('спикер',20,RED,370,1560);T(tr.n,'600 40px Jost',INK,370,1580,640,46,{max:1});T(reg,'400 26px Jost','#555',370,1640,600,34,{max:4});bar(RED,'#fff');}
   else if(tpl==='A2'){pic(logo,70,64,240);mono(J('семинар',city),20,'#888',1010,100,{al:'right'});
     setF('300 250px "Roboto Mono"',(-0.06*250)+'px');x.fillStyle=RED;x.fillText(d.short,62,470);LSx('0px');mono(J(d.wd,time),24,INK,78,524);
     T(title,'300 92px Jost',INK,70,575,940,96,{max:3});cover(face,0,930,1080,990,.5,.3);
     const PY=1920-110-200;box(70,PY,940,200,'#fff');circ(trp,70+34+60,PY+100,60);T(tr.n,'500 30px Jost',INK,250,PY+44,440,36,{max:1});T(reg,'400 21px Jost','#666',250,PY+86,440,27,{max:3});
-    mono('запись',16,'#888',976,PY+76,{al:'right'});T(G.tel,'600 30px Jost',INK,700,PY+92,276,36,{al:'right',max:1});bar(RED,'#fff');}
+    if(G.tel)mono('запись',16,'#888',976,PY+76,{al:'right'});T(G.tel,'600 30px Jost',INK,700,PY+92,276,36,{al:'right',max:1});bar(RED,'#fff');}
   else if(tpl==='A3'){box(0,0,W,H,RED);pic(logow,70,64,260);mono(J('семинар',city),24,'#fff',74,320);T(title,'600 96px Jost','#fff',70,345,940,94,{up:1,max:3});
     circ(face,540,1110,384,['#fff',6],.25);
     x.save();x.translate(885,1465);x.rotate(-0.17);x.fillStyle=INK;x.beginPath();x.arc(0,0,125,0,Math.PI*2);x.fill();const dd=G.date?pD(G.date):null;
@@ -72,7 +74,7 @@ async function genDraw(tpl,o){await fontsReady();o=o||{};
     shadow(1);x.fillStyle='#fff';rr(60,820,960,960,36);x.fill();shadow(0);mono('приглашение на семинар',20,RED,120,900);T(title,'300 78px Jost',INK,120,925,840,82,{max:4});
     x.setLineDash([12,10]);x.strokeStyle='#ddd';x.lineWidth=3;x.beginPath();x.moveTo(90,1290);x.lineTo(990,1290);x.stroke();x.setLineDash([]);
     x.fillStyle='#f2efea';x.beginPath();x.arc(60,1290,30,0,Math.PI*2);x.arc(1020,1290,30,0,Math.PI*2);x.fill();
-    [['дата',d.long],['время',time],['город',city],['запись',G.tel]].forEach(([l,v],i)=>{const X=120+(i%2)*450,Y=1350+Math.floor(i/2)*120;mono(l,16,'#888',X,Y);T(v,'500 '+(i===3?34:40)+'px Jost',INK,X,Y+12,420,46,{max:1});});
+    [['дата',d.long],['время',time],['город',city],['запись',G.tel]].filter(a=>a[1]).forEach(([l,v],i)=>{const X=120+(i%2)*450,Y=1350+Math.floor(i/2)*120;mono(l,16,'#888',X,Y);T(v,'500 '+(i===3?34:40)+'px Jost',INK,X,Y+12,420,46,{max:1});});
     circ(trp,175,1675,55);T(tr.n,'500 30px Jost',INK,250,1636,720,36,{max:1});T(reg,'400 20px Jost','#666',250,1676,720,26,{max:2});bar(RED,'#fff');}
   else if(tpl==='A5'){box(0,0,W,H,'#121212');const g=x.createRadialGradient(756,864,10,756,864,640);g.addColorStop(0,'rgba(255,68,56,.45)');g.addColorStop(1,'rgba(255,68,56,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
     pic(logow,70,64,240);x.save();x.globalAlpha=.85;x.globalCompositeOperation='screen';cover(face,260,240,900,1050,.5,.25);x.restore();
@@ -88,8 +90,8 @@ setF('400 26px "Roboto Mono"');x.fillStyle='#fff';[G.t1,'—',G.t2].forEach((s,i
     T(G.addr,'400 24px Jost','#555',70,y+30,520,30,{max:2});T(G.tel,'600 34px Jost',INK,560,y+26,450,40,{al:'right',max:1});bar(RED,'#fff');}
   else if(tpl==='A7'){pic(logo,70,64,220);mono('семинар · '+d.year,18,INK,1010,110,{al:'right'});box(70,250,940,2,INK);
     T(title,'600 96px Jost',INK,70,282,940,96,{up:1,max:4,colOf:(i)=>i===1?RED:INK});cover(face,70,680,600,760,.5,.25);
-    let y=680;[['город',city,40],['дата',d.long,40],['время',time,36],['запись',G.tel,28]].forEach(([l,v,s])=>{box(700,y,310,2,INK);mono(l,16,'#888',700,y+34);y+=48+T(v,'500 '+s+'px Jost',INK,700,y+44,310,s+6,{max:2})+26;});
-    box(700,y,310,10,RED);const ah=T(G.addr,'400 20px Jost','#fff',720,y+18,270,26,{max:4});x.fillStyle=RED;x.fillRect(700,y,310,ah+36);T(G.addr,'400 20px Jost','#fff',720,y+18,270,26,{max:4});
+    let y=680;[['город',city,40],['дата',d.long,40],['время',time,36],['запись',G.tel,28]].filter(a=>a[1]).forEach(([l,v,s])=>{box(700,y,310,2,INK);mono(l,16,'#888',700,y+34);y+=48+T(v,'500 '+s+'px Jost',INK,700,y+44,310,s+6,{max:2})+26;});
+    if(G.addr){box(700,y,310,10,RED);const ah=T(G.addr,'400 20px Jost','#fff',720,y+18,270,26,{max:4});x.fillStyle=RED;x.fillRect(700,y,310,ah+36);T(G.addr,'400 20px Jost','#fff',720,y+18,270,26,{max:4});}
     box(70,1490,940,2,INK);x.save();x.beginPath();x.rect(70,1520,200,240);x.clip();cover(trp,70,1520,200,240,.5,.05);x.restore();
     mono('спикер',16,'#888',300,1556);T(tr.n,'600 42px Jost',INK,300,1572,710,48,{max:1});T(reg,'400 24px Jost','#555',300,1632,700,32,{max:4});bar(RED,'#fff');}
   else if(tpl==='A8'){cover(face,0,0,620,1294,.5,.3);box(560,0,520,1294,RED);pic(logow,616,64,200);mono(J(city,'семинар'),18,'#fff',616,236);
@@ -113,7 +115,7 @@ setF('400 26px "Roboto Mono"');x.fillStyle='#fff';[G.t1,'—',G.t2].forEach((s,i
       setF('300 130px Jost','2px');x.fillStyle='#fff';x.fillText('Сертификат',126,400);LSx('0px');
       mono('выдан'+(fem===true?'а':fem===false?'':'(а)'),20,'#888',130,580);T(nm,'500 70px Jost',INK,130,600,980,78,{max:1});mono('за обучение по программе',20,'#888',130,760);
       T(prog,'300 60px Jost',INK,130,785,980,66,{max:3});
-      const cols=[['дата',cd.num],['город',G.ccity||'']].concat(G.hours?[['часов',G.hours]]:[]);box(130,1010,980,2,INK);cols.forEach(([l,v],i)=>{const X=130+i*327;mono(l,16,'#888',X,1056);T(v,'400 30px Jost',INK,X,1070,300,36,{max:1});});
+      const cols=[['дата',cd.num],['город',G.ccity||''],['часов',G.hours||'']].filter(a=>a[1]);if(cols.length)box(130,1010,980,2,INK);cols.forEach(([l,v],i)=>{const X=130+i*327;mono(l,16,'#888',X,1056);T(v,'400 30px Jost',INK,X,1070,300,36,{max:1});});
       [[sigt,tr.n,creg,130],[sigd,GEN_DIR[0],GEN_DIR[1].replace('Исполнительный','исполнительный'),650]].forEach(([sg,n,r,X])=>{if(sg){const h=120;x.drawImage(sg,X,1190,h*sg.width/sg.height,h);}box(X,1318,460,1,INK);T(n,'500 26px Jost',INK,X,1332,460,32,{max:1});T(r,'400 19px Jost','#555',X,1370,460,26,{max:4});});
       if(seal)x.drawImage(seal,820,1140,230,230*seal.height/seal.width);if(badges){const h=80;x.drawImage(badges,130,H-150-h,h*badges.width/badges.height,h);}
       T('ООО «Бьюти Альянс»\nэксклюзивный дистрибьютор KLAPP в России · klapprussia.ru','400 19px Jost','#555',560,H-210,550,26,{al:'right'});bar(RED,'#fff',44);}}
