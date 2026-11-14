@@ -15,6 +15,7 @@ function cardHero(x,X,Y,w,h,st){const P=CARD_ST[st];x.fillStyle=P.panel;cardRR(x
   if(st==='night'){const g=x.createRadialGradient(X+w/2,Y+h*.55,10,X+w/2,Y+h*.55,Math.max(w,h)*.62);g.addColorStop(0,'rgba(255,68,56,.42)');g.addColorStop(1,'rgba(255,68,56,0)');x.fillStyle=g;x.fillRect(X,Y,w,h);}
   x.restore();if(P.edge){x.strokeStyle=P.edge;x.lineWidth=2;cardRR(x,X,Y,w,h,40);x.stroke();}}
 const STORY_T={product:'Продукт',quote:'Цитата',question:'Вопрос клиента',fact:'Факт дня'};
+const storyAll=s=>{const l=String(s.link||'').trim().replace(/^https?:\/\/(www\.)?/i,'').replace(/\/$/,'');return [String(s.phone||'').trim(),l].filter(Boolean).join(' · ');};   /* 4.27.2: в подписи — и телефон, и ник */
 const storyHandle=s=>{const l=String(s.link||'').trim().replace(/^https?:\/\/(www\.)?/i,'').replace(/\/$/,'');return l||String(s.phone||'').trim()||'';};
 
 /* S = {tpl, style, R (данные препарата + img), note, badge, tip:{text,rule,q,a,pts[],kicker,term,tags[]}, sign:{name,salon,phone,link}, photo} */
@@ -30,13 +31,13 @@ async function drawStory(S){await fontsReady();
   const caps=(t,f,col,X,Y,ls,al)=>{setF(f);LSp(ls||'4px');x.fillStyle=col;x.textAlign=al||'left';x.fillText(String(t).toUpperCase(),X,Y);x.textAlign='left';LSp('0px');};
   const fit=(im,X,Y,w,h,sh)=>{if(!im)return;const k=Math.min(w/im.width,h/im.height);const iw=im.width*k,ih=im.height*k;x.save();if(sh){x.shadowColor=sh;x.shadowBlur=70;x.shadowOffsetY=26;}x.drawImage(im,X+(w-iw)/2,Y+(h-ih)/2,iw,ih);x.restore();};
   const logo=(col,sub)=>{setF('600 58px Jost');x.fillStyle=col;x.fillText('KLAPP',P,236);setF('400 17px Jost');LSp('5px');x.fillStyle=sub;x.fillText('SKIN CARE SCIENCE',P+2,268);LSp('0px');};
-  const sg=S.sign||{},who=(sg.name||sg.salon||'').trim(),hd=storyHandle(sg),PHO=S.photo||null;
-  const sign=(Y,ink,sub)=>{if(!who&&!PHO&&!hd)return;let TX=P;const D=112;
+  const sg=S.sign||{},who=(sg.name||sg.salon||'').trim(),hd=storyHandle(sg),hda=storyAll(sg),PHO=S.photo||null;
+  const sign=(Y,ink,sub)=>{if(!who&&!PHO&&!hda)return;let TX=P;const D=112;
     if(PHO||who){const cx=P+D/2,cy=Y+D/2;x.save();x.beginPath();x.arc(cx,cy,D/2,0,Math.PI*2);x.clip();
       if(PHO){const k=Math.max(D/PHO.width,D/PHO.height);x.drawImage(PHO,cx-PHO.width*k/2,cy-PHO.height*k/2,PHO.width*k,PHO.height*k);}
       else{x.fillStyle=RED;x.fillRect(cx-D/2,cy-D/2,D,D);setF('500 40px Jost');x.fillStyle='#fff';x.textAlign='center';x.fillText(who.split(/\s+/).slice(0,2).map(w=>w.charAt(0)).join('').toUpperCase(),cx,cy+14);x.textAlign='left';}
       x.restore();if(PHO){x.strokeStyle=RED;x.lineWidth=3;x.beginPath();x.arc(cx,cy,D/2+6,0,Math.PI*2);x.stroke();}TX=P+D+32;}
-    const l1=who||hd,l2=who?(hd||(sg.name&&sg.salon?sg.salon:'косметолог')):'';
+    const l1=who||hda,l2=who?(hda||(sg.name&&sg.salon?sg.salon:'косметолог')):'';
     setF('500 38px Jost');x.fillStyle=ink;x.fillText(lines(l1,'500 38px Jost',W-P-TX,1)[0]||'',TX,Y+(l2?48:68));
     if(l2){setF('400 32px Jost');x.fillStyle=sub;x.fillText(lines(l2,'400 32px Jost',W-P-TX,1)[0]||'',TX,Y+94);}};
   const R=Object.assign({},S.R||{}),T=S.tip||{};if(R.kind==='kit'&&R.sub)R.name=R.sub;
@@ -60,7 +61,7 @@ async function drawStory(S){await fontsReady();
       const body=note||firstSent(R.desc||'');if(body){y+=30;txt(body,'400 40px Jost',PL.grey,56,W/2,y,IW-40,{max:Math.max(1,Math.min(4,Math.floor((1600-y)/56))),al:'center'});}
       x.fillStyle=RED;x.fillRect(W/2-30,1640,60,4);
       if(who){setF('500 36px Jost');x.fillStyle=PL.ink;x.textAlign='center';x.fillText(lines(who,'500 36px Jost',IW,1)[0],W/2,1706);}
-      if(hd){setF('400 32px Jost');x.fillStyle=RED;x.textAlign='center';x.fillText(lines(hd,'400 32px Jost',IW,1)[0],W/2,who?1752:1706);}
+      if(hda){setF('400 32px Jost');x.fillStyle=RED;x.textAlign='center';x.fillText(lines(hda,'400 32px Jost',IW,1)[0],W/2,who?1752:1706);}
       setF('400 20px "Roboto Mono"');LSp('5px');x.fillStyle=PL.mute;x.textAlign='center';x.fillText('MADE IN GERMANY',W/2,1836);x.textAlign='left';LSp('0px');}
     else{x.fillStyle=PL.paper;x.fillRect(0,0,W,H);
       logo('#fff','rgba(255,255,255,.6)');caps(cl(S.badge)||'Рекомендую','500 27px Jost',RED,P,350,'5px');
