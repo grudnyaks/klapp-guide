@@ -11,6 +11,10 @@ const mbRole=()=>{let r='';try{r=accRole();}catch(e){}return 'mpkr'.includes(r||
 const mbOnly=()=>{const r=mbRole();return r==='m'||r==='p'||r==='r';};          /* кабинет косметолога скрыт */
 const mbWho=()=>mbRole()==='p'?'партнёра':mbRole()==='r'?'регионального менеджера':'менеджера';
 const mbCos=id=>MB.cos.find(c=>c.id===id);
+/* 4.34: у регионального менеджера в базе — региональные партнёры (дистрибьюторы) с планом закупки на квартал, а не косметологи со ступенями */
+const mbReg=()=>mbRole()==='r';
+const mbW=k=>(mbReg()?{one:'партнёр',One:'Партнёр',many:'партнёры',Many:'Партнёры',gen:'партнёра',dat:'партнёру',pl3:['партнёр','партнёра','партнёров'],nw:'Новый партнёр',add:'Партнёр',goal:'выполнение плана'}
+  :{one:'косметолог',One:'Косметолог',many:'косметологи',Many:'Косметологи',gen:'косметолога',dat:'косметологу',pl3:['косметолог','косметолога','косметологов'],nw:'Новый косметолог',add:'Косметолог',goal:'путь к ступеням программы'})[k];
 const mbRub=n=>Math.round(+n||0).toLocaleString('ru-RU')+' ₽';
 const mbQ=(d)=>{const x=d?pD(d):new Date();return x.getFullYear()+'-Q'+(Math.floor(x.getMonth()/3)+1);};
 const mbQEnd=()=>{const x=new Date(),m=Math.floor(x.getMonth()/3)*3+3;return iso(new Date(x.getFullYear(),m,0));};
@@ -20,6 +24,7 @@ const mbLastOrder=c=>{const L=mbOrders(c);return L[L.length-1]||null;};
 const mbSince=c=>c.last?dDiff(c.last,todayS()):null;
 /* калькулятор ступени: сколько осталось до вступления, удержания и следующей ступени (STEPS из «Моего пути») */
 function mbCalc(c){const q=mbTurnQ(c),st=+c.st||0,out={q,st};
+  if(mbReg()){const pl=+c.plan||0;out.plan=pl;if(pl){out.goal='плана квартала';out.need=Math.max(0,pl-q);out.of=pl;out.pct=Math.round(q/pl*100);}return out;}
   if(!st){const need=STEPS[0].buy||10000;out.goal='вступления в программу';out.need=Math.max(0,need-q);out.of=need;out.next=STEPS[0];return out;}
   const cur=STEPS[st-1];out.keep=Math.max(0,(cur.turn||0)-q);out.cur=cur;
   if(st<STEPS.length){const nx=STEPS[st];out.goal='ступени «'+nx.n+'»';out.need=Math.max(0,(nx.turn||0)-q);out.of=nx.turn||0;out.next=nx;}
@@ -28,7 +33,7 @@ function mbCalc(c){const q=mbTurnQ(c),st=+c.st||0,out={q,st};
 function mbForecast(c){const L=mbOrders(c);if(L.length<2)return null;let s=0;for(let i=1;i<L.length;i++)s+=dDiff(L[i-1].d,L[i].d);const avg=Math.max(7,Math.round(s/(L.length-1)));
   const nx=iso(new Date(pD(L[L.length-1].d).getTime()+avg*864e5));return {avg,next:nx,left:dDiff(todayS(),nx)};}
 /* сегменты */
-const MB_SEG=[['all','Все'],['due','Пора связаться'],['edge','На пороге ступени'],['soon','Скоро закупка'],['sleep','Уснувшие'],['new','Новички']];
+const MB_SEG=[['all','Все'],['due','Пора связаться'],['edge','Близко к цели'],['soon','Скоро закупка'],['sleep','Уснувшие'],['new','Новички']];
 function mbIs(c,seg){const s=mbSince(c);
   if(seg==='due')return s===null||s>=MB.set.days;
   if(seg==='edge'){const k=mbCalc(c);return !!k.of&&k.need>0&&k.need<=k.of*0.3;}
@@ -46,33 +51,33 @@ VIEWS.mgr=function(s){setTop('',false);
   let L=MB.cos.filter(c=>mbIs(c,seg)&&(!q||mkMatch(q).match(norm([c.n,c.salon,c.city,c.phone,c.code].join(' ')))));
   L.sort(sort==='turn'?(a,b)=>mbTurnQ(b)-mbTurnQ(a):sort==='last'?(a,b)=>(mbSince(b)??1e4)-(mbSince(a)??1e4):(a,b)=>String(a.n).localeCompare(String(b.n),'ru'));
   const cnt=k=>MB.cos.filter(c=>mbIs(c,k)).length,w=mbWeek();
-  return `${mbSwitch(s)}<section class="intro"><h1>Кабинет ${mbWho()}</h1><p>Ваши косметологи, связь, заказы и путь к ступеням программы. База хранится только на этом телефоне.</p></section>
+  return `${mbSwitch(s)}<section class="intro"><h1>Кабинет ${mbWho()}</h1><p>Ваши ${mbW('many')}, связь, заказы и ${mbW('goal')}. База хранится только на этом телефоне.</p></section>${mbReg()?mbRegionHTML():''}
    ${bkCard()}
-   ${MB.cos.length?hint('mb1','Как вести базу','После каждого заказа нажмите «Вставить заказ» — приложение само разберёт сообщение из «Моего заказа» и посчитает, сколько косметологу осталось до следующей ступени.'):''}
-   <div class="mbtop"><button class="btn red sm" data-mbpaste>${I.plus} Вставить заказ</button><button class="btn ghost sm" data-mbnew>${I.plus} Косметолог</button><button class="btn ghost sm" data-mbrep>Отчёт за месяц</button>${genOk()?'<button class="btn ghost sm" data-genopen>Анонс · сертификат</button>':''}</div>
+   ${MB.cos.length?hint('mb1','Как вести базу','После каждого заказа нажмите «Вставить заказ» — приложение само разберёт сообщение из «Моего заказа» и посчитает, сколько '+mbW('dat')+(mbReg()?' осталось до плана квартала.':' осталось до следующей ступени.')):''}
+   <div class="mbtop"><button class="btn red sm" data-mbpaste>${I.plus} Вставить заказ</button><button class="btn ghost sm" data-mbnew>${I.plus} ${mbW('add')}</button><button class="btn ghost sm" data-mbrep>Отчёт за месяц</button>${genOk()?'<button class="btn ghost sm" data-genopen>Анонс · сертификат</button>':''}</div>
    ${w.length?`<div class="grp">Неделя ${mbWho()} · ${w.length}</div><div class="mbweek">${w.slice(0,8).map(x=>`<button class="row" data-mbc="${esc(x.c.id)}"><span class="tx"><span class="nm">${esc(x.c.n)}</span><span class="sb">${esc(x.t)}</span></span><i class="mbtag mbt-${x.k}">${esc(x.l)}</i></button>`).join('')}</div>`:''}
    ${mbWaitsHTML()}
-   <div class="grp">Косметологи · ${MB.cos.length}</div>
+   <div class="grp">${mbW('Many')} · ${MB.cos.length}</div>
    <div class="seg mbseg noswipe" role="tablist">${MB_SEG.map(([k,l])=>{const n=k==='all'?MB.cos.length:cnt(k);return `<button role="tab" aria-selected="${seg===k}" data-mbseg="${k}">${l}${n?` <small>${n}</small>`:''}</button>`;}).join('')}</div>
-   <div style="padding:6px 20px 4px"><input id="mbq" class="mbq" type="search" placeholder="Имя, салон, город, телефон или код" value="${esc(s.mq||'')}" autocomplete="off" aria-label="Поиск косметолога"></div>
+   <div style="padding:6px 20px 4px"><input id="mbq" class="mbq" type="search" placeholder="${mbReg()?'Компания, контакт, регион, телефон':'Имя, салон, город, телефон или код'}" value="${esc(s.mq||'')}" autocomplete="off" aria-label="Поиск: ${mbW('one')}"></div>
    <div class="mbsort">Порядок: ${[['name','по имени'],['turn','по обороту'],['last','давно без связи']].map(([k,l])=>`<button data-mbsort="${k}" aria-pressed="${sort===k}">${l}</button>`).join('')}</div>
    <div id="mblist">${mbRows(L,sort)}</div>
-   ${seg==='edge'&&L.length?`<div class="cbtns"><button class="btn ghost sm" data-mbbulk="edge">Сообщение всем «на пороге»</button></div>`:''}
+   ${seg==='edge'&&L.length?`<div class="cbtns"><button class="btn ghost sm" data-mbbulk="edge">Сообщение всем «близко к цели»</button></div>`:''}
    ${seg==='sleep'&&L.length?`<div class="cbtns"><button class="btn ghost sm" data-mbbulk="sleep">Сообщение всем «уснувшим»</button></div>`:''}
    <div class="grp">Настройки базы</div>
    <label class="vf" style="margin:0 20px"><span>Напоминать, если не связывались, дней</span><input type="number" min="3" max="120" value="${MB.set.days}" data-mbdays></label>
    <div class="cbtns" style="padding-top:10px">${MB.cos.length?'<button class="btn ghost sm" data-mbxl>Выгрузить базу в Excel</button>':''}<button class="btn ghost sm" data-mbcode>Заявка на код доступа</button></div>
    <div class="grp">Резервная копия</div><p class="bkst">${esc(bkLine())}</p>
    <div class="cbtns"><button class="btn ghost sm" data-cexport>Сохранить копию</button><label class="btn ghost sm" style="cursor:pointer">Загрузить из файла<input type="file" accept="application/json,.json" data-cimport hidden></label></div>
-   <div class="privacy">В базе персональные данные косметологов. Резервный файл и выгрузку не пересылайте в общие чаты.</div>`;};
-function mbRows(L,sort){if(!L.length)return MB.cos.length?'<p class="empty">Никого не нашли.</p>':`<div class="empty2"><b>Здесь будут ваши косметологи</b><ol><li><span>1</span>Нажмите «Косметолог» — имя, салон и телефон</li><li><span>2</span>Получили заказ в мессенджере — «Вставить заказ»</li><li><span>3</span>Впишите сумму — приложение посчитает путь к ступени</li></ol></div>`;
+   <div class="privacy">В базе персональные данные: ${mbW('many')} и их контакты. Резервный файл и выгрузку не пересылайте в общие чаты.</div>`;};
+function mbRows(L,sort){if(!L.length)return MB.cos.length?'<p class="empty">Никого не нашли.</p>':(mbReg()?`<div class="empty2"><b>Здесь будут ваши региональные партнёры</b><ol><li><span>1</span>Нажмите «Партнёр» — компания, контакт, регион и план закупки на квартал</li><li><span>2</span>После каждого заказа — «Вставить заказ» или «+ Заказ» с суммой</li><li><span>3</span>Приложение покажет выполнение плана по каждому партнёру и по региону</li></ol></div>`:`<div class="empty2"><b>Здесь будут ваши косметологи</b><ol><li><span>1</span>Нажмите «Косметолог» — имя, салон и телефон</li><li><span>2</span>Получили заказ в мессенджере — «Вставить заказ»</li><li><span>3</span>Впишите сумму — приложение посчитает путь к ступени</li></ol></div>`);
   return L.map((c,i)=>{const s=mbSince(c),k=mbCalc(c),due=s===null||s>=MB.set.days;
-    return `<button class="row mbrow" data-mbc="${esc(c.id)}">${sort==='turn'?`<span class="mbrk">${i+1}</span>`:''}<span class="tx"><span class="nm">${esc(c.n)}${c.st?` <i class="mbst">${esc(STEPS[c.st-1].n)}</i>`:''}</span><span class="sb">${esc([c.salon,c.city].filter(Boolean).join(' · '))}${k.q?' · квартал '+mbRub(k.q):''}</span><span class="sb ${due?'mbdue':''}">${s===null?'ещё не связывались':s===0?'связывались сегодня':'связь '+s+' '+plural(s,'день','дня','дней')+' назад'}</span></span>${I.go}</button>`;}).join('');}
+    return `<button class="row mbrow" data-mbc="${esc(c.id)}">${sort==='turn'?`<span class="mbrk">${i+1}</span>`:''}<span class="tx"><span class="nm">${esc(c.n)}${mbReg()?(k.of?` <i class="mbst ${k.pct>=100?'mbok':''}">план ${k.pct}%</i>`:''):c.st?` <i class="mbst">${esc(STEPS[c.st-1].n)}</i>`:''}</span><span class="sb">${esc([c.salon,c.city].filter(Boolean).join(' · '))}${k.q?' · квартал '+mbRub(k.q):''}</span><span class="sb ${due?'mbdue':''}">${s===null?'ещё не связывались':s===0?'связывались сегодня':'связь '+s+' '+plural(s,'день','дня','дней')+' назад'}</span></span>${I.go}</button>`;}).join('');}
 /* неделя: кому написать сегодня */
 function mbWeek(){const out=[];MB.cos.forEach(c=>{const s=mbSince(c),b=mbBirth(c),k=mbCalc(c),f=mbForecast(c);
   if(b!==null&&b<=7)out.push({c,k:'bd',l:b===0?'сегодня ДР':'ДР через '+b+' дн.',t:'День рождения — поздравьте',w:0});
   if(f&&f.left<=7&&f.left>=-30)out.push({c,k:'soon',l:f.left<0?'закупка просрочена':'закупка ≈ '+fD(f.next),t:'Обычно заказывает раз в '+f.avg+' дн.',w:1});
-  if(k.of&&k.need>0&&k.need<=k.of*0.3)out.push({c,k:'edge',l:'до ступени '+mbRub(k.need),t:'Осталось до '+k.goal+' — до '+fD(mbQEnd()),w:2});
+  if(k.of&&k.need>0&&k.need<=k.of*0.3)out.push({c,k:'edge',l:(mbReg()?'до плана ':'до ступени ')+mbRub(k.need),t:'Осталось до '+k.goal+' — до '+fD(mbQEnd()),w:2});
   if(s===null||s>=MB.set.days)out.push({c,k:'due',l:s===null?'не связывались':s+' дн. без связи',t:'Пора связаться',w:3});});
   const seen=new Set();return out.sort((a,b)=>a.w-b.w).filter(x=>{if(seen.has(x.c.id))return false;seen.add(x.c.id);return true;});}
 /* ---- карточка косметолога ---- */
@@ -81,10 +86,11 @@ VIEWS.mgrc=function(s){const c=mbCos(s.id);if(!c)return VIEWS.mgr({});setTop(c.n
   return `<section class="intro"><h1>${esc(c.n)}</h1><p>${esc([c.salon,c.city,c.code?'код №'+c.code:''].filter(Boolean).join(' · '))||'Косметолог'}</p></section>
    ${d?`<div class="crmct mbct"><a class="btn ghost sm" href="tel:+${d}" data-mblog="${esc(c.id)}|call">Позвонить</a><button class="btn ghost sm" data-mbmsg="${esc(c.id)}|hello">WhatsApp</button><button class="btn ghost sm" data-mbtg="${esc(c.id)}">Telegram</button></div>`:''}
    <div class="mbcalc"><div class="mbcq"><span>Оборот за квартал</span><b>${mbRub(k.q)}</b></div>
-    <div class="mbcs">${k.st?'Ступень «'+esc(k.cur.n)+'»':'Не в программе лояльности'}</div>
-    ${k.of?`<div class="bar"><i style="width:${pct}%"></i></div><div class="mbcn">${k.need>0?`До ${esc(k.goal)} осталось <b>${mbRub(k.need)}</b> · до ${fD(mbQEnd())}`:`Условие ${esc(k.goal)} по обороту выполнено`}</div>`:'<div class="mbcn">Высшая ступень программы</div>'}
+    <div class="mbcs">${mbReg()?(k.plan?'План квартала '+mbRub(k.plan)+' · выполнено '+k.pct+'%':'План квартала не задан — впишите в «Изменить данные»'):k.st?'Ступень «'+esc(k.cur.n)+'»':'Не в программе лояльности'}</div>
+    ${k.of?`<div class="bar"><i style="width:${pct}%"></i></div><div class="mbcn">${k.need>0?`До ${esc(k.goal)} осталось <b>${mbRub(k.need)}</b> · до ${fD(mbQEnd())}`:(mbReg()?'План квартала выполнен 🎉':`Условие ${esc(k.goal)} по обороту выполнено`)}</div>`:(mbReg()?'':'<div class="mbcn">Высшая ступень программы</div>')}
+    ${mbReg()?mbPartnerFacts(c):''}
     ${k.st&&k.keep>0?`<div class="mbcn mbkeep">Чтобы сохранить ступень, нужно ещё ${mbRub(k.keep)}</div>`:''}
-    <div class="mbbtns"><button class="btn red sm" data-mbord="${esc(c.id)}">${I.plus} Заказ</button>${k.of&&k.need>0?`<button class="btn ghost sm" data-mbmsg="${esc(c.id)}|step">Мотивировать</button>`:''}</div></div>
+    <div class="mbbtns"><button class="btn red sm" data-mbord="${esc(c.id)}">${I.plus} Заказ</button>${k.of&&k.need>0?`<button class="btn ghost sm" data-mbmsg="${esc(c.id)}|step">Мотивировать</button>`:''}${mbReg()&&genOk()?`<button class="btn ghost sm" data-mbsem="${esc(c.id)}">Анонс семинара</button>`:''}</div></div>
    ${f?`<p class="snote" style="padding:4px 20px">Заказывает в среднем раз в ${f.avg} ${plural(f.avg,'день','дня','дней')} · следующий заказ ожидается ${f.left<0?'— уже пора':'≈ '+fD(f.next)}</p>`:''}
    <div class="grp">Связь</div>
    <div class="cbtns" style="padding-top:0"><button class="btn ghost sm" data-mblogask="${esc(c.id)}">Отметить связь</button><button class="btn ghost sm" data-mbmsg="${esc(c.id)}|hello">Написать</button></div>
@@ -96,6 +102,17 @@ VIEWS.mgrc=function(s){const c=mbCos(s.id);if(!c)return VIEWS.mgr({});setTop(c.n
    <div class="cbtns"><button class="btn ghost sm" data-mbedit="${esc(c.id)}">Изменить данные</button><button class="btn ghost sm" data-mbdel="${esc(c.id)}" style="color:var(--red)">Удалить</button></div>`;};
 /* ---- формы ---- */
 function mbForm(id){const c=id?mbCos(id):{};const v=k=>esc(c[k]||'');
+  if(mbReg()){sheet(`<b>${id?'Изменить данные':'Новый партнёр'}</b>
+   <label class="vf"><span>Компания или название партнёра</span><input id="mbf-n" value="${v('n')}" maxlength="80" autocomplete="off"></label>
+   <label class="vf"><span>Контактное лицо</span><input id="mbf-salon" value="${v('salon')}" maxlength="80"></label>
+   <label class="vf"><span>Регион или город</span><input id="mbf-city" value="${v('city')}" maxlength="60"></label>
+   <label class="vf"><span>Телефон</span><input id="mbf-phone" type="tel" value="${v('phone')}" maxlength="30"></label>
+   <label class="vf"><span>План закупки на квартал, ₽</span><input id="mbf-plan" type="number" inputmode="numeric" min="0" step="1000" value="${esc(c.plan||'')}"></label>
+   <label class="vf"><span>Косметологов в сети партнёра · по желанию</span><input id="mbf-net" type="number" inputmode="numeric" min="0" value="${esc(c.net||'')}"></label>
+   <label class="vf"><span>Менеджеров у партнёра · по желанию</span><input id="mbf-mgrs" type="number" inputmode="numeric" min="0" value="${esc(c.mgrs||'')}"></label>
+   <label class="vf"><span>День рождения контакта · по желанию</span><input id="mbf-bd" type="date" value="${/^\d{2}-\d{2}$/.test(c.bd||'')?'2000-'+c.bd:''}"></label>
+   <label class="vf"><span>Заметка</span><textarea id="mbf-note" rows="3" maxlength="600">${v('note')}</textarea></label>
+   <button class="btn red" data-mbsave="${esc(id||'')}">Сохранить</button><button class="cx2" data-sheetx>Отмена</button>`);return;}
   sheet(`<b>${id?'Изменить данные':'Новый косметолог'}</b>
    <label class="vf"><span>Имя и фамилия</span><input id="mbf-n" value="${v('n')}" maxlength="80" autocomplete="off"></label>
    <label class="vf"><span>Салон или клиника</span><input id="mbf-salon" value="${v('salon')}" maxlength="80"></label>
@@ -106,15 +123,16 @@ function mbForm(id){const c=id?mbCos(id):{};const v=k=>esc(c[k]||'');
    <label class="vf"><span>День рождения · по желанию</span><input id="mbf-bd" type="date" value="${/^\d{2}-\d{2}$/.test(c.bd||'')?'2000-'+c.bd:''}"></label>
    <label class="vf"><span>Заметка</span><textarea id="mbf-note" rows="3" maxlength="600">${v('note')}</textarea></label>
    <button class="btn red" data-mbsave="${esc(id||'')}">Сохранить</button><button class="cx2" data-sheetx>Отмена</button>`);}
-function mbSaveForm(id){const g=k=>{const e=$('#mbf-'+k);return e?e.value.trim():'';};const n=g('n');if(!n){toast('Впишите имя');return;}
+function mbSaveForm(id){const g=k=>{const e=$('#mbf-'+k);return e?e.value.trim():'';};const n=g('n');if(!n){toast(mbReg()?'Впишите название партнёра':'Впишите имя');return;}
   const c=id?mbCos(id):{id:uid(),add:todayS(),log:[],orders:[]};if(!c)return;
   Object.assign(c,{n,salon:g('salon'),city:g('city'),phone:g('phone'),code:g('code').replace(/^№/,''),st:Math.max(0,Math.min(4,+g('st')||0)),bd:g('bd')?g('bd').slice(5):'',note:g('note')});
+  if(mbReg())Object.assign(c,{plan:Math.max(0,+g('plan')||0),net:Math.max(0,+g('net')||0),mgrs:Math.max(0,+g('mgrs')||0)});
   if(!id)MB.cos.push(c);mbSave();$('#fmtm')&&$('#fmtm').remove();if(id)render(false);else go({tab:'cab',view:'mgrc',id:c.id});toast('Сохранено');}
 function mbOrdForm(cid,pre){const c=cid?mbCos(cid):null;pre=pre||{};
   const opts=MB.cos.slice().sort((a,b)=>String(a.n).localeCompare(String(b.n),'ru')).map(x=>`<option value="${esc(x.id)}" ${x.id===(cid||pre.cid)?'selected':''}>${esc(x.n)}${x.salon?' · '+esc(x.salon):''}</option>`).join('');
   const its=(pre.items||[]);
   sheet(`<b>${c?'Заказ · '+esc(c.n):'Новый заказ'}</b>
-   ${c?`<input type="hidden" id="mbo-c" value="${esc(c.id)}">`:`<label class="vf"><span>Косметолог</span><select id="mbo-c"><option value="">— выберите —</option>${opts}<option value="+new">+ Новый косметолог${pre.from?' «'+esc(pre.from.n)+'»':''}</option></select></label>`}
+   ${c?`<input type="hidden" id="mbo-c" value="${esc(c.id)}">`:`<label class="vf"><span>${mbW('One')}</span><select id="mbo-c"><option value="">— выберите —</option>${opts}<option value="+new">+ ${mbW('nw')}${pre.from?' «'+esc(pre.from.n)+'»':''}</option></select></label>`}
    ${its.length?`<div class="mbits">${its.map(([a,n])=>{const p=ITEMS.find(x=>x.art===a);return `<div><span class="art">${esc(a)}</span> ${p?esc(p._f==='kit'?'Набор «'+p.sub+'»':p.name):'<i>нет в каталоге</i>'} × ${n}</div>`;}).join('')}</div>`:''}
    <label class="vf"><span>Сумма заказа, ₽</span><input id="mbo-sum" type="number" inputmode="numeric" min="0" step="1" placeholder="Например: 24500"></label>
    <label class="vf"><span>Дата</span><input id="mbo-d" type="date" value="${todayS()}"></label>
@@ -127,8 +145,8 @@ function mbOrdCalc(){const el=$('#mbo-calc');if(!el)return;const c=mbCos(($('#mb
   const tmp=Object.assign({},c,{orders:(c.orders||[]).concat(sum?[{d:($('#mbo-d')||{}).value||todayS(),sum}]:[])}),k=mbCalc(tmp);
   el.innerHTML=k.of?(k.need>0?`После заказа: квартал ${mbRub(k.q)} · до ${esc(k.goal)} останется <b>${mbRub(k.need)}</b>`:`После заказа условие ${esc(k.goal)} по обороту выполнено 🎉`):`Квартал ${mbRub(k.q)}`;}
 function mbOrdSave(){if(!MBO)return;let cid=($('#mbo-c')||{}).value;const sum=+(($('#mbo-sum')||{}).value)||0,d=($('#mbo-d')||{}).value||todayS(),t=(($('#mbo-t')||{}).value||'').trim();
-  if(cid==='+new'){const f=MBO.from||{};const c={id:uid(),add:todayS(),n:f.n||'Новый косметолог',salon:f.salon||'',code:f.code||'',city:'',phone:'',st:0,log:[],orders:[]};MB.cos.push(c);cid=c.id;}
-  const c=mbCos(cid);if(!c){toast('Выберите косметолога');return;}if(!sum&&!MBO.items.length){toast('Впишите сумму');return;}
+  if(cid==='+new'){const f=MBO.from||{};const c={id:uid(),add:todayS(),n:f.n||mbW('nw'),salon:f.salon||'',code:f.code||'',city:'',phone:'',st:0,log:[],orders:[]};MB.cos.push(c);cid=c.id;}
+  const c=mbCos(cid);if(!c){toast('Выберите: '+mbW('one'));return;}if(!sum&&!MBO.items.length){toast('Впишите сумму');return;}
   const before=mbCalc(c);c.orders=c.orders||[];c.orders.push({id:uid(),d,sum,items:MBO.items.slice(0,200),t});c.log=c.log||[];c.log.push({d,k:'order',t:sum?mbRub(sum):''});if(!c.last||c.last<d)c.last=d;
   /* ожидания по этим артикулам у косметолога закрываются */
   const arts=new Set(MBO.items.map(x=>x[0]));MB.waits=MB.waits.filter(w=>!(w.cid===c.id&&itemById[w.item]&&arts.has(itemById[w.item].art)));
@@ -147,13 +165,17 @@ async function mbPasteAsk(){let clip='';try{clip=await navigator.clipboard.readT
    <button class="btn red" data-mbpgo>Разобрать</button><button class="btn ghost" data-mbord="">Без текста — только сумма</button><button class="cx2" data-sheetx>Отмена</button>`);}
 function mbPasteGo(){const P=mbParse(($('#mbp')||{}).value);if(!P.items.length&&!P.from){toast('Не нашёл артикулов — проверьте текст');return;}mbOrdForm(P.cid||'',P);
   if(!P.cid&&P.from){const s=$('#mbo-c');if(s)s.value='+new';}
-  if(P.items.length)toast('Позиций: '+P.items.length+(P.cid?' · косметолог найден':P.from?' · новый косметолог':''));}
+  if(P.items.length)toast('Позиций: '+P.items.length+(P.cid?' · '+mbW('one')+' найден':P.from?' · '+mbW('nw').toLowerCase():''));}
 /* связь */
 function mbLogAsk(cid){sheet(`<b>Отметить связь</b><div class="fsz stsg" role="group">${[['call','Звонок'],['msg','Сообщение'],['meet','Встреча']].map(([k,l],i)=>`<button data-mbk="${k}" aria-pressed="${i===0}">${l}</button>`).join('')}</div>
   <label class="vf"><span>О чём · по желанию</span><input id="mbl-t" maxlength="200"></label><button class="btn red" data-mblogsave="${esc(cid)}">Сохранить</button><button class="cx2" data-sheetx>Отмена</button>`);}
 function mbLog(cid,k,t){const c=mbCos(cid);if(!c)return;c.log=c.log||[];c.log.push({d:todayS(),k,t:t||''});if(c.log.length>200)c.log=c.log.slice(-200);c.last=todayS();mbSave();}
-const mbSign=()=>{const n=((ACC&&ACC.n)||QZS.name||'').trim();return n?'\n\n'+n+', ваш '+(mbRole()==='p'?'партнёр':'менеджер')+' KLAPP':'';};
-function mbText(c,kind,extra){const nm=String(c.n||'').trim().split(/\s+/)[0]||'',hi=nm?nm+', здравствуйте!':'Здравствуйте!',k=mbCalc(c);
+const mbSign=()=>{const n=((ACC&&ACC.n)||QZS.name||'').trim();return n?'\n\n'+n+', ваш '+(mbRole()==='p'?'партнёр':mbReg()?'региональный менеджер':'менеджер')+' KLAPP':'';};
+function mbText(c,kind,extra){const nm=String((mbReg()?c.salon:c.n)||'').trim().split(/\s+/)[0]||'',hi=nm?nm+', здравствуйте!':'Здравствуйте!',k=mbCalc(c);
+  if(mbReg()){if(kind==='step'&&k.of&&k.need>0)return `${hi} По плану квартала у ${c.n} выполнено ${k.pct}% — осталось ${mbRub(k.need)} до ${fD(mbQEnd())}. Давайте вместе соберём заказ: подскажу новинки, наличие и что сейчас хорошо продаётся.${mbSign()}`;
+    if(kind==='sleep')return `${hi} Давно не созванивались! Как продажи KLAPP в регионе? Нужна ли поддержка — семинар для косметологов, материалы, обучение менеджеров?${mbSign()}`;
+    if(kind==='arrive')return `${hi} ${extra||'Препарат'} снова на складе KLAPP. Добавить в ваш заказ?${mbSign()}`;
+    return `${hi} Как дела в регионе? Есть ли вопросы по ассортименту, наличию или обучению — я на связи. Могу запланировать семинар для ваших косметологов.${mbSign()}`;}
   if(kind==='step'&&k.of&&k.need>0)return `${hi} Хорошая новость: до ${k.goal} программы KLAPP вам осталось ${mbRub(k.need)} закупки — до ${fD(mbQEnd())}.${k.next&&k.next.bon&&k.next.bon[0]?' На новой ступени: '+String(k.next.bon[0]).replace(/[.;]+$/,'')+'.':''} Подобрать позиции, чтобы выйти на ступень?${mbSign()}`;
   if(kind==='sleep')return `${hi} Давно не виделись! Как дела в кабинете? Есть новинки и предложения KLAPP — расскажу и помогу собрать заказ.${mbSign()}`;
   if(kind==='arrive')return `${hi} ${extra||'Препарат'} снова на складе KLAPP. Оформить для вас?${mbSign()}`;
@@ -170,9 +192,9 @@ const mbWaitN=id=>MB.waits.filter(w=>w.item===id&&mbCos(w.cid)).length;
 function mbPlate(p){if(!mbRole())return '';const n=mbWaitN(p._id);
   return `<div class="mbplate">${n?`<span><b>Ожидают поступления: ${n}</b> · ${MB.waits.filter(w=>w.item===p._id).map(w=>mbCos(w.cid)).filter(Boolean).slice(0,3).map(c=>esc(c.n)).join(', ')}${n>3?'…':''}</span>`:'<span>Отметьте, кто из ваших косметологов ждёт препарат</span>'}<button class="btn sm" data-mbwait="${esc(p._id)}">Ждут</button></div>`;}
 function mbWaitAsk(id,q){const p=itemById[id];if(!p)return;const has=new Set(MB.waits.filter(w=>w.item===id).map(w=>w.cid));
-  if(!MB.cos.length){sheet(`<b>Ждут поступления</b><p class="snote">В вашей базе пока нет косметологов. Добавьте их в Кабинете.</p><button class="btn red" data-mbnew>Добавить косметолога</button><button class="cx2" data-sheetx>Закрыть</button>`);return;}
+  if(!MB.cos.length){sheet(`<b>Ждут поступления</b><p class="snote">В вашей базе пока никого нет. Добавьте их в Кабинете.</p><button class="btn red" data-mbnew>Добавить косметолога</button><button class="cx2" data-sheetx>Закрыть</button>`);return;}
   sheet(`<b>Кто ждёт · ${esc(p.art)}</b><p class="snote" style="margin:-4px 0 6px">${esc(p._f==='kit'?'Набор «'+p.sub+'»':p.name)}</p>
-   <input id="mbwq" class="mbq" type="search" placeholder="Поиск косметолога" autocomplete="off" data-mbwfor="${esc(id)}">
+   <input id="mbwq" class="mbq" type="search" placeholder="Поиск: ${mbW('one')}" autocomplete="off" data-mbwfor="${esc(id)}">
    <div id="mbwl" class="mbwl">${mbWaitList(id,'',has)}</div><button class="btn ghost" data-sheetx>Готово</button>`);}
 function mbWaitList(id,q,has){has=has||new Set(MB.waits.filter(w=>w.item===id).map(w=>w.cid));const M=q?mkMatch(q):null;
   return MB.cos.filter(c=>!M||M.match(norm(c.n+' '+(c.salon||'')+' '+(c.city||'')))).sort((a,b)=>(has.has(b.id)-has.has(a.id))||String(a.n).localeCompare(String(b.n),'ru')).slice(0,60)
@@ -191,12 +213,21 @@ function mbRep(){const R=mbRepData(),mn=new Date().toLocaleDateString('ru-RU',{m
    ${R.top.length?'<p class="snote"><b>Лучшие:</b> '+R.top.map(([n,s])=>esc(n)+' — '+mbRub(s)).join(', ')+'</p>':''}
    <button class="btn red" data-mbrepsh>Отправить текстом</button><button class="btn ghost" data-mbxl>Excel: база и заказы</button><button class="cx2" data-sheetx>Закрыть</button>`);}
 function mbRepText(){const R=mbRepData(),mn=new Date().toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
-  return `Отчёт ${mbWho()} KLAPP · ${mn}\nОборот по заказам: ${mbRub(R.sum)}\nЗаказов: ${R.ord.length} · заказывали: ${R.active} · новых косметологов: ${R.newc} · связей: ${R.contacts}${R.top.length?'\nЛучшие: '+R.top.map(([n,s])=>n+' — '+mbRub(s)).join('; '):''}${(()=>{const e=MB.cos.filter(c=>mbIs(c,'edge')).length;return e?'\nНа пороге ступени: '+e:'';})()}${mbSign()}`;}
+  return `Отчёт ${mbWho()} KLAPP · ${mn}\nОборот по заказам: ${mbRub(R.sum)}\nЗаказов: ${R.ord.length} · заказывали: ${R.active} · новых: ${R.newc} · связей: ${R.contacts}${R.top.length?'\nЛучшие: '+R.top.map(([n,s])=>n+' — '+mbRub(s)).join('; '):''}${(()=>{const e=MB.cos.filter(c=>mbIs(c,'edge')).length;return e?(mbReg()?'\nБлизко к плану: ':'\nНа пороге ступени: ')+e:'';})()}${mbSign()}`;}
+/* сводка региона (региональный менеджер): квартал по всем партнёрам */
+function mbRegionHTML(){if(!MB.cos.length)return '';const q=MB.cos.reduce((a,c)=>a+mbTurnQ(c),0),pl=MB.cos.reduce((a,c)=>a+(+c.plan||0),0),ok=MB.cos.filter(c=>c.plan&&mbTurnQ(c)>=c.plan).length,net=MB.cos.reduce((a,c)=>a+(+c.net||0),0),pct=pl?Math.round(q/pl*100):0,
+  dq=dDiff(todayS(),mbQEnd()),lastQ=(()=>{const d=new Date();d.setMonth(d.getMonth()-3);return mbQ(iso(d));})(),pq=MB.cos.reduce((a,c)=>a+mbTurnQ(c,lastQ),0);
+  return `<div class="mbreg"><div class="mbcq"><span>Регион · квартал</span><b>${mbRub(q)}</b></div>${pl?`<div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div><div class="mbcn">План региона ${mbRub(pl)} · выполнено <b>${pct}%</b> · до конца квартала ${dq} ${plural(dq,'день','дня','дней')}</div>`:'<div class="mbcn">Впишите партнёрам план квартала — появится выполнение по региону</div>'}
+   <div class="mbrep" style="margin-top:12px"><div><b>${MB.cos.length}</b><span>${plural(MB.cos.length,'партнёр','партнёра','партнёров')}</span></div><div><b>${ok}</b><span>выполнили план</span></div><div><b>${net||'—'}</b><span>косметологов в сетях</span></div><div><b>${pq?(q>=pq?'+':'')+Math.round((q-pq)/pq*100)+'%':'—'}</b><span>к прошлому кварталу</span></div></div></div>`;}
+function mbPartnerFacts(c){const L=mbOrders(c),tot=MB.cos.reduce((a,x)=>a+mbTurnQ(x),0),q=mbTurnQ(c),avg=L.length?Math.round(L.reduce((a,o)=>a+(+o.sum||0),0)/L.length):0;
+  const f=[c.net?['косметологов в сети',c.net]:null,c.mgrs?['менеджеров',c.mgrs]:null,tot?['доля в регионе',Math.round(q/tot*100)+'%']:null,avg?['средний заказ',mbRub(avg)]:null].filter(Boolean);
+  return f.length?`<div class="mbfacts">${f.map(([a,b])=>`<div><b>${esc(String(b))}</b><span>${a}</span></div>`).join('')}</div>`:'';}
 function mbXl(){const ru=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'.'+m[2]+'.'+m[1]:(s||'');};
-  const C=[['Косметолог','Салон','Город','Телефон','Код','Ступень','Оборот за квартал, ₽','До цели, ₽','Цель','Последняя связь','Заказов','Заметка']].concat(MB.cos.map(c=>{const k=mbCalc(c);return [c.n,c.salon||'',c.city||'',c.phone||'',c.code||'',c.st?STEPS[c.st-1].n:'не в программе',k.q,k.need||0,k.goal||'',ru(c.last),(c.orders||[]).length,c.note||''];}));
+  const C=(mbReg()?[['Партнёр','Контакт','Регион','Телефон','План квартала, ₽','Оборот за квартал, ₽','Выполнено, %','До плана, ₽','Косметологов в сети','Последняя связь','Заказов','Заметка']].concat(MB.cos.map(c=>{const k=mbCalc(c);return [c.n,c.salon||'',c.city||'',c.phone||'',+c.plan||0,k.q,k.pct||0,k.need||0,+c.net||0,ru(c.last),(c.orders||[]).length,c.note||''];}))
+   :[['Косметолог','Салон','Город','Телефон','Код','Ступень','Оборот за квартал, ₽','До цели, ₽','Цель','Последняя связь','Заказов','Заметка']].concat(MB.cos.map(c=>{const k=mbCalc(c);return [c.n,c.salon||'',c.city||'',c.phone||'',c.code||'',c.st?STEPS[c.st-1].n:'не в программе',k.q,k.need||0,k.goal||'',ru(c.last),(c.orders||[]).length,c.note||''];})));
   const O=[['Дата','Косметолог','Сумма, ₽','Позиции','Комментарий']];MB.cos.forEach(c=>mbOrders(c).forEach(o=>O.push([ru(o.d),c.n,+o.sum||0,(o.items||[]).map(x=>x[0]+'×'+x[1]).join(', '),o.t||''])));
   const fm=document.getElementById('fmtm');if(fm)fm.remove();
-  return cliSave(xlBook([{name:'Косметологи',rows:C,w:[26,22,16,16,10,14,16,12,26,14,9,40]},{name:'Заказы',rows:O,w:[12,26,12,50,30]}]),'klapp-baza-'+todayS()+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');}
+  return cliSave(xlBook([{name:mbW('Many'),rows:C,w:[26,22,16,16,10,14,16,12,26,14,9,40]},{name:'Заказы',rows:O,w:[12,26,12,50,30]}]),'klapp-baza-'+todayS()+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');}
 function mbCodeAsk(){sheet(`<b>Заявка на код доступа</b><p class="snote" style="margin:-4px 0 6px">Код выпускает куратор KLAPP Pro. Заполните — заявка уйдёт сообщением.</p>
   <label class="vf"><span>Косметолог</span><select id="mbk-c"><option value="">— из базы —</option>${MB.cos.map(c=>`<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('')}</select></label>
   <label class="vf"><span>Или имя и салон</span><input id="mbk-n" maxlength="120"></label>
@@ -204,13 +235,14 @@ function mbCodeAsk(){sheet(`<b>Заявка на код доступа</b><p cla
   <button class="btn red" data-mbkgo>Отправить заявку</button><button class="cx2" data-sheetx>Отмена</button>`);}
 /* ---- напоминания на телефон: давно не связывались (раз в день, в 10:00, одним уведомлением) ---- */
 function mbNotifs(){if(!mbRole()||!MB.cos.length)return [];const n=mbDue().length;if(!n)return [];const at=new Date(Date.now()+864e5);at.setHours(10,0,0,0);
-  return [{id:1999000101,title:'Пора связаться: '+n+' '+plural(n,'косметолог','косметолога','косметологов'),body:'Вы давно не связывались — откройте «Неделю '+mbWho()+'» в Кабинете.',schedule:{at,allowWhileIdle:true},extra:{mb:1}}];}
+  return [{id:1999000101,title:'Пора связаться: '+n+' '+plural(n,...mbW('pl3')),body:'Вы давно не связывались — откройте «Неделю '+mbWho()+'» в Кабинете.',schedule:{at,allowWhileIdle:true},extra:{mb:1}}];}
 /* ---- клики ---- */
 function mbClick(d,b){
   if(d.cabm){LSset('klapp-cabm',d.cabm);go({tab:'cab',view:'cab',cabm:d.cabm},true);return true;}
   if(d.mbseg){go(Object.assign({},state,{mseg:d.mbseg}),true);return true;}
   if(d.mbsort){go(Object.assign({},state,{msort:d.mbsort}),true);return true;}
   if(d.mbc){go({tab:'cab',view:'mgrc',id:d.mbc});return true;}
+  if(d.mbsem){const c=mbCos(d.mbsem);if(c&&typeof genState==='function'){const G=genState();G.kind='ann';if(c.city)G.city=c.city;genSave();}go({view:'gen'});return true;}
   if('mbnew' in d){mbForm('');return true;}
   if(d.mbedit){mbForm(d.mbedit);return true;}
   if(d.mbsave!==undefined){mbSaveForm(d.mbsave);return true;}

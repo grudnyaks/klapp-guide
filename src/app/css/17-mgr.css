@@ -38,9 +38,9 @@
 .gensw{display:flex;gap:6px;padding:10px 20px 4px}.gensw button{flex:1;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
 .gensw button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .gentp{display:flex;gap:8px;overflow-x:auto;padding:8px 20px;scrollbar-width:none}.gentp::-webkit-scrollbar{display:none}
-.gentp button{flex:none;min-width:74px;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left}
-.gentp button b{display:block;font-family:'Roboto Mono',monospace;font-size:18px;font-weight:400;color:var(--red)}.gentp button span{font-size:12px;white-space:nowrap}
-.gentp button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}.gentp button[aria-pressed="true"] b{color:#fff}
+.gentp button{flex:none;width:150px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left}
+.gentp button span{display:block;font-size:14px;font-weight:500}.gentp button small{display:block;font-size:11.5px;line-height:1.3;color:var(--muted);margin-top:3px}
+.gentp button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}.gentp button[aria-pressed="true"] small{color:rgba(255,255,255,.85)}
 .genpv{margin:6px 20px 10px;display:flex;justify-content:center;align-items:center;min-height:200px;border-radius:16px;background:var(--soft);padding:12px;color:var(--muted);font-size:13px}
 .genpv img{display:block;max-width:100%;max-height:62vh;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
 .genf{padding:0 20px}.gvf{display:block;margin:0 0 10px}.gvf>span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
@@ -49,3 +49,10 @@ textarea.genin{resize:vertical;line-height:1.4}select.genin+input.genin{margin-t
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .genfaces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.genfaces button{padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:none;aspect-ratio:3/4}
 .genfaces img{display:block;width:100%;height:100%;object-fit:cover}.genfaces button[aria-pressed="true"]{border-color:var(--red)}
+/* 4.34: региональный менеджер — сводка региона и факты о партнёре */
+.mbreg{margin:6px 20px 8px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.mbreg .bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:10px}.mbreg .bar i{display:block;height:100%;background:var(--red)}
+.mbreg .mbcn b{color:var(--red)}.mbreg .mbrep div:first-child{grid-column:auto;background:var(--soft);color:var(--ink)}.mbreg .mbrep div:first-child span{color:var(--muted);opacity:1}
+.mbreg .mbrep{grid-template-columns:1fr 1fr}.mbst.mbok{background:#2f8f4e;color:#fff}
+.mbfacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.mbfacts div{padding:10px 12px;border-radius:12px;background:var(--soft)}
+.mbfacts b{display:block;font-family:'Roboto Mono',monospace;font-size:17px;font-weight:500}.mbfacts span{font-size:12px;color:var(--muted)}
