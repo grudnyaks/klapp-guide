@@ -23,3 +23,18 @@
 /* 4.27: согласие одной строкой */
 .cons1{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,68,56,.35);background:rgba(255,68,56,.06);font-size:14px}
 .cons1.on{border-color:var(--line);background:transparent;color:var(--muted)}.cons1 label{display:flex;align-items:center;gap:9px;flex:1;min-width:0}.cons1 input{width:20px;height:20px;accent-color:var(--red);flex:none}
+/* 4.29: кабинет — связь, сообщения, фото, «Мой месяц» */
+.crmct{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.crmct .btn{margin:0}
+.crmtxt{width:100%;min-height:150px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;line-height:1.45;margin:0 0 10px;resize:vertical}
+.crmnote{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.cphs{display:flex;gap:10px;overflow-x:auto;padding:2px 20px 6px;scrollbar-width:none}.cphs::-webkit-scrollbar{display:none}
+.cphs button{flex:none;width:92px;text-align:center}.cphs img{display:block;width:92px;height:120px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}.cphs span{display:block;font-size:11.5px;color:var(--muted);margin-top:4px}
+.cphbig{margin:6px 0 10px;border-radius:16px;overflow:hidden;background:var(--chip)}.cphbig img{display:block;width:100%;max-height:52vh;object-fit:contain}
+.crmm{margin:0 16px 12px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.crmh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}.crmh b{font:500 17px/1.2 Jost,sans-serif}.crmh span{font-size:11.5px;color:var(--muted);text-align:right}
+.crmg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.crmg b{display:block;font:300 30px/1 Jost,sans-serif}.crmg span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.25}
+.crmg i{font:500 12px/1 "Roboto Mono",monospace;font-style:normal;vertical-align:middle;margin-left:4px}.crmg i.up{color:#1f9d55}.crmg i.dn{color:var(--red)}
+.crmw{margin-top:12px;padding-top:11px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline;font-size:12.5px}.crmw span{color:var(--muted)}.crmw b{font-weight:500}
+.crmw i{grid-column:1/-1;display:block;height:5px;border-radius:3px;background:var(--chip);overflow:hidden}.crmw u{display:block;height:100%;background:var(--red);border-radius:3px}
+.cqadd{display:flex;gap:8px;padding:0 20px}.cqadd input{flex:1;min-width:0;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px}.cqadd .btn{margin:0;flex:none}
+.cs-btns .btn{margin:0}

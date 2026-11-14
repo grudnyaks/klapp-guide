@@ -13,6 +13,7 @@ document.addEventListener('click',e=>{
   if(d.item&&b.closest('#fmtm')){const fm=document.getElementById('fmtm');if(fm)fm.remove();}
   if('back' in d){history.back();return;}
   if(d.open){go({view:d.open});return;}
+  if(crmClick(d,b)) return;
   if(quickClick(d)) return;
   if(gmClick(d)) return;
   if(myClick(d,b)) return;

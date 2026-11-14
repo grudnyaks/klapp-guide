@@ -26,6 +26,7 @@ js/05-cabinet.js
 js/05b-course-quick.js
 js/05c-consent.js
 js/05d-export.js
+js/05e-crm.js
 js/06-tests.js
 js/07-compare.js
 js/07b-alt.js

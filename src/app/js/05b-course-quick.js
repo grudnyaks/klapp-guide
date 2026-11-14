@@ -14,7 +14,7 @@ function clientCourse(c){
 const kitTitle=k=>kitLblT(k);
 /* «7–10 ноября» / «30 октября – 2 ноября» */
 function fRange(a,b){const x=pD(a),y=pD(b);if(x.getMonth()===y.getMonth()&&x.getFullYear()===y.getFullYear())return x.getDate()+'–'+fD(b);return fD(a)+' – '+fD(b);}
-function cabInvite(){const out=[];CAB.clients.forEach(c=>{const co=clientCourse(c);if(co&&(co.state==='now'||co.state==='late'))out.push({c,co});});return out.sort((a,b)=>a.co.to<b.co.to?-1:1);}
+function cabInvite(){const out=[];CAB.clients.forEach(c=>{const co=clientCourse(c);if(co&&(co.state==='now'||co.state==='late')&&!(c.invSnz&&c.invSnz>todayS()))out.push({c,co});});return out.sort((a,b)=>a.co.to<b.co.to?-1:1);}
 function inviteRow(x){const {c,co}=x,late=co.state==='late';
   return `<button class="row cs-inv" data-cl="${c.id}"><span class="tx"><span class="nm">${esc(c.name)}</span><span class="sb">${co.next}-я процедура · ${esc(kitTitle(co.k))} · ${late?'<b class="cs-late">окно прошло '+fD(co.to)+'</b>':'до '+fD(co.to)}</span></span>${I.go}</button>`;}
 /* уведомления: в первый день окна, в 10:00 */
@@ -43,7 +43,7 @@ function cardSummary(c){
   if(act.length){const x=act[0];rows.push(['Домой',`«${esc(x.k.p.name)}» — хватит до ${fD(x.k.end)}${x.k.due?' · <b class="cs-late">пора напомнить</b>':''}${act.length>1?`<br><span class="cs-sub">и ещё ${act.length-1} ${plural(act.length-1,'назначение','назначения','назначений')}</span>`:''}`]);}
   const al=lastFilled(c,'allerg'),md=lastFilled(c,'med'),imp=[al?'Аллергия: '+al:'',md?'Противопоказания и лекарства: '+md:''].filter(Boolean);
   const inv=co&&(co.state==='now'||co.state==='late');
-  const btns=[inv?`<button class="btn red" data-cinvite="${c.id}">Пригласить на ${co.next}-ю процедуру</button>`:'',
+  const btns=[inv?crmInviteBtns(c,co):'',
     lv?`<button class="btn ${inv?'ghost':'red'}" data-vrepeat="${c.id}">Повторить прошлый визит</button>`:''].filter(Boolean);
   return `<div class="cs-sum">${rows.map(([k,v])=>`<div class="cs-row"><span class="cs-k">${k}</span><span class="cs-v">${v}</span></div>`).join('')}
     ${imp.length?`<div class="cs-imp">${imp.map(esc).join('<br>')}</div>`:''}

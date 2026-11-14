@@ -189,7 +189,17 @@ with sync_playwright() as p:
   chk('отсутствующее не добавлено пакетом, окно с заменами',r['miss']==1 and r['n']==0 and pg.locator('#fmtm .stkbk').count()==1)
   chk('отсутствующего нет в заказе',not pg.evaluate("JSON.parse(localStorage.getItem('klapp-order-v1')||'{\"items\":[]}').items.some(x=>x.art==='1703')"))
   pg.evaluate("()=>document.querySelectorAll('#fmtm').forEach(e=>e.remove())")
-  for x in [x for x in bad if any(k in x for k in ('карточка','сторис','стиль','скрыт','Вспышка','протокол','отсутств'))]: print('  ✗',x)
+  # 4.29: кабинет — быстрый клиент, сообщения, «Мой месяц»
+  pg.evaluate("()=>document.querySelectorAll('#fmtm,.flash').forEach(e=>e.remove())")
+  pg.evaluate(NAV,{'tab':'cab','view':'cab'});pg.wait_for_timeout(600)
+  chk('кабинет: «Мой месяц» и быстрый клиент',pg.locator('.crmm').count()==1 and pg.locator('#cqname').count()==1)
+  dm=pg.evaluate("()=>{const b=document.querySelector('[data-crmmsg]');return b?b.dataset.crmmsg:''}")
+  if dm:
+    cid,kind,ref=dm.split('|');tx=pg.evaluate("([c,k,r])=>__klappCrm.texts(c,k,r)",[cid,kind,ref])
+    chk('кабинет: три текста сообщения',bool(tx) and all(len(tx[k])>60 for k in ('soft','use','visit')))
+  pg.fill('#cqname','Тест Быстрый');pg.locator('[data-cqadd]').tap();pg.wait_for_timeout(600)
+  chk('кабинет: клиент по одному имени',pg.locator('h1').first.inner_text().strip()=='Тест Быстрый')
+  for x in [x for x in bad if any(k in x for k in ('карточка','сторис','стиль','скрыт','Вспышка','протокол','отсутств','кабинет'))]: print('  ✗',x)
   for x in bad[20:]+([x for x in bad if 'наличие' in x]): print('  ✗',x)
   print('ИТОГ:','всё чисто' if not bad else f'{len(bad)} проблем');b.close()
   sys.exit(1 if bad else 0)

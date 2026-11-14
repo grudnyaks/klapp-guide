@@ -40,6 +40,16 @@ async function drawStory(S){await fontsReady();
     const l1=who||hda,l2=who?(hda||(sg.name&&sg.salon?sg.salon:'косметолог')):'';
     setF('500 38px Jost');x.fillStyle=ink;x.fillText(lines(l1,'500 38px Jost',W-P-TX,1)[0]||'',TX,Y+(l2?48:68));
     if(l2){setF('400 32px Jost');x.fillStyle=sub;x.fillText(lines(l2,'400 32px Jost',W-P-TX,1)[0]||'',TX,Y+94);}};
+  /* 4.29: подпись в сторис «Продукт» — фото (или инициалы), имя и контакты; без подписи — запасной текст */
+  const pill=(bg,stroke,ink,accent,fallback)=>{const Y=1650,Hh=120;x.fillStyle=bg;cardRR(x,P,Y,IW,Hh,60);x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke();}
+    if(!who&&!PHO&&!hda){setF('400 32px Jost');x.fillStyle=ink;x.fillText(lines(fallback,'400 32px Jost',IW-88,1)[0]||'',P+44,Y+71);return;}
+    let TX=P+44;if(PHO||who){const D=88,cx=P+16+D/2,cy=Y+Hh/2;x.save();x.beginPath();x.arc(cx,cy,D/2,0,Math.PI*2);x.clip();
+      if(PHO){const k=Math.max(D/PHO.width,D/PHO.height);x.drawImage(PHO,cx-PHO.width*k/2,cy-PHO.height*k/2,PHO.width*k,PHO.height*k);}
+      else{x.fillStyle=RED;x.fillRect(cx-D/2,cy-D/2,D,D);setF('500 32px Jost');x.fillStyle='#fff';x.textAlign='center';x.fillText(who.split(/\s+/).slice(0,2).map(w=>w.charAt(0)).join('').toUpperCase(),cx,cy+11);x.textAlign='left';}
+      x.restore();TX=P+16+D+24;}
+    const mw=W-P-36-TX,l1=who||hda,l2=who?hda:'';
+    if(l2){setF('500 32px Jost');x.fillStyle=ink;x.fillText(lines(l1,'500 32px Jost',mw,1)[0]||'',TX,Y+52);setF('400 28px Jost');x.fillStyle=accent;x.fillText(lines(l2,'400 28px Jost',mw,1)[0]||'',TX,Y+92);}
+    else{setF('500 34px Jost');x.fillStyle=who?ink:accent;x.fillText(lines(l1,'500 34px Jost',mw,1)[0]||'',TX,Y+72);}};
   const R=Object.assign({},S.R||{}),T=S.tip||{};if(R.kind==='kit'&&R.sub)R.name=R.sub;
 
   if(S.tpl==='product'){const note=cl(S.note);
@@ -51,15 +61,13 @@ async function drawStory(S){await fontsReady();
       const bd=cl(S.badge);if(bd){const cx=W-P-70,cy=PY+20,r=122;x.save();x.translate(cx,cy);x.rotate(-0.21);x.fillStyle='#111';x.beginPath();x.arc(0,0,r,0,Math.PI*2);x.fill();
         const bl=lines(bd,'500 33px Jost',r*1.55,3);setF('500 33px Jost');x.fillStyle='#fff';x.textAlign='center';bl.forEach((l,i)=>x.fillText(l,0,(i-(bl.length-1)/2)*40+12));x.textAlign='left';x.restore();}
       if(nl)txt(note,'400 40px Jost','#fff',54,P,PY+PH2+40,IW,{max:3});
-      x.fillStyle='#fff';cardRR(x,P,1650,IW,120,60);x.fill();
-      setF('500 32px Jost');const hw=hd?x.measureText(hd).width:0;if(hd){x.fillStyle=RED;x.textAlign='right';x.fillText(hd,W-P-44,1721);x.textAlign='left';}
-      const lt=[R.line,R.art?'арт. '+R.art:''].filter(Boolean).join(' · ');txt(lt,'400 32px Jost','#111',42,P+44,1689,IW-88-(hw?hw+30:0),{max:1});}
+      pill('#fff','', '#111',RED,[R.line,R.art?'арт. '+R.art:''].filter(Boolean).join(' · '));}
     else if(st==='cream'){cardBg(x,W,H,'cream');
       setF('400 26px "Roboto Mono"');LSp('6px');x.fillStyle=PL.mute;x.textAlign='center';x.fillText(('KLAPP · '+(R.line||'')).toUpperCase(),W/2,250);x.textAlign='left';LSp('0px');
       x.fillStyle='#e9dfd2';x.beginPath();x.arc(W/2,790,370,0,Math.PI*2);x.fill();fit(R.img,W/2-310,790-320,620,640,'rgba(80,50,20,.16)');
       let y=1220;y+=txt(R.name,'300 90px Jost',PL.ink,96,W/2,y,IW,{max:3,al:'center'});
-      const body=note||firstSent(R.desc||'');if(body){y+=30;txt(body,'400 40px Jost',PL.grey,56,W/2,y,IW-40,{max:Math.max(1,Math.min(4,Math.floor((1600-y)/56))),al:'center'});}
-      x.fillStyle=RED;x.fillRect(W/2-30,1640,60,4);
+      const body=note||firstSent(R.desc||'');if(body){y+=30;txt(body,'400 40px Jost',PL.grey,56,W/2,y,IW-40,{max:Math.max(1,Math.min(4,Math.floor(((PHO?1556:1600)-y)/56))),al:'center'});}
+      if(PHO){const D=84,cx=W/2,cy=1622;x.save();x.beginPath();x.arc(cx,cy,D/2,0,Math.PI*2);x.clip();const k=Math.max(D/PHO.width,D/PHO.height);x.drawImage(PHO,cx-PHO.width*k/2,cy-PHO.height*k/2,PHO.width*k,PHO.height*k);x.restore();}else{x.fillStyle=RED;x.fillRect(W/2-30,1640,60,4);}
       if(who){setF('500 36px Jost');x.fillStyle=PL.ink;x.textAlign='center';x.fillText(lines(who,'500 36px Jost',IW,1)[0],W/2,1706);}
       if(hda){setF('400 32px Jost');x.fillStyle=RED;x.textAlign='center';x.fillText(lines(hda,'400 32px Jost',IW,1)[0],W/2,who?1752:1706);}
       setF('400 20px "Roboto Mono"');LSp('5px');x.fillStyle=PL.mute;x.textAlign='center';x.fillText('MADE IN GERMANY',W/2,1836);x.textAlign='left';LSp('0px');}
@@ -70,9 +78,7 @@ async function drawStory(S){await fontsReady();
       const g=x.createRadialGradient(W/2,PY+PH2*.55,10,W/2,PY+PH2*.55,620);g.addColorStop(0,'rgba(255,68,56,.5)');g.addColorStop(1,'rgba(255,68,56,0)');x.fillStyle=g;x.fillRect(0,PY-200,W,PH2+400);
       fit(R.img,P+40,PY,IW-80,PH2,'rgba(0,0,0,.5)');
       if(nl)txt(note,'400 40px Jost','#c9c3c0',54,P,PY+PH2+40,IW,{max:3});
-      x.fillStyle='rgba(255,255,255,.08)';cardRR(x,P,1650,IW,120,60);x.fill();x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=2;x.stroke();
-      const lead=hd?'Записаться: ':'';setF('400 32px Jost');const lw=x.measureText(lead).width;x.fillStyle='#fff';x.fillText(lead,P+44,1721);
-      setF('500 32px Jost');x.fillStyle=hd?RED:'#fff';x.fillText(lines(hd||who||R.line||'','500 32px Jost',IW-88-lw,1)[0]||'',P+44+lw,1721);}
+      pill('rgba(255,255,255,.08)','rgba(255,255,255,.22)','#fff','#ff8a7e',[R.line,R.art?'арт. '+R.art:''].filter(Boolean).join(' · '));}
     return c;}
 
   /* «Совет эксперта»: цитата, вопрос клиента, факт дня */

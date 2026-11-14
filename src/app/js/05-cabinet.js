@@ -48,7 +48,7 @@ function planCalc(pl){
   const remind=addD(end,-lead), left=dDiff(todayS(),end), used=Math.min(1,Math.max(0,dDiff(pl.start,todayS())/days));
   return {p,days:Math.round(days),end,remind,left,used,due:pl.status==='active'&&todayS()>=remind};
 }
-function cabDue(){const out=[];CAB.clients.forEach(c=>(c.plans||[]).forEach(pl=>{if(pl.status!=='active')return;const k=planCalc(pl);if(k&&k.due)out.push({c,pl,k});}));return out.sort((a,b)=>a.k.end<b.k.end?-1:1);}
+function cabDue(){const out=[];CAB.clients.forEach(c=>(c.plans||[]).forEach(pl=>{if(pl.status!=='active')return;const k=planCalc(pl);if(k&&k.due&&!crmSnoozed(pl))out.push({c,pl,k});}));return out.sort((a,b)=>a.k.end<b.k.end?-1:1);}
 function cabDueCount(){try{return cabDue().length+cabInvite().length;}catch(e){return 0;}}
 function age(y){y=+y;return y>1900?(new Date().getFullYear()-y):null;}
 /* 4.11: kind='top' — светлая подсказка сверху (карточки: не перекрывает кнопки «Помню / Не помню») */
@@ -99,7 +99,8 @@ VIEWS.cab=function(s){
   ${bkCard()}
   ${CAB.clients.length?hint('cab','С чего начать','Откройте клиента → «Визит и диагностика». Назначения из визита сами напомнят, когда клиенту пора докупить уход.'):''}
   <button class="ocard" data-oopen><span class="tx"><b>Мой заказ</b><span>${ORD.items.length?`${ordCount()} ${plural(ordCount(),'позиция','позиции','позиций')} · ${ordUnits()} шт. — отправить менеджеру`:'Соберите список позиций для менеджера'}</span></span>${ORD.items.length?`<i>${ordCount()}</i>`:''}${I.go}</button>
-  <div class="cbtns"><button class="btn red" data-cnew>${I.plus} Новый клиент</button></div>
+  ${crmMonthHTML()}
+  ${crmQuickHTML()}<div class="cbtns" style="padding-top:6px"><button class="btn ghost sm" data-cnew>${I.plus} Новый клиент с анкетой</button></div>
   ${(()=>{const inv=cabInvite();return inv.length?`<div class="grp">Пора пригласить на процедуру · ${inv.length}</div>`+inv.map(inviteRow).join(''):'';})()}
   ${due.length?`<div class="grp">Пора напомнить · ${due.length}</div>`+due.map(x=>planRow(x.c,x.pl,x.k,true)).join(''):''}
   <div class="grp">Клиенты · ${CAB.clients.length}</div>
@@ -130,7 +131,7 @@ function planRow(c,pl,k,withClient){
   return `<div class="plan"><div class="hd">${anyThumb(k.p)}<span class="art">${esc(k.p.art)}</span><span class="tx"><button class="nm" style="text-align:left" data-item="${esc(k.p._id)}">${nice(k.p.name)}</button><div class="sb">${withClient?`<b style="color:var(--ink);font-weight:500">${esc(c.name)}</b> · `:''}${esc(k.p._l.name)} · ${esc(freqName(pl.fpd))}${pl.rebuy?' · повторных покупок: '+pl.rebuy:''}</div></span></div>
    <div class="bar"><i class="${k.due?'due':''}" style="width:${Math.round(k.used*100)}%"></i></div>
    <div class="meta"><span>с ${fD(pl.start)} · хватит на ${k.days} ${plural(k.days,'день','дня','дней')}</span><b class="${k.due?'due':''}">${left}</b></div>
-   <div class="acts2"><button class="btn sm ${k.due?'red':''}" data-rebuy="${c.id}|${pl.id}">${I.check} Докупил</button><button class="btn ghost sm" data-pedit="${c.id}|${pl.id}">Изменить</button>${k.p._f==='my'?'':`<button class="btn ghost sm" data-oq="${esc(k.p._id)}|${esc(k.p.art.split(' ')[0])}|1">＋ В заказ</button>`}${withClient?`<button class="btn ghost sm" data-cl="${c.id}">Карта клиента</button>`:''}</div></div>`;
+   ${crmPlanNote(c,pl)}<div class="acts2"><button class="btn sm ${k.due?'red':''}" data-rebuy="${c.id}|${pl.id}">${I.check} Докупил</button>${crmPlanBtns(c,pl,k)}<button class="btn ghost sm" data-pedit="${c.id}|${pl.id}">Изменить</button>${k.p._f==='my'?'':`<button class="btn ghost sm" data-oq="${esc(k.p._id)}|${esc(k.p.art.split(' ')[0])}|1">＋ В заказ</button>`}${withClient?`<button class="btn ghost sm" data-cl="${c.id}">Карта клиента</button>`:''}</div></div>`;
 }
 VIEWS.csearch=function(s){setTop('Поиск в кабинете',true);
   return `<div class="sbox"><input id="csq" type="search" inputmode="search" autocomplete="off" placeholder="Клиент, телефон, препарат или протокол" value="${esc(s.q||'')}" aria-label="Поиск в кабинете"></div><div id="csres">${csResults(s.q||'')}</div>`;};
@@ -162,7 +163,7 @@ VIEWS.cclient=function(s){
   const visits=(c.visits||[]).slice().sort((x,y)=>x.date<y.date?1:-1);
   const w=planWarnings(c);
   return `<section class="lhead"><p class="kick">Карта клиента</p><h1>${esc(c.name)}</h1>
-   <p>${[a?a+' '+plural(a,'год','года','лет'):'',c.skin?esc(c.skin.toLowerCase())+' кожа':''].filter(Boolean).join(' · ')||'Возраст и тип кожи не указаны'}${c.phone?`<br><a href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}" style="color:var(--ink)">${esc(c.phone)}</a>`:''}</p>
+   <p>${[a?a+' '+plural(a,'год','года','лет'):'',c.skin?esc(c.skin.toLowerCase())+' кожа':''].filter(Boolean).join(' · ')||'Возраст и тип кожи не указаны'}${c.phone?`<br><a href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}" style="color:var(--ink)">${esc(c.phone)}</a>`:''}</p>${crmContactHTML(c)}
    ${c.note?`<p class="snote">${esc(c.note)}</p>`:''}
    <div class="cons1 ${c.consent?'on':''}"><label><input type="checkbox" data-cconsent="${esc(c.id)}" ${c.consent?'checked':''}><span>Согласие на обработку данных${c.consent&&c.consentDate?' · '+fD(c.consentDate):''}</span></label><button class="lnk" data-pdform="${esc(c.id)}">бланк</button></div>
   </section>
@@ -172,6 +173,7 @@ VIEWS.cclient=function(s){
   <div class="grp">Назначения · ${act.length}</div>
   ${act.length?act.map(pl=>planRow(c,pl)).join(''):'<p class="empty">Активных назначений нет. Добавьте их после диагностики или вручную.</p>'}
   ${act.length?`<div class="cbtns" style="padding-top:12px"><button class="btn red sm" data-share="${c.id}">Шпаргалка по уходу клиенту</button></div>`:''}
+  ${cphHTML(c)}
   <div class="grp">Визиты · ${visits.length}</div>
   ${visits.length?visits.map(v=>{const pr=v.proto?PROTOS.find(x=>x.id===v.proto):null;const kt=v.kit&&itemById[v.kit];return `<div class="vrow"><button class="row" data-vopen="${c.id}|${v.id}"><span class="tx"><span class="nm">${fD(v.date)}</span><span class="sb">${kt?'Набор «'+esc(kt.sub)+'» · ':''}${pr?'Протокол «'+esc(pr.name)+'» · ':''}${(v.other||[]).length?esc(v.other.join(', '))+' · ':''}${esc((v.sym||[]).map(x=>symById[x]?symById[x].n:'').filter(Boolean).join(', ')||v.note||'Без отметок')}</span></span>${I.go}</button><button class="btn ghost sm vsend" data-vshare="${c.id}|${v.id}">Итоги визита клиенту</button></div>`;}).join(''):'<p class="empty">Визитов пока нет.</p>'}
   ${done.length?`<div class="grp">Завершённые назначения · ${done.length}</div>`+done.map(pl=>{const p=itemById[pl.item];return p?`<div class="row" style="cursor:default"><span class="tx"><span class="nm">${nice(p.name)}</span><span class="sb">${esc(p._l.name)} · с ${fD(pl.start)}</span></span><button class="btn ghost sm" data-prestore="${c.id}|${pl.id}">Вернуть</button></div>`:''}).join(''):''}
@@ -296,7 +298,7 @@ async function doShare(text){
   try{await navigator.clipboard.writeText(text);toast('Назначение скопировано');}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Назначение скопировано');}catch(_){}t.remove();}
 }
 async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK);syncNotifs();setTimeout(()=>render(false),800);
-  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},recent:LS('klapp-recent',[]),
+  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},recent:LS('klapp-recent',[]),cph:CPH,
     prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',345),fs:FS,card:cardStyle(),hints:HINTS,onb:LS('klapp-onb',null)}},null,1);
   const name='klapp-guide-backup-'+todayS()+'.json';
   const cap=await window.__cap;
@@ -310,6 +312,7 @@ function doImport(file){
       if(!confirm('Загрузить из файла: '+o.clients.length+' '+plural(o.clients.length,'карту клиента','карты клиентов','карт клиентов')+(np?', '+np+' '+plural(np,'протокол','протокола','протоколов'):'')+'? Совпадающие записи обновятся, остальные сохранятся.')) return;
       if(Array.isArray(o.my)){o.my.forEach(m=>{if(!m||!isMy(m.id)||!m.name)return;const i=MY.findIndex(x=>x.id===m.id);if(i>=0)MY[i]=m;else MY.push(m);});mySave();}
       o.clients.forEach(nc=>{const i=CAB.clients.findIndex(x=>x.id===nc.id); if(i>=0) CAB.clients[i]=nc; else CAB.clients.push(nc);});
+      if(o.cph&&typeof o.cph==='object'){Object.keys(o.cph).forEach(k=>{if(SAFE_ID.test(k)&&Array.isArray(o.cph[k]))CPH[k]=o.cph[k].filter(p=>p&&SAFE_ID.test(String(p.id||''))&&/^\d{4}-\d{2}-\d{2}$/.test(p.d||'')&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.u||'')).slice(0,40);});cphSave();}
       if(np){o.protocols.forEach(p=>{if(!p||!p.id||!Array.isArray(p.steps))return;p.steps.forEach(x=>{if(x.type==='custom')x.step=0;});const i=PROTOS.findIndex(x=>x.id===p.id);if(i>=0)PROTOS[i]=p;else PROTOS.push(p);});prSave();}
       if(Array.isArray(o.favorites)){o.favorites.forEach(id=>{if(itemById[id]&&!favs.includes(id))favs.push(id);});saveFavs();}
       if(o.tests&&Array.isArray(o.tests.att)){const ids=new Set(QZS.att.map(x=>x.id));o.tests.att.forEach(a=>{if(a&&a.id&&!ids.has(a.id))QZS.att.push(a);});QZS.att.sort((a,b)=>a.date<b.date?-1:1);if(!QZS.name&&o.tests.name)QZS.name=o.tests.name;qzSave();}
@@ -384,7 +387,7 @@ function cabClick(d,b){
   if(d.pdone){const [cid,pid]=d.pdone.split('|'); const c=cById(cid); const pl=c&&c.plans.find(x=>x.id===pid); if(pl){pl.status='done';cabSave();history.back();} return true;}
   if(d.prestore){const [cid,pid]=d.prestore.split('|'); const c=cById(cid); const pl=c&&c.plans.find(x=>x.id===pid); if(pl){pl.status='active';pl.start=todayS();cabSave();render(true);} return true;}
   if(d.pdel){const [cid,pid]=d.pdel.split('|'); const c=cById(cid); if(c){const i=c.plans.findIndex(x=>x.id===pid);const pl=c.plans[i];c.plans.splice(i,1);cabSave();history.back();undoToast('Назначение удалено',()=>{c.plans.splice(i,0,pl);cabSave();render(false);});} return true;}
-  if(d.rebuy){const [cid,pid]=d.rebuy.split('|'); const c=cById(cid); const pl=c&&c.plans.find(x=>x.id===pid); if(pl){pl.start=todayS();pl.rebuy=(pl.rebuy||0)+1;cabSave();render(false);toast('Отсчёт начат заново с сегодняшнего дня');} return true;}
+  if(d.rebuy){const [cid,pid]=d.rebuy.split('|'); const c=cById(cid); const pl=c&&c.plans.find(x=>x.id===pid); if(pl){crmRebuy(c,pl);pl.start=todayS();pl.rebuy=(pl.rebuy||0)+1;cabSave();render(false);toast('Отсчёт начат заново с сегодняшнего дня');} return true;}
   if(d.share){const c=cById(d.share); if(c) askFormat(careJob(c)); return true;}
   if(d.vshare){const [cid,vid]=d.vshare.split('|');const c=cById(cid);const v=c&&(c.visits||[]).find(x=>x.id===vid);if(v)askFormat(visitJob(c,v));return true;}
   if('cexport' in d){doExport();return true;}
