@@ -36,7 +36,7 @@ async function drawSheet(sh){
   /* 4.8.3: подвал — как у «Моей рекомендации»: чёрная полоса, фото в красном кольце, «Ваш косметолог», имя, контакты, приписка */
   const F=(()=>{const sg=proSign(),f=sh.foot||'',has=!!(sg&&f.indexOf(sg)===0),note=has?f.slice(sg.length).replace(/^[.\s]+/,''):f;
     const D=136,TX=P+(PHO?D+40:0),TW=W-P-TX,L=[];let ty=0;
-    if(has){ty+=52;L.push({t:'ВАШ КОСМЕТОЛОГ',f:'500 19px Jost',c:NT?'#a5a49e':'#ff4438',y:ty,ls:'3px'});
+    if(has){ty+=52;L.push({t:('Ваш '+signWho()).toUpperCase(),f:'500 19px Jost',c:NT?'#a5a49e':'#ff4438',y:ty,ls:'3px'});
       const name=(QZS.name||PRO.salon||'').trim();if(name){ty+=48;x.font='500 34px Jost';L.push({t:wrapLines(x,name,TW)[0],f:'500 34px Jost',c:'#fff',y:ty});}
       const l2=[QZS.name?PRO.salon:'',PRO.phone,PRO.link].map(v=>(v||'').trim()).filter(Boolean).join('  ·  ');
       x.font='300 26px Jost';wrapLines(x,l2,TW).slice(0,2).forEach(l=>{ty+=(L.length===1?48:40);L.push({t:l,f:'300 26px Jost',c:'#c9c8c2',y:ty});});}

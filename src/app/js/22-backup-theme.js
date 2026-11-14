@@ -28,7 +28,7 @@ function devInfo(){const ua=navigator.userAgent||'';const os=/iPhone|iPad/.test(
   return `Версия приложения: __VER__\nУстройство: ${os} · ${how}\nКод доступа: ${ACC&&ACC.i?'№'+ACC.i:'нет'}`;}
 function devMail(subj,body){openExt('mailto:'+DEV_MAIL+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body));}
 let PRO=LS('klapp-pro',{salon:'',phone:'',link:''});
-const proSign=()=>[QZS.name?'Ваш косметолог: '+QZS.name:'',PRO.salon,PRO.phone,PRO.link].map(x=>(x||'').trim()).filter(Boolean).join(' · ');
+const proSign=()=>[QZS.name?'Ваш '+signWho()+': '+QZS.name:'',PRO.salon,PRO.phone,PRO.link].map(x=>(x||'').trim()).filter(Boolean).join(' · ');
 const proFoot=t=>{const s=proSign();return (s?s+'. ':'')+t;};
 function settings39(){const ch=MGR.ch;const ph=ch==='tg'?'@username в Telegram':ch==='max'?'Ссылка на профиль, например https://max.ru/…':'Телефон с WhatsApp, например +7 916 123-45-67';
   return `<div class="grp">Мой менеджер</div><p class="snote" style="padding:0 20px 8px">Укажите один раз — и «Мой заказ» будет уходить менеджеру в одно касание.</p>

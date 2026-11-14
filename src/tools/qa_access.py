@@ -236,6 +236,13 @@ with sync_playwright() as p:
     fresh(pg); pg.click('[data-accterms]'); pg.wait_for_timeout(500); e = enter(pg, gm)
     rv=pg.evaluate("()=>__klappAcc.role()+'|'+__klappAcc.program()+'|'+JSON.stringify(__klappAcc.get())"); chk('код менеджера: r=m, не в программе', rv.startswith('m|false'), str(e)+' '+rv)
     chk('подпись «менеджер KLAPP»', 'менеджер KLAPP' in pg.evaluate("()=>__klappAcc.tag()"))
+    # 4.30: менеджер делится кабинетным препаратом — карточка и сторис с подписью «ваш менеджер»
+    pg.evaluate("()=>{localStorage.setItem('klapp-pro',JSON.stringify({salon:'Тест',phone:'+7 900 000-00-00',link:'@test'}));}")
+    import base64
+    for fmt in ('card','story'):
+        d=pg.evaluate("async f=>{const id=__klappStory.items('^pro:')[0];const c=await __klappStory.rec(id,{fmt:f,style:'classic',note:''});return c?c.toDataURL('image/jpeg',.7):''}", fmt)
+        chk('менеджер: '+fmt+' кабинетного препарата', d.startswith('data:'))
+        if d: open('/tmp/mgr_'+fmt+'.jpg','wb').write(base64.b64decode(d.split(',')[1]))
     pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'path'}); pg.wait_for_timeout(700)
     lt=pg.locator('[data-am="path"]').inner_text().strip(); chk('вкладка «Программа лояльности» вместо «Моего пути»', lt == 'Программа лояльности' and 'ступени программы' in pg.inner_text('main').lower(), lt+' | '+pg.inner_text('main')[:200])
     pg.evaluate(nav, {'tab': 'catalog', 'view': 'item', 'id': 'pro:830'}); pg.wait_for_timeout(700)

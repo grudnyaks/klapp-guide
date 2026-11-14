@@ -50,6 +50,7 @@ const ROLES={c:{n:'Косметолог',t:''},m:{n:'Менеджер',t:'мен
 function accRole(){try{if(!(ACC&&accMode()==='full'))return '';const r=ACC.r||(+ACC.tr===1?'t':'c');return ROLES[r]?r:'c';}catch(e){return '';}}
 const inProgram=()=>{const r=accRole();return !!r&&(+ACC.st>=1&&+ACC.st<=4||+ACC.np!==1);};   /* np=1 — код выдан явно «не участвует»; старые коды без ступени — в программе, «не присвоена» */
 const canSharePro=()=>'mtpk'.includes(accRole()||'x');
+const signWho=()=>({m:'менеджер',p:'партнёр',t:'тренер'})[accRole()]||'косметолог';   /* 4.30: подпись на карточках и сторис по роли */
 const isCurator=()=>accRole()==='k';
 const roleTitle=()=>{const r=accRole();return r?ROLES[r].t:'';};
 /* подпись куратора — своя, редактируется в Настройках */

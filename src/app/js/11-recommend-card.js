@@ -117,7 +117,7 @@ async function drawRec(R){
   if(hasSign){let TX=P;
     if(PHO){const D=136,cx=P+D/2,cy=FY+96;x.save();x.beginPath();x.arc(cx,cy,D/2,0,Math.PI*2);x.closePath();x.clip();const k=Math.max(D/PHO.width,D/PHO.height);x.drawImage(PHO,cx-PHO.width*k/2,cy-PHO.height*k/2,PHO.width*k,PHO.height*k);x.restore();
       x.strokeStyle=ACC;x.lineWidth=3;x.beginPath();x.arc(cx,cy,D/2+6,0,Math.PI*2);x.stroke();TX=P+D+40;}
-    const TW2=W-P-TX;setF('500 19px Jost');LS('3px');x.fillStyle=ACC;x.fillText('ВАШ КОСМЕТОЛОГ',TX,FY+52);LS('0px');
+    const TW2=W-P-TX;setF('500 19px Jost');LS('3px');x.fillStyle=ACC;x.fillText(('Ваш '+signWho()).toUpperCase(),TX,FY+52);LS('0px');
     if(s.name||s.salon){setF('500 34px Jost');x.fillStyle='#fff';x.fillText(wrap(s.name||s.salon,'500 34px Jost',TW2)[0],TX,FY+100);}
     const l2=[s.name?s.salon:'',s.phone,s.link].filter(Boolean).join('  ·  ');setF('300 26px Jost');x.fillStyle='#c9c8c2';
     const ls=wrap(l2,'300 26px Jost',TW2);ls.slice(0,2).forEach((l,i)=>x.fillText(l,TX,FY+144+i*34));}
