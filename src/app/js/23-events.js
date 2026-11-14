@@ -9,6 +9,8 @@
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-line],.il[data-c],[data-qstart],[data-fcflip]'); if(!b) return;
   const d=b.dataset;
+  /* 4.27.1: переход к препарату из всплывающего окна — сначала закрываем окно, иначе переход идёт «под ним» */
+  if(d.item&&b.closest('#fmtm')){const fm=document.getElementById('fmtm');if(fm)fm.remove();}
   if('back' in d){history.back();return;}
   if(d.open){go({view:d.open});return;}
   if(quickClick(d)) return;
