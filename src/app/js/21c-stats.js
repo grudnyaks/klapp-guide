@@ -38,5 +38,5 @@ function statClick(d){
   if('statinfo' in d){sheet(`<b>Что отправляется</b><p class="snote" style="line-height:1.45">${STAT_TXT}</p><button class="btn ghost" data-sheetx>Понятно</button>`);return true;}
   return false;}
 /* старт: событие запуска и досылка очереди */
-setTimeout(()=>{if(statOn()){statEv('запуск','');statSend();}else if(!document.querySelector('#acc,#fmtm,.onb,.flash,.celeb'))statAsk();},6000);
+setTimeout(()=>{if(statOn()){statEv('запуск','');statSend();}else if(!document.querySelector('#acc,#accw,#fmtm,.onb,.flash,.celeb'))statAsk();},6000);
 window.__klappStat={on:statOn,q:()=>STQ.slice(),ev:(t,d)=>statEv(t,d),send:()=>statSend(),ask:()=>statAsk(),url:()=>STAT_URL};

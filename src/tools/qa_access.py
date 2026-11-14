@@ -48,6 +48,7 @@ def fresh(pg, pre=None):
     pg.reload(); pg.wait_for_timeout(1400)
 
 ACCW = []
+STATQ = [False]
 def enter(pg, text):
     pg.fill('#acccode', text); pg.wait_for_timeout(900)   # код в тексте → проверка сама, без кнопки
     if pg.is_visible('[data-accok]') and not pg.evaluate("()=>(document.getElementById('accerr')||{}).textContent"):
@@ -56,6 +57,7 @@ def enter(pg, text):
     if pg.locator('#accw').count():   # 4.39: предупреждение «код — только ваш»
         ACCW.append(pg.evaluate("()=>document.querySelector('#accw [data-accw]').disabled"))
         pg.evaluate("()=>{const b=document.querySelector('#accw [data-accw]');b.disabled=false;b.click();}"); pg.wait_for_timeout(800)
+    if not STATQ[0]: pg.evaluate("()=>{if(!localStorage.getItem('klapp-stat'))localStorage.setItem('klapp-stat',JSON.stringify({ok:0}))}")
     return pg.evaluate("()=>{const e=document.getElementById('accerr');return e?e.textContent:''}")
 
 with sync_playwright() as p:
@@ -163,7 +165,7 @@ with sync_playwright() as p:
     g.fill('#n', 'Ольга VIP'); g.select_option('#m', '0'); g.click('#go'); g.wait_for_timeout(800)
     gm = g.input_value('#msg')
     chk('VIP: в сообщении «бессрочно»', 'открыт бессрочно' in gm, gm[:120])
-    pg.wait_for_timeout(900); pg.evaluate("()=>{localStorage.setItem('klapp-onb','\"9.9\"');['onb','fmtm'].forEach(i=>{const o=document.getElementById(i);if(o)o.remove();});}")
+    pg.wait_for_timeout(2000); pg.evaluate("()=>{localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-stat',JSON.stringify({ok:0}));['onb','fmtm'].forEach(i=>{const o=document.getElementById(i);if(o)o.remove();});}")
     pg.click('[data-tab="catalog"]'); pg.wait_for_timeout(300); pg.click('[data-open="settings"]'); pg.wait_for_timeout(400)
     pg.click('button[data-accgo]'); pg.wait_for_timeout(400)
     e = enter(pg, gm); ac = pg.evaluate("()=>__klappAcc.get()")
@@ -259,6 +261,7 @@ with sync_playwright() as p:
     STB=[]
     pg.route('https://script.google.com/**', lambda r, q: (STB.append(q.post_data or ''), r.fulfill(status=200, body='ok')))
     pg.evaluate("()=>document.querySelectorAll('#onb,#acc,#fmtm,.celeb,.flash').forEach(e=>e.remove())")
+    pg.evaluate("()=>localStorage.removeItem('klapp-stat')")
     chk('статистика без согласия выключена', pg.evaluate("()=>__klappStat.on()") is False)
     chk('вопрос о согласии показывается', pg.evaluate("()=>__klappStat.ask()") is True and pg.locator('[data-statok="1"]').count() == 1)
     pg.click('[data-statok="1"]'); pg.wait_for_timeout(400)
