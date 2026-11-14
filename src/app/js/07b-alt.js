@@ -58,16 +58,28 @@ const altOk=q=>q.status!=='soon'&&q.status!=='arch';
 function altCands(p){
   if(p._f==='kit') return KITS.filter(k=>k!==p&&altOk(k));
   const t=ptype(p);
-  if(p._f==='home') return ALLP.filter(q=>q._f==='home'&&q!==p&&altOk(q)&&ptype(q)===t);
+  if(p._f==='home') return ALLP.filter(q=>q._f==='home'&&q!==p&&altOk(q)&&ptype(q)===t&&altFit(p,q));
   const ht=new Set((ALT_STEPT[p.step]||[]).concat(t));
-  return ALLP.filter(q=>q!==p&&altOk(q)&&(q._f==='pro'?(p.step?q.step===p.step:ptype(q)===t):q._f==='home'&&ht.has(ptype(q))));}
+  return ALLP.filter(q=>q!==p&&altOk(q)&&(q._f==='pro'?(p.step?q.step===p.step:ptype(q)===t):q._f==='home'&&ht.has(ptype(q))&&altZone(q)==='face'));}
+/* 4.37: зона применения — крем для шеи не заменяет крем для лица, лосьон для загара — тоник, кушон — крем */
+const altZone=p=>{const n=norm(p.name||'');return /ше[ия]\s+и\s+декольт/.test(n)?'neck':/тел[ао]|загар|баттер/.test(n)?'body':/тональ|кушон/.test(n)?'tone':/spf|солнцезащ/.test(n)?'spf':/капсул/.test(n)?'caps':'face';};
+/* редкая главная задача (себорегуляция, сосуды, пигментация, обновление) должна быть и у замены */
+const ALT_RARE=['seb','vasc','pigm','exf'];
+const altKeyOk=(p,q)=>{const k=[...altKey(p)].filter(f=>ALT_RARE.includes(f));if(!k.length)return true;const fb=altFams(q);return k.some(f=>fb.has(f));};
+/* главная задача — из названия и «идеального клиента»: «Регулятор акне» не заменяют сывороткой с коллагеном, антиэйдж — антикуперозной */
+const altMain=p=>{if(p._am)return p._am;const s=new Set();fams([p.name,p.ideal||''].join(' ')).forEach(f=>{if(ALT_RARE.includes(f))s.add(f);});return p._am=s;};
+const altMainOk=(p,q)=>{const a=altMain(p),b=altMain(q),fa=altFams(p),fb=altFams(q);return [...a].every(f=>fb.has(f))&&[...b].every(f=>a.has(f));};
+/* сильные активы: ретиноиды и кислоты меняем только на такие же (и обычный крем — на обычный) */
+const altStrong=p=>{const t=norm((p.name||'')+' '+((p._l&&p._l.name)||''));return (/retinol|ретинол|a classic/.test(t)?'r':'')+(/asa peel|кислот/.test(t)?'a':'');};
+const altMen=p=>/\bmen\b|мужск/i.test(((p._l&&p._l.name)||'')+' '+(p.name||''));
+const altFit=(p,q)=>altZone(p)===altZone(q)&&altMen(p)===altMen(q)&&altKeyOk(p,q)&&altMainOk(p,q)&&(!/^(cream|serum)$/.test(ptype(p))||altStrong(p)===altStrong(q));
 const ALT_MIN={kit:1.0,home:1.1,pro:1.05};
 function alternatives(p){if(ALT_C[p._id])return ALT_C[p._id];
   let out=[];
   if(Array.isArray(p.alt)&&p.alt.length){/* ручной выбор из таблицы: артикулы через запятую */
     /* артикул бывает у кабинетной и домашней версии сразу (Ultimate) — берём тот же формат, что у исходного средства */
     const pick=a=>{const c=ITEMS.filter(i=>i.art===a&&i!==p&&i._f!=='my'&&i._f!=='gift');return c.find(i=>i._f===p._f)||c[0];};
-    out=p.alt.map(pick).filter(Boolean).filter((q,i,A)=>A.indexOf(q)===i).slice(0,3).map(q=>Object.assign(altScore(p,q),{man:1},p._f==='pro'&&q._f==='home'?(homeSame(p,1).includes(q)?{same:1,home:1,e:1,c:1}:{home:1}):p._f==='home'&&q._f==='pro'?{cab:1}:{}));}
+    out=p.alt.map(pick).filter(Boolean).filter(q=>altZone(q)===altZone(p)||p._f!==q._f).filter((q,i,A)=>A.indexOf(q)===i).slice(0,3).map(q=>Object.assign(altScore(p,q),{man:1},p._f==='pro'&&q._f==='home'?(homeSame(p,1).includes(q)?{same:1,home:1,e:1,c:1}:{home:1}):p._f==='home'&&q._f==='pro'?{cab:1}:{}));}
   else{
     /* 1) у кабинетного — сначала домашняя версия того же средства */
     out=homeSame(p).slice(0,3).map(h=>Object.assign(altScore(p,h),{same:1,home:1,e:1,c:1}));

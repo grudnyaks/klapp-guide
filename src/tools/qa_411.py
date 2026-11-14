@@ -98,6 +98,8 @@ with sync_playwright() as p:
   after=pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-order-v1')).items.length")
   chk('схема добавляется в заказ',after>before,(before,after))
   pg.locator('details.scheme[open] [data-schsh]').tap();pg.wait_for_timeout(300)
+  chk('4.37: перед отправкой — рекомендации клиенту и подпись',pg.locator('#fmtm [data-rfa]').count()>=3 and pg.locator('#fmtm #rfnote').count()==1)
+  pg.locator('#fmtm [data-rfgo]').tap();pg.wait_for_timeout(300)
   chk('схема отправляется клиенту (выбор формата)',pg.locator('#fmtm [data-fmt="png"]').count()==1)
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}");pg.wait_for_timeout(300)
   pg.locator('details.scheme[open] [data-schreset]').tap();pg.wait_for_timeout(300)

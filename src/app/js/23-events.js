@@ -36,7 +36,7 @@ document.addEventListener('click',e=>{
   if(d.celreplay){celebrate(d.celreplay);return;}
   if(d.lineh){go({view:'line',id:d.lineh,seg:'home'});return;}
   if(altClick(d,b)) return;
-  if(schClick(d)) return;
+  if(schClick(d,b)) return;
   if(mysClick(d)) return;
   if(pthClick(d)) return; if(trnClick(d)) return;
   if(cmpClick(d,b)) return;

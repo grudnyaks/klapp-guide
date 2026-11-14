@@ -45,6 +45,17 @@ const sentEnd=t=>{let dp=0,dq=0;for(let i=0;i<t.length;i++){const c=t[i];
     const nx=t.slice(i+1).replace(/^[\s"“”]+/,'');if(nx&&/^[a-zа-яё]/.test(nx))continue;
     return i+1;}}
   return -1;};
+/* 4.37: «как применять» для клиентки — без кабинетных слов («внедрить», «в завершение чистки», «протонизированную»),
+   без обрезки по тире (раньше «Несколько капель…, после впитывания — крем по типу кожи» превращалось в «Крем по типу кожи») */
+const HOW_FIX={'1115':'Небольшую порцию — на очищенную кожу лёгкими массажными движениями, последним шагом ухода.','C3105':'Распределить маску по очищенной коже на 15–20 минут, остатки впитать.'};
+const HOW_CAB=/чист(ок|ки|ке)\b|процедур|аппарат|инъекц|компрессн/i;
+const howClean=x=>x.replace(/внедрить в кожу/gi,'нанести на кожу').replace(/внедрить/gi,'нанести').replace(/помпажными и массажными движениями/gi,'лёгкими похлопываниями')
+  .replace(/\s*в завершение чистки/gi,'').replace(/очищенную протонизированную кожу( лица, шеи и декольте)?/gi,(m,z)=>'очищенную кожу'+(z||'')+' после тоника').replace(/ и протонизировать/gi,', затем — тоник').replace(/протонизированн\S*/gi,'после тоника').replace(/\s+/g,' ').trim();
+function homeHow(p,mx){if(!p)return '';const a=String(p.art||'').split(' ')[0];if(HOW_FIX[a]&&!(p.__ru&&p.__ru.how))return HOW_FIX[a];
+  const t=String((p.__ru&&p.__ru.how)||p.how||'').replace(/\s+/g,' ').trim();if(!t)return '';
+  let out='';for(const x0 of (t.match(/[^.!?]+[.!?]*/g)||[t])){const x=howClean(x0);if(!x)continue;if(HOW_CAB.test(x)){if(out)continue;}
+    if(out&&(out+' '+x).length>(mx||150))break;out=out?out+' '+x:x;}
+  return out.charAt(0).toUpperCase()+out.slice(1);}
 const firstSent=(t,mx)=>{t=String(t||'');const e=sentEnd(t);let x=(e>0?t.slice(0,e):t).trim();const k=x.indexOf(' — ');if(k>0&&k<70&&!/^[а-яё]+(ого|его|ому|ему|ой|ей|ых|их)\s/.test(x.slice(k+3)))x=x.slice(k+3);x=x.charAt(0).toUpperCase()+x.slice(1);return cut(x,mx||130);};
 const FAM={hyd:/увлаж|влаг|гидрат|обезвож/,calm:/успок|раздраж|покрасн|реактив|чувствит|комфорт|аллерг/,seb:/себо|поры|пор\b|жирн|воспал|акне|комедон|высып|постакне|блеск/,
  pigm:/пигмент|осветл|гиперхром|пятн|\bтон\b|тона|тону|ровн\w* тон|сияни/,age:/морщ|упруг|лифт|возраст|коллаген|эластин|овал|плотн|омолож|старени|зрел|атонич|залом|40\+|50\+|60\+/,
@@ -72,6 +83,7 @@ const vform=t=>{const ws=norm(t).match(/[а-яё-]+/g)||[];for(const w of ws.sli
 const sameForm=(c,list)=>{const f=vform(c);return list.filter(d=>vform(d)===f);};
 /* тип средства — неверные варианты «для кого» берём у средств того же типа (сыворотка ↔ сыворотки, не тоник и не умывалка) */
 const ptype=p=>{const c=(p.cm||{}).cat,n=norm(p.name);if(/век|глаз/.test(n)||c==='eye')return 'eye';if(c==='serum'||c==='amp'||/сыворот|концентрат|ампул|бустер|эликсир/.test(n))return 'serum';
+  if(/пилинг|скраб|эксфол|гоммаж/.test(n))return 'peel';   /* 4.37: «Энзимный пилинг» — пилинг, а не очищение */
   if(c==='clean'||c==='enz'||/очищ|умыв|молочко|пенк|демакияж|гель для/.test(n))return 'clean';if(c==='toner'||/тоник|лосьон/.test(n))return 'toner';
   if(c==='peel'||/пилинг|скраб|эксфол|гоммаж/.test(n))return 'peel';if(c==='mask'||c==='sheet'||/маск/.test(n))return 'mask';if(c==='body'||/тел[ао]/.test(n))return 'body';
   if(c==='spf'||/spf|солн/.test(n))return 'spf';if(c==='cushion'||/кушон|тональн/.test(n))return 'tone';if(c==='caps'||/капсул/.test(n))return 'caps';return 'cream';};

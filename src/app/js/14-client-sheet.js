@@ -2,7 +2,7 @@
 function careSections(c){
   const act=(c.plans||[]).filter(x=>x.status==='active').map(x=>({pl:x,p:itemById[x.item]})).filter(x=>x.p);
   const G={both:[],am:[],pm:[],day:[],per:[]};
-  act.forEach(({pl,p})=>{const w=((p.__ru&&p.__ru.when)||p.when||'').toLowerCase(),my=p._f==='my';const it={ph:my?null:p._id,t:[p.name,brandOf(p)].filter(Boolean).join(' · '),s:my?cut(p.how||'',260):cut(firstSent(p.how||p.desc||''),140)+(p.org&&p.org.notes?' '+p.org.notes.join('. ')+'.':''),tag:[p.art?'арт. '+p.art:'',pl.fpd<0.9?freqName(pl.fpd).toLowerCase():''].filter(Boolean).join(' · ')};
+  act.forEach(({pl,p})=>{const w=((p.__ru&&p.__ru.when)||p.when||'').toLowerCase(),my=p._f==='my';const it={ph:my?null:p._id,t:[p.name,brandOf(p)].filter(Boolean).join(' · '),s:my?cut(p.how||'',260):(homeHow(p)||cut(firstSent(p.desc||''),140))+(p.org&&p.org.notes?' '+p.org.notes.join('. ')+'.':''),tag:[p.art?'арт. '+p.art:'',pl.fpd<0.9?freqName(pl.fpd).toLowerCase():''].filter(Boolean).join(' · ')};
     if(pl.fpd<0.9) G.per.push(it); else if(pl.fpd>=1.9||(/утро/.test(w)&&/вечер/.test(w))) G.both.push(it); else if(/утро/.test(w)) G.am.push(it); else if(/вечер/.test(w)) G.pm.push(it); else G.day.push(it);});
   return [{h:'Утром и вечером',items:G.both},{h:'Утром',items:G.am},{h:'Вечером',items:G.pm},{h:'Ежедневно',items:G.day},{h:'Курсами и по графику',items:G.per}];
 }
