@@ -18,7 +18,7 @@ async function recCanvas(id,o){await fontsReady();if(o&&o.fmt==='story')return s
   return drawRec(R);}
 function recAsk(id){const p=itemById[id];if(!p||!recData(id))return;RECF.id=id;const glow=false;   /* 4.30: сторис и для рождественской коллекции */
   sheet(`<b>Моя рекомендация</b><p class="snote" style="margin:-6px 0 2px">${esc(recName(p))} — фирменная карточка для клиента${glow?'':' или сторис'}.</p>
-  ${glow?'':`<div class="fsz stsg" role="group" aria-label="Формат">${[['card','Карточка'],['story','Сторис']].map(([k,l])=>`<button data-recfmt="${k}" aria-pressed="${RECF.fmt===k}">${l}</button>`).join('')}</div>${stStyleSeg()}`}
+  ${glow?'':`<div class="fsz stsg" role="group" aria-label="Формат">${[['card','Карточка'],['story','Сторис']].map(([k,l])=>`<button data-recfmt="${k}" aria-pressed="${RECF.fmt===k}">${l}</button>`).join('')}</div><div class="cardonly">${stStyleSeg()}</div><div class="storyonly">${stStorySeg()}</div>`}
   <div class="recpv" id="recpv"><span>Готовлю превью…</span></div>
   <label class="vf recfor"><span>Кому · по желанию</span><input id="rec-for" placeholder="Имя клиента, например: Мария" autocomplete="off" maxlength="40"></label>
   <label class="vf"><span class="cardonly">Ваш комментарий · по желанию</span><span class="storyonly">Подпись на сторис · по желанию</span><textarea id="rec-note" rows="3" maxlength="300" placeholder="Например: утром и вечером, через 4 недели — контрольный визит"></textarea></label>
@@ -26,7 +26,7 @@ function recAsk(id){const p=itemById[id];if(!p||!recData(id))return;RECF.id=id;c
   <button class="btn red" data-recgo="png|${esc(id)}">Отправить картинкой</button><button class="btn cardonly" data-recgo="pdf|${esc(id)}">Отправить PDF</button><button class="cx2" data-fmt="x">Отмена</button>`);
   const fc=document.querySelector('#fmtm .fmtc');if(fc){fc.classList.add('recs');fc.classList.toggle('isstory',RECF.fmt==='story');}
   let t=0;const upd=()=>{clearTimeout(t);t=setTimeout(()=>recPreview(id),450);};['rec-for','rec-note'].forEach(k=>{const el=$('#'+k);if(el)el.addEventListener('input',upd);});recPreview(id);}
-const recOpts=()=>({forName:(($('#rec-for')||{}).value||'').trim(),note:(($('#rec-note')||{}).value||'').trim(),fmt:RECF.fmt,style:cardStyle()});
+const recOpts=()=>({forName:(($('#rec-for')||{}).value||'').trim(),note:(($('#rec-note')||{}).value||'').trim(),fmt:RECF.fmt,style:RECF.fmt==='story'?storyStyle():cardStyle()});
 async function recPreview(id){const box=$('#recpv');if(!box)return;const n=recPreview.n=(recPreview.n||0)+1;const c=await recCanvas(id,recOpts());if(!c||!$('#recpv')||n!==recPreview.n)return;const u=c.toDataURL('image/jpeg',0.8);$('#recpv').innerHTML=`<img src="${u}" alt="Превью карточки">`;}
 function recGo(v){const [f,id]=v.split('|');const p=itemById[id];if(!p)return;const o=recOpts();
   SHEET_JOB={title:o.fmt==='story'?'Сторис':'Моя рекомендация',file:(o.fmt==='story'?'KLAPP-storis-':'KLAPP-rekomendaciya-')+String(p.art||'').replace(/[^\w-]+/g,''),short:recName(p),canvas:()=>recCanvas(id,o)};runFormat(f);}
