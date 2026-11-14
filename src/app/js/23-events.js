@@ -15,6 +15,8 @@ document.addEventListener('click',e=>{
   if(gmClick(d)) return;
   if(myClick(d,b)) return;
   if(pdClick(d)) return;
+  if(cliExpClick(d)) return;
+  if(statClick(d)) return;
   if(cabClick(d,b)) return;
   if(d.fmt){runFormat(d.fmt);return;}
   if(storyClick(d,b))return;

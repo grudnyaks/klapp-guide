@@ -25,6 +25,7 @@ js/04c-my-products.js
 js/05-cabinet.js
 js/05b-course-quick.js
 js/05c-consent.js
+js/05d-export.js
 js/06-tests.js
 js/07-compare.js
 js/07b-alt.js
@@ -53,6 +54,7 @@ js/20-content-update.js
 js/20b-code-update.js
 js/21-settings-help.js
 js/21b-access.js
+js/21c-stats.js
 js/22-backup-theme.js
 js/23-events.js
 js/23b-overlays.js

@@ -74,6 +74,9 @@ function syncNotifs(){clearTimeout(notifTimer);notifTimer=setTimeout(async()=>{
     if(CAB.nids.length) await cap.LN.cancel({notifications:CAB.nids.map(id=>({id}))}).catch(()=>{});
     CAB.nids=[];
     const inv=inviteNotifs();
+    /* 4.27: раз в неделю — напоминание сохранить копию клиентов (через 7 дней после последней копии, в 10:00) */
+    if(CAB.clients.length){let at=new Date((BK.last||Date.now())+7*864e5);at.setHours(10,0,0,0);if(at<=new Date()){at=new Date(Date.now()+864e5);at.setHours(10,0,0,0);}
+      inv.push({id:1999000001,title:'Сохраните копию клиентов',body:'Карты клиентов хранятся только на этом телефоне. Сохраните копию на Google Диск или в iCloud — это одно касание.',schedule:{at,allowWhileIdle:true},extra:{bk:1}});}
     if(!plans.length&&!inv.length){try{localStorage.setItem(CAB_KEY,JSON.stringify(CAB));}catch(e){} return;}
     let perm=await cap.LN.checkPermissions(); if(perm.display!=='granted') perm=await cap.LN.requestPermissions();
     if(perm.display!=='granted') return;
@@ -84,7 +87,7 @@ function syncNotifs(){clearTimeout(notifTimer);notifTimer=setTimeout(async()=>{
     try{localStorage.setItem(CAB_KEY,JSON.stringify(CAB));}catch(e){}
   }catch(e){console.warn(e);}
 },400);}
-window.__cap.then(cap=>{if(cap&&cap.LN){try{cap.LN.addListener('localNotificationActionPerformed',ev=>{const id=ev&&ev.notification&&ev.notification.extra&&ev.notification.extra.client;if(id&&cById(id))go({tab:'cab',view:'cclient',id});});}catch(e){}}});
+window.__cap.then(cap=>{if(cap&&cap.LN){try{cap.LN.addListener('localNotificationActionPerformed',ev=>{const ex=ev&&ev.notification&&ev.notification.extra||{};if(ex.bk){go({tab:'cab'});return;}const id=ex.client;if(id&&cById(id))go({tab:'cab',view:'cclient',id});});}catch(e){}}});
 /* ---- экраны ---- */
 VIEWS.cab=function(s){
   setTop('',false);
@@ -102,6 +105,7 @@ VIEWS.cab=function(s){
   <div class="grp">Клиенты · ${CAB.clients.length}</div>
   <div style="padding:0 20px 8px"><button class="hsearch" data-csearch>${I.search}<span>Клиент, телефон, препарат или протокол</span></button></div>
   <div id="clist">${clientRows(list,dueBy)}</div>
+  ${CAB.clients.length?'<div class="cbtns" style="padding-top:10px"><button class="btn ghost sm" data-cliexpask>Выгрузить клиентов таблицей</button></div>':''}
   <div class="grp">Мои авторские протоколы · ${PROTOS.length}</div>
   ${PROTOS.map(p=>`<button class="row" data-pview="${p.id}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sb">${p.steps.length} ${plural(p.steps.length,'этап','этапа','этапов')}${prTotal(p)?' · ≈ '+prTotal(p)+' мин':''}</span></span>${I.go}</button>`).join('')||'<p class="empty">Протоколов пока нет.</p>'}
   <div class="cbtns" style="padding-top:10px"><button class="btn ghost sm" data-pnew2>${I.plus} Составить протокол</button></div>
@@ -160,7 +164,7 @@ VIEWS.cclient=function(s){
   return `<section class="lhead"><p class="kick">Карта клиента</p><h1>${esc(c.name)}</h1>
    <p>${[a?a+' '+plural(a,'год','года','лет'):'',c.skin?esc(c.skin.toLowerCase())+' кожа':''].filter(Boolean).join(' · ')||'Возраст и тип кожи не указаны'}${c.phone?`<br><a href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}" style="color:var(--ink)">${esc(c.phone)}</a>`:''}</p>
    ${c.note?`<p class="snote">${esc(c.note)}</p>`:''}
-   ${c.consent?`<p class="snote">✓ Согласие на обработку данных получено${c.consentDate?' '+fD(c.consentDate):''} · <button class="lnk" data-pdform="${esc(c.id)}">бланк ещё раз</button></p>`:'<p class="snote" style="color:var(--red)">Согласие на обработку данных не отмечено</p>'+pdCard(c)}
+   <div class="cons1 ${c.consent?'on':''}"><label><input type="checkbox" data-cconsent="${esc(c.id)}" ${c.consent?'checked':''}><span>Согласие на обработку данных${c.consent&&c.consentDate?' · '+fD(c.consentDate):''}</span></label><button class="lnk" data-pdform="${esc(c.id)}">бланк</button></div>
   </section>
   ${cardSummary(c)}
   <div class="cbtns" style="padding-top:14px"><button class="btn ${(c.visits||[]).length?'ghost':'red'}" data-vnew="${c.id}">${I.plus} ${(c.visits||[]).length?'Новый визит с диагностикой':'Визит и диагностика'}</button><button class="btn ghost" data-pnew="${c.id}">${I.plus} Назначение</button></div>
@@ -291,7 +295,7 @@ async function doShare(text){
   if(navigator.share){try{await navigator.share({text});return;}catch(e){}}
   try{await navigator.clipboard.writeText(text);toast('Назначение скопировано');}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Назначение скопировано');}catch(_){}t.remove();}
 }
-async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK);setTimeout(()=>render(false),800);
+async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK);syncNotifs();setTimeout(()=>render(false),800);
   const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},recent:LS('klapp-recent',[]),
     prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',345),fs:FS,card:cardStyle(),hints:HINTS,onb:LS('klapp-onb',null)}},null,1);
   const name='klapp-guide-backup-'+todayS()+'.json';

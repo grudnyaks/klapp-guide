@@ -27,7 +27,7 @@ let SHEET_JOB=null;
 function askFormat(job){SHEET_JOB=job;let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm';
   m.innerHTML=`<div class="fmtc" role="dialog" aria-label="Формат отправки"><b>${esc(job.title||'Отправить')}</b><button class="btn red" data-fmt="png">Картинка</button><button class="btn" data-fmt="pdf">PDF</button>${job.text?'<button class="btn ghost" data-fmt="txt">Текстом</button>':''}<button class="cx2" data-fmt="x">Отмена</button></div>`;
   document.body.appendChild(m);}
-async function runFormat(f){const m=document.getElementById('fmtm');if(m)m.remove();const job=SHEET_JOB;SHEET_JOB=null;if(!job||f==='x')return;
+async function runFormat(f){const m=document.getElementById('fmtm');if(m)m.remove();const job=SHEET_JOB;SHEET_JOB=null;if(!job||f==='x')return;statEv('отправка',(job.short||job.title||'')+' · '+f);
   if(f==='txt'){doShare(job.text);return;}
   toast('Готовлю файл…');const c=await job.canvas();
   if(f==='png') await shareFile(job.file+'.png','image/png',c.toDataURL('image/png').split(',')[1],job.short||'');

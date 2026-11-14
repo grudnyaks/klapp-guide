@@ -17,15 +17,18 @@ with sync_playwright() as p:
   # 1. Согласие
   pages=pg.evaluate("()=>__klappConsent('c1').length");chk('бланк согласия — одна страница A4',pages==1,pages)
   pg.evaluate(NAV,{'tab':'cab','view':'cclient','id':'c1'});pg.wait_for_timeout(250)
-  has=pg.locator('.pdbox [data-pdform="c1"]').count();chk('в карте без согласия есть кнопка бланка',has==1)
-  with pg.expect_download() as dl: pg.locator('.pdbox [data-pdform="c1"]').tap()
+  has=pg.locator('.cons1 [data-pdform="c1"]').count();chk('в карте без согласия есть кнопка бланка',has==1)
+  pg.locator('[data-cconsent="c1"]').check();pg.wait_for_timeout(400)
+  chk('согласие ставится одной галочкой',pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-cab-v1')||'{}').clients.find(c=>c.id==='c1').consent===true") if pg.evaluate("()=>!!localStorage.getItem('klapp-cab-v1')") else pg.locator('.cons1.on').count()==1)
+  pg.locator('[data-cconsent="c1"]').uncheck();pg.wait_for_timeout(400)
+  with pg.expect_download() as dl: pg.locator('.cons1 [data-pdform="c1"]').tap()
   data=open(dl.value.path(),'rb').read();chk('скачивается PDF',data[:5]==b'%PDF-' and b'%%EOF' in data[-10:],data[:20])
   try:
     from pypdf import PdfReader
     r=PdfReader(io.BytesIO(data));chk('PDF читается, A4',len(r.pages)==1 and abs(float(r.pages[0].mediabox.height)-842)<1)
   except ImportError: pass
   pg.evaluate(NAV,{'tab':'cab','view':'cclient','id':'c2'});pg.wait_for_timeout(250)
-  chk('с согласием — без напоминания, есть ссылка на бланк',pg.locator('.pdbox').count()==0 and pg.locator('[data-pdform="c2"]').count()==1)
+  chk('с согласием — галочка отмечена, есть ссылка на бланк',pg.locator('.cons1.on').count()==1 and pg.locator('[data-pdform="c2"]').count()==1)
   # 2. Резервная копия
   pg.evaluate("()=>{const q=JSON.parse(localStorage.getItem('klapp-quiz-v1')||'{}');q.gm={best:4321,plays:7,seen:1};q.secret={gold:Date.now()};localStorage.setItem('klapp-quiz-v1',JSON.stringify(q));localStorage.setItem('klapp-fs','1.1');localStorage.setItem('klapp-theme','\"dark\"');}");pg.reload();pg.wait_for_timeout(900)
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")

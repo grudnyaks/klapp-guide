@@ -39,7 +39,7 @@ VIEWS.proto=function(s){
   <div class="cbtns" style="padding-top:16px"><button class="btn red" data-psave2>Сохранить протокол</button></div>`;
 };
 VIEWS.protov=function(s){
-  const p=PROTOS.find(x=>x.id===s.id); if(!p) return VIEWS.pick({mode:'proto'});
+  const p=PROTOS.find(x=>x.id===s.id); if(!p) return VIEWS.pick({mode:'myproto'});
   setTop(p.name,true);
   const tot=prTotal(p);
   let n=0;
@@ -57,7 +57,7 @@ function protoListHTML(){
   return `<div class="grp">Мои протоколы${PROTOS.length?' · '+PROTOS.length:''}</div>
    ${PROTOS.map(p=>`<button class="row" data-pview="${p.id}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sb">${p.steps.length} ${plural(p.steps.length,'этап','этапа','этапов')}${prTotal(p)?' · ≈ '+prTotal(p)+' мин':''}${p.goal?' · '+esc(cut(p.goal,60)):''}</span></span>${I.go}</button>`).join('')}
    <div class="cbtns" style="padding-top:12px"><button class="btn red" data-pnew2>${I.plus} Составить протокол</button></div>
-   <div class="grp">Кабинетные препараты по категориям</div>`;
+`;
 }
 const protoHasMy=p=>p.steps.some(st=>st.type==='my');
 const stepTag=st=>st.type==='custom'?'Свой этап':st.type==='my'?_t('Мой препарат'):D.steps[st.step-1].n;

@@ -6012,10 +6012,6 @@
          "c29"
         ],
         [
-         "BUTYLPHENYL METHYLPROPIONAL",
-         "c32"
-        ],
-        [
          "LINALOOL",
          "c33"
         ],
@@ -6246,10 +6242,6 @@
         [
          "HYDROXYISOHEXYL 3-CYCLOHEXENE CARBOXALDEHYDE",
          "c109"
-        ],
-        [
-         "BUTYLPHENYL METHYLPROPIONAL",
-         "c32"
         ],
         [
          "LINALOOL",
@@ -6508,10 +6500,6 @@
         [
          "HYDROXYISOHEXYL 3-CYCLOHEXENE CARBOXALDEHYDE",
          "c109"
-        ],
-        [
-         "BUTYLPHENYL METHYLPROPIONAL",
-         "c32"
         ],
         [
          "LINALOOL",
@@ -8368,10 +8356,6 @@
         [
          "HYDROXYISOHEXYL 3-CYCLOHEXENE CARBOXALDEHYDE",
          "c109"
-        ],
-        [
-         "BUTYLPHENYL METHYLPROPIONAL",
-         "c32"
         ],
         [
          "LINALOOL",
@@ -25400,7 +25384,7 @@
       },
       {
        "n": "Phytocollagen",
-       "t": "Камедь рожкового дерева: лёгкий лифтинг, удерживает влагу",
+       "t": "Камедь акации сенегальской: лёгкий лифтинг, удерживает влагу",
        "g": [
         "phytocollagen"
        ]
@@ -25943,7 +25927,7 @@
       },
       {
        "n": "Phytocollagen",
-       "t": "Камедь рожкового дерева: лёгкий лифтинг, удерживает влагу",
+       "t": "Камедь акации сенегальской: лёгкий лифтинг, удерживает влагу",
        "g": [
         "phytocollagen"
        ]
@@ -26885,7 +26869,7 @@
       }
      ],
      "ideal": "Комбинированная и жирная кожа, акне.",
-     "inci": "AQUA/WATER/EAU, CYCLOPENTASILOXANE, ALOE BARBADENSIS LEAF JUICE, SORBITOL, CYCLOHEXASILOXANE, PENTYLENE GLYCOL, ISOPROPYL STEARATE, PEG/PPG-18/18 DIMETHICONE, MARIS SAL (SEA SALT), SODIUM CHLORIDE, PROPANEDIOL, UREA, TOCOPHERYL ACETATE, FRAGRANCE (PARFUM), SODIUM POLYACRYLATE, GLYCERYL LINOLEATE, RETINYL PALMITATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, ETHYLHEXYLGLYCERIN, PHENOXYETHANOL, SALICYLIC ACID, PYRIDOXINE HCL, NIACINAMIDE, GLYCERIN, GLYCERYL LINOLENATE, CITRIC ACID, PANTHENOL, HYDROLYZED YEAST PROTEIN, THREONINE, ALLANTOIN, BIOTIN, POTASSIUM SORBATE, SODIUM BENZOATE, DISODIUM EDTA, BENZYL SALICYLATE, BUTYLPHENYL METHYLPROPIONAL, ALPHA-ISOMETHYL IONONE.",
+     "inci": "AQUA/WATER/EAU, CYCLOPENTASILOXANE, ALOE BARBADENSIS LEAF JUICE, SORBITOL, CYCLOHEXASILOXANE, PENTYLENE GLYCOL, ISOPROPYL STEARATE, PEG/PPG-18/18 DIMETHICONE, MARIS SAL (SEA SALT), SODIUM CHLORIDE, PROPANEDIOL, UREA, TOCOPHERYL ACETATE, FRAGRANCE (PARFUM), SODIUM POLYACRYLATE, GLYCERYL LINOLEATE, RETINYL PALMITATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, ETHYLHEXYLGLYCERIN, PHENOXYETHANOL, SALICYLIC ACID, PYRIDOXINE HCL, NIACINAMIDE, GLYCERIN, GLYCERYL LINOLENATE, CITRIC ACID, PANTHENOL, HYDROLYZED YEAST PROTEIN, THREONINE, ALLANTOIN, BIOTIN, POTASSIUM SORBATE, SODIUM BENZOATE, DISODIUM EDTA, BENZYL SALICYLATE, ALPHA-ISOMETHYL IONONE.",
      "it": [
       [
        "AQUA/WATER/EAU",
@@ -27026,10 +27010,6 @@
       [
        "BENZYL SALICYLATE",
        "c29"
-      ],
-      [
-       "BUTYLPHENYL METHYLPROPIONAL",
-       "c32"
       ],
       [
        "ALPHA-ISOMETHYL IONONE",
@@ -27528,7 +27508,7 @@
        "x": 1
       }
      ],
-     "inci": "AQUA/WATER/EAU, CYCLOPENTASILOXANE, ALOE BARBADENSIS LEAF JUICE, SORBITOL, CYCLOHEXASILOXANE, PENTYLENE GLYCOL, ISOPROPYL STEARATE, PEG/PPG-18/18 DIMETHICONE, MARIS SAL (SEA SALT), SODIUM CHLORIDE, PROPANEDIOL, UREA, TOCOPHERYL ACETATE, FRAGRANCE (PARFUM), SODIUM POLYACRYLATE, GLYCERYL LINOLEATE, RETINYL PALMITATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, ETHYLHEXYLGLYCERIN, PHENOXYETHANOL, SALICYLIC ACID, PYRIDOXINE HCL, NIACINAMIDE, GLYCERIN, GLYCERYL LINOLENATE, CITRIC ACID, PANTHENOL, HYDROLYZED YEAST PROTEIN, THREONINE, ALLANTOIN, BIOTIN, POTASSIUM SORBATE, SODIUM BENZOATE, DISODIUM EDTA, BENZYL SALICYLATE, BUTYLPHENYL METHYLPROPIONAL, ALPHA-ISOMETHYL IONONE.",
+     "inci": "AQUA/WATER/EAU, CYCLOPENTASILOXANE, ALOE BARBADENSIS LEAF JUICE, SORBITOL, CYCLOHEXASILOXANE, PENTYLENE GLYCOL, ISOPROPYL STEARATE, PEG/PPG-18/18 DIMETHICONE, MARIS SAL (SEA SALT), SODIUM CHLORIDE, PROPANEDIOL, UREA, TOCOPHERYL ACETATE, FRAGRANCE (PARFUM), SODIUM POLYACRYLATE, GLYCERYL LINOLEATE, RETINYL PALMITATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, ETHYLHEXYLGLYCERIN, PHENOXYETHANOL, SALICYLIC ACID, PYRIDOXINE HCL, NIACINAMIDE, GLYCERIN, GLYCERYL LINOLENATE, CITRIC ACID, PANTHENOL, HYDROLYZED YEAST PROTEIN, THREONINE, ALLANTOIN, BIOTIN, POTASSIUM SORBATE, SODIUM BENZOATE, DISODIUM EDTA, BENZYL SALICYLATE, ALPHA-ISOMETHYL IONONE.",
      "it": [
       [
        "AQUA/WATER/EAU",
@@ -27669,10 +27649,6 @@
       [
        "BENZYL SALICYLATE",
        "c29"
-      ],
-      [
-       "BUTYLPHENYL METHYLPROPIONAL",
-       "c32"
       ],
       [
        "ALPHA-ISOMETHYL IONONE",
@@ -37952,7 +37928,7 @@
       }
      ],
      "ideal": "Тусклая уставшая кожа. Пастозность и склонность к отёкам.",
-     "inci": "AQUA/WATER/EAU, HEXYLDECANOL, HEXYLDECYL LAURATE, CETEARYL ALCOHOL, CAPRYLIC/CAPRIC TRIGLYCERIDE, GLYCERIN, PENTYLENE GLYCOL, ISOSTEARYL ISOSTEARATE, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, CARTHAMUS TINCTORIUS (SAFFLOWER) SEED OIL, GLYCERYL STEARATE SE, PENTAERYTHRITYL DISTEARATE, HYDROGENATED COCO-GLYCERIDES, SODIUM STEAROYL GLUTAMATE, PROPANEDIOL, FRAGRANCE (PARFUM), TITANIUM DIOXIDE, XANTHAN GUM, SODIUM CARBOMER, ETHYLHEXYLGLYCERIN, CAFFEINE, LACTIC ACID, PHENOXYETHANOL, TETRASODIUM GLUTAMATE DIACETATE, PERFLUORODECALIN, ANOGEISSUS LEIOCARPUS BARK EXTRACT, ASCORBYL PALMITATE, SUCROSE PALMITATE, GLYCOSPHINGOLIPIDS, TOCOPHEROL, LECITHIN, SODIUM HYDROXIDE, SODIUM BENZOATE, POTASSIUM SORBATE, BUTYLPHENYL METHYLPROPIONAL, LINALOOL, LIMONENE, ALPHA-ISOMETHYL IONONE.",
+     "inci": "AQUA/WATER/EAU, HEXYLDECANOL, HEXYLDECYL LAURATE, CETEARYL ALCOHOL, CAPRYLIC/CAPRIC TRIGLYCERIDE, GLYCERIN, PENTYLENE GLYCOL, ISOSTEARYL ISOSTEARATE, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, CARTHAMUS TINCTORIUS (SAFFLOWER) SEED OIL, GLYCERYL STEARATE SE, PENTAERYTHRITYL DISTEARATE, HYDROGENATED COCO-GLYCERIDES, SODIUM STEAROYL GLUTAMATE, PROPANEDIOL, FRAGRANCE (PARFUM), TITANIUM DIOXIDE, XANTHAN GUM, SODIUM CARBOMER, ETHYLHEXYLGLYCERIN, CAFFEINE, LACTIC ACID, PHENOXYETHANOL, TETRASODIUM GLUTAMATE DIACETATE, PERFLUORODECALIN, ANOGEISSUS LEIOCARPUS BARK EXTRACT, ASCORBYL PALMITATE, SUCROSE PALMITATE, GLYCOSPHINGOLIPIDS, TOCOPHEROL, LECITHIN, SODIUM HYDROXIDE, SODIUM BENZOATE, POTASSIUM SORBATE, LINALOOL, LIMONENE, ALPHA-ISOMETHYL IONONE.",
      "it": [
       [
        "AQUA/WATER/EAU",
@@ -38089,10 +38065,6 @@
       [
        "POTASSIUM SORBATE",
        "c26"
-      ],
-      [
-       "BUTYLPHENYL METHYLPROPIONAL",
-       "c32"
       ],
       [
        "LINALOOL",
@@ -39349,10 +39321,6 @@
         [
          "BENZYL SALICYLATE",
          "c29"
-        ],
-        [
-         "BUTYLPHENYL METHYLPROPIONAL",
-         "c32"
         ],
         [
          "LINALOOL",
@@ -41801,7 +41769,7 @@
    "id": "phytocollagen",
    "n": "Phytocollagen",
    "c": "T",
-   "d": "Камедь рожкового дерева (Ceratonia siliqua) — растительный полисахарид. Образует на коже тонкую «сетку» с лёгким подтягивающим эффектом, удерживает влагу и смягчает.",
+   "d": "Камедь акации сенегальской (Acacia senegal gum, гуммиарабик) — растительный полисахарид. Образует на коже тонкую «сетку» с лёгким подтягивающим эффектом, удерживает влагу и смягчает. В INCI указывается как ACACIA SENEGAL GUM.",
    "comp": [],
    "base": 0
   },
@@ -45614,30 +45582,6 @@
     ]
    },
    "more": "Гераниол — душистое вещество с розовым запахом, природный компонент масел пальмарозы, розы и герани. Входит в перечень душистых аллергенов ЕС и указывается в составе отдельно.\n\nДля клиентов с подтверждённой аллергией на ароматы сверяйте его по INCI."
-  },
-  {
-   "id": "c32",
-   "n": "BUTYLPHENYL METHYLPROPIONAL",
-   "r": "allergen",
-   "g": null,
-   "note": "Аромат: свежий ландыш (известен как лилиаль). С марта 2022 года запрещён в косметике ЕС — встречается в составах, выпущенных раньше.",
-   "items": [
-    "home:1115",
-    "kit:507",
-    "kit:516",
-    "kit:660",
-    "pro:115",
-    "pro:963"
-   ],
-   "cos": {
-    "ref": "31735",
-    "f": [
-     "ароматизирующий компонент",
-     "отдушка"
-    ],
-    "en": "2-(4-tert-Butylbenzyl)propionaldehyde; BMHCA"
-   },
-   "more": "Бутилфенил метилпропионал (лилиал) — душистое вещество с запахом ландыша. В 2022 году ЕС запретил его в косметике, так как вещество классифицировано как репротоксичное (CMR категории 1B).\n\nЕсли лилиал указан в составе препарата в базе, это может быть состав упаковки, выпущенной до запрета. Сверяйте с упаковкой на складе: в новых партиях бренд его не использует."
   },
   {
    "id": "c33",
@@ -63412,5 +63356,8 @@
     "hn": "Мельтисеруминг дома в мини-формате: увлажняющая сыворотка, затем сыворотка под задачу (успокаивающая, «Регулятор акне» или от морщин), сверху — с коллагеном и крем с алоэ вера."
    }
   ]
+ },
+ "stats": {
+  "url": ""
  }
 }

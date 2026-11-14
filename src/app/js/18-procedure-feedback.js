@@ -44,7 +44,7 @@ function errSheet(id){const p=itemById[id];if(!p)return;let m=document.getElemen
   document.body.appendChild(m);}
 function v34Click(d,b){
   if(d.qdx!==undefined){QDX=QDX===todayS()?null:todayS();render(false);return true;}
-  if(d.qd!==undefined){const t=todayS();if(DQ.days[t])return true;const q=dayQuestion(t,'qd');const i=+d.qd;DQ.days[t]={a:i,ok:i===q.c};QDX=t;LSset('klapp-daily',DQ);{const hg=hidCheck();if(hg.length)setTimeout(()=>flash(hg.map(k=>({hid:k}))),700);}buzz(i===q.c?15:[30,50,30]);render(false);return true;}
+  if(d.qd!==undefined){const t=todayS();if(DQ.days[t])return true;const q=dayQuestion(t,'qd');const i=+d.qd;DQ.days[t]={a:i,ok:i===q.c};QDX=t;LSset('klapp-daily',DQ);statEv('вопрос дня',i===q.c?'верно':'неверно');{const hg=hidCheck();if(hg.length)setTimeout(()=>flash(hg.map(k=>({hid:k}))),700);}buzz(i===q.c?15:[30,50,30]);render(false);return true;}
   if(d.fcflip!==undefined&&FCS&&!FCS.flip&&!b.closest('[data-g],[data-item],[data-line]')){FCS.flip=true;render(false);setTimeout(()=>{const w=document.querySelector('.fc~.wnav');if(w)w.scrollIntoView({block:'nearest',behavior:'smooth'});},80);return true;}
   if(d.fcans!==undefined){fcAnswer(d.fcans==='1');return true;}
   if('season' in d){go({view:'season'});return true;}

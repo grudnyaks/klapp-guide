@@ -50,7 +50,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;
   if(t.id.startsWith('pro-')){PRO[t.id.slice(4)]=t.value.trim();LSset('klapp-pro',PRO);const p=$('#signprev');if(p)p.textContent=proSign()||'Заполните имя и контакты';toast('Сохранено');}});
 function v39Click(d,b){
   if('bksnooze' in d){BK.snooze=Date.now()+3*864e5;LSset('klapp-backup',BK);render(false);return true;}
-  if('osend2' in d){const c=$('#o-com');if(c){ORD.comment=c.value.trim();ordSave();}const t=orderText();try{navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});}catch(e){}openExt(mgrUrl(t));if(MGR.ch==='max')toast('Текст заказа скопирован — вставьте его в чат MAX и отправьте');else if(MGR.ch==='tg')toast('Текст заказа скопирован — если не подставился, вставьте его в чат');return true;}
+  if('osend2' in d){statEv('заказ',ordCount()+' поз. · '+ordUnits()+' шт. · менеджеру');const c=$('#o-com');if(c){ORD.comment=c.value.trim();ordSave();}const t=orderText();try{navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});}catch(e){}openExt(mgrUrl(t));if(MGR.ch==='max')toast('Текст заказа скопирован — вставьте его в чат MAX и отправьте');else if(MGR.ch==='tg')toast('Текст заказа скопирован — если не подставился, вставьте его в чат');return true;}
   return false;}
 
 /* --- тема и дизайн интерфейса --- */

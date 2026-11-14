@@ -211,7 +211,7 @@ function finishQuiz(){
   else if(att.pct===0&&!QZS.seen.zero){QZS.seen.zero=1;att.fx='zero';}
   else if(att.pct>0&&att.pct<20&&!QZS.seen.low){QZS.seen.low=1;att.fx='low';}
   if(att.fx) audioCtx();
-  const prevB=best(att.scope); QZS.att.push(att); att.flash=newAward(att.scope,att.pct,prevB); att.hid=hidCheck(att); QZS.bestc=testBest(); if(QZS.att.length>200) QZS.att=QZS.att.slice(-200); qzSave(); QZ=null;
+  const prevB=best(att.scope); QZS.att.push(att); try{statEv('тест',scopeTitle(att.scope)+' · '+att.pct+'%');}catch(e){} att.flash=newAward(att.scope,att.pct,prevB); att.hid=hidCheck(att); QZS.bestc=testBest(); if(QZS.att.length>200) QZS.att=QZS.att.slice(-200); qzSave(); QZ=null;
   go({tab:'tests',view:'qres',id:att.id,anim:1},true);
 }
 VIEWS.qres=function(s){

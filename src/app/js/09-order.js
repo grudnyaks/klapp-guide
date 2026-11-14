@@ -44,7 +44,7 @@ function orderClick(d,b){
   if(d.oq){const parts=d.oq.split('|');const dq=+parts.pop();const art=parts.pop();const id=parts.join('|');if(dq>0&&stkArt(art)){stkSheet(id);return true;}   /* 4.23: отсутствующее — не в заказ, а замены */const q=ordAdd(id,art,dq);
     buzz(dq>0?14:8); if(dq>0&&q===1) toast('Добавлено в заказ'); render(false); {const ob=b&&b.closest&&b.closest('#fmtm .ordbox');if(ob&&itemById[id])ob.outerHTML=ordCtl(itemById[id]);} return true;}
   if('oopen' in d){const fm=document.getElementById('fmtm');if(fm)fm.remove();go({view:'order',tab:'cab'});return true;}
-  if('osend' in d){const c=$('#o-com'); if(c){ORD.comment=c.value.trim();ordSave();} doShare(orderText()); return true;}
+  if('osend' in d){statEv('заказ',ordCount()+' поз. · '+ordUnits()+' шт.');const c=$('#o-com'); if(c){ORD.comment=c.value.trim();ordSave();} doShare(orderText()); return true;}
   if('oclear' in d){const old=JSON.parse(JSON.stringify(ORD));ORD.items=[];ORD.comment='';ordSave();render(false);undoToast('Заказ очищен',()=>{ORD=old;ordSave();render(false);});return true;}
   return false;
 }

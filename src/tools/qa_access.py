@@ -30,6 +30,10 @@ a = "const ACC_KEYS={s1:{x:'"; i0 = h.index(a); i1 = h.index('}}', i0)
 h = h[:i0] + "const ACC_KEYS={s1:{x:'%s',y:'%s'}}" % (B(pn.x.to_bytes(32, 'big')), B(pn.y.to_bytes(32, 'big'))) + h[i1 + 2:]
 h = h.replace("const ACC_REV=new Set(((D&&D.revoked)||[]).map(String));", "const ACC_REV=new Set(((D&&D.revoked)||[]).map(String).concat(['REV001']));", 1)
 assert 'REV001' in h
+# 4.27: тестовый приёмник статистики (запросы перехватываются, наружу не уходят)
+import re as _re
+h, _nst = _re.subn(r'"stats":\{"url":"[^"]*"\}', '"stats":{"url":"https://script.google.com/macros/s/QA/exec"}', h, count=1)
+assert _nst == 1
 tmp = os.path.join(tempfile.mkdtemp(), 'acc.html'); open(tmp, 'w', encoding='utf-8').write(h)
 T = 'file://' + tmp
 
@@ -239,6 +243,20 @@ with sync_playwright() as p:
     pg.evaluate(nav, {'tab': 'home', 'view': 'home'}); pg.wait_for_timeout(600)
     chk('главная: подсказка по роли', pg.locator('.ocard.ro').count() == 1)
     chk('склонение имени', pg.evaluate("()=>__klappName('Анна Смирнова','gen')+'|'+__klappName('Игорь Петров','dat')") == 'Анны Смирновой|Игорю Петрову')
+    # 4.27: статистика — только с согласия, без данных клиентов
+    STB=[]
+    pg.route('https://script.google.com/**', lambda r, q: (STB.append(q.post_data or ''), r.fulfill(status=200, body='ok')))
+    pg.evaluate("()=>document.querySelectorAll('#onb,#acc,#fmtm,.celeb,.flash').forEach(e=>e.remove())")
+    chk('статистика без согласия выключена', pg.evaluate("()=>__klappStat.on()") is False)
+    chk('вопрос о согласии показывается', pg.evaluate("()=>__klappStat.ask()") is True and pg.locator('[data-statok="1"]').count() == 1)
+    pg.click('[data-statok="1"]'); pg.wait_for_timeout(400)
+    pg.evaluate("()=>{__klappStat.ev('тест','проверка · 90%');__klappStat.send();}"); pg.wait_for_timeout(800)
+    body = ''.join(STB)
+    chk('статистика ушла: код, событие, ключ', 'acPajbwgcvXmZCHisNbkYxtV' in body and 'проверка' in body and '"i":"' in body, body[:200])
+    chk('очередь после отправки пуста', pg.evaluate("()=>__klappStat.q().length") == 0)
+    pg.evaluate(nav, {'tab': 'settings', 'view': 'settings'}); pg.wait_for_timeout(600)
+    pg.click('[data-statset="0"]'); pg.wait_for_timeout(300)
+    chk('согласие отзывается в Настройках', pg.evaluate("()=>__klappStat.on()") is False)
     chk('ошибок JS нет', not errs, errs[:3])
     b.close()
 print('ИТОГ: всё чисто' if not bad else f'ИТОГ: ошибок {len(bad)}')

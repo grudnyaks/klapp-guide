@@ -73,6 +73,7 @@ let GLOW_ON=false,SWIPE_DIR=0;
 function render(fresh){
   const due=cabDueCount();
   const curTab=TABMAP[state.tab]||state.tab;
+  if(fresh!==false){try{statTab(state.view||curTab);}catch(e){}}
   const th=TABS.map(([k,l,ic])=>`<button data-tab="${k}" ${curTab===k?'aria-current="page"':''}>${ic}${k==='cab'&&due?`<i class="b">${due}</i>`:''}${k==='academy'&&!(DQ.days&&DQ.days[todayS()])?'<i class="b dot"></i>':''}<span>${l}</span><i></i></button>`).join('');
   if(render._tabs!==th){tabsEl.innerHTML=th;render._tabs=th;}   /* 4.21: панель вкладок — только при изменении */
   if(state.view!=='run'&&typeof RUN!=='undefined'&&RUN){clearInterval(RUN.tm);RUN=null;wakeOff();}
