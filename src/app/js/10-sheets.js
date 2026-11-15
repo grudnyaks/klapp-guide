@@ -43,6 +43,7 @@ async function drawSheet(sh){
   if(sh.kicker){text(sh.kicker.toUpperCase(),NT?'500 26px Jost':DL.hf,ACC,40);y+=6;}
   text(sh.title,DL.id==='cream'?'400 58px Jost':'400 54px "Roboto Mono"',DL.ink,68); if(sh.sub){y+=8;text(sh.sub,'300 32px Jost',DL.grey,44);}
   y+=26;
+  if(sh.pair&&sh.pair.length===2){y+=18;const G=16,cw=(IW-G)/2,ch=Math.round(cw*1.33);ops.push({k:'pair',y,cw,ch,G});y+=ch+10;}
   for(const s of sh.sections){ if(!s.items.length) continue; y+=24; ops.push({k:'line',y}); y+=34; text(DL.id==='cream'&&!NT?s.h:s.h.toUpperCase(),NT?'500 26px Jost':DL.hf,ACC,40); y+=6;
     s.items.forEach((it,i)=>{const y0=y; const ind=it._ph?116:it._img?84:56; ops.push({k:'dot',y:y0+22,n:it.n,img:it._img,ph:it._ph}); text(it.t,'500 34px Jost',DL.ink,44,{x:P+ind,w:IW-ind}); if(it.s){text(it.s,'300 28px Jost',DL.grey,38,{x:P+ind,w:IW-ind});} if(it.tag){text(it.tag,'400 24px "Roboto Mono"',DL.mute,34,{x:P+ind,w:IW-ind});} if(it._img&&y<y0+70)y=y0+70; if(it._ph&&y<y0+104)y=y0+104; y+=16;});}
   /* 4.8.3: подвал — как у «Моей рекомендации»: чёрная полоса, фото в красном кольце, «Ваш косметолог», имя, контакты, приписка */
@@ -75,6 +76,9 @@ async function drawSheet(sh){
       else{x.fillStyle=DL.ink;x.textAlign='left';x.font='600 58px Jost';x.fillText('KLAPP',P,112);x.font='400 20px Jost';x.fillStyle=DL.acc;x.fillText('S K I N   C A R E   S C I E N C E',P,148);
         x.textAlign='right';x.font='300 26px Jost';x.fillStyle=DL.grey;x.fillText(dt,W-P,112);x.textAlign='left';}}
     else if(o.k==='t'){x.font=o.f;x.fillStyle=o.c;x.fillText(o.t,o.x,o.y);}
+    else if(o.k==='pair'){sh.pair.forEach((p,i)=>{const X=P+i*(o.cw+o.G),Y=o.y;x.save();sheetRR(x,X,Y,o.cw,o.ch,24);x.clip();x.fillStyle=DL.line;x.fillRect(X,Y,o.cw,o.ch);
+        if(p.im){const k=Math.max(o.cw/p.im.width,o.ch/p.im.height);x.drawImage(p.im,X+(o.cw-p.im.width*k)/2,Y+(o.ch-p.im.height*k)/2,p.im.width*k,p.im.height*k);}x.restore();
+        x.font='500 24px Jost';const tw=x.measureText(p.t).width+40;x.fillStyle='rgba(17,17,17,.78)';sheetRR(x,X+14,Y+o.ch-64,tw,46,23);x.fill();x.fillStyle='#fff';x.fillText(p.t,X+34,Y+o.ch-33);});}
     else if(o.k==='line'){x.fillStyle=NT?'#e4e4e2':DL.line;x.fillRect(P,o.y,IW,2);}
     else if(o.k==='dot'){if(o.ph){const T=o.y-24,S=96;x.fillStyle='#f2f2f0';if(x.roundRect){x.beginPath();x.roundRect(P,T,S,S,16);x.fill();}else x.fillRect(P,T,S,S);const r=Math.min((S-14)/o.ph.width,(S-14)/o.ph.height);const w=o.ph.width*r,h=o.ph.height*r;x.drawImage(o.ph,P+(S-w)/2,T+(S-h)/2,w,h);if(o.n){x.fillStyle=ACC;x.font='500 22px Jost';x.fillText(String(o.n),P+6,T+24);}}else if(o.img){x.drawImage(o.img,P,o.y-22,64,64);}else if(o.n){x.fillStyle=ACC;x.font='400 30px "Roboto Mono"';x.fillText(String(o.n),P,o.y+10);}else{x.fillStyle=ACC;x.beginPath();x.arc(P+12,o.y,7,0,Math.PI*2);x.fill();}}
     else if(o.k==='foot'){x.fillStyle=NT?'#111111':FC.bg;x.fillRect(0,o.y,W,HH-o.y);if(!NT&&FC.top){x.fillStyle=FC.top;x.fillRect(0,o.y,W,2);}

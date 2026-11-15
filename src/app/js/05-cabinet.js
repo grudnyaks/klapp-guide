@@ -175,7 +175,7 @@ VIEWS.cclient=function(s){
   ${w.map(x=>`<div class="warn">${esc(x)}</div>`).join('')}
   <div class="grp">Назначения · ${act.length}</div>
   ${act.length?act.map(pl=>planRow(c,pl)).join(''):'<p class="empty">Активных назначений нет. Добавьте их после диагностики или вручную.</p>'}
-  ${act.length?`<div class="cbtns" style="padding-top:12px"><button class="btn red sm" data-share="${c.id}">Шпаргалка по уходу клиенту</button></div>`:''}
+  ${act.length||visits.length||(typeof cphPair==='function'&&cphPair(c))?`<div class="cbtns" style="padding-top:12px"><button class="btn red sm" data-cli2="${c.id}">Клиенту…</button></div>`:''}
   ${cphHTML(c)}
   <div class="grp">Визиты · ${visits.length}</div>
   ${visits.length?visits.map(v=>{const pr=v.proto?PROTOS.find(x=>x.id===v.proto):null;const kt=v.kit&&itemById[v.kit];return `<div class="vrow"><button class="row" data-vopen="${c.id}|${v.id}"><span class="tx"><span class="nm">${fD(v.date)}</span><span class="sb">${kt?'Набор «'+esc(kt.sub)+'» · ':''}${pr?'Протокол «'+esc(pr.name)+'» · ':''}${(v.other||[]).length?esc(v.other.join(', '))+' · ':''}${esc((v.sym||[]).map(x=>symById[x]?symById[x].n:'').filter(Boolean).join(', ')||v.note||'Без отметок')}</span></span>${I.go}</button><button class="btn ghost sm vsend" data-vshare="${c.id}|${v.id}">Итоги визита клиенту</button></div>`;}).join(''):'<p class="empty">Визитов пока нет.</p>'}
@@ -220,6 +220,14 @@ function vNextBlock(d){const nx=d.nx||{};return `<div class="vhc" id="vnxw"><div
   <div class="vhr"><span>Через, дней</span><div class="fsz stsg" role="group">${[7,14,21,30].map(n=>`<button data-vnd="${n}" aria-pressed="${nx.d===n}">${n}</button>`).join('')}</div></div>
   <label class="field" style="padding:4px 0 0"><span>или дата</span><input type="date" data-vnx="dt" value="${esc(nx.dt||'')}"></label></div>`;}
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.vnx==='dt'&&VDRAFT){VDRAFT.nx.dt=e.target.value;if(e.target.value)VDRAFT.nx.d=0;}});
+/* 4.41: одна кнопка «Клиенту» — что отправить: итоги визита, домашний уход, до и после */
+function cliSendSheet(c){const lv=(c.visits||[]).slice().sort((x,y)=>x.date<y.date?1:-1)[0],act=(c.plans||[]).some(p=>p.status==='active'),ph=typeof cphPair==='function'&&cphPair(c);
+  const row=(attr,t,sb)=>`<button class="row" ${attr}><span class="tx"><span class="nm">${t}</span><span class="sb">${sb}</span></span>${I.go}</button>`;
+  sheet(`<b>Клиенту</b><p class="snote" style="margin:-4px 0 6px">Что отправить ${esc(nameCase(firstName(c.name),'dat'))}? Перед отправкой — превью, стиль и подпись.</p>
+   ${lv?row(`data-vshare="${c.id}|${lv.id}"`,'Итоги визита',fD(lv.date)+' · что выполнено, уход, следующий визит'):''}
+   ${act?row(`data-share="${c.id}"`,'Домашний уход','назначенные средства: когда и как применять'):''}
+   ${ph?row(`data-cphsend="${c.id}"`,'До и после','два снимка рядом'):''}
+   <button class="cx2" data-sheetx>Отмена</button>`);}
 let VDRAFT=null;
 VIEWS.cvisit=function(s){
   const c=cById(s.cid); if(!c) return VIEWS.cab({});
@@ -423,6 +431,7 @@ function cabClick(d,b){
   if(d.prestore){const [cid,pid]=d.prestore.split('|'); const c=cById(cid); const pl=c&&c.plans.find(x=>x.id===pid); if(pl){pl.status='active';pl.start=todayS();cabSave();render(true);} return true;}
   if(d.pdel){const [cid,pid]=d.pdel.split('|'); const c=cById(cid); if(c){const i=c.plans.findIndex(x=>x.id===pid);const pl=c.plans[i];c.plans.splice(i,1);cabSave();history.back();undoToast('Назначение удалено',()=>{c.plans.splice(i,0,pl);cabSave();render(false);});} return true;}
   if(d.rebuy){const [cid,pid]=d.rebuy.split('|'); const c=cById(cid); const pl=c&&c.plans.find(x=>x.id===pid); if(pl){crmRebuy(c,pl);pl.start=todayS();pl.rebuy=(pl.rebuy||0)+1;cabSave();render(false);toast('Отсчёт начат заново с сегодняшнего дня');} return true;}
+  if(d.cli2){const c=cById(d.cli2);if(c)cliSendSheet(c);return true;}
   if(d.share){const c=cById(d.share); if(c) askFormat(careJob(c)); return true;}
   if(d.vshare){const [cid,vid]=d.vshare.split('|');const c=cById(cid);const v=c&&(c.visits||[]).find(x=>x.id===vid);if(v)askFormat(visitJob(c,v));return true;}
   if('cexport' in d){doExport();return true;}

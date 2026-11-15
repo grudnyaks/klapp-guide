@@ -25,17 +25,17 @@ with sync_playwright() as p:
   back();chk('назад из корня вкладки → Главная',V()['v']=='home',V())
   # окно: назад закрывает только окно
   T('cab');pg.locator('[data-cl="c1"]').first.click();pg.wait_for_timeout(300)
-  pg.locator('[data-share="c1"]').first.click();pg.wait_for_timeout(400)
+  pg.locator('[data-cli2="c1"]').first.click();pg.wait_for_timeout(400)
   chk('окно открыто, у окна есть крестик',V()['ov'] and pg.locator('.fmtm .ovx').count()==1)
   pg.evaluate("()=>{document.querySelector('main').scrollTop=0}");
   back();s=V();chk('назад закрыл окно, страница та же',not s['ov'] and s['v']=='cclient',s)
   back();chk('следующее назад — к кабинету',V()['v']=='cab',V())
   pg.locator('[data-cl="c1"]').first.click();pg.wait_for_timeout(300)
-  pg.locator('[data-share="c1"]').first.click();pg.wait_for_timeout(400);h0=pg.evaluate("history.length")
+  pg.locator('[data-cli2="c1"]').first.click();pg.wait_for_timeout(400);h0=pg.evaluate("history.length")
   pg.locator('.fmtm .ovx').click();pg.wait_for_timeout(400);s=V()
   chk('крестик закрыл окно, лишней записи нет',not s['ov'] and s['v']=='cclient',s)
   back();chk('после крестика назад — к кабинету',V()['v']=='cab',V())
-  pg.locator('[data-cl="c1"]').first.click();pg.wait_for_timeout(300);pg.locator('[data-share="c1"]').first.click();pg.wait_for_timeout(400)
+  pg.locator('[data-cl="c1"]').first.click();pg.wait_for_timeout(300);pg.locator('[data-cli2="c1"]').first.click();pg.wait_for_timeout(400)
   pg.locator('.fmtm').dispatch_event('touchstart',{'touches':[{'identifier':1,'clientX':200,'clientY':500}],'changedTouches':[{'identifier':1,'clientX':200,'clientY':500}]}) if False else None
   pg.evaluate("""()=>{const m=document.querySelector('.fmtm');const T=(x,y)=>new Touch({identifier:1,target:m,clientX:x,clientY:y});
      m.dispatchEvent(new TouchEvent('touchstart',{touches:[T(200,500)],changedTouches:[T(200,500)],bubbles:true}));

@@ -62,7 +62,11 @@ function cphView(cid,pid){const c=cById(cid),p=(CPH[cid]||[]).find(x=>x.id===pid
    <div class="fsz stsg"><button data-cphset="${esc(cid)}|${esc(pid)}|a" aria-pressed="${c.phA===pid}">Это «до»</button><button data-cphset="${esc(cid)}|${esc(pid)}|b" aria-pressed="${c.phB===pid}">Это «после»</button></div>
    <button class="btn ghost" data-cphdel="${esc(cid)}|${esc(pid)}" style="border-color:var(--red);color:var(--red)">Удалить фото</button><button class="cx2" data-sheetx>Закрыть</button>`);}
 function cphPair(c){const L=cphOf(c.id);if(L.length<2)return null;let a=L.find(p=>p.id===c.phA)||L[0],b=L.find(p=>p.id===c.phB)||L[L.length-1];if(a===b){a=L[0];b=L[L.length-1];}return [a,b];}
-async function cphCanvas(c){await fontsReady();const pr=cphPair(c);if(!pr)return null;const ims=await Promise.all(pr.map(p=>new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=p.u;})));
+/* 4.41: «до и после» — тем же бланком, что и остальные памятки (стиль, подпись); старый рисунок — cphCanvas0 */
+async function cphCanvas(c){const pr=cphPair(c);if(!pr)return null;const ims=await Promise.all(pr.map(p=>new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=p.u;})));
+  const days=dDiff(pr[0].d,pr[1].d);
+  return drawSheet({kicker:'До и после',title:firstName(c.name),sub:days>0?'Между снимками — '+days+' '+plural(days,'день','дня','дней'):'',pair:pr.map((p,i)=>({im:ims[i],t:(i?'После · ':'До · ')+fD(p.d)})),sections:[],foot:proFoot('Спасибо, что доверяете мне свою кожу.')});}
+async function cphCanvas0(c){await fontsReady();const pr=cphPair(c);if(!pr)return null;const ims=await Promise.all(pr.map(p=>new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=p.u;})));
   const W=1080,P=40,G=16,cw=(W-2*P-G)/2,ch=Math.round(cw*1.33),H=150+ch+150,cv=document.createElement('canvas'),x=cv.getContext('2d');shSize(cv,x,W,H);
   x.fillStyle='#ffffff';x.fillRect(0,0,W,H);x.fillStyle='#111';x.font='500 44px Jost';x.fillText('До и после',P,86);x.fillStyle='#ff4438';x.fillRect(P,110,56,4);
   ims.forEach((im,i)=>{const X=P+i*(cw+G),Y=150;x.save();x.beginPath();if(x.roundRect)x.roundRect(X,Y,cw,ch,28);else x.rect(X,Y,cw,ch);x.clip();x.fillStyle='#eee';x.fillRect(X,Y,cw,ch);
@@ -113,7 +117,7 @@ function crmClick(d,b){
   if(d.cphset){const [cid,pid,w]=d.cphset.split('|');const c=cById(cid);if(c){const key=w==='a'?'phA':'phB';c[key]=c[key]===pid?'':pid;cabSave();cphView(cid,pid);}return true;}
   if(d.cphdel){const [cid,pid]=d.cphdel.split('|');CPH[cid]=(CPH[cid]||[]).filter(p=>p.id!==pid);cphSave();const m=document.getElementById('fmtm');if(m)m.remove();render(false);toast('Фото удалено');return true;}
   if(d.cphcmp){cphCompare(d.cphcmp);return true;}
-  if(d.cphsend){const c=cById(d.cphsend);if(c){SHEET_JOB={title:'До и после',file:'do-i-posle-'+todayS(),short:'До и после',canvas:()=>cphCanvas(c)};runFormat('png');}return true;}
+  if(d.cphsend){const c=cById(d.cphsend);if(c&&cphPair(c))askFormat({doc:1,title:'До и после',file:'do-i-posle-'+todayS(),short:'До и после',canvas:()=>cphCanvas(c)});return true;}
   return false;}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;
   if(t.dataset.cphadd){cphAdd(t.dataset.cphadd,t.files&&t.files[0]);t.value='';}
