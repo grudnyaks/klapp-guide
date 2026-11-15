@@ -2,7 +2,7 @@ name: Выпуск
 
 # Запускается сам при каждой загрузке в main. Порядок:
 #   1) «Сборка и проверки» — собирает приложение из src/ и проверяет его. Если проверка красная — дальше ничего не выходит.
-#   2) «APK для Android» и «Сайт для iPhone» — параллельно, только после зелёных проверок.
+#   2) Сайт для iPhone, затем APK (в Releases репозитория сайта) — в том же задании, после зелёных проверок.
 #   3) «iOS» — только при ручном запуске с галочкой (сборка на Mac дорогая по минутам GitHub).
 # Ручной запуск с галочкой «Взять базу из Google-таблицы» — база берётся из таблицы (адрес — переменная SHEET_URL),
 # проходит те же проверки и, если всё зелёное, сохраняется в репозиторий и уходит на телефоны по сети.
@@ -149,7 +149,70 @@ jobs:
           git commit -m "База из таблицы · $(date -u +%Y-%m-%d\ %H:%M) UTC"
           git push || { echo "::error::Не удалось сохранить базу: в main появились новые изменения. Сделайте Fetch/Pull в GitHub Desktop и запустите ещё раз."; exit 1; }
 
-      - name: Готовое приложение (для APK и iOS)
+      # 16.11: без «артефактов» Actions. У приватного репозитория их место считается в ГБ·часах за месяц;
+      # квота кончилась 15.11, и чистка не помогла (накопленное не сбрасывается до нового расчётного месяца).
+      # Поэтому сайт и APK выпускаются прямо из этого задания: сайт — в репозиторий сайта, APK — в его Releases.
+      - name: Сайт для iPhone (публикация в репозиторий сайта)
+        env:
+          TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
+          REPO: ${{ vars.WEB_REPO || 'grudnyaks/klapp-guide_web' }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::Ключ WEB_DEPLOY_TOKEN не задан — сайт НЕ обновлён. Инструкция: INSTRUKCIYA.md, «Ключ для сайта»."
+            exit 0
+          fi
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" /tmp/web || { echo "::error::Не удалось открыть репозиторий $REPO — проверьте ключ и название репозитория"; exit 1; }
+          rsync -a --checksum --delete --exclude '.git' --exclude '.github' --exclude 'CNAME' --exclude '.nojekyll' --exclude 'README.md' _out/web/ /tmp/web/
+          cd /tmp/web
+          git config user.name "KLAPP Pro — выпуск"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Сайт уже актуален — изменений нет"; exit 0; fi
+          VER=$(grep -o "v' + '[^']*" sw.js | head -1 | sed "s/v' + '//")
+          git commit -m "Выпуск $VER · ${GITHUB_SHA::7}"
+          git push
+          echo "### Сайт обновлён: версия $VER" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: APK — проверка фото препаратов
+        run: |
+          need=$(grep -o 'content/ph/[0-9a-f]*\.webp' www/index.html | sort -u)
+          total=$(echo "$need" | grep -c . || true)
+          miss=0
+          for f in $need; do
+            if [ ! -f "www/$f" ]; then echo "Нет файла: www/$f"; miss=$((miss+1)); fi
+          done
+          echo "Фото по списку: $total, не хватает: $miss"
+          if [ "$miss" -gt 0 ]; then echo "::error::Не хватает $miss фото в www/content/ph"; exit 1; fi
+
+      - name: APK — сборка
+        run: |
+          npm install
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+
+      - name: APK — по постоянной ссылке (Releases репозитория сайта → KLAPP-Pro.apk)
+        env:
+          GH_TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
+          REPO: ${{ vars.WEB_REPO || 'grudnyaks/klapp-guide_web' }}
+        run: |
+          VER=$(grep -m1 versionName android/app/build.gradle | sed -E 's/.*"([^"]+)".*/\1/')
+          mkdir -p apk && cp android/app/build/outputs/apk/debug/app-debug.apk "apk/KLAPP-Pro-v$VER.apk" && cp "apk/KLAPP-Pro-v$VER.apk" apk/KLAPP-Pro.apk
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::Ключ WEB_DEPLOY_TOKEN не задан — APK по ссылке не обновлён."; exit 0; fi
+          gh release delete "v$VER" --repo "$REPO" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "v$VER" apk/KLAPP-Pro.apk "apk/KLAPP-Pro-v$VER.apk" --repo "$REPO" --title "KLAPP Pro $VER" --notes "Установочный файл KLAPP Pro для Android. Полный доступ — по личному коду от менеджера KLAPP." --latest
+          echo "### APK $VER: https://github.com/$REPO/releases/latest/download/KLAPP-Pro.apk" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Готовое приложение для iOS (только при ручном запуске с галочкой iOS)
+        if: github.event_name == 'workflow_dispatch' && inputs.ios
         uses: actions/upload-artifact@v4
         with:
           name: app-build
@@ -160,78 +223,6 @@ jobs:
             ios/App/App.xcodeproj/project.pbxproj
           retention-days: 1
 
-      - name: Готовый сайт
-        uses: actions/upload-artifact@v4
-        with:
-          name: site
-          path: _out/web/
-          retention-days: 1
-
-      - name: Онлайн-версия для Claude (один файл)
-        uses: actions/upload-artifact@v4
-        with:
-          name: klapp-guide-html
-          path: _out/klapp-guide.html
-          retention-days: 3
-
-  apk:
-    name: APK для Android
-    needs: build
-    uses: ./.github/workflows/build-apk.yml
-
-  apk-public:
-    name: APK по постоянной ссылке (для gru-pro.ru)
-    needs: apk
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: KLAPP-Pro-v*
-          merge-multiple: true
-          path: apk
-      - name: Выпуск в репозитории сайта (Releases → KLAPP-Pro.apk)
-        env:
-          GH_TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
-          REPO: ${{ vars.WEB_REPO || 'grudnyaks/klapp-guide_web' }}
-        run: |
-          if [ -z "$GH_TOKEN" ]; then echo "::warning::Ключ WEB_DEPLOY_TOKEN не задан — APK по ссылке не обновлён."; exit 0; fi
-          F=$(ls apk/KLAPP-Pro-v*.apk | head -1); [ -n "$F" ] || { echo "::error::APK не найден"; exit 1; }
-          VER=$(basename "$F" .apk | sed 's/KLAPP-Pro-v//'); cp "$F" apk/KLAPP-Pro.apk
-          gh release delete "v$VER" --repo "$REPO" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "v$VER" apk/KLAPP-Pro.apk "$F" --repo "$REPO" --title "KLAPP Pro $VER" --notes "Установочный файл KLAPP Pro для Android. Полный доступ — по личному коду от менеджера KLAPP." --latest
-          echo "APK $VER: https://github.com/$REPO/releases/latest/download/KLAPP-Pro.apk"
-
-  site:
-    name: Сайт для iPhone
-    needs: build
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: site
-          path: site
-
-      - name: Публикация в репозиторий сайта
-        env:
-          TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
-          REPO: ${{ vars.WEB_REPO || 'grudnyaks/klapp-guide_web' }}
-        run: |
-          if [ -z "$TOKEN" ]; then
-            echo "::warning::Ключ WEB_DEPLOY_TOKEN не задан — сайт НЕ обновлён. Инструкция: INSTRUKCIYA.md, «Ключ для сайта»."
-            exit 0
-          fi
-          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" web || { echo "::error::Не удалось открыть репозиторий $REPO — проверьте ключ и название репозитория"; exit 1; }
-          rsync -a --checksum --delete --exclude '.git' --exclude '.github' --exclude 'CNAME' --exclude '.nojekyll' --exclude 'README.md' site/ web/
-          cd web
-          git config user.name "KLAPP Pro — выпуск"
-          git config user.email "actions@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then echo "Сайт уже актуален — изменений нет"; exit 0; fi
-          VER=$(grep -o "v' + '[^']*" sw.js | head -1 | sed "s/v' + '//")
-          git commit -m "Выпуск $VER · ${GITHUB_SHA::7}"
-          git push
-          echo "### Сайт обновлён: версия $VER" >> "$GITHUB_STEP_SUMMARY"
-
   ios:
     name: iOS
     needs: build
@@ -241,7 +232,7 @@ jobs:
 
   cleanup:
     name: Уборка старых файлов сборки (чтобы не кончалось место на GitHub)
-    needs: [apk, apk-public, site, ios]
+    needs: [build, ios]
     if: always()
     runs-on: ubuntu-24.04
     permissions:
@@ -255,7 +246,7 @@ jobs:
         run: |
           n=0
           # APK прошлых выпусков удаляем только если в этом запуске новый APK собран и выложен по постоянной ссылке
-          KEEP_APK=1; [ "${{ needs.apk-public.result }}" = "success" ] && KEEP_APK=0
+          KEEP_APK=0
           for id in $(gh api "repos/$REPO/actions/artifacts?per_page=100" -q ".artifacts[] | select(.workflow_run.id != $RUN) | select($KEEP_APK == 0 or (.name | startswith(\"KLAPP-Pro-v\") | not)) | .id"); do
             gh api -X DELETE "repos/$REPO/actions/artifacts/$id" >/dev/null && n=$((n+1)) || true
           done
