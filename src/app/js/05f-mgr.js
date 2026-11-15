@@ -48,13 +48,15 @@ function mbBirth(c){if(!/^\d{2}-\d{2}$/.test(c.bd||''))return null;const t=new D
 function mbSwitch(s){return vaSeg();
   if(mbRole()!=='k')return '';const m=s.cabm||LS('klapp-cabm','c');
   return `<div class="seg mbsw" role="tablist"><button role="tab" aria-selected="${m!=='m'}" data-cabm="c">Кабинет косметолога</button><button role="tab" aria-selected="${m==='m'}" data-cabm="m">Кабинет менеджера</button></div>`;}
+/* 4.41: напоминание о копии — словами менеджера: база косметологов / партнёров, а не «клиенты» */
+const mbBkCard=()=>String(bkCard()||'').replace('Сохраните копию клиентов','Сохраните копию базы').replace('Карты клиентов хранятся','База ('+mbW('many')+', заказы, связь) хранится');
 VIEWS.mgr=function(s){setTop('',false);
   const seg=MB_SEG.some(x=>x[0]===s.mseg)?s.mseg:'all',q=norm(s.mq||'').trim(),sort=s.msort||'name';
   let L=MB.cos.filter(c=>mbIs(c,seg)&&(!q||mkMatch(q).match(norm([c.n,c.salon,c.city,c.phone,c.code].join(' ')))));
   L.sort(sort==='turn'?(a,b)=>mbTurnQ(b)-mbTurnQ(a):sort==='last'?(a,b)=>(mbSince(b)??1e4)-(mbSince(a)??1e4):(a,b)=>String(a.n).localeCompare(String(b.n),'ru'));
   const cnt=k=>MB.cos.filter(c=>mbIs(c,k)).length,w=mbWeek();
   return `${mbSwitch(s)}<section class="intro"><h1>Кабинет ${mbWho()}</h1><p>Ваши ${mbW('many')}, связь, заказы и ${mbW('goal')}. База хранится только на этом телефоне.</p></section>${mbReg()?mbRegionHTML():''}
-   ${bkCard()}
+   ${mbBkCard()}
    ${MB.cos.length?hint('mb1','Как вести базу','После каждого заказа нажмите «Вставить заказ» — приложение само разберёт сообщение из «Моего заказа» и посчитает, сколько '+mbW('dat')+(mbReg()?' осталось до плана квартала.':' осталось до следующей ступени.')):''}
    <div class="mbtop"><button class="btn red sm" data-mbpaste>${I.plus} Вставить заказ</button><button class="btn ghost sm" data-mbnew>${I.plus} ${mbW('add')}</button><button class="btn ghost sm" data-mbrep>Отчёт за месяц</button>${genOk()?'<button class="btn ghost sm" data-genopen>Анонс · сертификат</button>':''}</div>
    ${w.length?`<div class="grp">Неделя ${mbWho()} · ${w.length}</div><div class="mbweek">${w.slice(0,8).map(x=>`<button class="row" data-mbc="${esc(x.c.id)}"><span class="tx"><span class="nm">${esc(x.c.n)}</span><span class="sb">${esc(x.t)}</span></span><i class="mbtag mbt-${x.k}">${esc(x.l)}</i></button>`).join('')}</div>`:''}
