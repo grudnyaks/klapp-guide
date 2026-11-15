@@ -254,7 +254,9 @@ jobs:
           RUN: ${{ github.run_id }}
         run: |
           n=0
-          for id in $(gh api "repos/$REPO/actions/artifacts?per_page=100" -q ".artifacts[] | select(.workflow_run.id != $RUN) | .id"); do
+          # APK прошлых выпусков удаляем только если в этом запуске новый APK собран и выложен по постоянной ссылке
+          KEEP_APK=1; [ "${{ needs.apk-public.result }}" = "success" ] && KEEP_APK=0
+          for id in $(gh api "repos/$REPO/actions/artifacts?per_page=100" -q ".artifacts[] | select(.workflow_run.id != $RUN) | select($KEEP_APK == 0 or (.name | startswith(\"KLAPP-Pro-v\") | not)) | .id"); do
             gh api -X DELETE "repos/$REPO/actions/artifacts/$id" >/dev/null && n=$((n+1)) || true
           done
           echo "Удалено старых файлов сборки: $n (APK для скачивания хранится в Releases репозитория сайта)"
