@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # 4.11: проверка тестов — среди «неверных» вариантов нет того, что реально есть в средстве; варианты одной грамматической формы
 import sys,json
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
 from playwright.sync_api import sync_playwright
 JS=r"""()=>{const {GL,ALLP,KITS,present,actText,clash,vform,QQ,PNAME,norm,GENERIC}=window.__klappQT;const bad=[],cnt={};const gByN={};GL.forEach(x=>gByN[x.n]=x);
  const run=(fn,x,chk)=>{for(let i=0;i<6;i++){const q=QQ(fn,x);if(!q)continue;cnt[fn]=(cnt[fn]||0)+1;const r=chk(q);if(r)bad.push(fn+' | '+q.q+' | '+r);}};

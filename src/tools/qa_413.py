@@ -1,6 +1,7 @@
 """4.13: «Своя схема» — создать, добавить средства, сохранить, отправить, в заказ, «Сделать своей», переименовать, удалить, резервная копия.
 Запуск: python3 tools/qa_413.py file:///…/klapp-guide.html tools/qa_seed.js"""
 import sys, json
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
 from playwright.sync_api import sync_playwright
 U, SEED = sys.argv[1], sys.argv[2]
 bad = []

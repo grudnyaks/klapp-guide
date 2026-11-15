@@ -1,4 +1,5 @@
 import json,sys
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
 from playwright.sync_api import sync_playwright
 HIT="""()=>{
  const SEL='button,[data-line],.il[data-c],[data-qstart],[data-fcflip]';

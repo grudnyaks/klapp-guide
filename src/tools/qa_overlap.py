@@ -4,6 +4,7 @@
 и элементы с white-space:nowrap, вылезающие за свой контейнер.
 Запуск: python3 tools/qa_overlap.py URL tools/qa_seed.js"""
 import sys, json
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
 from playwright.sync_api import sync_playwright
 
 URL, SEED = sys.argv[1], open(sys.argv[2]).read()

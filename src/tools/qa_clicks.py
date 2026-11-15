@@ -2,6 +2,7 @@
 Нажатие → адрес «карточка» → карточка реально отрисована (заголовок = название, есть панель действий), без ошибок JS.
 python3 tools/qa_clicks.py URL   (код выхода 1 при сбоях)"""
 import sys
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
 from playwright.sync_api import sync_playwright
 U=sys.argv[1];NAV="s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
 with sync_playwright() as p:

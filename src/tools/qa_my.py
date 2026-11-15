@@ -1,6 +1,7 @@
 """4.10: «Мои препараты» — сквозной сценарий: добавить, назначить, протокол с таймером, визит, бланки (обезличенные), удаление, копия.
 python3 tools/qa_my.py URL seed.js [дизайн]   (код выхода 1 при сбоях)"""
 import sys,base64,json
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
 from playwright.sync_api import sync_playwright
 U=sys.argv[1];SEED=open(sys.argv[2]).read();UI=sys.argv[3] if len(sys.argv)>3 else 'classic'
 NAV="s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"

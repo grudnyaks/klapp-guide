@@ -2,6 +2,7 @@
 Ключи — одноразовые, создаются здесь же: в копию приложения подставляется тестовый открытый ключ.
 Запуск: python3 tools/qa_access.py file:///…/klapp-guide.html"""
 import sys, json, base64, re, datetime, tempfile, os
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
 from playwright.sync_api import sync_playwright
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives import hashes

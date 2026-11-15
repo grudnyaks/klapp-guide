@@ -2,6 +2,7 @@
 Ищет ошибки JS, горизонтальное переполнение и невидимые слои, перехватывающие касания.
 Запуск: python3 tools/qa_themes.py [путь к out/klapp-guide.html] [seed.js]"""
 import sys,json
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
 from playwright.sync_api import sync_playwright
 import os
 U='file://'+os.path.abspath(sys.argv[1] if len(sys.argv)>1 else 'out/klapp-guide.html')

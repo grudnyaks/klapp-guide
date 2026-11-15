@@ -12,7 +12,7 @@ async function drawRec(R){
   const LS=v=>{try{x.letterSpacing=v;}catch(e){}};
   const MONO=s=>`400 ${s}px "Roboto Mono"`;
   const setF=f=>{x.font=f;LS(/Roboto Mono/.test(f)?(-0.045*parseFloat(f.split(' ')[1]))+'px':'0px');};
-  const wrap=(t,f,w)=>{setF(f);const out=[];String(t||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(word=>{const tr=line?line+' '+word:word;if(x.measureText(tr).width<=w||!line)line=tr;else{out.push(line);line=word;}});if(line)out.push(line);});return out;};
+  const wrap=(t,f,w)=>{setF(f);const out=[];String(t||'').split('\n').forEach(par=>{let line='';glueShort(par.split(/\s+/).filter(Boolean)).forEach(word=>{const tr=line?line+' '+word:word;if(x.measureText(tr).width<=w||!line)line=tr;else{out.push(line);line=word;}});if(line)out.push(line);});return out;};
   const cl=t=>String(t||'').replace(/\s+([.,;:!?])/g,'$1').replace(/\s{2,}/g,' ').trim();
   ['name','sub','desc','how','nb','note','when'].forEach(k=>{if(R[k])R[k]=cl(R[k]);});
   if(R.effects)R.effects=R.effects.map(cl);if(R.actives)R.actives=R.actives.map(a=>({n:cl(a.n),t:cl(a.t)}));

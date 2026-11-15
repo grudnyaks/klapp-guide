@@ -1,5 +1,6 @@
 """4.11: «назад» и окна: препарат→препарат не копит шаги, вкладка с чистого листа, назад/крестик/свайп закрывают окно. python3 tools/qa_nav.py URL"""
 import sys
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
 from playwright.sync_api import sync_playwright
 U=sys.argv[1];SEED=open('tools/qa_seed.js').read()
 bad=[]

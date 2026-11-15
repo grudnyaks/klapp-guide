@@ -1,6 +1,7 @@
 """Дымовая проверка: все основные экраны открываются без ошибок JS, процедура набора, тест, «Моя рекомендация».
 python3 tools/qa_smoke.py URL [seed.js]   (код выхода 1 при сбоях)"""
 import sys
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
 from playwright.sync_api import sync_playwright
 U=sys.argv[1];SEED=open(sys.argv[2]).read() if len(sys.argv)>2 else ''
 NAV="s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"

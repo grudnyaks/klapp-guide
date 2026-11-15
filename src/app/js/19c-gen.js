@@ -34,7 +34,7 @@ async function genDraw(tpl,o){await fontsReady();o=o||{};
   const RED='#FF4438',INK='#111111';
   const LSx=v=>{try{x.letterSpacing=v;}catch(e){}};
   const setF=(f,ls)=>{x.font=f;LSx(ls||'0px');};
-  const wrap=(t,f,w,ls)=>{setF(f,ls);const out=[];String(t||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(word=>{const tr=line?line+' '+word:word;if(x.measureText(tr).width<=w||!line)line=tr;else{out.push(line);line=word;}});if(line)out.push(line);});return out;};
+  const wrap=(t,f,w,ls)=>{setF(f,ls);const out=[];String(t||'').split('\n').forEach(par=>{let line='';glueShort(par.split(/\s+/).filter(Boolean)).forEach(word=>{const tr=line?line+' '+word:word;if(x.measureText(tr).width<=w||!line)line=tr;else{out.push(line);line=word;}});if(line)out.push(line);});return out;};
   /* текст с переносом: целиком, без «…» — при нехватке места кегль уменьшается */
   const T=(t,f,col,X,Y,w,lh,op={})=>{t=String(t||'');if(op.up)t=t.toUpperCase();const m=f.match(/^(\S+) ([\d.]+)px (.+)$/);let sz=+m[2],ls=op.ls?op.ls*sz+'px':'0px',L=wrap(t,f,w,ls),k=1;
     while(op.max&&L.length>op.max&&k>0.55){k*=0.94;sz=Math.round(+m[2]*k);ls=op.ls?op.ls*sz+'px':'0px';L=wrap(t,m[1]+' '+sz+'px '+m[3],w,ls);}

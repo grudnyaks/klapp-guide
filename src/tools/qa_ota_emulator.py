@@ -2,6 +2,7 @@
 Запуск: собрать три версии (встроенная 4.2 в /tmp/ota/bundle, сайт с нормальной 4.2.1 в /tmp/ota/site_ok, со сломанной 4.2.2 в /tmp/ota/site_bad — см. HANDOFF),
 поднять python3 -m http.server 8801 в /tmp/ota, затем python3 tools/qa_ota_emulator.py. 15 сценариев: установка, подпись, переключение, подтверждение, подделка, откат, новый APK."""
 import json,os,base64,shutil,sys
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
 from playwright.sync_api import sync_playwright
 ROOT='/tmp/ota';BASE='http://localhost:8801';SITE={'dir':'site_ok'}
 DATA=ROOT+'/data';shutil.rmtree(DATA,ignore_errors=True);os.makedirs(DATA)
