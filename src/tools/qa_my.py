@@ -16,6 +16,7 @@ with sync_playwright() as p:
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
   # 1. Кабинет → Мои препараты → добавить
   pg.evaluate(NAV,{'tab':'cab','view':'cab'});pg.wait_for_timeout(200)
+  pg.evaluate("()=>{const d=document.querySelector('.cabmore');if(d)d.open=true;}");pg.wait_for_timeout(100)
   pg.locator('[data-mylist]').tap();pg.wait_for_timeout(200)
   chk('список «Мои препараты» открылся','Мои препараты' in pg.inner_text('#main'))
   pg.locator('[data-mynew]').first.tap();pg.wait_for_timeout(200)

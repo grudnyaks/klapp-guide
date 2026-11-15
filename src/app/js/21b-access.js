@@ -13,6 +13,21 @@ const ACC_RE=/KP1\.([A-Za-z0-9_-]{8,900})\.([A-Za-z0-9_-]{86})/;
 const DEMO_VIEWS=new Set(['catalog','lines','line','item','search','spec','step','settings','help','locked']);   /* 4.15.5: без энциклопедии активов и INCI */
 const DEMO_KEYS=new Set(['back','cs','cs2','hint','hintbox','item','jump','line','lineh','seg','tab','anch','step','spec','mode','q','scht','thm','uiset','uihue','fsz']);
 let ACC=LS('klapp-acc',null);
+/* 4.41: куратор — «Смотреть как»: приложение ведёт себя как у выбранной роли (в памяти, код не меняется); у менеджерских ролей — свои демо-базы */
+const VIEWAS_L=[['c','Косметолог'],['cp','В программе'],['m','Менеджер'],['p','Партнёр'],['r','Региональный'],['t','Тренер']];
+let ACC0=ACC,VIEWAS=null;
+(()=>{try{const v=LS('klapp-viewas',null);if(ACC&&ACC.r==='k'&&v&&VIEWAS_L.some(x=>x[0]===v.r)){VIEWAS=v;
+  ACC=Object.assign({},ACC,{r:v.r==='cp'?'c':v.r,st:v.r==='cp'?(+v.st>=1&&+v.st<=4?+v.st:2):v.r==='c'?0:ACC.st,np:v.r==='c'?1:0,tr:v.r==='t'?1:0});}
+  else if(v)localStorage.removeItem('klapp-viewas');}catch(e){}})();
+const isCuratorReal=()=>!!(ACC0&&ACC0.r==='k'&&ACC&&ACC.c===ACC0.c);
+function viewAs(r,st){try{if(!r)localStorage.removeItem('klapp-viewas');else LSset('klapp-viewas',{r,st:st||0});}catch(e){}location.reload();}
+const vaSeg=()=>{if(!isCuratorReal())return '';const cur=VIEWAS?VIEWAS.r:'';const st=VIEWAS&&VIEWAS.r==='cp'?(+VIEWAS.st||2):0;
+  return `<div class="vaw"><span class="vak">Смотреть как</span><div class="vas" role="group" aria-label="Смотреть как">${[['','Куратор'],...VIEWAS_L].map(([k,n])=>`<button data-viewas="${k||'-'}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>${cur==='cp'?`<div class="vas" role="group" aria-label="Ступень">${['I','II','III','IV'].map((n,i)=>`<button data-viewst="${i+1}" aria-pressed="${st===i+1}">Ступень ${n}</button>`).join('')}</div>`:''}</div>`;};
+function vaBar(){if(!VIEWAS||!isCuratorReal()||document.getElementById('vabar'))return;const n=(VIEWAS_L.find(x=>x[0]===VIEWAS.r)||[])[1]||'';const b=document.createElement('button');b.id='vabar';b.dataset.viewas='-';
+  b.innerHTML=`Вы смотрите как: <b>${esc(n)}${VIEWAS.r==='cp'?' · ступень '+['I','II','III','IV'][(+VIEWAS.st||2)-1]:''}</b> · вернуться`;document.body.appendChild(b);}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-viewas],[data-viewst]');if(!b)return;e.stopPropagation();e.preventDefault();
+  if(b.dataset.viewst){viewAs('cp',+b.dataset.viewst);return;}const r=b.dataset.viewas;viewAs(r==='-'?'':r,r==='cp'?2:0);},true);
+if(document.readyState!=='loading')setTimeout(vaBar,0);else document.addEventListener('DOMContentLoaded',vaBar);
 /* строки из памяти: и в JSON-кавычках, и без (проверки пишут без) */
 const accGet=k=>{try{const v=localStorage.getItem(k);if(v==null)return '';try{const j=JSON.parse(v);return j==null?'':String(j);}catch(e){return v;}}catch(e){return '';}};
 const accB64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
@@ -100,6 +115,7 @@ function accCodeScreen(after,why){const o=accOverlay(),m=accMode();
   const tryIt=async()=>{if(busy)return;busy=true;const b=o.querySelector('[data-accok]');b.disabled=true;er.textContent='Проверяю…';const r=await accVerify(ta.value);b.disabled=false;busy=false;
     if(!r.ok){er.textContent=r.why;buzz(20);return;}
     ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS(),st:+r.p.st>=1&&+r.p.st<=4?+r.p.st:0,tr:+r.p.tr===1?1:0,ml:typeof r.p.ml==='string'&&/^https:\/\//.test(r.p.ml)?r.p.ml.slice(0,300):'',r:/^[cmtpkr]$/.test(r.p.r||'')?r.p.r:'',np:r.p.st===0?1:0};LSset('klapp-acc',ACC);LSset('klapp-grace','');
+    ACC0=ACC;VIEWAS=null;try{localStorage.removeItem('klapp-viewas');}catch(e){}const vb=document.getElementById('vabar');if(vb)vb.remove();
     er.textContent='';ta.blur();accClose();toast(`Доступ открыт ${accUntil(ACC.e)}`);buzz(12);
     render(false);accWarn(()=>{if(after)setTimeout(()=>after(true),350);else if(!LS('klapp-onb',''))setTimeout(onbShow,350);else trnCheckHi();});};
   o.querySelector('[data-accok]').onclick=tryIt;

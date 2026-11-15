@@ -83,7 +83,7 @@ function honorsJob(){const h=honors();
   if(QZS.secret&&QZS.secret.gold) items.unshift({ic:gerhardSVG(64,'gold'),t:'Золотой Герхард',s:'Секретная награда: путь от Clean & Active до Exo|Gen пройден'});
   if(QZS.secret&&QZS.secret.gerhard) items.unshift({ic:gerhardSVG(64),t:'Бриллиантовый Герхард',s:'Секретная награда: 100% в большом тесте с первой попытки'});
   const jokes=[];if(h.zero)jokes.push({ic:awSVG('zero','',64),t:JOKES.zero.n+(h.zero>1?' × '+h.zero:''),s:JOKES.zero.d});if(h.low)jokes.push({ic:awSVG('low','',64),t:JOKES.low.n+(h.low>1?' × '+h.low:''),s:JOKES.low.d});
-  return {title:'Доска почёта',file:'klapp-nagrady-'+todayS(),short:'Мои награды KLAPP Pro',
+  return {doc:1,title:'Доска почёта',file:'klapp-nagrady-'+todayS(),short:'Мои награды KLAPP Pro',
    text:`KLAPP Pro — доска почёта${mgrSign()?'\n'+mgrSign():''}\n\n`+(items.map(i=>i.ic?`• ${i.t}:\n   ${i.s}`:`${i.t} · ${i.s}\n`).join('\n')||'Наград пока нет')+(jokes.length?'\n\nОсобые номинации: '+jokes.map(j=>j.t).join(', '):''),
    canvas:()=>drawSheet({kicker:'Доска почёта',title:QZS.name||'Специалист KLAPP',sub:`Наград: ${h.list.length} · пройдено тестов: ${QZS.att.length}`,sections:[{h:'Награды',items:items},{h:'Особые номинации',items:jokes}],foot:'KLAPP Pro · тесты на понимание ассортимента: составы, активы, эффекты, подбор.'})};}
 

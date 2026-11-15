@@ -87,3 +87,23 @@
 @keyframes accwIn{from{opacity:0}to{opacity:1}}@keyframes accwPop{from{transform:scale(.85) translateY(30px);opacity:0}to{transform:none;opacity:1}}
 @keyframes accwShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
 @media (prefers-reduced-motion:reduce){.accw,.accw-c,.accw-i{animation:none}}
+/* 4.41: стили документов клиенту */
+.dst-official{background:linear-gradient(#ff4438 0 38%,#fff 38%)}.dst-clinic{background:#f3f5f5;box-shadow:inset 0 0 0 1px #b9c2c3}.dst-cream{background:#f3ece3}
+.rfpv{max-height:38vh;overflow:auto;border-radius:12px;background:var(--panel,#f3f3f1);text-align:center}.rfpv img{width:100%;display:block}
+.rfdoc .fsz{margin:0}
+/* 4.41: визит — «Выполнено» для клиента, домашний уход, следующий визит */
+.vq{padding:8px 0;border-top:1px solid var(--line,#e4e4e2)}.vq:first-child{border-top:0}.vq b{display:block;font-weight:500;font-size:14px;margin-bottom:6px}
+.vqr{display:flex;gap:6px}.vqr input,.vqr select{min-width:0;flex:1;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit}
+.vqr input[data-vq$="|n"]{flex:0 0 76px}.vqr select{flex:0 0 72px}
+.vhc{margin:14px 20px 0;padding:12px 14px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#e4e4e2);display:grid;gap:8px}
+.vhr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.vhr>span{font-size:14px}.vhr .fsz{margin:0}
+.rfparts{display:flex;flex-wrap:wrap;gap:6px}.rfparts button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line,#ddd);background:transparent;color:inherit}
+.rfparts button[aria-pressed="true"]{background:var(--ink,#111);color:var(--paper,#fff);border-color:transparent}.rfparts .snote{flex-basis:100%;margin:0}
+/* 4.41: куратор — «Смотреть как» */
+.vaw{margin:10px 20px 0;padding:10px 12px;border-radius:16px;border:1px dashed var(--line,#ccc);display:grid;gap:8px}.vak{font:500 11px/1 "Roboto Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#888)}
+.vas{display:flex;flex-wrap:wrap;gap:6px}.vas button{font:inherit;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--line,#ddd);background:transparent;color:inherit}.vas button[aria-pressed="true"]{background:#ff4438;color:#fff;border-color:transparent}
+#vabar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9000;font:inherit;font-size:12.5px;padding:8px 14px;border-radius:999px;border:0;background:#111;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap}#vabar b{font-weight:500;color:#ff8a7f}
+/* 4.41: кабинет — первый клиент и «Ещё» */
+.cfirst{margin:12px 20px 4px;padding:16px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,#e4e4e2)}.cfirst b{font-size:17px;font-weight:500}.cfirst ol{margin:8px 0 12px;padding-left:20px;font-size:14px;line-height:1.5}.cfirst p{margin:10px 0 0;font-size:12.5px;color:var(--muted,#888)}.cfirst .btn{width:100%;justify-content:center}
+.cabmore{margin:14px 0 0;border-top:1px solid var(--line,#e4e4e2)}.cabmore>summary{list-style:none;cursor:pointer;padding:14px 20px;font-size:14px;display:flex;flex-direction:column;gap:2px}.cabmore>summary::-webkit-details-marker{display:none}.cabmore>summary::after{content:"›";position:absolute;right:24px;transform:rotate(90deg);font-size:20px;color:var(--muted,#888)}.cabmore>summary{position:relative}.cabmore[open]>summary::after{transform:rotate(-90deg)}.cabmore>summary small{font-size:12px;color:var(--muted,#888)}
+.mbnote{font-size:11.5px;opacity:.7}

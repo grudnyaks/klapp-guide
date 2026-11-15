@@ -7,10 +7,12 @@ const CARD_ST={
 const cardStyle=()=>{const v=LS('klapp-card','classic');return CARD_ST[v]?v:'classic';};
 function setCardStyle(v){if(CARD_ST[v])LSset('klapp-card',v);}
 const cardRR=(x,X,Y,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h);};
-function cardBg(x,W,H,st){const P=CARD_ST[st]||CARD_ST.classic;x.fillStyle=P.paper;x.fillRect(0,0,W,H);
+/* 4.41: «Клиника» — только для документов клиенту (не для сторис) */
+const CARD_PAL={clinic:{n:'Клиника',paper:'#f3f5f5',panel:'#ffffff',ink:'#1d2527',grey:'#5d6869',mute:'#8b9495',line:'#e1e6e6',foot:'#1d2527',soft:'#eef2f2',sp:'#ffffff',edge:'#e1e6e6'}};
+function cardBg(x,W,H,st){const P=CARD_ST[st]||CARD_PAL[st]||CARD_ST.classic;x.fillStyle=P.paper;x.fillRect(0,0,W,H);
   if(st==='night'){const g=x.createRadialGradient(W*.84,110,10,W*.84,110,780);g.addColorStop(0,'rgba(255,68,56,.34)');g.addColorStop(1,'rgba(255,68,56,0)');x.fillStyle=g;x.fillRect(0,0,W,Math.min(H,1150));}
   if(st==='cream'){x.strokeStyle=P.line;x.lineWidth=2;x.strokeRect(30,30,W-60,H-60);}}
-function cardHero(x,X,Y,w,h,st){const P=CARD_ST[st];x.fillStyle=P.panel;cardRR(x,X,Y,w,h,40);x.fill();x.save();cardRR(x,X,Y,w,h,40);x.clip();
+function cardHero(x,X,Y,w,h,st){const P=CARD_ST[st]||CARD_PAL[st];x.fillStyle=P.panel;cardRR(x,X,Y,w,h,40);x.fill();x.save();cardRR(x,X,Y,w,h,40);x.clip();
   if(st==='cream'){x.fillStyle='#ece2d6';x.beginPath();x.arc(X+w/2,Y+h/2,Math.min(w,h)*.42,0,Math.PI*2);x.fill();}
   if(st==='night'){const g=x.createRadialGradient(X+w/2,Y+h*.55,10,X+w/2,Y+h*.55,Math.max(w,h)*.62);g.addColorStop(0,'rgba(255,68,56,.42)');g.addColorStop(1,'rgba(255,68,56,0)');x.fillStyle=g;x.fillRect(X,Y,w,h);}
   x.restore();if(P.edge){x.strokeStyle=P.edge;x.lineWidth=2;cardRR(x,X,Y,w,h,40);x.stroke();}}
@@ -202,13 +204,14 @@ function tipAsk(src){const fact=(src==='fact'||String(src).indexOf('g:')===0)?ti
   TIP={tpl:fact?'fact':(STORY_T[src]&&src!=='product'?src:'quote'),fact:fact||tipFact('fact')};
   sheet(`<b>Сторис «Совет эксперта»</b><p class="snote" style="margin:-6px 0 2px">Картинка 1080×1920 для сторис — с вашим именем и контактами.</p>
   <div class="fsz stsg" role="group" aria-label="Шаблон">${['quote','question','fact'].map(k=>`<button data-tiptpl="${k}" aria-pressed="${TIP.tpl===k}">${STORY_T[k]}</button>`).join('')}</div>
-  ${stStyleSeg()}
+  ${stCardSeg()}
   <div class="recpv story" id="recpv"><span>Готовлю превью…</span></div>
   <div id="tipf">${tipFields()}</div>
   <div id="sigw">${sigSeg()}</div>
   <button class="btn red" data-tipgo>Отправить картинкой</button><button class="cx2" data-fmt="x">Отмена</button>`);
   const fc=document.querySelector('#fmtm .fmtc');if(fc)fc.classList.add('recs');tipBind();tipPreview();}
-const stStyleSeg=()=>`<div class="fsz stsg" role="group" aria-label="Стиль">${Object.keys(CARD_ST).map(k=>`<button data-recst="${k}" aria-pressed="${cardStyle()===k}"><i class="stdot st-${k}" aria-hidden="true"></i>${CARD_ST[k].n}</button>`).join('')}</div>`;
+const stStyleSeg=()=>docSeg();   /* 4.41: карточка клиенту и Настройки — стили документов */
+const stCardSeg=()=>`<div class="fsz stsg" role="group" aria-label="Стиль">${Object.keys(CARD_ST).map(k=>`<button data-recst="${k}" aria-pressed="${cardStyle()===k}"><i class="stdot st-${k}" aria-hidden="true"></i>${CARD_ST[k].n}</button>`).join('')}</div>`;
 function tipFields(){const t=TIP.tpl,F=TIP.fact,v=k=>esc((TIP[t+'_'+k]!==undefined?TIP[t+'_'+k]:'')||'');
   if(t==='quote')return `<label class="vf"><span>Совет</span><textarea id="tip-text" rows="3" maxlength="220" placeholder="Например: осень — лучшее время для ретинола: солнце мягче, кожа успевает восстановиться">${v('text')}</textarea></label>
    <label class="vf"><span>Главное правило · по желанию</span><input id="tip-rule" maxlength="120" value="${v('rule')}" placeholder="Например: SPF каждый день, даже в пасмурную погоду"></label>`;
@@ -229,8 +232,10 @@ function storyClick(d,b){
   if(d.tipsty){if(isDemo()){toast('Сторис — с кодом доступа');return true;}tipAsk(d.tipsty);return true;}
   if(d.tiptpl&&TIP){TIP.tpl=d.tiptpl;document.querySelectorAll('[data-tiptpl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tiptpl===TIP.tpl));const f=$('#tipf');if(f){f.innerHTML=tipFields();tipBind();}tipPreview();return true;}
   if(d.sigo){const o=sigOpt();if(d.sigo==='off')o.off=!o.off;else o[d.sigo]=!o[d.sigo];LSset('klapp-sigo',{ph:o.ph?1:0,nm:o.nm?1:0,ct:o.ct?1:0,nk:o.nk?1:0,off:o.off?1:0});
-    const w=$('#sigw');if(w)w.innerHTML=sigSeg();if($('#tipf'))tipPreview();else if($('#recpv')&&RECF.id)recPreview(RECF.id);return true;}
+    const w=$('#sigw');if(w)w.innerHTML=sigSeg();if($('#rfpv'))rfPreview();else if($('#tipf'))tipPreview();else if($('#recpv')&&RECF.id)recPreview(RECF.id);return true;}
   if(d.recsts){LSset('klapp-sts',d.recsts);document.querySelectorAll('[data-recsts]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.recsts===d.recsts));if($('#recpv')&&RECF.id)recPreview(RECF.id);return true;}
+  if(d.docst){setDocStyle(d.docst);document.querySelectorAll('[data-docst]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.docst===d.docst));
+    if($('#rfpv'))rfPreview();else if($('#recpv')&&RECF.id)recPreview(RECF.id);else render(false);return true;}
   if(d.recst){setCardStyle(d.recst);document.querySelectorAll('[data-recst]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.recst===d.recst));
     if($('#tipf'))tipPreview();else if($('#recpv')&&RECF.id)recPreview(RECF.id);else render(false);return true;}
   if(d.recfmt){RECF.fmt=d.recfmt;document.querySelectorAll('[data-recfmt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.recfmt===RECF.fmt));

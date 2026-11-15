@@ -42,7 +42,7 @@ function schJob(sc,o){o=o||{};const r=schProds(sc,'r').filter(i=>i.p),x=schProds
   const it=i=>({t:`${i.p.name} — ${i.p._l.name}`,s:ln(i),ph:i.p._id});
   const tl=i=>`${i.p.name} (${i.p._l.name}, арт. ${i.a})${ln(i)?' — '+ln(i):''}`;
   const txt=`Схема домашнего ухода: ${sc.title}\n${sc.note?sc.note+'\n':''}\nКаждый день:\n${r.map((i,k)=>`${k+1}. ${tl(i)}`).join('\n')}\n\nДополнительно, курсами и по графику:\n${x.map(i=>`• ${tl(i)}`).join('\n')}\n\n${proFoot(note)}`;
-  return {title:'Схема клиенту',file:'klapp-shema',short:'Схема ухода: '+sc.title,text:txt,
+  return {doc:1,title:'Схема клиенту',file:'klapp-shema',short:'Схема ухода: '+sc.title,text:txt,
    canvas:()=>drawSheet({kicker:'Схема домашнего ухода',title:sc.title,sub:sc.note||'',sections:[{h:'Каждый день — утро и вечер',items:r.map(it)},{h:'Дополнительно — курсами и по графику',items:x.map(it)}],foot:proFoot(note)})};}
 function schForm(title){const sc=schByTitle(title);if(!sc)return;
   const r=schProds(sc,'r').filter(i=>i.p),x=schProds(sc,'x').filter(i=>i.p);if(SCHF.title!==title)SCHF={title,note:SCH_NOTE};
@@ -51,7 +51,6 @@ function schForm(title){const sc=schByTitle(title);if(!sc)return;
   m.innerHTML=`<div class="fmtc rfc" role="dialog" aria-label="Рекомендации клиенту"><b>Рекомендации клиенту</b><p class="snote" style="margin:0">Коротко: когда и как применять. Ваши правки запомнятся для этих средств.</p>
    <div class="rf-sc"><p class="sublbl">Каждый день</p>${r.map((i,k)=>row(i,k+1)).join('')}${x.length?`<p class="sublbl">Дополнительно</p>${x.map(i=>row(i,'+')).join('')}`:''}
    <div class="rf-it"><div class="rf-h"><span>Совет в конце</span></div><textarea rows="2" maxlength="240" id="rfnote">${esc(SCHF.note)}</textarea></div></div>
-   <div id="sigw">${sigSeg()}</div>
    <button class="btn red" data-rfgo="${esc(title)}">Далее</button><button class="cx2" data-fmt="x">Отмена</button></div>`;
   document.body.appendChild(m);}
 function schFormGo(title){const sc=schByTitle(title);if(!sc)return;const lines={};

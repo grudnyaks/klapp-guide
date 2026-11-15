@@ -3,7 +3,8 @@
    MB={cos:[{id,n,salon,city,phone,code,st:0..4,bd:'ММ-ДД',note,add:'ГГГГ-ММ-ДД',last,log:[{d,k,t}],orders:[{id,d,sum,items:[[арт,шт]],t}]}],
        waits:[{id,item,cid,d}], set:{days:21}}
    Менеджер и партнёр не видят кабинет косметолога; куратор видит оба (переключатель вверху Кабинета). Префикс mb. */
-const MB_KEY='klapp-mb';
+const MB_KEY=(()=>{try{const v=JSON.parse(localStorage.getItem('klapp-viewas')||'null');if(v&&(v.r==='p'||v.r==='r')){const k='klapp-mb@'+v.r;   /* 4.41: демо-база роли у куратора */
+  if(v.r==='p'&&localStorage.getItem(k)==null&&localStorage.getItem('klapp-mb'))localStorage.setItem(k,localStorage.getItem('klapp-mb'));return k;}}catch(e){}return 'klapp-mb';})();
 let MB=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem(MB_KEY)||'null');}catch(e){}return o&&Array.isArray(o.cos)?o:{cos:[],waits:[],set:{days:21}};})();
 MB.waits=Array.isArray(MB.waits)?MB.waits:[];MB.set=Object.assign({days:21},MB.set||{});
 const mbSave=()=>{try{localStorage.setItem(MB_KEY,JSON.stringify(MB));}catch(e){toast('Не удалось сохранить — мало памяти');}try{syncNotifs();}catch(e){}};
@@ -44,7 +45,8 @@ function mbIs(c,seg){const s=mbSince(c);
 const mbDue=()=>MB.cos.filter(c=>mbIs(c,'due'));
 function mbBirth(c){if(!/^\d{2}-\d{2}$/.test(c.bd||''))return null;const t=new Date();let d=new Date(t.getFullYear(),+c.bd.slice(0,2)-1,+c.bd.slice(3));if(iso(d)<todayS())d=new Date(t.getFullYear()+1,d.getMonth(),d.getDate());return dDiff(todayS(),iso(d));}
 /* ---- главный экран ---- */
-function mbSwitch(s){if(mbRole()!=='k')return '';const m=s.cabm||LS('klapp-cabm','c');
+function mbSwitch(s){return vaSeg();
+  if(mbRole()!=='k')return '';const m=s.cabm||LS('klapp-cabm','c');
   return `<div class="seg mbsw" role="tablist"><button role="tab" aria-selected="${m!=='m'}" data-cabm="c">Кабинет косметолога</button><button role="tab" aria-selected="${m==='m'}" data-cabm="m">Кабинет менеджера</button></div>`;}
 VIEWS.mgr=function(s){setTop('',false);
   const seg=MB_SEG.some(x=>x[0]===s.mseg)?s.mseg:'all',q=norm(s.mq||'').trim(),sort=s.msort||'name';
@@ -89,6 +91,7 @@ VIEWS.mgrc=function(s){const c=mbCos(s.id);if(!c)return VIEWS.mgr({});setTop(c.n
     <div class="mbcs">${mbReg()?(k.plan?'План квартала '+mbRub(k.plan)+' · выполнено '+k.pct+'%':'План квартала не задан — впишите в «Изменить данные»'):k.st?'Ступень «'+esc(k.cur.n)+'»':'Не в программе лояльности'}</div>
     ${k.of?`<div class="bar"><i style="width:${pct}%"></i></div><div class="mbcn">${k.need>0?`До ${esc(k.goal)} осталось <b>${mbRub(k.need)}</b> · до ${fD(mbQEnd())}`:(mbReg()?'План квартала выполнен 🎉':`Условие ${esc(k.goal)} по обороту выполнено`)}</div>`:(mbReg()?'':'<div class="mbcn">Высшая ступень программы</div>')}
     ${mbReg()?mbPartnerFacts(c):''}
+    <div class="mbcn mbnote">Ориентир по заказам, внесённым в приложение. Официальный расчёт — в учёте KLAPP.</div>
     ${k.st&&k.keep>0?`<div class="mbcn mbkeep">Чтобы сохранить ступень, нужно ещё ${mbRub(k.keep)}</div>`:''}
     <div class="mbbtns"><button class="btn red sm" data-mbord="${esc(c.id)}">${I.plus} Заказ</button>${k.of&&k.need>0?`<button class="btn ghost sm" data-mbmsg="${esc(c.id)}|step">Мотивировать</button>`:''}${mbReg()&&genOk()?`<button class="btn ghost sm" data-mbsem="${esc(c.id)}">Анонс семинара</button>`:''}</div></div>
    ${f?`<p class="snote" style="padding:4px 20px">Заказывает в среднем раз в ${f.avg} ${plural(f.avg,'день','дня','дней')} · следующий заказ ожидается ${f.left<0?'— уже пора':'≈ '+fD(f.next)}</p>`:''}
@@ -280,7 +283,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t)return;
 window.__klappMb={get:()=>MB,parse:mbParse,calc:id=>mbCalc(mbCos(id)),week:()=>mbWeek().map(x=>[x.c.n,x.k]),role:mbRole,rep:mbRepText,
   set:o=>{MB=o;MB.waits=MB.waits||[];MB.set=Object.assign({days:21},MB.set||{});mbSave();}};
 /* менеджер и партнёр видят свой кабинет вместо кабинета косметолога; куратор — оба, с переключателем */
-{const _cab=VIEWS.cab;VIEWS.cab=function(s){const r=mbRole();if(mbOnly()||(r==='k'&&(s.cabm||LS('klapp-cabm','c'))==='m'))return VIEWS.mgr(s);const h=_cab.apply(this,arguments);return r==='k'?mbSwitch(s)+h:h;};
+{const _cab=VIEWS.cab;VIEWS.cab=function(s){if(mbOnly())return VIEWS.mgr(s);const h=_cab.apply(this,arguments);return isCuratorReal()?vaSeg()+h:h;};
  ['cclient','csearch','cvisit'].forEach(v=>{const f=VIEWS[v];if(f)VIEWS[v]=function(s){return mbOnly()?VIEWS.mgr({}):f.apply(this,arguments);};});
  const _due=cabDueCount;cabDueCount=function(){if(mbOnly())return mbDue().length;return _due();};}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-mblog]');if(!a)return;const [cid,k]=a.dataset.mblog.split('|');mbLog(cid,k,'');setTimeout(()=>render(false),600);},true);

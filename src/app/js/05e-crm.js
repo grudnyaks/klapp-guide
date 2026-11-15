@@ -75,11 +75,11 @@ async function cphCompare(cid){const c=cById(cid);if(!c)return;const cv=await cp
   sheet(`<b>До и после</b><p class="snote" style="margin:-4px 0 6px">Какие снимки сравнивать, можно выбрать: откройте фото и отметьте «до» или «после».</p><div class="recpv"><img src="${cv.toDataURL('image/jpeg',0.8)}" alt="До и после"></div>
    <button class="btn red" data-cphsend="${esc(cid)}">Отправить клиенту картинкой</button><button class="cx2" data-sheetx>Закрыть</button>`);}
 /* --- «Мой месяц» и цель недели --- */
-function crmMonth(ym){let v=0,nw=0,ct=0,rb=0,back=0;
+function crmMonth(ym){let v=0,nw=0,ct=0,rb=0,back=0,hn=0,hy=0;
   CAB.clients.forEach(c=>{if(String(c.created||'').slice(0,7)===ym)nw++;const L=c.log||[];
-    (c.visits||[]).forEach(x=>{if(String(x.date).slice(0,7)!==ym)return;v++;if(L.some(e=>e.k==='invite'&&e.d<=x.date&&dDiff(e.d,x.date)<=21))back++;});
+    (c.visits||[]).forEach(x=>{if(String(x.date).slice(0,7)!==ym)return;v++;if(x.hn==='y'){hn++;if(x.hc==='y')hy++;}if(L.some(e=>e.k==='invite'&&e.d<=x.date&&dDiff(e.d,x.date)<=21))back++;});
     L.forEach(e=>{if(String(e.d).slice(0,7)!==ym)return;if(e.k==='remind'||e.k==='invite')ct++;if(e.k==='rebuy'){rb++;if(e.by)back++;}});});
-  return {v,nw,ct,rb,back};}
+  return {v,nw,ct,rb,back,hn,hy};}
 function crmWeek(){const t=new Date(),wd=(t.getDay()+6)%7,mon=addD(todayS(),-wd);let n=0;
   CAB.clients.forEach(c=>{(c.visits||[]).forEach(x=>{if(x.date>=mon&&x.date<=todayS())n++;});(c.log||[]).forEach(e=>{if(e.d>=mon&&(e.k==='remind'||e.k==='invite'))n++;});});return n;}
 const CRM_GOAL=5;
@@ -88,6 +88,7 @@ function crmMonthHTML(){if(!CAB.clients.length)return '';const now=new Date(),ym
   const mn=now.toLocaleDateString('ru-RU',{month:'long'});
   return `<div class="crmm"><div class="crmh"><b>Мой ${esc(mn)}</b><span>в сравнении с прошлым месяцем</span></div>
    <div class="crmg">${[[M.v,Pm.v,plural(M.v,'визит','визита','визитов')],[M.nw,Pm.nw,plural(M.nw,'новый клиент','новых клиента','новых клиентов')],[M.ct,Pm.ct,plural(M.ct,'сообщение','сообщения','сообщений')+' клиентам'],[M.back,Pm.back,'вернулись по напоминанию']].map(([a,b,l])=>`<div><b>${a}${dl(a,b)}</b><span>${l}</span></div>`).join('')}</div>
+   ${M.hn?`<div class="crmw crmhc"><span>Домашний уход: назначен в ${M.hn} ${plural(M.hn,'визите','визитах','визитах')}, приобретён — ${M.hy}</span><b>${Math.round(M.hy/M.hn*100)}%</b></div>`:''}
    <div class="crmw"><span>Цель недели: ${CRM_GOAL} касаний — визиты и сообщения клиентам</span><b>${Math.min(w,CRM_GOAL)} из ${CRM_GOAL}${w>=CRM_GOAL?' ✓':''}</b><i><u style="width:${Math.max(3,pc)}%"></u></i></div></div>`;}
 /* опыт за работу с клиентами: визит 4, сообщение 3, докупка 5; не больше 400 всего */
 function crmXP(){let x=0;try{CAB.clients.forEach(c=>{x+=(c.visits||[]).length*4;(c.log||[]).forEach(e=>{x+=e.k==='rebuy'?5:3;});});}catch(e){}return Math.min(400,x);}

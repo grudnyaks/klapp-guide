@@ -136,9 +136,23 @@ with sync_playwright() as p:
     chk('партнёр: «Кабинет партнёра»', 'Кабинет партнёра' in pg.inner_text('#main'))
     # куратор: два кабинета
     e = login(pg, 'k', 'Катя Куратор'); pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
-    chk('куратор: переключатель и кабинет косметолога', pg.locator('.mbsw').count() == 1 and 'Кабинет косметолога' in pg.inner_text('#main'))
-    pg.click('[data-cabm="m"]'); pg.wait_for_timeout(400)
-    chk('куратор: кабинет менеджера', 'Кабинет менеджера' in pg.inner_text('#main') and pg.locator('.mbsw').count() == 1)
+    chk('куратор: «Смотреть как» на все роли и кабинет косметолога', pg.locator('.vaw [data-viewas]').count() == 7 and 'Кабинет косметолога' in pg.inner_text('#main'))
+    # 4.41: «Смотреть как» — каждая роль, свои базы, полоса возврата
+    for r_, title_ in (('m','Кабинет менеджера'),('p','Кабинет партнёра'),('r','Кабинет регионального менеджера'),('t','Кабинет косметолога'),('c','Кабинет косметолога')):
+        pg.click(f'.vaw [data-viewas="{r_}"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
+        pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
+        pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
+        chk(f'смотреть как {r_}: «{title_}» и полоса', title_.lower() in T_(pg, '#main') and pg.locator('#vabar').count() == 1, T_(pg,'#main')[:120])
+        chk(f'смотреть как {r_}: школа скрыта', pg.locator('[data-tab="skl"],.skl-h').count() == 0)
+    pg.click('.vaw [data-viewas="cp"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
+    pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
+    pg.click('[data-tab="cab"]'); pg.wait_for_timeout(400)
+    pg.click('[data-viewst="3"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
+    pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
+    chk('в программе: ступень III в полосе', 'ступень III' in pg.inner_text('#vabar'))
+    pg.click('#vabar'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
+    pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
+    chk('вернулся к куратору: полосы нет', pg.locator('#vabar').count() == 0 and pg.evaluate("()=>localStorage.getItem('klapp-viewas')") is None)
     # 4.32: региональный менеджер — кабинет и генератор
     e = login(pg, 'r', 'Роман Регион'); pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
     chk('регион. менеджер: «Кабинет регионального менеджера»', 'кабинет регионального менеджера' in T_(pg, '#main'))

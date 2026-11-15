@@ -24,6 +24,7 @@ document.addEventListener('click',e=>{
   if(cliExpClick(d)) return;
   if(statClick(d)) return;
   if(cabClick(d,b)) return;
+  if(d.rfpart&&SHEET_JOB&&SHEET_JOB.off){const k=d.rfpart;SHEET_JOB.off[k]=!SHEET_JOB.off[k];b.setAttribute('aria-pressed',!SHEET_JOB.off[k]);rfPreview();return;}
   if(d.fmt){runFormat(d.fmt);return;}
   if(storyClick(d,b))return;
   if(d.offx){const X=LS('klapp-offx',[]);if(!X.includes(d.offx)){X.push(d.offx);LSset('klapp-offx',X.slice(-50));}render(false);return;}

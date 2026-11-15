@@ -97,6 +97,7 @@ VIEWS.cab=function(s){
   const dueBy={}; due.forEach(x=>dueBy[x.c.id]=(dueBy[x.c.id]||0)+1);
   return `<section class="intro"><h1>Кабинет косметолога</h1><p>Карты клиентов, назначения и напоминания о повторной покупке. Все данные хранятся только на этом устройстве.</p></section>
   ${bkCard()}
+  ${CAB.clients.length?'':`<div class="cfirst"><b>Начните с первого клиента</b><ol><li>Карта клиента: имя, телефон, тип кожи — минута.</li><li>Визит: состояние кожи, что выполнено, домашний уход.</li><li>Клиенту — итоги визита в фирменном стиле. Приложение само напомнит, когда пора докупить уход.</li></ol><button class="btn red" data-cnew>${I.plus} Первый клиент</button><p>Клиенты хранятся только на этом телефоне и никуда не отправляются.</p></div>`}
   ${CAB.clients.length?hint('cab','С чего начать','Откройте клиента → «Визит и диагностика». Назначения из визита сами напомнят, когда клиенту пора докупить уход.'):''}
   <button class="ocard" data-oopen><span class="tx"><b>Мой заказ</b><span>${ORD.items.length?`${ordCount()} ${plural(ordCount(),'позиция','позиции','позиций')} · ${ordUnits()} шт. — отправить менеджеру`:'Соберите список позиций для менеджера'}</span></span>${ORD.items.length?`<i>${ordCount()}</i>`:''}${I.go}</button>
   ${crmMonthHTML()}
@@ -106,12 +107,14 @@ VIEWS.cab=function(s){
   <div class="grp">Клиенты · ${CAB.clients.length}</div>
   <div style="padding:0 20px 8px"><button class="hsearch" data-csearch>${I.search}<span>Клиент, телефон, препарат или протокол</span></button></div>
   <div id="clist">${clientRows(list,dueBy)}</div>
+  <details class="cabmore"${s.cmore?' open':''}><summary>Ещё: авторские протоколы, ${_t('мои препараты')}, выгрузка<small>${PROTOS.length} ${plural(PROTOS.length,'протокол','протокола','протоколов')} · ${MY.length} ${plural(MY.length,'препарат','препарата','препаратов')}</small></summary>
   ${CAB.clients.length?'<div class="cbtns" style="padding-top:10px"><button class="btn ghost sm" data-cliexpask>Выгрузить клиентов таблицей</button></div>':''}
   <div class="grp">Мои авторские протоколы · ${PROTOS.length}</div>
   ${PROTOS.map(p=>`<button class="row" data-pview="${p.id}"><span class="tx"><span class="nm">${esc(p.name)}</span><span class="sb">${p.steps.length} ${plural(p.steps.length,'этап','этапа','этапов')}${prTotal(p)?' · ≈ '+prTotal(p)+' мин':''}</span></span>${I.go}</button>`).join('')||'<p class="empty">Протоколов пока нет.</p>'}
   <div class="cbtns" style="padding-top:10px"><button class="btn ghost sm" data-pnew2>${I.plus} Составить протокол</button></div>
   <div class="grp">${_t('Мои препараты')} · ${MY.length}</div>
   <button class="row" data-mylist><span class="tx"><span class="nm">${MY.length?esc(MY.slice(0,3).map(m=>m.name).join(', '))+(MY.length>3?'…':''):_t('Препараты других брендов')}</span><span class="sb">${_t('Для авторских протоколов и домашнего ухода — в каталог и заказ не попадают')}</span></span>${I.go}</button>
+  </details>
   <div class="grp">Резервная копия</div>
   <p class="bkst">${esc(bkLine())}</p>
   <p class="snote" style="padding:0 20px">В копию входят карты клиентов, авторские протоколы, ${_t('мои препараты')}, заказ, избранное, результаты тестов, карточки, серия и коллекция, а также ваши контакты для клиентов и фото. Сохраните её перед сменой телефона или переустановкой приложения — без неё эти данные не восстановить.</p>
@@ -193,10 +196,34 @@ VIEWS.cedit=function(s){
   <div class="cbtns" style="padding-top:12px"><button class="btn red" data-csave="${c?c.id:''}">Сохранить</button></div>`;
 };
 /* визит: черновик в памяти, чтобы отметки не терялись при перерисовке */
+/* 4.41: «Выполнено» — что увидит клиент: количество, единица, зона у каждой строки */
+const VUNIT=['мл','ед.','шт.','мин'],VZONES=['лицо','шея','декольте','веки','межбровье','лоб','гусиные лапки','носогубные складки','губы','подбородок','кисти рук','кожа головы','тело'];
+const vUnitDef=k=>/Ботулино/.test(k)?'ед.':/Биорев|Мезо|Контурн|Плазмо/.test(k)?'мл':k.indexOf('p:')===0?'мл':'';
+function vDone(d){const L=[];if(d.kit&&itemById[d.kit])L.push(['kit','Процедурный набор «'+itemById[d.kit].sub+'»',0]);
+  const pr=d.proto?PROTOS.find(x=>x.id===d.proto):null;if(pr)L.push(['proto','Процедура «'+pr.name+'»',0]);
+  (d.proc||[]).forEach(id=>{const it=itemById[id];if(it)L.push(['p:'+id,it._f==='kit'?'Процедурный набор «'+it.sub+'»':it.name,1]);});
+  (d.other||[]).forEach(t=>L.push(['o:'+t,t,1]));return L;}
+function vDoneHTML(d){const L=vDone(d);if(!L.length)return '<p class="snote" style="margin:0">Отметьте выше, что выполнялось, — здесь появятся строки для клиента.</p>';
+  return L.map(([k,t,qn])=>{const q=d.q[k]||{},u=q.u!=null?q.u:vUnitDef(k);return `<div class="vq"><b>${esc(t)}</b><div class="vqr">${qn?`<input type="text" inputmode="decimal" maxlength="6" data-vq="${esc(k)}|n" value="${esc(q.n||'')}" placeholder="кол-во" aria-label="Количество: ${esc(t)}"><select data-vq="${esc(k)}|u" aria-label="Единица">${['',...VUNIT].map(x=>`<option value="${x}" ${u===x?'selected':''}>${x||'—'}</option>`).join('')}</select>`:''}<input type="text" list="vzl" maxlength="60" data-vq="${esc(k)}|z" value="${esc(q.z||'')}" placeholder="зона" aria-label="Зона: ${esc(t)}"></div></div>`;}).join('')+`<datalist id="vzl">${VZONES.map(z=>`<option value="${z}">`).join('')}</datalist>`;}
+function vDoneRef(){const w=document.getElementById('vdone');if(w&&VDRAFT)w.innerHTML=vDoneHTML(VDRAFT);}
+function vQClean(d){const o={};vDone(d).forEach(([k])=>{const q=d.q[k]||{},u=q.u!=null?q.u:vUnitDef(k);const r={n:(q.n||'').trim(),u,z:(q.z||'').trim()};if(r.n||r.z)o[k]=r;});return o;}
+document.addEventListener('input',e=>{const a=e.target.dataset&&e.target.dataset.vq;if(!a||!VDRAFT)return;const i=a.lastIndexOf('|'),k=a.slice(0,i),f=a.slice(i+1);(VDRAFT.q[k]=VDRAFT.q[k]||{})[f]=e.target.value;});
+document.addEventListener('change',e=>{const a=e.target.dataset&&e.target.dataset.vq;if(a&&VDRAFT){const i=a.lastIndexOf('|');(VDRAFT.q[a.slice(0,i)]=VDRAFT.q[a.slice(0,i)]||{})[a.slice(i+1)]=e.target.value;return;}
+  if((e.target.id==='v-kit'||e.target.id==='v-proto')&&VDRAFT)setTimeout(vDoneRef,0);});
+/* 4.41: домашний уход — назначен (сам, если в этот день добавлены средства) и приобретён: да / позже / нет. Для всех косметологов */
+const vHn=(d,c)=>d.hn||((c&&(c.plans||[]).some(p=>p.start===d.date))?'y':'');
+function vHcBlock(d,c){const hn=vHn(d,c);const seg=(a,L,cur)=>`<div class="fsz stsg" role="group">${L.map(([k,l])=>`<button data-${a}="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
+  return `<div class="vhc" id="vhcw">${sklOk()?sklVisitHint(c):''}<div class="vhr"><span>Домашний уход назначен</span>${seg('vhn',[['y','да'],['n','нет']],hn)}</div>${hn==='y'?`<div class="vhr"><span>Приобретён</span>${seg('vhb',[['y','да'],['l','позже'],['n','нет']],d.hc)}</div>`:''}${!d.hn&&hn==='y'?'<p class="snote" style="margin:0">«Назначен» отмечен сам: сегодня добавлены средства.</p>':''}</div>`;}
+/* 4.41: следующий визит — вместо заметок в карточке клиента */
+const vNxDate=(d,nx)=>nx.dt||(nx.d?iso(new Date(new Date(d+'T12:00:00').getTime()+nx.d*864e5)):'');
+function vNextBlock(d){const nx=d.nx||{};return `<div class="vhc" id="vnxw"><div class="vhr"><span>Следующий визит</span><div class="fsz stsg" role="group">${[['check','чек-ап'],['proc','процедура']].map(([k,l])=>`<button data-vnk="${k}" aria-pressed="${nx.k===k}">${l}</button>`).join('')}</div></div>
+  <div class="vhr"><span>Через, дней</span><div class="fsz stsg" role="group">${[7,14,21,30].map(n=>`<button data-vnd="${n}" aria-pressed="${nx.d===n}">${n}</button>`).join('')}</div></div>
+  <label class="field" style="padding:4px 0 0"><span>или дата</span><input type="date" data-vnx="dt" value="${esc(nx.dt||'')}"></label></div>`;}
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.vnx==='dt'&&VDRAFT){VDRAFT.nx.dt=e.target.value;if(e.target.value)VDRAFT.nx.d=0;}});
 let VDRAFT=null;
 VIEWS.cvisit=function(s){
   const c=cById(s.cid); if(!c) return VIEWS.cab({});
-  if(!VDRAFT||VDRAFT.cid!==c.id||VDRAFT.vid!==(s.vid||'')){const v=s.vid?(c.visits||[]).find(x=>x.id===s.vid):null;VDRAFT={cid:c.id,vid:s.vid||'',date:v?v.date:todayS(),sym:v?[...(v.sym||[])]:[],proc:v?[...(v.proc||[])]:[],note:v?v.note||'':'',proto:v?v.proto||'':'',kit:v?v.kit||'':'',other:v?[...(v.other||[])]:[],otherNote:v?v.otherNote||'':'',anam:Object.assign({},v&&v.anam||{}),stl:Object.assign({},v&&v.stl||{}),diag:Object.assign({},v&&v.diag||{}),hc:v?v.hc||'':'',pq:'',step:1};}
+  if(!VDRAFT||VDRAFT.cid!==c.id||VDRAFT.vid!==(s.vid||'')){const v=s.vid?(c.visits||[]).find(x=>x.id===s.vid):null;VDRAFT={cid:c.id,vid:s.vid||'',date:v?v.date:todayS(),sym:v?[...(v.sym||[])]:[],proc:v?[...(v.proc||[])]:[],note:v?v.note||'':'',proto:v?v.proto||'':'',kit:v?v.kit||'':'',other:v?[...(v.other||[])]:[],otherNote:v?v.otherNote||'':'',anam:Object.assign({},v&&v.anam||{}),stl:Object.assign({},v&&v.stl||{}),diag:Object.assign({},v&&v.diag||{}),hc:v?v.hc||'':'',hn:v?v.hn||'':'',q:JSON.parse(JSON.stringify(v&&v.q||{})),nx:Object.assign({},v&&v.nx||{}),pq:'',step:1};}
   const d=VDRAFT, st=d.step||1;
   setTop(c.name+' · визит',true);
   const steps=['Состояние кожи','Процедура','Домашний уход'];
@@ -212,13 +239,14 @@ VIEWS.cvisit=function(s){
     <button class="btn ghost sm" data-vproto style="margin-top:8px">${I.plus} Составить протокол сейчас</button></div>
    <div class="vsec"><p class="vh">Отдельные кабинетные препараты</p><input class="vsel" id="prq" type="search" autocomplete="off" placeholder="Название или артикул препарата" aria-label="Поиск кабинетного препарата"><div id="prres" style="margin:4px -14px 0"></div><div class="gchips" id="procs">${procHTML()}</div></div>
    <div class="vsec"><p class="vh">Другие процедуры и манипуляции</p><div class="syms" style="padding:0">${OTHER_PROC.map(x=>`<button data-oproc="${esc(x)}" aria-pressed="${d.other.includes(x)}">${esc(x)}</button>`).join('')}</div>
-    <textarea class="vsel" id="v-other" style="margin-top:8px;min-height:70px" placeholder="Препарат, зона, дозировка, техника — например: биоревитализация, 2 мл, лицо">${esc(d.otherNote)}</textarea></div>
-   <label class="field" style="margin-top:4px"><span>Заметки визита</span><textarea id="v-note" placeholder="Реакция кожи, пожелания клиента, что учесть в следующий раз">${esc(d.note)}</textarea></label>`;
+    <textarea class="vsel" id="v-other" style="margin-top:8px;min-height:60px" placeholder="Что ещё выполнено — увидит клиент">${esc(d.otherNote)}</textarea></div>
+   <div class="vsec vdone"><p class="vh">Выполнено — так увидит клиент</p><div id="vdone">${vDoneHTML(d)}</div></div>
+   <label class="field" style="margin-top:4px"><span>Заметки визита · видите только вы</span><textarea id="v-note" placeholder="Реакция кожи, пожелания клиента, что учесть в следующий раз">${esc(d.note)}</textarea></label>`;
   else body=`<div class="grp">Рекомендации по состоянию кожи</div><div id="recs">${recsHTML(c)}</div>
    <div class="grp">Найти препарат</div><div class="gsearch"><input id="pq" type="search" autocomplete="off" placeholder="Название или артикул" value="${esc(d.pq)}" aria-label="Поиск препарата"></div><div id="pres">${pickHTML(c,d.pq)}</div>`;
   const nav=st<3?`<div class="wnav">${st>1?`<button class="btn ghost" data-vstep="${st-1}">Назад</button>`:''}<button class="btn red" data-vstep="${st+1}">Далее</button></div>`
     :`<div class="wnav"><button class="btn ghost" data-vstep="2">Назад</button><button class="btn red" data-vsave="${c.id}">Сохранить</button></div><div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-vsave="${c.id}" data-vsend="1">Сохранить и отправить итоги клиенту</button></div>`;
-  const hcB=st===3&&sklOk()?sklHcBlock(d,c):'';
+  const hcB=st===3?vHcBlock(d,c)+vNextBlock(d):'';
   return `<section class="intro" style="padding-bottom:4px"><h1>${s.vid?'Визит':'Новый визит'}</h1></section>${ind}${body}${hcB}${nav}
    ${s.vid?`<div class="cbtns" style="padding-top:18px"><button class="btn ghost sm danger" data-vdel="${c.id}|${s.vid}">Удалить визит</button></div>`:''}`;
 };
@@ -290,7 +318,7 @@ function shareText(c){
   const act=(c.plans||[]).filter(x=>x.status==='active').map(x=>({pl:x,p:itemById[x.item]})).filter(x=>x.p);
   const lines=act.map(x=>{const meta=[brandOf(x.p),x.p.art?'арт. '+x.p.art:''].filter(Boolean).join(', ');return `• ${x.p.name}${meta?' ('+meta+')':''} — ${freqName(x.pl.fpd).toLowerCase()}${x.p.when&&!/курс/i.test(x.p.when)?' ('+x.p.when.toLowerCase()+')':''}${x.p._f==='my'&&x.p.how?'\n  '+x.p.how:''}`;});
   const neutral=act.some(x=>x.p._f==='my');
-  return `${c.name}, ${neutral?_t('ваш домашний уход:'):'ваш домашний уход KLAPP:'}\n\n${lines.join('\n')}\n\nЕсли появится дискомфорт или вопросы — напишите мне.${proSign()?'\n'+proSign():''}`;
+  return `${firstName(c.name)}, ${neutral?_t('ваш домашний уход:'):'ваш домашний уход KLAPP:'}\n\n${lines.join('\n')}\n\nЕсли появится дискомфорт или вопросы — напишите мне.${proSign()?'\n'+proSign():''}`;
 }
 async function doShare(text){
   const cap=await window.__cap;
@@ -361,7 +389,11 @@ function cabClick(d,b){
   if(d.vnew){VDRAFT=null;go({tab:'cab',view:'cvisit',cid:d.vnew},state.view==='vpick');return true;}
   if(d.vopen){const [cid,vid]=d.vopen.split('|');VDRAFT=null;go({tab:'cab',view:'cvisit',cid,vid});return true;}
   if(d.psym){const i=PSYM.indexOf(d.psym);if(i>=0)PSYM.splice(i,1);else PSYM.push(d.psym);b.setAttribute('aria-pressed',i<0);buzz(6);$('#psres').innerHTML=psymRes();return true;}
-  if(d.oproc&&VDRAFT){const i=VDRAFT.other.indexOf(d.oproc);if(i>=0)VDRAFT.other.splice(i,1);else VDRAFT.other.push(d.oproc);b.setAttribute('aria-pressed',i<0);buzz(6);return true;}
+  if(d.oproc&&VDRAFT){const i=VDRAFT.other.indexOf(d.oproc);if(i>=0)VDRAFT.other.splice(i,1);else VDRAFT.other.push(d.oproc);b.setAttribute('aria-pressed',i<0);buzz(6);vDoneRef();return true;}
+  if(d.vhn&&VDRAFT){VDRAFT.hn=VDRAFT.hn===d.vhn?'':d.vhn;if(vHn(VDRAFT,cById(VDRAFT.cid))!=='y')VDRAFT.hc='';const w=$('#vhcw');if(w)w.outerHTML=vHcBlock(VDRAFT,cById(VDRAFT.cid));return true;}
+  if(d.vhb&&VDRAFT){VDRAFT.hc=VDRAFT.hc===d.vhb?'':d.vhb;document.querySelectorAll('[data-vhb]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.vhb===VDRAFT.hc));return true;}
+  if(d.vnk&&VDRAFT){VDRAFT.nx.k=VDRAFT.nx.k===d.vnk?'':d.vnk;const w=$('#vnxw');if(w)w.outerHTML=vNextBlock(VDRAFT);return true;}
+  if(d.vnd&&VDRAFT){VDRAFT.nx.d=VDRAFT.nx.d===+d.vnd?0:+d.vnd;VDRAFT.nx.dt='';const w=$('#vnxw');if(w)w.outerHTML=vNextBlock(VDRAFT);return true;}
   if('vproto' in d&&VDRAFT){VDRAFT.waitProto=1;PD=null;go({tab:'cab',view:'proto'});return true;}
   if(d.vstep&&VDRAFT){VDRAFT.step=+d.vstep;render(true);return true;}
   if(d.stl&&VDRAFT){const i=d.stl.indexOf('|'),k=d.stl.slice(0,i),v=d.stl.slice(i+1),on=VDRAFT.stl[k]===v; VDRAFT.stl[k]=on?'':v; buzz(6);
@@ -372,11 +404,11 @@ function cabClick(d,b){
     if(inPlan(c,item)){go({tab:'cab',view:'cplan',cid,pid:c.plans.find(p=>p.item===item&&p.status==='active').id});return true;}
     c.plans=c.plans||[]; c.plans.push(defaultPlan(item, VDRAFT&&VDRAFT.cid===cid?($('#v-date')||{}).value||todayS():todayS())); cabSave();
     b.setAttribute('aria-pressed','true'); b.innerHTML=I.check; toast('Добавлено в назначения'); return true;}
-  if(d.procadd){if(!VDRAFT.proc.includes(d.procadd)) VDRAFT.proc.push(d.procadd); $('#procs').innerHTML=procHTML(); $('#prres').innerHTML=''; const q=$('#prq'); if(q) q.value=''; return true;}
-  if(d.procdel){VDRAFT.proc=VDRAFT.proc.filter(x=>x!==d.procdel); $('#procs').innerHTML=procHTML(); return true;}
+  if(d.procadd){if(!VDRAFT.proc.includes(d.procadd)) VDRAFT.proc.push(d.procadd); $('#procs').innerHTML=procHTML(); vDoneRef(); $('#prres').innerHTML=''; const q=$('#prq'); if(q) q.value=''; return true;}
+  if(d.procdel){VDRAFT.proc=VDRAFT.proc.filter(x=>x!==d.procdel); $('#procs').innerHTML=procHTML(); vDoneRef(); return true;}
   if(d.vsave){const c=cById(d.vsave); if(!c) return true; c.visits=c.visits||[];
-    const v={id:VDRAFT.vid||uid(),date:VDRAFT.date||todayS(),sym:[...VDRAFT.sym],proc:[...VDRAFT.proc],note:(VDRAFT.note||'').trim(),proto:VDRAFT.proto||'',kit:VDRAFT.kit||'',other:[...VDRAFT.other],otherNote:(VDRAFT.otherNote||'').trim(),anam:VDRAFT.anam,stl:VDRAFT.stl,diag:VDRAFT.diag,hc:VDRAFT.hc||''};
-    try{if(sklOk()){sklAct('visit');if(v.hc){sklAct('hc');const L=sklAll();statEv('уход',(v.hc==='y'?'приобретён':'не приобретён')+' · Код доверия '+L.filter(l=>SKL.done[l.id]).length+'/'+L.length);}}}catch(e){}
+    const v={id:VDRAFT.vid||uid(),date:VDRAFT.date||todayS(),sym:[...VDRAFT.sym],proc:[...VDRAFT.proc],note:(VDRAFT.note||'').trim(),proto:VDRAFT.proto||'',kit:VDRAFT.kit||'',other:[...VDRAFT.other],otherNote:(VDRAFT.otherNote||'').trim(),anam:VDRAFT.anam,stl:VDRAFT.stl,diag:VDRAFT.diag,hn:vHn(VDRAFT,c),hc:vHn(VDRAFT,c)==='y'?VDRAFT.hc||'':'',q:vQClean(VDRAFT),nx:VDRAFT.nx&&(VDRAFT.nx.k||VDRAFT.nx.d||VDRAFT.nx.dt)?Object.assign({},VDRAFT.nx):null};
+    try{if(v.hc||v.hn==='n')statEv('уход',v.hn==='n'?'не назначен':v.hc==='y'?'приобретён':v.hc==='l'?'приобретёт позже':'не приобретён');if(sklOk()){sklAct('visit');if(v.hc)sklAct('hc');}}catch(e){}
     const i=c.visits.findIndex(x=>x.id===v.id); if(i>=0) c.visits[i]=v; else c.visits.push(v);
     VDRAFT=null; cabSave(); buzz(20); toast('Визит сохранён'); history.back(); if(d.vsend){setTimeout(()=>askFormat(visitJob(c,v)),250);} return true;}
   if(d.vdel){const [cid,vid]=d.vdel.split('|'); const c=cById(cid); if(c){const i=c.visits.findIndex(x=>x.id===vid);const v=c.visits[i];c.visits.splice(i,1);VDRAFT=null;cabSave();history.back();undoToast('Визит удалён',()=>{c.visits.splice(i,0,v);cabSave();render(false);});} return true;}

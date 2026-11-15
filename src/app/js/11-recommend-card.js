@@ -5,7 +5,7 @@
         sign:{name,salon,phone,link}} */
 async function drawRec(R){
   try{await Promise.all(['300 20px Jost','400 20px Jost','500 20px Jost','600 20px Jost','400 20px "Roboto Mono"','400 40px KGlow','400 40px "Great Vibes"'].map(f=>document.fonts.load(f,'Аа Zz 0,81%')));}catch(e){}
-  const CST=R.kind==='glow'?'classic':(R.style||cardStyle()),PL=CARD_ST[CST]||CARD_ST.classic;   /* 4.25: стиль карточки — Классика / Крем / Ночь */
+  const DST=DOC_ST[R.style]?R.style:R.style==='cream'?'cream':docStyle(),CST=R.kind==='glow'?'classic':(DST==='official'?'classic':DST),PL=CARD_ST[CST]||CARD_PAL[CST]||CARD_ST.classic;   /* 4.25: стиль карточки — Классика / Крем / Ночь */
   const RED='#ff4438',INK=PL.ink,GREY=PL.grey,MUTE=PL.mute,PAPER=PL.paper,PANEL=PL.panel;
   const W=1080,P=72,IW=W-2*P;
   const c=document.createElement('canvas');const x=c.getContext('2d');
@@ -86,7 +86,7 @@ async function drawRec(R){
   const FH=PHO?266:hasSign?236:150;
   const H=Math.max(1350,Math.ceil(y+FH+30));shSize(c,x,W,H);
   /* ---- рисуем ---- */
-  if(CST!=='classic'){cardBg(x,W,H,CST);}else if(!sheetPaint(x,W,H,sheetLook())){x.fillStyle=PAPER;x.fillRect(0,0,W,H);}   /* 4.10: фон — по дизайну приложения */
+  if(CST!=='classic'){cardBg(x,W,H,CST);}else{x.fillStyle=PAPER;x.fillRect(0,0,W,H);}   /* 4.10: фон — по дизайну приложения */
   const rr=(X,Y,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h);};
   const photo=(X,Y,w,h,pad)=>{const im=R.img;if(!im)return;const k=Math.min((w-2*pad)/im.width,(h-2*pad)/im.height);const iw=im.width*k,ih=im.height*k;
     x.save();x.shadowColor='rgba(0,0,0,.16)';x.shadowBlur=36;x.shadowOffsetY=18;x.drawImage(im,X+(w-iw)/2,Y+(h-ih)/2,iw,ih);x.restore();};

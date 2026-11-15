@@ -26,7 +26,7 @@ function recAsk(id){const p=itemById[id];if(!p||!recData(id))return;RECF.id=id;c
   <button class="btn red" data-recgo="png|${esc(id)}">Отправить картинкой</button><button class="btn cardonly" data-recgo="pdf|${esc(id)}">Отправить PDF</button><button class="cx2" data-fmt="x">Отмена</button>`);
   const fc=document.querySelector('#fmtm .fmtc');if(fc){fc.classList.add('recs');fc.classList.toggle('isstory',RECF.fmt==='story');}
   let t=0;const upd=()=>{clearTimeout(t);t=setTimeout(()=>recPreview(id),450);};['rec-for','rec-note'].forEach(k=>{const el=$('#'+k);if(el)el.addEventListener('input',upd);});recPreview(id);}
-const recOpts=()=>({forName:(($('#rec-for')||{}).value||'').trim(),note:(($('#rec-note')||{}).value||'').trim(),fmt:RECF.fmt,style:RECF.fmt==='story'?storyStyle():cardStyle()});
+const recOpts=()=>({forName:(($('#rec-for')||{}).value||'').trim(),note:(($('#rec-note')||{}).value||'').trim(),fmt:RECF.fmt,style:RECF.fmt==='story'?storyStyle():docStyle()});
 async function recPreview(id){const box=$('#recpv');if(!box)return;const n=recPreview.n=(recPreview.n||0)+1;const c=await recCanvas(id,recOpts());if(!c||!$('#recpv')||n!==recPreview.n)return;const u=c.toDataURL('image/jpeg',0.8);$('#recpv').innerHTML=`<img src="${u}" alt="Превью карточки">`;}
 function recGo(v){const [f,id]=v.split('|');const p=itemById[id];if(!p)return;const o=recOpts();
   SHEET_JOB={title:o.fmt==='story'?'Сторис':'Моя рекомендация',file:(o.fmt==='story'?'KLAPP-storis-':'KLAPP-rekomendaciya-')+String(p.art||'').replace(/[^\w-]+/g,''),short:recName(p),canvas:()=>recCanvas(id,o)};runFormat(f);}

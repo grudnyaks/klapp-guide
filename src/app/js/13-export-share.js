@@ -24,9 +24,14 @@ async function shareFile(name,mime,base64,text){
 }
 /* меню: картинка / PDF / текст */
 let SHEET_JOB=null;
+/* 4.41: документ клиенту — одно окно для всех: так увидит клиент (превью), стиль, подпись, формат */
 function askFormat(job){SHEET_JOB=job;let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm';
-  m.innerHTML=`<div class="fmtc" role="dialog" aria-label="Формат отправки"><b>${esc(job.title||'Отправить')}</b><button class="btn red" data-fmt="png">Картинка</button><button class="btn" data-fmt="pdf">PDF</button>${job.text?'<button class="btn ghost" data-fmt="txt">Текстом</button>':''}<button class="cx2" data-fmt="x">Отмена</button></div>`;
-  document.body.appendChild(m);}
+  const doc=!!job.doc;
+  m.innerHTML=`<div class="fmtc${doc?' rfdoc':''}" role="dialog" aria-label="Формат отправки"><b>${esc(job.title||'Отправить')}</b>${doc?`<p class="snote" style="margin:0">Так увидит клиент:</p><div id="rfpv" class="rfpv" aria-live="polite"><span class="snote">Готовлю…</span></div>${job.parts&&job.parts.length?`<div class="rfparts" role="group" aria-label="Что войдёт">${job.parts.map(([k,n,c])=>`<button data-rfpart="${k}" aria-pressed="${!job.off[k]}">${esc(n)}${c?` · ${c}`:''}</button>`).join('')}<span class="snote">Состояние кожи и заметки — только в карте клиента</span></div>`:''}${docSeg()}<div id="sigw">${sigSeg()}</div>`:''}<button class="btn red" data-fmt="png">Картинка</button><button class="btn" data-fmt="pdf">PDF</button>${job.text?'<button class="btn ghost" data-fmt="txt">Текстом</button>':''}<button class="cx2" data-fmt="x">Отмена</button></div>`;
+  document.body.appendChild(m);if(doc)rfPreview();}
+async function rfPreview(){const box=document.getElementById('rfpv'),job=SHEET_JOB;if(!box||!job||!job.canvas)return;const n=rfPreview.n=(rfPreview.n||0)+1;
+  try{const c=await job.canvas();if(n!==rfPreview.n||!document.getElementById('rfpv'))return;const t=document.createElement('canvas'),k=420/c.width;t.width=420;t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+    box.innerHTML=`<img alt="Предпросмотр документа для клиента" src="${t.toDataURL('image/jpeg',.82)}">`;}catch(e){box.innerHTML='';}}
 async function runFormat(f){const m=document.getElementById('fmtm');if(m)m.remove();const job=SHEET_JOB;SHEET_JOB=null;if(!job||f==='x')return;statEv('отправка',[job.title,job.short].filter(Boolean).join(': ').slice(0,150)+' · '+f+(typeof RECF!=='undefined'&&/Сторис|рекомендац/i.test(job.title||'')?' · '+(/Сторис/.test(job.title||'')&&typeof storyStyle==='function'?storyStyle():cardStyle()):''));
   if(f==='txt'){doShare(job.text);return;}
   toast('Готовлю файл…');const c=await job.canvas();

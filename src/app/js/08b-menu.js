@@ -24,10 +24,10 @@ VIEWS.menu=function(s){const m=menuById[s.id];if(!m)return VIEWS.pick({mode:'pro
 function menuText(m){return `Протокол KLAPP: ${m.n}\n${m.sub}\nВремя: ${m.time} · курс: ${m.course} · ${m.freq}${m.by?'\nАвторский протокол: '+m.by:''}\n\n`+
   m.steps.map((st,i)=>`${i+1}. ${st.n} (${st.l}, арт. ${st.art})\n   ${st.h}`).join('\n')+
   (mHome(m).length?`\n\nДомашний уход:\n`+mHome(m).map(p=>`• ${p.name} (${p._l.name}, арт. ${p.art})${p.when?' — '+p.when.toLowerCase():''}`).join('\n'):'');}
-function menuJob(m){return {title:'Отправить протокол',file:'klapp-protokol-'+m.id,text:menuText(m),short:m.n,canvas:()=>drawSheet({kicker:'Протокол KLAPP · '+m.time,title:m.n,sub:m.sub+'. Курс: '+m.course+', '+m.freq.toLowerCase()+'.',
+function menuJob(m){return {doc:1,title:'Отправить протокол',file:'klapp-protokol-'+m.id,text:menuText(m),short:m.n,canvas:()=>drawSheet({kicker:'Протокол KLAPP · '+m.time,title:m.n,sub:m.sub+'. Курс: '+m.course+', '+m.freq.toLowerCase()+'.',
   sections:[{h:'Протокол',items:m.steps.map((st,i)=>{const it=mArt(st.art);return {n:i+1,ph:it?it._id:null,t:st.n,s:st.l+' · арт. '+st.art};})},{h:'Домашний уход',items:mHome(m).map(p=>({ph:p._id,t:p.name,s:[p._l.name,'арт. '+p.art,p.when||''].filter(Boolean).join(' · ')}))}],
   foot:'KLAPP Pro · по материалам бренда «Меню составных процедур».'})};}
-function menuHomeJob(m){const H=mHome(m);return {title:'Домашний уход',file:'klapp-uhod-'+todayS(),short:'Ваш домашний уход KLAPP',
+function menuHomeJob(m){const H=mHome(m);return {doc:1,title:'Домашний уход',file:'klapp-uhod-'+todayS(),short:'Ваш домашний уход KLAPP',
   text:`Ваш домашний уход после процедуры «${m.n}»\n\n`+H.map(p=>`• ${p.name} (${p._l.name}, арт. ${p.art})${p.when?' — '+p.when.toLowerCase():''}${p.how?'\n   '+cut(p.how,160):''}`).join('\n')+(proSign()?'\n\n'+proSign():''),
   canvas:()=>drawSheet({kicker:'Ваш домашний уход',title:'После процедуры «'+m.n+'»',sub:m.hn||'Вводите новые средства постепенно, днём используйте SPF.',sections:[{h:'Средства',items:H.map(p=>({ph:p._id,t:p.name,s:[p._l.name,p.when||''].filter(Boolean).join(' · ')}))}],foot:proFoot('Если появится дискомфорт — напишите мне.')})};}
 function menuClick(d){
