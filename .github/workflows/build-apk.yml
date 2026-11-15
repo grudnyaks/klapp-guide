@@ -82,3 +82,4 @@ jobs:
         with:
           name: KLAPP-Pro-v${{ steps.ver.outputs.ver }}
           path: ${{ steps.proj.outputs.dir }}/KLAPP-Pro-v${{ steps.ver.outputs.ver }}.apk
+          retention-days: 3

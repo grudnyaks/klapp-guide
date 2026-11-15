@@ -158,21 +158,21 @@ jobs:
             pwa/
             android/app/build.gradle
             ios/App/App.xcodeproj/project.pbxproj
-          retention-days: 3
+          retention-days: 1
 
       - name: Готовый сайт
         uses: actions/upload-artifact@v4
         with:
           name: site
           path: _out/web/
-          retention-days: 3
+          retention-days: 1
 
       - name: Онлайн-версия для Claude (один файл)
         uses: actions/upload-artifact@v4
         with:
           name: klapp-guide-html
           path: _out/klapp-guide.html
-          retention-days: 14
+          retention-days: 3
 
   apk:
     name: APK для Android
@@ -238,3 +238,23 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.ios
     uses: ./.github/workflows/build-ios.yml
     secrets: inherit
+
+  cleanup:
+    name: Уборка старых файлов сборки (чтобы не кончалось место на GitHub)
+    needs: [apk, apk-public, site, ios]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Удалить файлы прошлых выпусков
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+        run: |
+          n=0
+          for id in $(gh api "repos/$REPO/actions/artifacts?per_page=100" -q ".artifacts[] | select(.workflow_run.id != $RUN) | .id"); do
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id" >/dev/null && n=$((n+1)) || true
+          done
+          echo "Удалено старых файлов сборки: $n (APK для скачивания хранится в Releases репозитория сайта)"
