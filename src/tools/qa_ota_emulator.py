@@ -29,14 +29,14 @@ def native(route):
     except Exception as e: err=str(e)
     route.fulfill(status=200,content_type='application/json',body=json.dumps({'res':res,'err':err}))
 def site(route):
-    rel=route.request.url.split('klapp-guide_web/',1)[1].split('?')[0];fp=os.path.join(ROOT,SITE['dir'],rel)
+    rel=route.request.url.split('app.gru-pro.ru/',1)[1].split('?')[0];fp=os.path.join(ROOT,SITE['dir'],rel)
     if os.path.isfile(fp): route.fulfill(path=fp)
     else: route.fulfill(status=404,body='')
 results=[]
 def ok(name,cond,extra=''):results.append((name,bool(cond)));print(('  ✓ ' if cond else '  ✗ ')+name+(' — '+str(extra) if extra else ''))
 with sync_playwright() as pw:
     b=pw.chromium.launch();ctx=b.new_context(viewport={'width':390,'height':844});ctx.add_init_script(MOCK)
-    ctx.route('**/__native',native);ctx.route('https://grudnyaks.github.io/klapp-guide_web/**',site)
+    ctx.route('**/__native',native);ctx.route('https://app.gru-pro.ru/**',site)
     def boot(page,url=BASE+'/bundle/index.html'):
         page.goto(url);page.wait_for_timeout(1500)
         for _ in range(4):
