@@ -179,6 +179,28 @@ jobs:
     needs: build
     uses: ./.github/workflows/build-apk.yml
 
+  apk-public:
+    name: APK по постоянной ссылке (для gru-pro.ru)
+    needs: apk
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: KLAPP-Pro-v*
+          merge-multiple: true
+          path: apk
+      - name: Выпуск в репозитории сайта (Releases → KLAPP-Pro.apk)
+        env:
+          GH_TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
+          REPO: ${{ vars.WEB_REPO || 'grudnyaks/klapp-guide_web' }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::Ключ WEB_DEPLOY_TOKEN не задан — APK по ссылке не обновлён."; exit 0; fi
+          F=$(ls apk/KLAPP-Pro-v*.apk | head -1); [ -n "$F" ] || { echo "::error::APK не найден"; exit 1; }
+          VER=$(basename "$F" .apk | sed 's/KLAPP-Pro-v//'); cp "$F" apk/KLAPP-Pro.apk
+          gh release delete "v$VER" --repo "$REPO" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "v$VER" apk/KLAPP-Pro.apk "$F" --repo "$REPO" --title "KLAPP Pro $VER" --notes "Установочный файл KLAPP Pro для Android. Полный доступ — по личному коду от менеджера KLAPP." --latest
+          echo "APK $VER: https://github.com/$REPO/releases/latest/download/KLAPP-Pro.apk"
+
   site:
     name: Сайт для iPhone
     needs: build
