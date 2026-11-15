@@ -43,7 +43,7 @@ function settings39(){const ch=MGR.ch;const ph=ch==='tg'?'@username в Telegram'
   ${stStyleSeg()}
   <div class="cbtns" style="padding-top:4px"><button class="btn ghost sm" data-tipsty="quote">Сторис «Совет эксперта»</button></div>
   <div class="grp">Резервная копия</div><p class="snote" style="padding:0 20px">${esc(bkLine())}. В копию входят карты клиентов (с отметками о согласии), протоколы, мои препараты, ваши правки схем ухода, заказ и сравнение, избранное, тесты, награды и рекорд игры, карточки и вопросы дня, ваши контакты, фото, менеджер и настройки вида.</p>
-  <div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-cexport>Сохранить копию</button></div>`;}
+  <div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-cexport>Сохранить копию</button><label class="btn ghost sm" style="cursor:pointer">Загрузить из файла<input type="file" accept="application/json,.json" data-cimport hidden></label></div>`;}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;
   if(t.id==='pro-photo-in'){proPhotoSet(t.files&&t.files[0]);t.value='';return;}
   if(t.id.startsWith('mgr-')){MGR[t.id.slice(4)]=t.value.trim();LSset('klapp-mgr',MGR);if(t.id==='mgr-ch')render(false);else toast('Менеджер сохранён');}
