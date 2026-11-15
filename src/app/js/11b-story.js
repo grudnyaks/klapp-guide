@@ -204,14 +204,13 @@ function tipAsk(src){const fact=(src==='fact'||String(src).indexOf('g:')===0)?ti
   TIP={tpl:fact?'fact':(STORY_T[src]&&src!=='product'?src:'quote'),fact:fact||tipFact('fact')};
   sheet(`<b>Сторис «Совет эксперта»</b><p class="snote" style="margin:-6px 0 2px">Картинка 1080×1920 для сторис — с вашим именем и контактами.</p>
   <div class="fsz stsg" role="group" aria-label="Шаблон">${['quote','question','fact'].map(k=>`<button data-tiptpl="${k}" aria-pressed="${TIP.tpl===k}">${STORY_T[k]}</button>`).join('')}</div>
-  ${stCardSeg()}
+  ${stStyleSeg()}
   <div class="recpv story" id="recpv"><span>Готовлю превью…</span></div>
   <div id="tipf">${tipFields()}</div>
   <div id="sigw">${sigSeg()}</div>
   <button class="btn red" data-tipgo>Отправить картинкой</button><button class="cx2" data-fmt="x">Отмена</button>`);
   const fc=document.querySelector('#fmtm .fmtc');if(fc)fc.classList.add('recs');tipBind();tipPreview();}
-const stStyleSeg=()=>docSeg();   /* 4.41: карточка клиенту и Настройки — стили документов */
-const stCardSeg=()=>`<div class="fsz stsg" role="group" aria-label="Стиль">${Object.keys(CARD_ST).map(k=>`<button data-recst="${k}" aria-pressed="${cardStyle()===k}"><i class="stdot st-${k}" aria-hidden="true"></i>${CARD_ST[k].n}</button>`).join('')}</div>`;
+const stStyleSeg=()=>`<div class="fsz stsg" role="group" aria-label="Стиль">${Object.keys(CARD_ST).map(k=>`<button data-recst="${k}" aria-pressed="${cardStyle()===k}"><i class="stdot st-${k}" aria-hidden="true"></i>${CARD_ST[k].n}</button>`).join('')}</div>`;
 function tipFields(){const t=TIP.tpl,F=TIP.fact,v=k=>esc((TIP[t+'_'+k]!==undefined?TIP[t+'_'+k]:'')||'');
   if(t==='quote')return `<label class="vf"><span>Совет</span><textarea id="tip-text" rows="3" maxlength="220" placeholder="Например: осень — лучшее время для ретинола: солнце мягче, кожа успевает восстановиться">${v('text')}</textarea></label>
    <label class="vf"><span>Главное правило · по желанию</span><input id="tip-rule" maxlength="120" value="${v('rule')}" placeholder="Например: SPF каждый день, даже в пасмурную погоду"></label>`;

@@ -16,9 +16,9 @@ function sheetPaint(x,W,H,L){if(!L)return false;x.fillStyle=L[0];x.fillRect(0,0,
   const B=[[.08,.06,.85,1],[.96,.24,.75,2],[.1,.62,.8,3],[.92,.92,.85,4]];
   B.forEach(([fx,fy,fr,i])=>{const cx=fx*W,cy=Math.min(fy*H,fy*2400),r=fr*W,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,L[i]);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H);});
   return true;}
-/* 4.41: документы клиенту — три стиля, единые для всех бланков и «Моей рекомендации»; тема приложения на бланк больше не влияет */
+/* 4.41: документы из Кабинета и схемы (итоги визита, назначение, схема, протокол) — три стиля; тема приложения на бланк больше не влияет. «Моя рекомендация» и сторис — свои стили, без изменений */
 const DOC_ST={official:{n:'Официальный',sb:'Белый, красная шапка KLAPP'},clinic:{n:'Клиника',sb:'Строгий, светлый'},cream:{n:'Крем',sb:'Тёплая бумага'}};
-const docStyle=()=>{const v=LS('klapp-doc',null);if(DOC_ST[v])return v;const c=LS('klapp-card','classic');return c==='cream'?'cream':'official';};
+const docStyle=()=>{const v=LS('klapp-doc',null);return DOC_ST[v]?v:'official';};
 function setDocStyle(v){if(DOC_ST[v])LSset('klapp-doc',v);}
 const docSeg=(cur)=>`<div class="fsz stsg" role="group" aria-label="Стиль">${Object.keys(DOC_ST).map(k=>`<button data-docst="${k}" aria-pressed="${(cur||docStyle())===k}"><i class="stdot dst-${k}" aria-hidden="true"></i>${DOC_ST[k].n}</button>`).join('')}</div>`;
 function docLook(st){
