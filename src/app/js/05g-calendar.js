@@ -71,22 +71,28 @@ function calIcs(E){const d=E.d.replace(/-/g,''),stamp=new Date().toISOString().r
 function calGoogle(E){const d=E.d.replace(/-/g,''),dates=E.t?`${d}T${E.t.replace(':','')}00/${d}T${String(Math.min(23,+E.t.slice(0,2)+1)).padStart(2,'0')}${E.t.slice(3,5)}00`:`${d}/${addD(E.d,1).replace(/-/g,'')}`;
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(E.title)+'&dates='+dates+(E.desc?'&details='+encodeURIComponent(E.desc):'');}
 let CALE=null;
+/* 4.44: Android — сразу календарь телефона (нужен APK 4.44+); iPhone/браузер — файл .ics открывается «Добавить в Календарь»; иначе — файл через «Поделиться» */
+async function calPhone(E){const txt=calIcs(E),t0=E.t||'09:00',a=new Date(E.d+'T'+t0+':00'),z=new Date(a.getTime()+(E.t?3600e3:0));
+  const cap=await window.__cap;if(cap&&cap.SB&&cap.SB.addEvent){try{await cap.SB.addEvent({title:E.title,desc:E.desc||'',begin:E.t?a.getTime():Date.UTC(+E.d.slice(0,4),+E.d.slice(5,7)-1,+E.d.slice(8,10)),end:E.t?z.getTime():Date.UTC(+E.d.slice(0,4),+E.d.slice(5,7)-1,+E.d.slice(8,10))+864e5,allDay:!E.t});return;}catch(e){if(String(e&&e.message||e).includes('no-calendar')){toast('На телефоне не найден календарь — попробуйте «Google Календарь»');return;}}}
+  if(!cap&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)){const u=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));location.href=u;setTimeout(()=>URL.revokeObjectURL(u),60e3);return;}
+  shareFile('KLAPP-'+E.d+'.ics','text/calendar',btoa(unescape(encodeURIComponent(txt))),E.title);}
+/* выбор дня и листание — без прыжка экрана вверх */
+function calGo(s){const y=main.scrollTop;go(s,true);main.scrollTop=y;}
 function calIcsAsk(ref){const E=calEv(ref);if(!E){toast('Не нашли запись');return;}CALE=E;
-  sheet(`<b>В календарь телефона</b><p class="snote" style="margin:-4px 0 8px">${esc(E.title)} · ${esc(fD(E.d))}${E.t?' в '+esc(E.t):', весь день'}. Напоминания: за день${E.t?' и за 2 часа':' и утром в день визита'}.</p>
+  sheet(`<b>В календарь телефона</b><p class="snote" style="margin:-4px 0 8px">${esc(E.title)} · ${esc(fD(E.d))}${E.t?' в '+esc(E.t):', весь день'}. ${window.__capv&&window.__capv.SB?'Откроется календарь телефона с готовой записью — проверьте и нажмите «Сохранить».':'Напоминания: за день'+(E.t?' и за 2 часа':' и утром в день визита')+'.'}</p>
    <button class="btn red" data-calicsgo="file">Календарь телефона</button><button class="btn" data-calicsgo="g">Google Календарь</button><button class="cx2" data-sheetx>Отмена</button>`);}
 VIEWS.cab=(_cab=>function(s){if(!calOk()||s.cv!=='cal'){const h=_cab.apply(this,arguments);return calOk()?calSeg(s)+h:h;}
   setTop('',false);return (typeof isViewerReal==='function'&&isViewerReal()?vaSeg():'')+calSeg(s)+calHTML(s);})(VIEWS.cab);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-calv],[data-cald],[data-calnav],[data-calm],[data-calbook],[data-cbkk],[data-cbksave],[data-calics],[data-calicsgo]');if(!b)return;const d=b.dataset;
-  if(d.calv!==undefined){go(Object.assign({},state,{cv:d.calv||undefined,cd:undefined}),true);return;}
-  if(d.cald){go(Object.assign({},state,{cd:d.cald}),true);return;}
-  if(d.calm){LSset('klapp-calm',d.calm);render(false);return;}
-  if(d.calnav){const sel=state.cd||todayS(),n=+d.calnav;let x;if(calMode()==='week')x=addD(sel,7*n);else{const p=pD(sel);p.setDate(1);p.setMonth(p.getMonth()+n);x=iso(p);}go(Object.assign({},state,{cd:x}),true);return;}
+  if(d.calv!==undefined){calGo(Object.assign({},state,{cv:d.calv||undefined,cd:undefined}));return;}
+  if(d.cald){calGo(Object.assign({},state,{cd:d.cald}));return;}
+  if(d.calm){const y=main.scrollTop;LSset('klapp-calm',d.calm);render(false);main.scrollTop=y;return;}
+  if(d.calnav){const sel=state.cd||todayS(),n=+d.calnav;let x;if(calMode()==='week')x=addD(sel,7*n);else{const p=pD(sel);p.setDate(1);p.setMonth(p.getMonth()+n);x=iso(p);}calGo(Object.assign({},state,{cd:x}));return;}
   if(d.calbook){calBook(d.calbook);return;}
   if(d.cbkk&&CALB){calBookRead();CALB.k=d.cbkk;calBookSheet();return;}
   if('cbksave' in d&&CALB){calBookRead();const c=cById(CALB.cid);if(!c){toast('Выберите клиента');return;}if(!CALB.d){toast('Укажите дату');return;}
-    c.book={k:CALB.k,dt:CALB.d,t:CALB.t,note:CALB.note};cabSave();closeSheet();toast('Записано: '+c.name+', '+fD(CALB.d)+(CALB.t?' в '+CALB.t:''));go(Object.assign({},state,{cd:CALB.d}),true);CALB=null;return;}
+    c.book={k:CALB.k,dt:CALB.d,t:CALB.t,note:CALB.note};cabSave();closeSheet();toast('Записано: '+c.name+', '+fD(CALB.d)+(CALB.t?' в '+CALB.t:''));calGo(Object.assign({},state,{cd:CALB.d}));CALB=null;return;}
   if(d.calics){calIcsAsk(d.calics);return;}
-  if(d.calicsgo&&CALE){const E=CALE;closeSheet();if(d.calicsgo==='g'){openExt(calGoogle(E));return;}
-    const txt=calIcs(E);shareFile('KLAPP-'+E.d+'.ics','text/calendar',btoa(unescape(encodeURIComponent(txt))),E.title);return;}
+  if(d.calicsgo&&CALE){const E=CALE;closeSheet();if(d.calicsgo==='g'){openExt(calGoogle(E));return;}calPhone(E);return;}
 },true);
 window.__klappCal={events:(a,b)=>calEvents(a,b),ics:ref=>{const E=calEv(ref);return E?calIcs(E):''},google:ref=>{const E=calEv(ref);return E?calGoogle(E):''}};
