@@ -147,6 +147,9 @@ let SKDLG=null;
 const sklLv=()=>SKL.lv==='hard'?'hard':'easy';
 /* на сложном уровне порядок ответов перемешан — свой для каждой реплики */
 const sklOrd=(D,n)=>{const o=[...Array(n).keys()];if(D.lv!=='hard')return o;let h=(D.i+1)*7919+(D.pid.charCodeAt(1)||0)*104729;for(let i=n-1;i>0;i--){h=(h*1103515245+12345)%2147483648;const j=h%(i+1);[o[i],o[j]]=[o[j],o[i]];}return o;};
+/* 4.42: ответ в школе не дёргает экран — остаёмся на месте (как в тестах с 4.8), следующая кнопка докручивается из-под нижнего меню */
+function sklStay(fn,reveal){const y=main.scrollTop;fn();main.scrollTop=y;if(!reveal)return;requestAnimationFrame(()=>{const b=main.querySelector(reveal);if(!b)return;const r=b.getBoundingClientRect(),t=document.getElementById('tabs');
+  const lim=Math.min(innerHeight,t&&t.offsetHeight?t.getBoundingClientRect().top:innerHeight)-14;if(r.bottom>lim)main.scrollBy({top:r.bottom-lim,behavior:'auto'});});}
 function sklNext(){const p=SKL_P.find(x=>x.id===SKDLG.pid),o=p.st[SKDLG.i][1][SKDLG.pick];SKDLG.log.push([p.st[SKDLG.i][0],o[0],o[1],o[2]]);SKDLG.tr+=o[1];SKDLG.i++;SKDLG.pick=null;render(false);}
 VIEWS.skld=function(s){setTop('Тренажёр',true);
   if(!SKDLG||SKDLG.pid!==s.id){const p=SKL_P.find(x=>x.id===s.id);if(!p)return `<div class="sklw">${sklHead('тренажёр','Диалог с клиенткой','Выберите собеседницу. Отвечайте так, как ответили бы на приёме, — в конце разбор.')}<div class="skl-lv" role="group" aria-label="Сложность">${[['easy','Лёгкий','подсказка после каждого ответа'],['hard','Сложный','ответы перемешаны, разбор только в конце']].map(([k,l,h])=>`<button data-skllv="${k}" aria-pressed="${sklLv()===k}"><b>${l}</b><small>${h}</small></button>`).join('')}</div>${SKL_P.map(p=>`<button class="skl-mod" data-sklp="${p.id}"><span class="skl-av">${p.ini}</span><span class="skl-tx"><b>${esc(p.n)}</b><small>${esc(p.sub)}${SKL.dlg[p.id]?' · лучший результат '+SKL.dlg[p.id].best+'/8':''}</small></span>${I.go}</button>`).join('')}</div>`;
@@ -189,15 +192,15 @@ function sklClick(d,b){
   if(d.sklm){go({tab:'academy',view:'sklm',id:d.sklm});return true;}
   if(d.skll){go({tab:'academy',view:'skll',id:d.skll});return true;}
   if(d.sklgo){const v={dlg:'skld',calc:'sklc',conv:'sklv',types:'sklt'}[d.sklgo];if(d.sklgo==='dlg')SKDLG=null;go({tab:'academy',view:v});return true;}
-  if(d.sklq){const [lid,i,j]=d.sklq.split('|');const qa=Object.assign({},state.qa||{});qa[+i]=+j;go(Object.assign({},state,{qa}),true);return true;}
-  if(d.skldone){SKL.done[d.skldone]=todayS();sklSave();try{statEv('обучение','школа: '+d.skldone);}catch(e){}toast('Урок пройден');render(false);return true;}
+  if(d.sklq){const [lid,i,j]=d.sklq.split('|');const qa=Object.assign({},state.qa||{});qa[+i]=+j;sklStay(()=>go(Object.assign({},state,{qa}),true));return true;}
+  if(d.skldone){SKL.done[d.skldone]=todayS();sklSave();try{statEv('обучение','школа: '+d.skldone);}catch(e){}toast('Урок пройден');sklStay(()=>render(false));return true;}
   if(d.sklcp){const p=itemById[d.sklcp];if(p){try{navigator.clipboard.writeText(sklPhrase(p));toast('Фраза скопирована');}catch(e){}}return true;}
   if(d.sklcopy){const [,l]=sklLes(d.sklcopy);if(l){try{navigator.clipboard.writeText(l.ph);toast('Фраза скопирована');}catch(e){}}return true;}
   if(d.sklp){SKDLG=null;if(d.sklre)SKDLG=null;go({tab:'academy',view:'skld',id:d.sklp},!!d.sklre);return true;}
-  if(d.skla!=null&&SKDLG&&SKDLG.pick==null){SKDLG.pick=+d.skla;if(SKDLG.lv==='hard'){sklNext();return true;}render(false);return true;}
+  if(d.skla!=null&&SKDLG&&SKDLG.pick==null){SKDLG.pick=+d.skla;if(SKDLG.lv==='hard'){sklStay(sklNext);return true;}sklStay(()=>render(false),'[data-sklnext]');return true;}
   if(d.skllv){SKL.lv=d.skllv;sklSave();render(false);return true;}
   if('sklcert' in d){sklCertShare();return true;}
-  if('sklnext' in d&&SKDLG){sklNext();return true;}
+  if('sklnext' in d&&SKDLG){sklStay(sklNext,'.skl-opts');return true;}
   return false;}
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!('sklcalc' in t.dataset))return;const k=t.dataset.sklcalc,f=SKL_CF.find(x=>x[0]===k);SKL.calc[k]=+t.value;sklSave();
   const v=document.getElementById('sklv-'+k);if(v)v.textContent=(+t.value).toLocaleString('ru-RU')+(f?f[5]:'');const o=document.getElementById('sklout');if(o)o.innerHTML=sklCalcOut();});
