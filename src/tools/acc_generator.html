@@ -52,6 +52,10 @@ details{margin:24px 0 0}summary{cursor:pointer;color:var(--muted)}
 <h2>Выданные коды <small>(хранятся только в этом браузере)</small></h2>
 <table><thead><tr><th>№</th><th>Кому</th><th>Ступень</th><th>До</th><th></th></tr></thead><tbody id="hist"></tbody></table>
 <div class="btns"><button id="csv">Скачать список (CSV)</button><button id="jsave">Сохранить журнал в файл</button><label class="btn" style="cursor:pointer">Загрузить журнал из файла<input type="file" id="jload" accept=".json,application/json" hidden></label></div>
+<details><summary>Восстановить код из сообщения</summary>
+<p><small>Вставьте сообщение с кодом (или только код KP1.…) — генератор покажет номер, кому и до какого числа выдан, и добавит код в журнал.</small></p>
+<textarea id="rmsg" style="min-height:110px" placeholder="Здравствуйте, Анна! … KP1.…"></textarea>
+<div class="btns"><button id="rgo">Найти код</button></div><p id="rout"></p></details>
 <p><small>Журнал хранится только в этом браузере. Сохраняйте его в файл — тогда коды не потеряются при очистке браузера или смене компьютера. Загрузка добавляет коды из файла к уже имеющимся, без дублей.</small></p>
 
 <details><summary>Текст сообщения (шаблон)</summary>
@@ -146,6 +150,12 @@ function jSave(){const H=st('kp-hist')||[];const a=document.createElement('a');a
 async function jLoad(f){try{const o=JSON.parse(await f.text()),A=Array.isArray(o)?o:o&&Array.isArray(o.hist)?o.hist:null;if(!A)throw 0;
   const H=st('kp-hist')||[],have=new Set(H.map(x=>x.i));let n=0;A.forEach(x=>{if(x&&x.i&&x.n&&!have.has(x.i)){H.push(x);have.add(x.i);n++;}});
   H.sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));st('kp-hist',H.slice(0,5000));hist();alert(n?'Добавлено кодов: '+n:'Новых кодов в файле нет — все уже в журнале.');}catch(e){alert('Это не файл журнала кодов KLAPP.');}}
+function recover(){const t=$('rmsg').value,out=$('rout');const m=t.match(/KP1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)/);
+  if(!m){out.innerHTML='<b style="color:var(--red)">В тексте нет кода KP1.…</b>';return;}
+  let p;try{const b=m[1].replace(/-/g,'+').replace(/_/g,'/');const bin=atob(b+'==='.slice((b.length+3)%4));p=JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))));}catch(e){out.innerHTML='<b style="color:var(--red)">Код повреждён — проверьте, что скопирован целиком.</b>';return;}
+  const role=p.r||(p.tr?'t':'c'),x={i:p.i,n:p.n||'',s:p.s||'',d:p.d||'',e:p.e||'',st:+p.st||0,tr:p.tr?1:0,r:role,code:m[0]};
+  const H=st('kp-hist')||[],had=H.some(y=>y.i===x.i);if(!had){H.push(x);H.sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));st('kp-hist',H);hist();}
+  out.innerHTML=`<b class="ok">№ ${esc(x.i)}</b> — ${esc(x.n)}${x.s?' ('+esc(x.s)+')':''}, ${esc((ROLEN[role]||'').toLowerCase())}, ступень: ${esc(stn(x.st))}, выдан ${esc(ru(x.d))}, ${esc(until(x.e))}.<br><small>${had?'Этот код уже есть в журнале.':'Добавлен в журнал — теперь доступна кнопка «Код и сообщение».'}${p.k&&JWK&&p.k!==JWK.kid?' Внимание: код подписан другим ключом.':''}</small>`;}
 async function make(){
   $('err').textContent='';const n=$('n').value.trim().replace(/\s+/g,' '),s=$('s').value.trim().replace(/\s+/g,' '),d=$('d').value||iso(new Date()),m=+$('m').value;
   if(!n){$('err').textContent='Впишите имя косметолога.';$('n').focus();return;}
@@ -189,6 +199,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='KLAPP_Pro_kody.csv';a.click();}
   else if(b.id==='tplsave'){st('kp-tpl',$('tpl').value);b.textContent='Сохранено ✓';setTimeout(()=>b.textContent='Сохранить шаблон',1400);}
   else if(b.id==='jsave')jSave();
+  else if(b.id==='rgo')recover();
   else if(b.id==='tplreset'){$('tpl').value=TPL0;st('kp-tpl',null);}});
 $('n').addEventListener('keydown',e=>{if(e.key==='Enter')make();});
 hist();window.__kpMake=make;window.__kpCard=drawCard;
