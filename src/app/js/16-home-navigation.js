@@ -139,11 +139,11 @@ function offersOn(){const L=(D.offers||[]);if(!L.length)return [];const td=today
 function offersHTML(){return offersOn().map(o=>{const u=String(o.u||'').trim(),it=u&&!/^https?:/i.test(u)?(itemById['home:'+u]||itemById['pro:'+u]||itemById['kit:'+u]||null):null;
   const act=/^https?:\/\//i.test(u)?`<a class="btn red sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(o.b||'Подробнее')}</a>`:it?`<button class="btn red sm" data-item="${esc(it._id)}">${esc(o.b||'Посмотреть')}</button>`:'';
   return `<div class="offc"><button class="offx" data-offx="${esc(offKey(o))}" aria-label="Скрыть">×</button><b>${esc(o.t)}</b>${o.x?`<p>${esc(o.x)}</p>`:''}${act}</div>`;}).join('');}
-function roleOffer(){let r='';try{r=accRole();}catch(e){}if(!r)return '';if(genOk()&&r!=='t'&&r!=='k')return genEntry()+roleOffer0(r);return roleOffer0(r);}
+function roleOffer(){let r='';try{r=accRole();}catch(e){}if(!r)return '';if(genOk()&&r!=='t'&&r!=='k'&&!(typeof mbOnly==='function'&&mbOnly()))return genEntry()+roleOffer0(r);return roleOffer0(r);}
 function roleOffer0(r){
   const card=(attr,b,t)=>`<button class="ocard ro" ${attr}><span class="tx"><b>${b}</b><span>${t}</span></span>${I.go}</button>`;
   if(r==='t'||r==='k')return card('data-am2="trainer"','Тренерская','Школа тренера, регламенты семинаров и материалы для занятий');
-  if(r==='m'||r==='p'||r==='r')return card('data-tab="catalog"','Делитесь и кабинетными препаратами',`В карточке препарата для кабинета — «Поделиться»: фирменная картинка или PDF для ${r==='m'?'партнёров и клиентов':'ваших мастеров и клиентов'}`);
+  if(r==='m'||r==='p'||r==='r')return card('data-tab="catalog"','Делитесь и кабинетными препаратами',`В карточке препарата для кабинета — «Поделиться»: фирменная картинка или PDF для ${r==='r'?'ваших дистрибьюторов':'ваших косметологов'}`);
   if(!inProgram())return card('data-am2="path"','Программа лояльности KLAPP','Скидки на заказы, подарки и обучение — посмотрите ступени и условия');
   const st=stepNow(),nx=STEPS[st.i+1];
   return nx?card('data-am2="path"',`Мой путь: до «${esc(nx.n)}»`,'Обучение, аттестация и оборот — что уже сделано и что осталось'):'';}
@@ -154,13 +154,14 @@ VIEWS.home=function(){
   const rec=RECENT.map(id=>itemById[id]).filter(Boolean);
   const fv=favs.map(id=>itemById[id]).filter(Boolean).slice(0,4);
   const DAY=dayTile();
-  const qa=[['vnew','Новый визит',I.cab,'клиент и диагностика'],['oopen','Мой заказ',I.plus,ORD.items.length?ordCount()+' '+plural(ordCount(),'позиция','позиции','позиций'):'список для менеджера'],[DAY.attr,DAY.t,DAY.ic,DAY.sub],['cmpgo','Сравнение',I.pick,CMP.length?CMP.length+' в списке':'2–3 препарата']];
+  const MO=typeof mbOnly==='function'&&mbOnly(),MR=MO?mbRole():'';
+  const qa=MO?mbHomeTiles(MR,DAY):[['vnew','Новый визит',I.cab,'клиент и диагностика'],['oopen','Мой заказ',I.plus,ORD.items.length?ordCount()+' '+plural(ordCount(),'позиция','позиции','позиций'):'список для менеджера'],[DAY.attr,DAY.t,DAY.ic,DAY.sub],['cmpgo','Сравнение',I.pick,CMP.length?CMP.length+' в списке':'2–3 препарата']];
   return accBanner()+`<section class="hhead"><p class="hi">${hi}${(()=>{const n=QZS.name||(ACC&&accMode()==='full'&&ACC.n)||'';return n?', '+esc(n.split(' ')[0]):'';})()} · <button class="lvchip" data-am2="path">${esc(xpInfo().level)}</button></p><h1>KLAPP Pro</h1>
-   <button class="hsearch" data-open="search">${I.search}<span>Препарат, актив, состояние кожи или клиент</span></button></section>
+   <button class="hsearch" data-open="search">${I.search}<span>Препарат, актив, состояние кожи или ${MO?(MR==='r'?'дистрибьютор':'косметолог'):'клиент'}</span></button></section>
    ${contentBanner()}
    <div class="qgrid">${qa.map(([k,t,ic,sub])=>`<button class="qa" data-${k}>${ic}<b>${t}</b><span>${esc(sub)}</span></button>`).join('')}</div>
    ${offersHTML()}${roleOffer()}
-   ${(()=>{const t=[bkCard(),due?`<button class="ocard" data-tab="cab"><span class="tx"><b>Пора напомнить клиентам · ${due}</b><span>У них заканчиваются средства — откройте кабинет</span></span>${I.go}</button>`:'',advCard(),glowBanner(),seasonCard()].join('');return t.trim()?`<div class="grp">Сегодня</div>${t}`:'';})()}
+   ${MO?mbHomeToday():''}${MO?'':(()=>{const t=[bkCard(),due?`<button class="ocard" data-tab="cab"><span class="tx"><b>Пора напомнить клиентам · ${due}</b><span>У них заканчиваются средства — откройте кабинет</span></span>${I.go}</button>`:'',advCard(),glowBanner(),seasonCard()].join('');return t.trim()?`<div class="grp">Сегодня</div>${t}`:'';})()}
    <div class="grp">Каждый день</div>
    ${factHTML()}${isDemo()?'':'<div class="cbtns factst"><button class="btn ghost sm" data-tipsty="fact">Сделать сторис из факта</button></div>'}
    ${rec.length?`<div class="grp">Недавно смотрели</div><div class="hscroll">${rec.map(p=>`<button class="hcard" data-item="${esc(p._id)}"><span class="hph">${PH[p._id]?`<img src="${PH[p._id]}" alt="" loading="lazy">`:''}</span><b>${p._f==='kit'?'«'+esc(p.sub)+'»':nice(p.name)}</b><span>${esc(p._l.name)}</span></button>`).join('')}</div>`:''}

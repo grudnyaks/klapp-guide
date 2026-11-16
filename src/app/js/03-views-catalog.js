@@ -202,7 +202,7 @@ function findItems(q,pred,extra){const M=mkMatch(q);if(M.nq.length<2&&!/^\d/.tes
 const moreNote=(n,shown)=>n>shown?`<p class="snote" style="padding:8px 20px 0">Показаны ${shown} из ${n} — уточните запрос, чтобы сузить список.</p>`:'';
 function results(q){
   const raw=String(q||'').trim(); const nq=norm(raw);
-  if(!nq) return `<div class="shint">Ищите по названию, артикулу, активу, состоянию кожи или имени клиента. Ошибки и неверная раскладка — не страшно.${RSRCH.length?`<p class="sublbl" style="margin-top:12px">Недавние запросы</p>${RSRCH.map(x=>`<button data-q="${esc(x)}">${esc(x)}</button>`).join('')}`:''}<p class="sublbl" style="margin-top:12px">Например</p>${['ниацинамид','купероз','ретинол','C1001','пептиды','сухость'].map(x=>`<button data-q="${x}">${x}</button>`).join('')}</div>`;
+  if(!nq) return `<div class="shint">Ищите по названию, артикулу, активу, состоянию кожи или имени ${(typeof mbOnly==='function'&&mbOnly())?(mbRole()==='r'?'дистрибьютора':'косметолога'):'клиента'}. Ошибки и неверная раскладка — не страшно.${RSRCH.length?`<p class="sublbl" style="margin-top:12px">Недавние запросы</p>${RSRCH.map(x=>`<button data-q="${esc(x)}">${esc(x)}</button>`).join('')}`:''}<p class="sublbl" style="margin-top:12px">Например</p>${['ниацинамид','купероз','ретинол','C1001','пептиды','сухость'].map(x=>`<button data-q="${x}">${x}</button>`).join('')}</div>`;
   const variants=[nq,norm(swapLayout(raw)),norm(translit(raw))].filter((v,i,a)=>v&&a.indexOf(v)===i);
   const match=mkMatch(raw).match;
   const lines=LINES.filter(L=>match(norm(L.name+' '+L.full+' '+L.task+' '+L.tagline)));
@@ -215,6 +215,9 @@ function results(q){
   let out='';
   /* 4.21: клиенты из кабинета — по имени или телефону (данные только на телефоне) */
   const cls=(!isDemo()&&typeof CAB!=='undefined'&&CAB.clients)?CAB.clients.filter(c=>match(norm(c.name||''))||(/\d{3,}/.test(raw)&&String(c.phone||'').replace(/\D/g,'').includes(raw.replace(/\D/g,'')))).slice(0,8):[];
+  /* 4.42: у менеджера, регионального и партнёра — их база (косметологи / дистрибьюторы) */
+  const mbo=(!isDemo()&&typeof mbOnly==='function'&&mbOnly())?MB.cos.filter(c=>match(norm([c.n,c.salon,c.city].join(' ')))||(/\d{3,}/.test(raw)&&String(c.phone||'').replace(/\D/g,'').includes(raw.replace(/\D/g,'')))).slice(0,8):[];
+  if(mbo.length) out+=`<div class="grp">${mbW('Many')} · ${mbo.length}</div>`+mbo.map(c=>`<button class="row" data-mbc="${esc(c.id)}"><span class="tx"><span class="nm">${hl(c.n,q)}</span><span class="sb">${esc([c.salon,c.city,c.phone].filter(Boolean).join(' · '))||mbW('one')}</span></span>${I.go}</button>`).join('');
   if(cls.length) out+=`<div class="grp">Клиенты · ${cls.length}</div>`+cls.map(c=>`<button class="row" data-cl="${c.id}"><span class="tx"><span class="nm">${hl(c.name,q)}</span><span class="sb">${esc([c.phone,c.skin].filter(Boolean).join(' · '))||'карта клиента'}</span></span>${I.go}</button>`).join('');
   if(syms.length) out+=syms.map(sy=>`<div class="grp">Состояние кожи: ${esc(sy.n)}</div>`+sy.r.map(a=>homeByArt[a]).filter(Boolean).slice(0,6).map(irow).join('')).join('');
   if(lines.length) out+=`<div class="grp">Линии</div>`+lines.map(L=>`<button class="row" data-line="${L.id}"><span class="tx"><span class="nm">${hl(L.name,q)}</span><span class="sb">${esc(L.task)}</span></span>${mx(L)}</button>`).join('');

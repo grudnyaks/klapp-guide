@@ -1,0 +1,115 @@
+"""4.31: кабинет менеджера/партнёра/куратора (база, заказы, ступени, ожидания, сводка). Основа — qa_access.
+Прежний текст: 4.12: проверка доступа по коду (условия, код, пробный режим, переходный период, срок, стоп-лист, подделка).
+Ключи — одноразовые, создаются здесь же: в копию приложения подставляется тестовый открытый ключ.
+Запуск: python3 tools/qa_access.py file:///…/klapp-guide.html"""
+import sys, json, base64, re, datetime, tempfile, os
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
+from playwright.sync_api import sync_playwright
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
+
+U = sys.argv[1]
+SRC = U[len('file://'):] if U.startswith('file://') else U
+B = lambda b: base64.urlsafe_b64encode(b).rstrip(b'=').decode()
+KEY = ec.generate_private_key(ec.SECP256R1()); OTHER = ec.generate_private_key(ec.SECP256R1())
+pn = KEY.public_key().public_numbers()
+TODAY = datetime.date.today()
+D = lambda n: (TODAY + datetime.timedelta(days=n)).isoformat()
+
+def code(i='T3ST01', n='Иванова Анна', s='Салон «Тест»', e=None, k='s1', key=KEY, st=None, o=None, tr=None, ml=None, r=None):
+    pl = {'v': 1, 'k': k, 'i': i, 'n': n, 's': s, 'd': TODAY.isoformat(), 'e': e or D(90)}
+    if r: pl['r'] = r
+    if st: pl['st'] = st
+    if o: pl['o'] = o
+    if tr: pl['tr'] = 1
+    if ml: pl['ml'] = ml
+    p = B(json.dumps(pl, ensure_ascii=False, separators=(',', ':')).encode())
+    r, s_ = decode_dss_signature(key.sign(('KP1.' + p).encode(), ec.ECDSA(hashes.SHA256())))
+    return f'KP1.{p}.{B(r.to_bytes(32, "big") + s_.to_bytes(32, "big"))}'
+
+h = open(SRC, encoding='utf-8').read()
+a = "const ACC_KEYS={s1:{x:'"; i0 = h.index(a); i1 = h.index('}}', i0)
+h = h[:i0] + "const ACC_KEYS={s1:{x:'%s',y:'%s'}}" % (B(pn.x.to_bytes(32, 'big')), B(pn.y.to_bytes(32, 'big'))) + h[i1 + 2:]
+h = h.replace("const ACC_REV=new Set(((D&&D.revoked)||[]).map(String));", "const ACC_REV=new Set(((D&&D.revoked)||[]).map(String).concat(['REV001']));", 1)
+assert 'REV001' in h
+# 4.27: тестовый приёмник статистики (запросы перехватываются, наружу не уходят)
+import re as _re
+h, _nst = _re.subn(r'"stats":\{"url":"[^"]*"\}', '"stats":{"url":"https://script.google.com/macros/s/QA/exec"}', h, count=1)
+assert _nst == 1
+tmp = os.path.join(tempfile.mkdtemp(), 'acc.html'); open(tmp, 'w', encoding='utf-8').write(h)
+T = 'file://' + tmp
+
+bad = []
+def chk(name, ok, extra=''):
+    print(('✓ ' if ok else '✗ ') + name + (f' — {extra}' if extra and not ok else ''))
+    if not ok: bad.append(name)
+
+def fresh(pg, pre=None):
+    pg.goto(T); pg.evaluate('()=>localStorage.clear()')
+    if pre: pg.evaluate(pre)
+    pg.reload(); pg.wait_for_timeout(1400)
+
+ACCW = []
+def enter(pg, text):
+    pg.fill('#acccode', text); pg.wait_for_timeout(900)   # код в тексте → проверка сама, без кнопки
+    if pg.is_visible('[data-accok]') and not pg.evaluate("()=>(document.getElementById('accerr')||{}).textContent"):
+        pg.click('[data-accok]'); pg.wait_for_timeout(700)
+    pg.wait_for_timeout(300)
+    if pg.locator('#accw').count():   # 4.39: предупреждение «код — только ваш»
+        ACCW.append(pg.evaluate("()=>document.querySelector('#accw [data-accw]').disabled"))
+        pg.evaluate("()=>{const b=document.querySelector('#accw [data-accw]');b.disabled=false;b.click();}"); pg.wait_for_timeout(800)
+    return pg.evaluate("()=>{const e=document.getElementById('accerr');return e?e.textContent:''}")
+
+
+ORDER = """Заказ KLAPP · 14.11.2026
+От: Мария Петрова (Клиника «Эстетика»), код доступа №K0412
+
+1. арт. 1825 — Крем-флюид «Микроретинол» (A Classic, 50 мл) — 2 шт.
+2. арт. 2015 — Крем (Immun, 50 мл) — 1 шт.
+
+Итого: 2 позиции, 3 шт.
+Комментарий: к пятнице"""
+def T_(pg, sel): return pg.inner_text(sel).replace('\u00a0',' ').replace('\u202f',' ').lower()
+def login(pg, r, n):
+    fresh(pg, "()=>localStorage.setItem('klapp-stat',JSON.stringify({ok:0}))"); pg.click('[data-accterms]'); pg.wait_for_timeout(400)
+    e = enter(pg, code(i='MGR' + r.upper(), n=n, r=r)); pg.evaluate("()=>{['onb','acc','fmtm'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
+    return e
+
+# 4.42: главная для менеджера, регионального и партнёра — без «Нового визита», свои плитки и «Сегодня»
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844})
+    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    for r_, nm, must, base in (('m', 'Ольга Менеджер', ['Принять заказ', 'Мои косметологи', 'Ждут поступления', 'Отчёт за месяц', 'Мой заказ'], 'Мои косметологи'),
+                               ('r', 'Роман Регион', ['Анонс семинара', 'Сертификат', 'Мои дистрибьюторы', 'Отчёт за месяц', 'Принять заказ', 'Мой заказ'], 'Мои дистрибьюторы'),
+                               ('p', 'Пётр Партнёр', ['Анонс семинара', 'Сертификат', 'Мои косметологи', 'Принять заказ', 'Ждут поступления', 'Мой заказ'], 'Мои косметологи')):
+        e = login(pg, r_, nm)
+        chk(f'{r_}: код принят', pg.evaluate("()=>__klappAcc.role()") == r_, e)
+        pg.evaluate("()=>{history.pushState({tab:'home',view:'home'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(500)
+        q = pg.inner_text('.qgrid')
+        chk(f'{r_}: плитки {", ".join(must)}', all(m in q for m in must), q[:300])
+        chk(f'{r_}: нет «Нового визита» и «Пора напомнить клиентам»', pg.locator('[data-vnew]').count() == 0 and 'Пора напомнить клиентам' not in pg.inner_text('#main'))
+        chk(f'{r_}: поиск — {"дистрибьютор" if r_=="r" else "косметолог"}', ('дистрибьютор' if r_ == 'r' else 'косметолог') in pg.inner_text('.hsearch'))
+        chk(f'{r_}: «Сегодня» — начните с базы', 'Начните с базы' in pg.inner_text('#main'))
+        pg.screenshot(path=f'/tmp/home_{r_}.png', full_page=True)
+        if r_ in 'rp':
+            pg.click('.qgrid [data-genset="cert"]'); pg.wait_for_timeout(600)
+            chk(f'{r_}: плитка «Сертификат» открывает генератор на сертификате', pg.evaluate("()=>history.state.view") == 'gen' and pg.locator('[data-genk="cert"][aria-selected="true"]').count() == 1)
+            pg.evaluate("()=>history.back()"); pg.wait_for_timeout(500)
+        pg.click(f'.qgrid [data-tab="cab"]'); pg.wait_for_timeout(500)
+        chk(f'{r_}: «{base}» ведёт в кабинет', 'Кабинет' in pg.inner_text('#main'))
+        # косметолог / дистрибьютор в базе → в поиске и в «Сегодня»
+        pg.evaluate("()=>{history.back();}"); pg.wait_for_timeout(400)
+        pg.evaluate("()=>{const M=__klappMb.get();M.cos.push({id:'x1',n:'Мария Петрова',salon:'Эстетика',city:'Тюмень',phone:'+79001112233',log:[],orders:[]});localStorage.setItem(Object.keys(localStorage).find(k=>k.startsWith('klapp-mb'))||'klapp-mb',JSON.stringify(M));}")
+        pg.reload(); pg.wait_for_timeout(1400); pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
+        chk(f'{r_}: «Сегодня» — Мария Петрова (пора связаться)', 'Мария Петрова' in pg.inner_text('#main'))
+        pg.evaluate("()=>{const g=[...document.querySelectorAll('.grp')].find(x=>x.textContent.trim()==='Сегодня');if(g)g.scrollIntoView({block:'start'});}"); pg.wait_for_timeout(300); pg.screenshot(path=f'/tmp/home_{r_}_today.png')
+        pg.click('.hsearch'); pg.wait_for_timeout(300); pg.fill('#q', 'петров'); pg.wait_for_timeout(600)
+        chk(f'{r_}: поиск находит в базе', pg.locator('#main [data-mbc="x1"], [data-mbc="x1"]').count() >= 1, pg.inner_text('body')[:200])
+    # косметолог — главная прежняя
+    e = login(pg, 'c', 'Анна Косметолог')
+    chk('косметолог: «Новый визит» на месте', pg.locator('.qgrid [data-vnew]').count() == 1)
+    chk('ошибок JS нет', not errs, '; '.join(errs)[:400])
+    b.close()
+print('ИТОГ: всё чисто' if not bad else 'ИТОГ: ' + str(len(bad)) + ' ✗')
+sys.exit(1 if bad else 0)

@@ -168,6 +168,7 @@ async function genGo(fmt){genRead();const G=genState(),cert=G.kind==='cert',tp=c
     const c=await genDraw(tp,{name:L[0]||'',num:start});await shareFile(file+'.png','image/png',c.toDataURL('image/png').split(',')[1],t);return;}
   const c=await genDraw(tp);if(fmt==='pdf')await shareFile(file+'.pdf','application/pdf',b64(genPdf([c])),t);else await shareFile(file+'.png','image/png',c.toDataURL('image/png').split(',')[1],t);}
 function genClick(d){
+  if(d.genset){genState().kind=d.genset==='cert'?'cert':'ann';genSave();go({view:'gen'});return true;}
   if('genopen' in d){go({view:'gen'});return true;}
   if(d.genk){genRead();genState().kind=d.genk;genSave();render(false);setTimeout(genPreview,30);return true;}
   if(d.gent){genRead();const G=genState(),was=(d.gent[0]==='C'?G.tc:G.ta);if(d.gent[0]==='C')G.tc=d.gent;else G.ta=d.gent;genSave();
