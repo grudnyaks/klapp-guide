@@ -183,6 +183,8 @@ const SCOPE_N={global:50,'cat:home':30,'cat:pro':30,'cat:kit':30,'att:2':30,'att
 const best=sc=>{const a=QZS.att.filter(x=>x.scope===sc);return a.length?Math.max(...a.map(x=>x.pct)):null;};
 const grade=p=>p>=90?'Эксперт по ассортименту':p>=75?'Уверенное знание':p>=55?'Хорошая база':'Есть над чем поработать';
 let QZ=null;
+/* 4.46: косметолог отправляет результаты менеджеру, остальные роли — тренеру или куратору */
+const qzTo=()=>{let r='';try{r=accRole();}catch(e){}return !r||r==='c'?'менеджеру':r==='t'?'куратору':'тренеру или куратору';};
 /* 4.8: после ответа экран сам докручивается до кнопки «Следующий вопрос» — она не прячется под нижним меню */
 function qzReveal(){requestAnimationFrame(()=>{const b=document.querySelector('[data-qnext]');if(!b)return;const r=b.getBoundingClientRect(),t=document.getElementById('tabs');
   const lim=Math.min(innerHeight,t&&t.offsetHeight?t.getBoundingClientRect().top:innerHeight)-14;if(r.bottom>lim)main.scrollBy({top:r.bottom-lim,behavior:'auto'});});}
@@ -192,7 +194,7 @@ VIEWS.tests=function(){
   const hist=QZS.att.slice(-8).reverse();
   return `<section class="intro"><h1>Тесты</h1><p>Проверьте знание ассортимента: по линии, по категории или по всему каталогу. Вопросы каждый раз новые, результаты сохраняются на устройстве.</p></section>
   <button class="ocard" data-hopen style="margin-top:4px"><span class="tx"><b>Доска почёта</b><span>${honors().list.length?honors().list.length+' '+plural(honors().list.length,'награда','награды','наград')+' — посмотреть и отправить менеджеру':'Медали, кубки и короны за тесты'}</span></span>${I.go}</button>
-  <label class="field"><span>Ваше имя для отчёта менеджеру</span><input id="qz-name" value="${esc(QZS.name||'')}" autocomplete="name" placeholder="Например, Мария Петрова"></label>
+  <label class="field"><span>Ваше имя для отчёта ${qzTo()}</span><input id="qz-name" value="${esc(QZS.name||'')}" autocomplete="name" placeholder="Например, Мария Петрова"></label>
   <div class="qhero" data-qstart="global" role="button" tabindex="0"><span class="k">Главный тест</span><b>Весь ассортимент</b><span>${SCOPE_N.global} вопросов на понимание препаратов: составы, эффекты, комплексы, подбор</span><em>${best('global')===null?'Пройти тест →':'Лучший результат: '+best('global')+'% · пройти ещё →'}</em></div>
   <div class="grp">По категориям</div>
   ${card('cat:home',SCOPE_N['cat:home']+' вопросов · активы, эффекты, подбор по состоянию кожи')}${card('cat:pro',SCOPE_N['cat:pro']+' вопросов · активы, эффекты, идеальный клиент')}${card('cat:kit',SCOPE_N['cat:kit']+' вопросов · активы процедур и показания')}
@@ -238,10 +240,10 @@ VIEWS.qres=function(s){
    <p class="qg" id="qgrade" style="${s.anim?'opacity:0':''}">${grade(a.pct)}</p>
    ${(()=>{const aw=awardOf(a.scope,a.pct);if(aw)return `<div class="qaw" style="${s.anim?'opacity:0':''}">${awSVG(aw.kind,aw.rank,64)}<span>${KINDN[aw.kind]} · ${RANKN[aw.rank]}</span></div>`;if(a.pct===0)return `<div class="qaw" style="${s.anim?'opacity:0':''}">${awSVG('zero','',56)}<span>Номинация «${JOKES.zero.n}»</span></div>`;if(a.pct<20)return `<div class="qaw" style="${s.anim?'opacity:0':''}">${awSVG('low','',56)}<span>Номинация «${JOKES.low.n}»</span></div>`;return '';})()}
    <p class="qs">${a.correct} из ${a.total} верно · ${m?m+' мин ':''}${sc} с${QZS.name?' · '+esc(QZS.name):''}</p>
-   <div class="qbtns"><button class="btn wh" data-qsend="${a.id}">${/^att:/.test(a.scope)?'Отправить отчёт менеджеру':'Отправить менеджеру'}</button><button class="btn wo" data-qstart="${a.scope}">Пройти ещё раз</button></div>
+   <div class="qbtns"><button class="btn wh" data-qsend="${a.id}">${/^att:/.test(a.scope)?'Отправить отчёт '+qzTo():'Отправить '+qzTo()}</button><button class="btn wo" data-qstart="${a.scope}">Пройти ещё раз</button></div>
   </section>
   ${a.qs?`<div class="grp">Спорные вопросы${Object.keys(a.disp||{}).length?' · отмечено '+Object.keys(a.disp).length:''}</div>
-   <p class="snote" style="padding:0 20px">Если в вопросе, на ваш взгляд, ошибка или подходит несколько ответов — отметьте его. Отметки уйдут менеджеру вместе с результатом.</p>
+   <p class="snote" style="padding:0 20px">Если в вопросе, на ваш взгляд, ошибка или подходит несколько ответов — отметьте его. Отметки уйдут ${qzTo()} вместе с результатом.</p>
    <details class="qdl" ${Object.keys(a.disp||{}).length?'open':''}><summary>Все вопросы теста · ${a.qs.length}${I.plus}</summary>${a.qs.map((q,i)=>{const on=a.disp&&a.disp[i]!==undefined;return `<div class="qd ${on?'on':''}"><p><span class="n">${i+1}.</span> ${nice(q.q)}</p><span class="${q.a===q.c?'ok':'no'}">${q.a===q.c?'✓':'✗'} Ваш ответ: ${nice(q.o[q.a]||'—')}</span>${q.a!==q.c?`<span class="ok">По тесту верно: ${nice(q.o[q.c])}</span>`:''}
      <button class="btn ghost sm" data-qdisp="${a.id}|${i}" aria-pressed="${on}">⚑ ${on?'Отмечен как спорный':'Спорный вопрос'}</button>${on?`<textarea data-qdc="${a.id}|${i}" placeholder="Что не так? Необязательно, но поможет исправить вопрос">${esc(a.disp[i]||'')}</textarea>`:''}</div>`;}).join('')}</details>`:''}
   ${a.wrong.length?`<div class="grp">Разбор ошибок · ${a.wrong.length}</div>`+a.wrong.map(w=>`<div class="qw"><p>${nice(w.q)}</p><span class="no">Ваш ответ: ${nice(w.a)}</span><span class="ok">Верно: ${nice(w.r)}</span>${w.ref&&itemById[w.ref]?`<button data-item="${esc(w.ref)}">Открыть карточку →</button>`:''}</div>`).join(''):`<p class="empty">Ошибок нет — отличный результат.</p>`}`;
@@ -293,7 +295,7 @@ async function sendResult(id){
   try{const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));const file=new File([blob],'klapp-test-'+a.pct+'.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:full});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   if(navigator.share){try{await navigator.share({text:full});return;}catch(e){if(e&&e.name==='AbortError')return;}}
-  try{await navigator.clipboard.writeText(full);toast('Результат скопирован — вставьте его в чат с менеджером');return;}catch(e){}
+  try{await navigator.clipboard.writeText(full);toast('Результат скопирован — вставьте его в чат '+({'менеджеру':'с менеджером','куратору':'с куратором'}[qzTo()]||'с тренером или куратором'));return;}catch(e){}
   try{const l=document.createElement('a');l.href=canvas.toDataURL('image/png');l.download='klapp-test-'+a.pct+'.png';document.body.appendChild(l);l.click();l.remove();toast('Картинка с результатом сохранена');}catch(e){toast('Не удалось отправить');}
 }
 window.__klappResultImage=id=>resultImage(QZS.att.find(x=>x.id===id)).then(c=>c.toDataURL('image/png'));

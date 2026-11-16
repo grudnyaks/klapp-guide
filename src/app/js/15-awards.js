@@ -62,7 +62,7 @@ VIEWS.honors=function(){
   const sum=[['crown','diamond'],['crown','gold'],['crown','silver'],['crown','bronze'],['cup','gold'],['cup','silver'],['cup','bronze'],['medal','gold'],['medal','silver'],['medal','bronze']].filter(([k,r])=>h.cnt[k+':'+r]).map(([k,r])=>`<span class="aws">${awSVG(k,r,30)}<b>${h.cnt[k+':'+r]}</b></span>`).join('');
   return `<section class="intro"><h1>Доска почёта</h1><p>Медали за тесты по линиям, кубки за категории и корона за большой тест по всему ассортименту. Бронза — от 75%, серебро — от 85%, золото — от 95%, бриллиантовая корона — 100% в большом тесте.</p></section>
    ${sum?`<div class="awsum">${sum}</div>`:'<p class="empty">Наград пока нет — пройдите любой тест, чтобы открыть первую.</p>'}
-   <div class="cbtns" style="padding-top:8px"><button class="btn red" data-hsend>Отправить менеджеру</button></div>
+   <div class="cbtns" style="padding-top:8px"><button class="btn red" data-hsend>Отправить ${qzTo()}</button></div>
    <div class="grp">Большой тест</div><div class="awg">${tile('global')}</div>
    <div class="grp">Кубки по категориям</div><div class="awg">${['cat:home','cat:pro','cat:kit'].map(tile).join('')}</div>
    <div class="grp">Медали по линиям</div><div class="awg">${LINES.map(L=>tile('line:'+L.id)).join('')}</div>

@@ -27,7 +27,9 @@ const isViewerReal=()=>!!(ACC0&&(ACC0.r==='k'||ACC0.r==='b')&&ACC&&ACC.c===ACC0.
 function viewAs(r,st){try{if(!r)localStorage.removeItem('klapp-viewas');else LSset('klapp-viewas',{r,st:st||0});}catch(e){}location.reload();}
 const vaSeg=()=>{if(!isViewerReal())return '';const cur=VIEWAS?VIEWAS.r:'';const st=VIEWAS&&VIEWAS.r==='cp'?(+VIEWAS.st||2):0;
   return `<div class="vaw"><span class="vak">Смотреть как</span><div class="vas" role="group" aria-label="Смотреть как">${[['',ACC0.r==='b'?'Бренд-менеджер':'Куратор'],...vaList()].map(([k,n])=>`<button data-viewas="${k||'-'}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>${cur==='cp'?`<div class="vas" role="group" aria-label="Ступень">${['I','II','III','IV'].map((n,i)=>`<button data-viewst="${i+1}" aria-pressed="${st===i+1}">Ступень ${n}</button>`).join('')}</div>`:''}</div>`;};
-function vaBar(){if(!VIEWAS||!isViewerReal()||document.getElementById('vabar'))return;const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';const b=document.createElement('button');b.id='vabar';b.dataset.viewas='-';
+/* 4.46: роль «смотрю как» — в шапке вместо «skin care science», ничего не закрывает */
+const vaName=()=>{if(!VIEWAS)return '';const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';return n+(VIEWAS.r==='cp'?' · ступень '+['I','II','III','IV'][(+VIEWAS.st||2)-1]:'');};
+function vaBar(){return;if(!VIEWAS||!isViewerReal()||document.getElementById('vabar'))return;const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';const b=document.createElement('button');b.id='vabar';b.dataset.viewas='-';
   b.innerHTML=`Вы смотрите как: <b>${esc(n)}${VIEWAS.r==='cp'?' · ступень '+['I','II','III','IV'][(+VIEWAS.st||2)-1]:''}</b> · вернуться`;document.body.appendChild(b);}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-viewas],[data-viewst]');if(!b)return;e.stopPropagation();e.preventDefault();
   if(b.dataset.viewst){viewAs('cp',+b.dataset.viewst);return;}const r=b.dataset.viewas;viewAs(r==='-'?'':r,r==='cp'?2:0);},true);

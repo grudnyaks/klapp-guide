@@ -67,7 +67,7 @@ history.replaceState(state,'');
 
 function setTop(title,back,extra){
   const icons=`<div class="icons"><button data-open="search" aria-label="Поиск">${I.search}</button><button data-open="saved" aria-label="Избранное">${I.starT}</button><button data-open="settings" aria-label="Настройки">${I.gear}</button></div>`;
-  top.innerHTML=(back?`<button class="back" aria-label="Назад" data-back>${I.back}</button><div class="ttl">${esc(title)}</div>`:`<div class="brand"><b>KLAPP</b><span>skin care science</span></div>`)+(extra||(back?'':icons));
+  top.innerHTML=(back?`<button class="back" aria-label="Назад" data-back>${I.back}</button><div class="ttl">${esc(title)}</div>`:`<div class="brand"><b>KLAPP</b>${(typeof VIEWAS!=='undefined'&&VIEWAS&&typeof vaName==='function')?`<button id="vabar" class="vachip" data-viewas="-" aria-label="Вернуться к своей роли">как: ${esc(vaName())} ✕</button>`:'<span>skin care science</span>'}</div>`)+(extra||(back?'':icons));
 }
 let GLOW_ON=false,SWIPE_DIR=0;
 /* 4.41: типографика экрана — неразрывный пробел после коротких предлогов и союзов, чтобы они не висели в конце строки */

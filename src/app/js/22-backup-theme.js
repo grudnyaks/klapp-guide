@@ -30,19 +30,30 @@ function devMail(subj,body){openExt('mailto:'+DEV_MAIL+'?subject='+encodeURIComp
 let PRO=LS('klapp-pro',{salon:'',phone:'',link:''});
 const proSign=()=>[QZS.name?'Ваш '+signWho()+': '+QZS.name:'',PRO.salon,PRO.phone,PRO.link].map(x=>(x||'').trim()).filter(Boolean).join(' · ');
 const proFoot=t=>{const s=proSign();return (s?s+'. ':'')+t;};
-function settings39(){const ch=MGR.ch;const ph=ch==='tg'?'@username в Telegram':ch==='max'?'Ссылка на профиль, например https://max.ru/…':'Телефон с WhatsApp, например +7 916 123-45-67';
-  return `<div class="grp">Мой менеджер</div><p class="snote" style="padding:0 20px 8px">Укажите один раз — и «Мой заказ» будет уходить менеджеру в одно касание.</p>
+/* 4.46: настройки по роли — «Мой менеджер» только у косметологов (и тренера, куратора); у партнёра — «Мой региональный менеджер»;
+   у менеджерских ролей контакты для косметологов, без салона (у партнёра — «Компания») */
+const setRole=()=>{let r='';try{r=accRole();}catch(e){}return r;};
+const setMgrRole=()=>'mrpb'.includes(setRole()||'x');
+function settings39(){const R=setRole(),MR=setMgrRole(),ch=MGR.ch;const ph=ch==='tg'?'@username в Telegram':ch==='max'?'Ссылка на профиль, например https://max.ru/…':'Телефон с WhatsApp, например +7 916 123-45-67';
+  const bkTxt=R==='b'?'В копию входят ваши контакты, фото, избранное, тесты, награды и настройки вида.':MR?`В копию входят база (${R==='r'?'дистрибьюторы':'косметологи'}), заказы и история связи, ожидания поступления, ваши контакты, фото и настройки вида.`:'В копию входят карты клиентов (с отметками о согласии), протоколы, мои препараты, ваши правки схем ухода, заказ и сравнение, избранное, тесты, награды и рекорд игры, карточки и вопросы дня, ваши контакты, фото, менеджер и настройки вида.';
+  const mgrBlock=(MR&&R!=='p')?'':`<div class="grp">${R==='p'?'Мой региональный менеджер':'Мой менеджер'}</div><p class="snote" style="padding:0 20px 8px">Укажите один раз — и «Мой заказ» будет уходить ${R==='p'?'региональному менеджеру':'менеджеру'} в одно касание.</p>`;
+  const contTitle=R==='b'?'Мои контакты для подписи':MR?'Мои контакты для '+(R==='r'?'дистрибьюторов':'косметологов'):'Мои контакты для клиентов';
+  const contNote=R==='b'?'Появятся внизу карточек препаратов и сторис.':MR?'Появятся внизу карточек препаратов и сторис, которые вы отправляете.':'Появятся внизу шпаргалки по уходу и итогов визита — клиент будет знать, куда написать.';
+  const salon=MR&&R!=='p'?'':`<label class="vf" style="padding:0 20px"><span>${R==='p'?'Компания':'Салон или клиника'}</span><input id="pro-salon" value="${esc(PRO.salon||'')}" placeholder="${R==='p'?'Название вашей компании':'Тут можно вписать название вашего салона или клиники'}"></label>`;
+  return settings39b(ch,ph,mgrBlock,contTitle,contNote,salon,bkTxt);}
+function settings39b(ch,ph,mgrBlock,contTitle,contNote,salon,bkTxt){
+  return `${mgrBlock}${mgrBlock?`
   <div class="vgrid" style="padding:0 20px"><label class="vf"><span>Имя</span><input id="mgr-n" value="${esc(MGR.n||'')}" placeholder="Например, Валерия"></label><label class="vf"><span>Мессенджер</span><select id="mgr-ch"><option value="max" ${ch==='max'?'selected':''}>MAX</option><option value="tg" ${ch==='tg'?'selected':''}>Telegram</option><option value="wa" ${ch!=='tg'&&ch!=='max'?'selected':''}>WhatsApp</option></select></label></div>
-  <label class="vf" style="padding:0 20px"><span>${ch==='tg'?'Имя пользователя':ch==='max'?'Ссылка на профиль в MAX':'Телефон'}</span><input id="mgr-c" value="${esc(MGR.c||'')}" placeholder="${ph}" inputmode="${ch==='wa'||!ch?'tel':ch==='max'?'url':'text'}"></label>${ch==='max'?'<p class="snote" style="padding:0 20px 8px">Ссылку менеджер найдёт в MAX: свой профиль → «Поделиться». Текст заказа скопируется — в чате останется вставить его и отправить.</p>':''}
-  <div class="grp">Мои контакты для клиентов</div><p class="snote" style="padding:0 20px 8px">Появятся внизу шпаргалки по уходу и итогов визита — клиент будет знать, куда написать.</p>
-  <label class="vf" style="padding:0 20px"><span>Салон или клиника</span><input id="pro-salon" value="${esc(PRO.salon||'')}" placeholder="Тут можно вписать название вашего салона или клиники"></label>
+  <label class="vf" style="padding:0 20px"><span>${ch==='tg'?'Имя пользователя':ch==='max'?'Ссылка на профиль в MAX':'Телефон'}</span><input id="mgr-c" value="${esc(MGR.c||'')}" placeholder="${ph}" inputmode="${ch==='wa'||!ch?'tel':ch==='max'?'url':'text'}"></label>${ch==='max'?'<p class="snote" style="padding:0 20px 8px">Ссылку менеджер найдёт в MAX: свой профиль → «Поделиться». Текст заказа скопируется — в чате останется вставить его и отправить.</p>':''}`:''}
+  <div class="grp">${contTitle}</div><p class="snote" style="padding:0 20px 8px">${contNote}</p>
+  ${salon}
   <div class="vgrid" style="padding:0 20px"><label class="vf"><span>Телефон</span><input id="pro-phone" value="${esc(PRO.phone||'')}" placeholder="+7 …" inputmode="tel"></label><label class="vf"><span>Соцсети или сайт</span><input id="pro-link" value="${esc(PRO.link||'')}" placeholder="@ваш_профиль или сайт"></label></div>
-  <div class="signprev"><small>Так подпись увидят клиенты</small><span id="signprev">${esc(proSign()||'Заполните имя и контакты')}</span></div>
+  <div class="signprev"><small>Так подпись увидят ${setMgrRole()?(setRole()==='r'?'дистрибьюторы':'косметологи'):'клиенты'}</small><span id="signprev">${esc(proSign()||'Заполните имя и контакты')}</span></div>
   <div class="prophoto"><span class="pav">${PROPH?`<img src="${PROPH}" alt="Ваше фото">`:I.cam}</span><span class="tx"><b>Ваше фото</b><small>По желанию. Появится внизу «Моей рекомендации», шпаргалки клиенту и результата теста — рядом с контактами.</small><span class="pbtns"><label class="btn ghost sm">${PROPH?'Заменить':'Добавить фото'}<input type="file" accept="image/*" id="pro-photo-in" hidden></label>${PROPH?'<button class="btn ghost sm" data-prophdel>Убрать</button>':''}</span></span></div>
-  <div class="grp">Карточки и сторис для клиентов</div><p class="snote" style="padding:0 20px 8px">Стиль «Моей рекомендации» и сторис. Его можно поменять и прямо при отправке.</p>
+  <div class="grp">Карточки и сторис${setMgrRole()?'':' для клиентов'}</div><p class="snote" style="padding:0 20px 8px">Стиль «Моей рекомендации» и сторис. Его можно поменять и прямо при отправке.</p>
   ${stStyleSeg()}
   <div class="cbtns" style="padding-top:4px"><button class="btn ghost sm" data-tipsty="quote">Сторис «Совет эксперта»</button></div>
-  <div class="grp">Резервная копия</div><p class="snote" style="padding:0 20px">${esc(bkLine())}. В копию входят карты клиентов (с отметками о согласии), протоколы, мои препараты, ваши правки схем ухода, заказ и сравнение, избранное, тесты, награды и рекорд игры, карточки и вопросы дня, ваши контакты, фото, менеджер и настройки вида.</p>
+  <div class="grp">Резервная копия</div><p class="snote" style="padding:0 20px">${esc(bkLine())}. ${bkTxt}</p>
   <div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-cexport>Сохранить копию</button><label class="btn ghost sm" style="cursor:pointer">Загрузить из файла<input type="file" accept="application/json,.json" data-cimport hidden></label></div>`;}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;
   if(t.id==='pro-photo-in'){proPhotoSet(t.files&&t.files[0]);t.value='';return;}

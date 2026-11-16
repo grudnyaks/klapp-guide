@@ -93,7 +93,7 @@ function mbHomeTiles(r,DAY){const n=MB.cos.length,W=mbWaitStat(),cnt=(k,a)=>n?n+
     rep=['mbrep','Отчёт за месяц',I.test,'оборот, заказы, связь'],
     my=['oopen','Мой заказ',I.plus,ORD.items.length?ordCount()+' '+plural(ordCount(),'позиция','позиции','позиций'):'список по артикулам'],
     ann=['genset="ann"','Анонс семинара',I.edu,'афиша · PNG и PDF'],cert=['genset="cert"','Сертификат',I.star,'участникам семинара'];
-  if(r==='r')return [ann,cert,base,rep,paste,my];
+  if(r==='r')return [ann,cert,base,rep,paste,wait];   /* 4.46: у регионального нет «Моего менеджера» — вместо «Мой заказ» ожидания */
   if(r==='p')return [ann,cert,base,paste,wait,my];
   return [paste,base,wait,rep,ann,cert];}
 function mbHomeToday(){const w=mbWeek(),W=mbWaitStat(),t=[mbBkCard()];

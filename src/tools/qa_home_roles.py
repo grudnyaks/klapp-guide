@@ -81,7 +81,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844})
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     for r_, nm, must, base in (('m', 'Ольга Менеджер', ['Принять заказ', 'Мои косметологи', 'Ждут поступления', 'Отчёт за месяц', 'Анонс семинара', 'Сертификат'], 'Мои косметологи'),
-                               ('r', 'Роман Регион', ['Анонс семинара', 'Сертификат', 'Мои дистрибьюторы', 'Отчёт за месяц', 'Принять заказ', 'Мой заказ'], 'Мои дистрибьюторы'),
+                               ('r', 'Роман Регион', ['Анонс семинара', 'Сертификат', 'Мои дистрибьюторы', 'Отчёт за месяц', 'Принять заказ', 'Ждут поступления'], 'Мои дистрибьюторы'),
                                ('p', 'Пётр Партнёр', ['Анонс семинара', 'Сертификат', 'Мои косметологи', 'Принять заказ', 'Ждут поступления', 'Мой заказ'], 'Мои косметологи')):
         e = login(pg, r_, nm)
         chk(f'{r_}: код принят', pg.evaluate("()=>__klappAcc.role()") == r_, e)
@@ -92,6 +92,13 @@ with sync_playwright() as p:
         chk(f'{r_}: поиск — {"дистрибьютор" if r_=="r" else "косметолог"}', ('дистрибьютор' if r_ == 'r' else 'косметолог') in pg.inner_text('.hsearch'))
         chk(f'{r_}: «Сегодня» — начните с базы', 'Начните с базы' in pg.inner_text('#main'))
         pg.screenshot(path=f'/tmp/home_{r_}.png', full_page=True)
+        pg.evaluate("()=>{history.pushState({tab:'home',view:'settings'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(400)
+        m_=pg.inner_text('#main')
+        if r_=='p': chk('p: настройки — «Мой региональный менеджер» и «Компания»', pg.locator('#mgr-n').count()==1 and 'мой региональный менеджер' in m_.lower() and 'компания' in m_.lower() and 'салон или клиника' not in m_.lower(), m_[:300])
+        else: chk(f'{r_}: настройки без «Мой менеджер» и салона', pg.locator('#mgr-n').count()==0 and pg.locator('#pro-salon').count()==0 and 'мои контакты для' in m_.lower(), m_[:300])
+        pg.evaluate("()=>{history.pushState({tab:'home',view:'help'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(300)
+        chk(f'{r_}: свои частые вопросы', ('дистрибьютор' if r_=='r' else 'заказ') in pg.inner_text('#main') and 'Как завести клиента' not in pg.inner_text('#main'))
+        pg.evaluate("()=>{history.pushState({tab:'home',view:'home'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(400)
         if r_ in 'rpm':
             pg.click('.qgrid [data-genset="cert"]'); pg.wait_for_timeout(600)
             chk(f'{r_}: плитка «Сертификат» открывает генератор на сертификате', pg.evaluate("()=>history.state.view") == 'gen' and pg.locator('[data-genk="cert"][aria-selected="true"]').count() == 1)
@@ -133,9 +140,13 @@ with sync_playwright() as p:
     chk('бренд: вернулся', pg.evaluate("()=>__klappAcc.role()") == 'b' and pg.locator('#vabar').count() == 0)
     pg.evaluate("()=>{localStorage.setItem('klapp-viewas',JSON.stringify({r:'m',st:0}));}"); pg.reload(); pg.wait_for_timeout(1200)
     chk('бренд: «смотреть как менеджер» запрещено', pg.evaluate("()=>__klappAcc.role()") == 'b')
+    pg.evaluate("()=>{history.pushState({tab:'home',view:'settings'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(400)
+    chk('бренд: настройки без менеджера и салона', pg.locator('#mgr-n').count()==0 and pg.locator('#pro-salon').count()==0)
     # косметолог — главная прежняя
     e = login(pg, 'c', 'Анна Косметолог')
     chk('косметолог: «Новый визит» на месте', pg.locator('.qgrid [data-vnew]').count() == 1)
+    pg.evaluate("()=>{history.pushState({tab:'home',view:'settings'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(400)
+    chk('косметолог: «Мой менеджер» и салон на месте', pg.locator('#mgr-n').count()==1 and pg.locator('#pro-salon').count()==1)
     chk('ошибок JS нет', not errs, '; '.join(errs)[:400])
     b.close()
 print('ИТОГ: всё чисто' if not bad else 'ИТОГ: ' + str(len(bad)) + ' ✗')
