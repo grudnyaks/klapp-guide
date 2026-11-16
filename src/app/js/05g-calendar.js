@@ -73,7 +73,7 @@ function calGoogle(E){const d=E.d.replace(/-/g,''),dates=E.t?`${d}T${E.t.replace
 let CALE=null;
 /* 4.44: Android — сразу календарь телефона (нужен APK 4.44+); iPhone/браузер — файл .ics открывается «Добавить в Календарь»; иначе — файл через «Поделиться» */
 async function calPhone(E){const txt=calIcs(E),t0=E.t||'09:00',a=new Date(E.d+'T'+t0+':00'),z=new Date(a.getTime()+(E.t?3600e3:0));
-  const cap=await window.__cap;if(cap&&cap.SB&&cap.SB.addEvent){try{await cap.SB.addEvent({title:E.title,desc:E.desc||'',begin:E.t?a.getTime():Date.UTC(+E.d.slice(0,4),+E.d.slice(5,7)-1,+E.d.slice(8,10)),end:E.t?z.getTime():Date.UTC(+E.d.slice(0,4),+E.d.slice(5,7)-1,+E.d.slice(8,10))+864e5,allDay:!E.t});return;}catch(e){const m=String(e&&e.message||e);if(m.includes('no-calendar')){toast('На телефоне не найден календарь — попробуйте «Google Календарь»');return;}
+  const cap=await window.__cap;if(cap&&cap.SB&&cap.SB.addEvent){try{const b0=E.t?a.getTime():Date.UTC(+E.d.slice(0,4),+E.d.slice(5,7)-1,+E.d.slice(8,10)),e0=E.t?z.getTime():b0+864e5;await cap.SB.addEvent({title:E.title,desc:E.desc||'',begin:String(b0),end:String(e0),allDay:!E.t});return;}catch(e){const m=String(e&&e.message||e);if(m.includes('no-calendar')){toast('На телефоне не найден календарь — попробуйте «Google Календарь»');return;}
       if(/not implemented|UNIMPLEMENTED|not available/i.test(m)){calOld(E,txt);return;}}}
   if(!cap&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)){const u=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));location.href=u;setTimeout(()=>URL.revokeObjectURL(u),60e3);return;}
   shareFile('KLAPP-'+E.d+'.ics','text/calendar',btoa(unescape(encodeURIComponent(txt))),E.title);}

@@ -39,8 +39,11 @@ public class SystemBarsPlugin extends Plugin {
     @PluginMethod
     public void addEvent(PluginCall call) {
         try {
-            long begin = (long) call.getDouble("begin", 0d).doubleValue();
-            long end = (long) call.getDouble("end", 0d).doubleValue();
+            // 4.47: время приходит строкой — getDouble терял большие числа (выходило 01.01.1970)
+            long begin = call.getData().optLong("begin", 0L);
+            long end = call.getData().optLong("end", 0L);
+            if (begin <= 0) { call.reject("bad-date"); return; }
+            if (end <= begin) end = begin + 3600000L;
             boolean allDay = Boolean.TRUE.equals(call.getBoolean("allDay", false));
             Intent i = new Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
                 .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
