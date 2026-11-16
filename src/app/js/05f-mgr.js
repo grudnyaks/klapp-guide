@@ -95,12 +95,32 @@ function mbHomeTiles(r,DAY){const n=MB.cos.length,W=mbWaitStat(),cnt=(k,a)=>n?n+
     ann=['genset="ann"','Анонс семинара',I.edu,'афиша · PNG и PDF'],cert=['genset="cert"','Сертификат',I.star,'участникам семинара'];
   if(r==='r')return [ann,cert,base,rep,paste,my];
   if(r==='p')return [ann,cert,base,paste,wait,my];
-  return [paste,base,wait,rep,my,[DAY.attr,DAY.t,DAY.ic,DAY.sub]];}
+  return [paste,base,wait,rep,ann,cert];}
 function mbHomeToday(){const w=mbWeek(),W=mbWaitStat(),t=[mbBkCard()];
   if(W.inS)t.push(`<button class="ocard" data-mbgowait><span class="tx"><b>Поступило · ${W.inS} ${plural(W.inS,'позиция','позиции','позиций')}</b><span>Напишите тем, кто ждал, — в кабинете кнопка «Написать всем»</span></span>${I.go}</button>`);
   if(w.length)t.push(`<div class="mbweek">${w.slice(0,3).map(x=>`<button class="row" data-mbc="${esc(x.c.id)}"><span class="tx"><span class="nm">${esc(x.c.n)}</span><span class="sb">${esc(x.t)}</span></span><i class="mbtag mbt-${x.k}">${esc(x.l)}</i></button>`).join('')}</div>${w.length>3?`<div class="cbtns" style="padding-top:6px"><button class="btn ghost sm" data-tab="cab">Вся неделя · ${w.length}</button></div>`:''}`);
   else if(!MB.cos.length)t.push(`<button class="ocard" data-tab="cab"><span class="tx"><b>Начните с базы</b><span>Добавьте ${mbW('many')} или вставьте первый заказ — приложение подскажет, кому и когда написать</span></span>${I.go}</button>`);
   t.push(advCard(),glowBanner(),seasonCard());const h=t.join('');return h.trim()?`<div class="grp">Сегодня</div>${h}`:'';}
+/* 4.42: бренд-менеджер — продукт, контент, обучение; без базы, заказов и визитов */
+const oosList=()=>(typeof stkOf==='function'?ITEMS.filter(p=>stkOf(p)==='o'):[]);
+function brandTiles(DAY){const n=oosList().length;
+  return [['open="oos"','Нет в наличии',I.bell,n?n+' '+plural(n,'препарат','препарата','препаратов'):'всё в наличии'],
+    ['genset="ann"','Анонс семинара',I.edu,'афиша · PNG и PDF'],
+    ['viewas="c"','Смотреть как косметолог',I.search,'глазами клиента бренда'],
+    ['tipsty="quote"','Сторис и карточки',I.share,'совет эксперта, факт дня'],
+    ['tab="academy"','Академия',I.test,'тесты и материалы'],
+    [DAY.attr,DAY.t,DAY.ic,DAY.sub]];}
+function brandToday(){const t=[advCard(),glowBanner(),seasonCard()].join('');return t.trim()?`<div class="grp">Сегодня</div>${t}`:'';}
+VIEWS.oos=function(){setTop('Нет в наличии',true);const L=oosList(),S=typeof stkOf==='function'?ITEMS.filter(p=>stkOf(p)==='s'):[];
+  const row=p=>`<button class="row" data-item="${esc(p._id)}">${thumb(p._id)}<span class="tx"><span class="nm">${p._f==='kit'?kitLbl(p):nice(p.name)}</span><span class="sb">${esc(p.art?'арт. '+p.art:'')}</span></span>${I.go}</button>`;
+  return `<section class="lhead"><p class="kick">Склад KLAPP${typeof stkDate==='function'?' · по данным на '+esc(stkDate()):''}</p><h1>Нет в наличии · ${L.length}</h1><p>Что сейчас нельзя заказать — не продвигаем в сторис и анонсах, пока не поступит.</p></section>
+   ${L.length?L.map(row).join(''):'<p class="empty">Сейчас в наличии всё.</p>'}${S.length?`<div class="grp">Скоро в продаже · ${S.length}</div>`+S.map(row).join(''):''}`;};
+VIEWS.brandcab=function(){setTop('Кабинет',false);const n=oosList().length;
+  return `<section class="lhead"><p class="kick">Бренд-менеджер KLAPP</p><h1>Кабинет бренд-менеджера</h1><p>Клиентов и заказов здесь нет. Чтобы увидеть кабинет так, как его видят косметологи, переключитесь ниже.</p></section>
+   ${vaSeg()}
+   <button class="ocard" data-open="oos"><span class="tx"><b>Нет в наличии · ${n}</b><span>Список по данным склада KLAPP</span></span>${I.go}</button>
+   <button class="ocard" data-genset="ann"><span class="tx"><b>Анонс семинара</b><span>Афиша в 8 вариантах — PNG и PDF</span></span>${I.go}</button>
+   <button class="ocard" data-tipsty="quote"><span class="tx"><b>Сторис и карточки</b><span>Совет эксперта, факт дня, карточки препаратов из каталога</span></span>${I.go}</button>`;};
 /* ---- карточка косметолога ---- */
 VIEWS.mgrc=function(s){const c=mbCos(s.id);if(!c)return VIEWS.mgr({});setTop(c.n,true);
   const k=mbCalc(c),f=mbForecast(c),L=mbOrders(c).reverse(),d=crmDigits(c.phone),W=MB.waits.filter(w=>w.cid===c.id),pct=k.of?Math.min(100,Math.round(k.q/k.of*100)):100;
@@ -303,7 +323,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t)return;
 window.__klappMb={get:()=>MB,parse:mbParse,calc:id=>mbCalc(mbCos(id)),week:()=>mbWeek().map(x=>[x.c.n,x.k]),role:mbRole,rep:mbRepText,
   set:o=>{MB=o;MB.waits=MB.waits||[];MB.set=Object.assign({days:21},MB.set||{});mbSave();}};
 /* менеджер и партнёр видят свой кабинет вместо кабинета косметолога; куратор — оба, с переключателем */
-{const _cab=VIEWS.cab;VIEWS.cab=function(s){if(mbOnly())return VIEWS.mgr(s);const h=_cab.apply(this,arguments);return isCuratorReal()?vaSeg()+h:h;};
+{const _cab=VIEWS.cab;VIEWS.cab=function(s){if(mbOnly())return VIEWS.mgr(s);if(isBrand())return VIEWS.brandcab(s);const h=_cab.apply(this,arguments);return isViewerReal()?vaSeg()+h:h;};
  ['cclient','csearch','cvisit'].forEach(v=>{const f=VIEWS[v];if(f)VIEWS[v]=function(s){return mbOnly()?VIEWS.mgr({}):f.apply(this,arguments);};});
  const _due=cabDueCount;cabDueCount=function(){if(mbOnly())return mbDue().length;return _due();};}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-mblog]');if(!a)return;const [cid,k]=a.dataset.mblog.split('|');mbLog(cid,k,'');setTimeout(()=>render(false),600);},true);

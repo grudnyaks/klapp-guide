@@ -2,7 +2,7 @@
    Открыт тренеру, партнёру, региональному менеджеру и куратору. 8 шаблонов анонса (7 сторис 1080×1920, пост 4:5) и 2 сертификата A4.
    Картинки — D.img.gen (лица из модулей бренда, логотипы, печать, подписи), фото тренеров — D.img.trainers. Подвала с контактами нет,
    только тонкая красная плашка BEAUTY ALLIANCE. Состояние формы — LS klapp-gen. Префикс gen. */
-const genOk=()=>{let r='';try{r=accRole();}catch(e){}return 'tpkr'.includes(r||'x');};
+const genOk=()=>{let r='';try{r=accRole();}catch(e){}return 'tpkrmb'.includes(r||'x');};   /* 4.42: + менеджер и бренд-менеджер */
 const GEN_T=[['A1','Образец','Классика бренда: красный блок, лицо, дата'],['A2','Крупная дата','Редакционный: огромная дата моноширинным'],['A4','Билет','Приглашение-билет с отрывной линией'],
   ['A5','Ночь','Тёмный фон и красное свечение'],['A6','Спикер','Цветное фото тренера крупно'],['A7','Сетка','Строгая сетка: город, дата, время'],['A8','Пост 4:5','Для ленты: лицо и красная панель'],
   ['C1','Сертификат','Классический бланк Beauty Alliance'],['C2','Сертификат','Красная шапка, сетка дата / город / часы']];
@@ -132,11 +132,11 @@ function genPdf(cs){const enc=s=>{const a=new Uint8Array(s.length);for(let i=0;i
   const N=3+n*3,xref=len;push('xref\n0 '+N+'\n0000000000 65535 f \n');for(let i=1;i<N;i++)push(String(offs[i]).padStart(10,'0')+' 00000 n \n');
   push(`trailer\n<< /Size ${N} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);const out=new Uint8Array(len);let o=0;parts.forEach(p=>{out.set(p,o);o+=p.length;});return out;}
 /* ---- экран ---- */
-VIEWS.gen=function(s){setTop('Анонсы и сертификаты',true);setTimeout(genPreview,30);if(!genOk())return '<p class="empty">Раздел открыт тренерам, партнёрам и региональным менеджерам.</p>';const G=genState(),ann=G.kind!=='cert',tp=ann?G.ta:G.tc;
+VIEWS.gen=function(s){setTop(accRole()==='b'?'Анонсы':'Анонсы и сертификаты',true);{let r='';try{r=accRole();}catch(e){}const g=genState();if(r==='m'&&!g.city){g.city='Москва';if(!g.ccity)g.ccity='Москва';genSave();}if(r==='b'&&g.kind==='cert'){g.kind='ann';genSave();}}setTimeout(genPreview,30);if(!genOk())return '<p class="empty">Раздел открыт тренерам, менеджерам, партнёрам и бренд-менеджерам.</p>';const G=genState(),ann=G.kind!=='cert',tp=ann?G.ta:G.tc;
   const sem=((D.edu||{}).sem||[]).map(x=>x.t),trs=((D.edu||{}).tr||[]);
   const selT=(id,v)=>`<select id="${id}" class="genin">${sem.map(t=>`<option ${t===v?'selected':''}>${esc(t)}</option>`).join('')}<option value="__own" ${v&&!sem.includes(v)?'selected':''}>Своё название…</option></select>${v&&!sem.includes(v)?`<input id="${id}-own" class="genin" value="${esc(v)}" maxlength="90" placeholder="Название">`:''}`;
   const fi=(lab,html)=>`<label class="vf gvf"><span>${lab}</span>${html}</label>`;
-  return `<div class="seg gensw" role="tablist"><button role="tab" aria-selected="${ann}" data-genk="ann">Анонс семинара</button><button role="tab" aria-selected="${!ann}" data-genk="cert">Сертификат</button></div>
+  return `${accRole()==='b'?'':`<div class="seg gensw" role="tablist"><button role="tab" aria-selected="${ann}" data-genk="ann">Анонс семинара</button><button role="tab" aria-selected="${!ann}" data-genk="cert">Сертификат</button></div>`}
    <div class="gentp noswipe">${GEN_T.filter(t=>(t[0][0]==='A')===ann).map(([k,n,dsc],i)=>`<button data-gent="${k}" aria-pressed="${tp===k}" title="${esc(dsc)}"><span>${esc(n)}</span><small>${esc(dsc)}</small></button>`).join('')}</div>
    <div class="genpv" id="genpv"><span>Готовлю превью…</span></div>
    <div class="genf">

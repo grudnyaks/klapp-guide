@@ -80,7 +80,7 @@ def login(pg, r, n):
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844})
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    for r_, nm, must, base in (('m', 'Ольга Менеджер', ['Принять заказ', 'Мои косметологи', 'Ждут поступления', 'Отчёт за месяц', 'Мой заказ'], 'Мои косметологи'),
+    for r_, nm, must, base in (('m', 'Ольга Менеджер', ['Принять заказ', 'Мои косметологи', 'Ждут поступления', 'Отчёт за месяц', 'Анонс семинара', 'Сертификат'], 'Мои косметологи'),
                                ('r', 'Роман Регион', ['Анонс семинара', 'Сертификат', 'Мои дистрибьюторы', 'Отчёт за месяц', 'Принять заказ', 'Мой заказ'], 'Мои дистрибьюторы'),
                                ('p', 'Пётр Партнёр', ['Анонс семинара', 'Сертификат', 'Мои косметологи', 'Принять заказ', 'Ждут поступления', 'Мой заказ'], 'Мои косметологи')):
         e = login(pg, r_, nm)
@@ -92,7 +92,7 @@ with sync_playwright() as p:
         chk(f'{r_}: поиск — {"дистрибьютор" if r_=="r" else "косметолог"}', ('дистрибьютор' if r_ == 'r' else 'косметолог') in pg.inner_text('.hsearch'))
         chk(f'{r_}: «Сегодня» — начните с базы', 'Начните с базы' in pg.inner_text('#main'))
         pg.screenshot(path=f'/tmp/home_{r_}.png', full_page=True)
-        if r_ in 'rp':
+        if r_ in 'rpm':
             pg.click('.qgrid [data-genset="cert"]'); pg.wait_for_timeout(600)
             chk(f'{r_}: плитка «Сертификат» открывает генератор на сертификате', pg.evaluate("()=>history.state.view") == 'gen' and pg.locator('[data-genk="cert"][aria-selected="true"]').count() == 1)
             pg.evaluate("()=>history.back()"); pg.wait_for_timeout(500)
@@ -106,6 +106,33 @@ with sync_playwright() as p:
         pg.evaluate("()=>{const g=[...document.querySelectorAll('.grp')].find(x=>x.textContent.trim()==='Сегодня');if(g)g.scrollIntoView({block:'start'});}"); pg.wait_for_timeout(300); pg.screenshot(path=f'/tmp/home_{r_}_today.png')
         pg.click('.hsearch'); pg.wait_for_timeout(300); pg.fill('#q', 'петров'); pg.wait_for_timeout(600)
         chk(f'{r_}: поиск находит в базе', pg.locator('#main [data-mbc="x1"], [data-mbc="x1"]').count() >= 1, pg.inner_text('body')[:200])
+    # 4.42: менеджер — генератор с Москвой
+    e = login(pg, 'm', 'Ольга Менеджер')
+    pg.click('.qgrid [data-genset="ann"]'); pg.wait_for_timeout(700)
+    chk('менеджер: генератор открыт, город — Москва', pg.evaluate("()=>history.state.view") == 'gen' and pg.evaluate("()=>__klappGen.state().city") == 'Москва')
+    # 4.42: бренд-менеджер
+    e = login(pg, 'b', 'Борис Бренд')
+    chk('бренд: код принят, роль b', pg.evaluate("()=>__klappAcc.role()") == 'b', e)
+    pg.evaluate("()=>{history.pushState({tab:'home',view:'home'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(500)
+    q = pg.inner_text('.qgrid')
+    chk('бренд: плитки по порядку', [x.replace('\u00a0',' ').strip() for x in pg.eval_on_selector_all('.qgrid > *', "els=>els.map(e=>e.querySelector('b').textContent)")][:5] == ['Нет в наличии', 'Анонс семинара', 'Смотреть как косметолог', 'Сторис и карточки', 'Академия'], q[:300])
+    chk('бренд: нет визитов и клиентов', pg.locator('[data-vnew]').count() == 0 and 'клиент' not in pg.inner_text('.hsearch'))
+    pg.screenshot(path='/tmp/home_b.png')
+    pg.click('.qgrid [data-open="oos"]'); pg.wait_for_timeout(500)
+    chk('бренд: «Нет в наличии» — список', pg.evaluate("()=>history.state.view") == 'oos' and 'Нет в наличии' in pg.inner_text('#main'))
+    pg.evaluate("()=>history.back()"); pg.wait_for_timeout(400)
+    pg.click('.qgrid [data-genset="ann"]'); pg.wait_for_timeout(600)
+    chk('бренд: генератор — только анонс', pg.evaluate("()=>history.state.view") == 'gen' and pg.locator('[data-genk="cert"]').count() == 0)
+    pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
+    chk('бренд: кабинет бренд-менеджера, «Смотреть как» — 2 роли', 'Кабинет бренд-менеджера' in pg.inner_text('#main') and pg.locator('.vaw [data-viewas]').count() == 3)
+    pg.click('.vaw [data-viewas="c"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(1200)
+    pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
+    chk('бренд → смотрит как косметолог: «Новый визит» есть, полоса возврата', pg.locator('.qgrid [data-vnew]').count() == 1 and pg.locator('#vabar').count() == 1)
+    chk('бренд в режиме просмотра: роль c, реальная — b', pg.evaluate("()=>__klappAcc.role()") == 'c')
+    pg.click('#vabar'); pg.wait_for_load_state('load'); pg.wait_for_timeout(1200)
+    chk('бренд: вернулся', pg.evaluate("()=>__klappAcc.role()") == 'b' and pg.locator('#vabar').count() == 0)
+    pg.evaluate("()=>{localStorage.setItem('klapp-viewas',JSON.stringify({r:'m',st:0}));}"); pg.reload(); pg.wait_for_timeout(1200)
+    chk('бренд: «смотреть как менеджер» запрещено', pg.evaluate("()=>__klappAcc.role()") == 'b')
     # косметолог — главная прежняя
     e = login(pg, 'c', 'Анна Косметолог')
     chk('косметолог: «Новый визит» на месте', pg.locator('.qgrid [data-vnew]').count() == 1)

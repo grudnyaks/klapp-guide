@@ -16,14 +16,18 @@ let ACC=LS('klapp-acc',null);
 /* 4.41: куратор — «Смотреть как»: приложение ведёт себя как у выбранной роли (в памяти, код не меняется); у менеджерских ролей — свои демо-базы */
 const VIEWAS_L=[['c','Косметолог'],['cp','В программе'],['m','Менеджер'],['p','Партнёр'],['r','Региональный'],['t','Тренер']];
 let ACC0=ACC,VIEWAS=null;
-(()=>{try{const v=LS('klapp-viewas',null);if(ACC&&ACC.r==='k'&&v&&VIEWAS_L.some(x=>x[0]===v.r)){VIEWAS=v;
+/* 4.42: бренд-менеджер тоже «смотрит как», но только косметолог и косметолог в программе */
+const VIEWAS_B=[['c','Косметолог'],['cp','В программе']];
+const vaList=()=>ACC0&&ACC0.r==='b'?VIEWAS_B:VIEWAS_L;
+(()=>{try{const v=LS('klapp-viewas',null);if(ACC&&(ACC.r==='k'||ACC.r==='b')&&v&&vaList().some(x=>x[0]===v.r)){VIEWAS=v;
   ACC=Object.assign({},ACC,{r:v.r==='cp'?'c':v.r,st:v.r==='cp'?(+v.st>=1&&+v.st<=4?+v.st:2):v.r==='c'?0:ACC.st,np:v.r==='c'?1:0,tr:v.r==='t'?1:0});}
   else if(v)localStorage.removeItem('klapp-viewas');}catch(e){}})();
 const isCuratorReal=()=>!!(ACC0&&ACC0.r==='k'&&ACC&&ACC.c===ACC0.c);
+const isViewerReal=()=>!!(ACC0&&(ACC0.r==='k'||ACC0.r==='b')&&ACC&&ACC.c===ACC0.c);
 function viewAs(r,st){try{if(!r)localStorage.removeItem('klapp-viewas');else LSset('klapp-viewas',{r,st:st||0});}catch(e){}location.reload();}
-const vaSeg=()=>{if(!isCuratorReal())return '';const cur=VIEWAS?VIEWAS.r:'';const st=VIEWAS&&VIEWAS.r==='cp'?(+VIEWAS.st||2):0;
-  return `<div class="vaw"><span class="vak">Смотреть как</span><div class="vas" role="group" aria-label="Смотреть как">${[['','Куратор'],...VIEWAS_L].map(([k,n])=>`<button data-viewas="${k||'-'}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>${cur==='cp'?`<div class="vas" role="group" aria-label="Ступень">${['I','II','III','IV'].map((n,i)=>`<button data-viewst="${i+1}" aria-pressed="${st===i+1}">Ступень ${n}</button>`).join('')}</div>`:''}</div>`;};
-function vaBar(){if(!VIEWAS||!isCuratorReal()||document.getElementById('vabar'))return;const n=(VIEWAS_L.find(x=>x[0]===VIEWAS.r)||[])[1]||'';const b=document.createElement('button');b.id='vabar';b.dataset.viewas='-';
+const vaSeg=()=>{if(!isViewerReal())return '';const cur=VIEWAS?VIEWAS.r:'';const st=VIEWAS&&VIEWAS.r==='cp'?(+VIEWAS.st||2):0;
+  return `<div class="vaw"><span class="vak">Смотреть как</span><div class="vas" role="group" aria-label="Смотреть как">${[['',ACC0.r==='b'?'Бренд-менеджер':'Куратор'],...vaList()].map(([k,n])=>`<button data-viewas="${k||'-'}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>${cur==='cp'?`<div class="vas" role="group" aria-label="Ступень">${['I','II','III','IV'].map((n,i)=>`<button data-viewst="${i+1}" aria-pressed="${st===i+1}">Ступень ${n}</button>`).join('')}</div>`:''}</div>`;};
+function vaBar(){if(!VIEWAS||!isViewerReal()||document.getElementById('vabar'))return;const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';const b=document.createElement('button');b.id='vabar';b.dataset.viewas='-';
   b.innerHTML=`Вы смотрите как: <b>${esc(n)}${VIEWAS.r==='cp'?' · ступень '+['I','II','III','IV'][(+VIEWAS.st||2)-1]:''}</b> · вернуться`;document.body.appendChild(b);}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-viewas],[data-viewst]');if(!b)return;e.stopPropagation();e.preventDefault();
   if(b.dataset.viewst){viewAs('cp',+b.dataset.viewst);return;}const r=b.dataset.viewas;viewAs(r==='-'?'':r,r==='cp'?2:0);},true);
@@ -61,11 +65,12 @@ const accWho=()=>ACC?[ACC.n,ACC.s].filter(Boolean).join(', '):'';
 /* 4.22: роли доступа (поле r в коде): c — косметолог, m — менеджер, t — тренер, p — партнёр, k — куратор.
    Старые коды без r: tr=1 → тренер, иначе косметолог. Участие в программе лояльности — ступень st 1–4 (st 0 — не участвует;
    в кодах до 4.22 ступень была всегда, поэтому их владельцы — в программе). */
-const ROLES={c:{n:'Косметолог',t:''},m:{n:'Менеджер',t:'менеджер KLAPP'},t:{n:'Тренер',t:'тренер KLAPP'},p:{n:'Партнёр',t:'партнёр KLAPP'},k:{n:'Куратор',t:'куратор KLAPP Pro'},r:{n:'Региональный менеджер',t:'региональный менеджер KLAPP'}};
+const ROLES={c:{n:'Косметолог',t:''},m:{n:'Менеджер',t:'менеджер KLAPP'},t:{n:'Тренер',t:'тренер KLAPP'},p:{n:'Партнёр',t:'партнёр KLAPP'},k:{n:'Куратор',t:'куратор KLAPP Pro'},r:{n:'Региональный менеджер',t:'региональный менеджер KLAPP'},b:{n:'Бренд-менеджер',t:'бренд-менеджер KLAPP'}};
 function accRole(){try{if(!(ACC&&accMode()==='full'))return '';const r=ACC.r||(+ACC.tr===1?'t':'c');return ROLES[r]?r:'c';}catch(e){return '';}}
 const inProgram=()=>{const r=accRole();return !!r&&(+ACC.st>=1&&+ACC.st<=4||+ACC.np!==1);};   /* np=1 — код выдан явно «не участвует»; старые коды без ступени — в программе, «не присвоена» */
-const canSharePro=()=>'mtpkr'.includes(accRole()||'x');
-const signWho=()=>({m:'менеджер',r:'менеджер',p:'партнёр',t:'тренер'})[accRole()]||'косметолог';   /* 4.30: подпись на карточках и сторис по роли */
+const canSharePro=()=>'mtpkrb'.includes(accRole()||'x');
+const isBrand=()=>accRole()==='b';
+const signWho=()=>({m:'менеджер',r:'менеджер',p:'партнёр',t:'тренер',b:'бренд-менеджер'})[accRole()]||'косметолог';   /* 4.30: подпись на карточках и сторис по роли */
 const isCurator=()=>accRole()==='k';
 const roleTitle=()=>{const r=accRole();return r?ROLES[r].t:'';};
 /* подпись куратора — своя, редактируется в Настройках */
@@ -114,7 +119,7 @@ function accCodeScreen(after,why){const o=accOverlay(),m=accMode();
   const ta=o.querySelector('#acccode'),er=o.querySelector('#accerr');let busy=false;
   const tryIt=async()=>{if(busy)return;busy=true;const b=o.querySelector('[data-accok]');b.disabled=true;er.textContent='Проверяю…';const r=await accVerify(ta.value);b.disabled=false;busy=false;
     if(!r.ok){er.textContent=r.why;buzz(20);return;}
-    ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS(),st:+r.p.st>=1&&+r.p.st<=4?+r.p.st:0,tr:+r.p.tr===1?1:0,ml:typeof r.p.ml==='string'&&/^https:\/\//.test(r.p.ml)?r.p.ml.slice(0,300):'',r:/^[cmtpkr]$/.test(r.p.r||'')?r.p.r:'',np:r.p.st===0?1:0};LSset('klapp-acc',ACC);LSset('klapp-grace','');
+    ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS(),st:+r.p.st>=1&&+r.p.st<=4?+r.p.st:0,tr:+r.p.tr===1?1:0,ml:typeof r.p.ml==='string'&&/^https:\/\//.test(r.p.ml)?r.p.ml.slice(0,300):'',r:/^[cmtpkrb]$/.test(r.p.r||'')?r.p.r:'',np:r.p.st===0?1:0};LSset('klapp-acc',ACC);LSset('klapp-grace','');
     ACC0=ACC;VIEWAS=null;try{localStorage.removeItem('klapp-viewas');}catch(e){}const vb=document.getElementById('vabar');if(vb)vb.remove();
     er.textContent='';ta.blur();accClose();toast(`Доступ открыт ${accUntil(ACC.e)}`);buzz(12);
     render(false);accWarn(()=>{if(after)setTimeout(()=>after(true),350);else if(!LS('klapp-onb',''))setTimeout(onbShow,350);else trnCheckHi();});};
