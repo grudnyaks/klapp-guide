@@ -189,8 +189,8 @@ VIEWS.cedit=function(s){
   return `<section class="intro" style="padding-bottom:6px"><h1>${c?'Данные клиента':'Новый клиент'}</h1></section>
   <label class="field"><span>Имя и фамилия *</span><input id="f-name" value="${esc(v.name||'')}" autocomplete="off"></label>
   <label class="field"><span>Телефон</span><input id="f-phone" type="tel" value="${esc(v.phone||'')}" autocomplete="off"></label>
-  <div class="field"><div class="row2"><label><span style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Год рождения</span><input id="f-year" inputmode="numeric" maxlength="4" value="${esc(v.year||'')}"></label>
-   <label><span style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Тип кожи</span><select id="f-skin"><option value="">—</option>${SKIN.map(x=>`<option ${v.skin===x?'selected':''}>${x}</option>`).join('')}</select></label></div></div>
+  <div class="field"><div class="row2"><label><span style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Год рождения</span><input id="f-year" inputmode="numeric" maxlength="4" value="${esc(v.year||'')}"></label><label><span style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">День рождения</span><input id="f-bd" inputmode="numeric" maxlength="5" placeholder="ДД.ММ" value="${esc(v.bd?v.bd.slice(3,5)+'.'+v.bd.slice(0,2):'')}"></label>
+   <label style="grid-column:1/-1"><span style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Тип кожи</span><select id="f-skin"><option value="">—</option>${SKIN.map(x=>`<option ${v.skin===x?'selected':''}>${x}</option>`).join('')}</select></label></div></div>
   <label class="field"><span>Заметки (аллергии, противопоказания, предпочтения)</span><textarea id="f-note">${esc(v.note||'')}</textarea></label>
   <label class="check"><input type="checkbox" id="f-consent" ${v.consent?'checked':''}><span>Клиент дал согласие на обработку персональных данных</span></label>
   <div class="cbtns" style="padding-top:12px"><button class="btn red" data-csave="${c?c.id:''}">Сохранить</button></div>`;
@@ -218,8 +218,8 @@ function vHcBlock(d,c){const hn=vHn(d,c);const seg=(a,L,cur)=>`<div class="fsz s
 const vNxDate=(d,nx)=>nx.dt||(nx.d?iso(new Date(new Date(d+'T12:00:00').getTime()+nx.d*864e5)):'');
 function vNextBlock(d){const nx=d.nx||{};return `<div class="vhc" id="vnxw"><div class="vhr"><span>Следующий визит</span><div class="fsz stsg" role="group">${[['check','чек-ап'],['proc','процедура']].map(([k,l])=>`<button data-vnk="${k}" aria-pressed="${nx.k===k}">${l}</button>`).join('')}</div></div>
   <div class="vhr"><span>Через, дней</span><div class="fsz stsg" role="group">${[7,14,21,30].map(n=>`<button data-vnd="${n}" aria-pressed="${nx.d===n}">${n}</button>`).join('')}</div></div>
-  <label class="field" style="padding:4px 0 0"><span>или дата</span><input type="date" data-vnx="dt" value="${esc(nx.dt||'')}"></label></div>`;}
-document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.vnx==='dt'&&VDRAFT){VDRAFT.nx.dt=e.target.value;if(e.target.value)VDRAFT.nx.d=0;}});
+  <div class="row2"><label class="field" style="padding:4px 0 0"><span>или дата</span><input type="date" data-vnx="dt" value="${esc(nx.dt||'')}"></label><label class="field" style="padding:4px 0 0"><span>время</span><input type="time" data-vnx="t" value="${esc(nx.t||'')}"></label></div></div>`;}
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.vnx==='dt'&&VDRAFT){VDRAFT.nx.dt=e.target.value;if(e.target.value)VDRAFT.nx.d=0;}if(e.target.dataset&&e.target.dataset.vnx==='t'&&VDRAFT){VDRAFT.nx.t=e.target.value;}});
 /* 4.41: одна кнопка «Клиенту» — что отправить: итоги визита, домашний уход, до и после */
 function cliSendSheet(c){const lv=(c.visits||[]).slice().sort((x,y)=>x.date<y.date?1:-1)[0],act=(c.plans||[]).some(p=>p.status==='active'),ph=typeof cphPair==='function'&&cphPair(c);
   const row=(attr,t,sb)=>`<button class="row" ${attr}><span class="tx"><span class="nm">${t}</span><span class="sb">${sb}</span></span>${I.go}</button>`;
@@ -390,7 +390,7 @@ function cabClick(d,b){
     let c=d.csave?cById(d.csave):null; const isNew=!c;
     if(!c){c={id:uid(),created:todayS(),visits:[],plans:[]};CAB.clients.push(c);}
     const consent=$('#f-consent').checked;
-    Object.assign(c,{name,phone:$('#f-phone').value.trim(),year:$('#f-year').value.trim(),skin:$('#f-skin').value,note:$('#f-note').value.trim()});
+    Object.assign(c,{bd:(()=>{const m=String(($('#f-bd')||{}).value||'').match(/^\s*(\d{1,2})\D+(\d{1,2})/);if(!m)return '';const dd=+m[1],mm=+m[2];return dd>=1&&dd<=31&&mm>=1&&mm<=12?String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0'):'';})(),name,phone:$('#f-phone').value.trim(),year:$('#f-year').value.trim(),skin:$('#f-skin').value,note:$('#f-note').value.trim()});
     if(consent&&!c.consent) c.consentDate=todayS(); c.consent=consent;
     cabSave();
     if(isNew){history.replaceState(Object.assign({},state),'');go({tab:'cab',view:'cclient',id:c.id},true);} else history.back();

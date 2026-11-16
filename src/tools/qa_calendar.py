@@ -1,0 +1,95 @@
+"""4.43: календарь в кабинете косметолога — переключатель, неделя/месяц, события, запись, .ics, день рождения, время визита.
+python3 tools/qa_calendar.py URL seed.js"""
+import sys,json
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
+from playwright.sync_api import sync_playwright
+U=sys.argv[1];SEED=open(sys.argv[2]).read();UI='classic'
+NAV="s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
+bad=[]
+def chk(n,c,e=''):
+  print(('✓ ' if c else '✗ ')+n+('' if c else ' — '+str(e)[:300]))
+  if not c: bad.append(n)
+with sync_playwright() as p:
+  b=p.chromium.launch();c=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True);pg=c.new_page();pg.set_default_timeout(8000)
+  errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]))
+  pg.goto(U);pg.evaluate(SEED)
+  pg.evaluate("u=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10));localStorage.setItem('klapp-ui',JSON.stringify(u));localStorage.setItem('klapp-pro',JSON.stringify({salon:'Студия «Лаванда»',phone:'+7 900 000-00-00',link:''}))}",UI);pg.reload();pg.wait_for_timeout(1000)
+  pg.evaluate("""()=>{const t=new Date(),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),a=n=>{const d=new Date(t);d.setDate(d.getDate()+n);return iso(d);};
+    const C=JSON.parse(localStorage.getItem('klapp-cab-v1'));const md=a(0).slice(5);
+    C.clients.push({id:'k1',name:'Мария Календарёва',phone:'+79001112233',bd:md,plans:[],visits:[{id:'v1',date:a(-3),sym:[],proc:[],other:[],nx:{k:'check',d:0,dt:a(2),t:'11:30'}}]});
+    C.clients.push({id:'k2',name:'Ольга <b>Тест</b>',phone:'',plans:[],visits:[],book:{k:'proc',dt:a(1),t:'<img src=x onerror=alert(1)>',note:'пилинг'}});
+    localStorage.setItem('klapp-cab-v1',JSON.stringify(C));window.__A=a;}""")
+  pg.reload();pg.wait_for_timeout(1200);pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
+  A=pg.evaluate("""()=>{const t=new Date(),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),a=n=>{const d=new Date(t);d.setDate(d.getDate()+n);return iso(d);};return [a(0),a(1),a(2),a(-3)];}""")
+  T0,T1,T2,TM3=A
+  pg.evaluate(NAV,{'tab':'cab','view':'cab'});pg.wait_for_timeout(300)
+  chk('переключатель «Клиенты | Календарь», по умолчанию клиенты',pg.locator('.calsw [data-calv]').count()==2 and pg.get_attribute('.calsw [data-calv=""]','aria-selected')=='true' and 'Кабинет косметолога' in pg.inner_text('#main'))
+  pg.click('.calsw [data-calv="cal"]');pg.wait_for_timeout(300)
+  chk('календарь открылся, неделя: 7 дней',pg.locator('.calwk .cald').count()==7)
+  m=pg.inner_text('#main')
+  chk('сегодня: день рождения Марии',('Мария Календарёва' in m) and ('День рождения' in m),m[:400])
+  pg.click(f'[data-cald="{T2}"]');pg.wait_for_timeout(250);m=pg.inner_text('#main')
+  chk('следующий визит с временем 11:30 (чек-ап)','11:30' in m and 'Чек-ап' in m,m[-500:])
+  pg.click(f'[data-cald="{T1}"]');pg.wait_for_timeout(250);m=pg.inner_text('#main')
+  chk('запись из календаря видна, опасное время не выводится',('Тест' in m) and pg.locator('.calw img').count()==0 and '<b>' not in pg.inner_html('.calit .nm') if pg.locator('.calit').count() else False, m[-400:])
+  chk('время-ловушка заменено на «—»',pg.locator('.calit .calt').first.inner_text().strip()=='—')
+  pg.click('[data-calm="month"]');pg.wait_for_timeout(250)
+  chk('месяц: сетка и сводка',pg.locator('.calmo .calcell:not(.e)').count()>=28 and pg.locator('.calsum').count()==1)
+  chk('вид месяца запоминается',pg.evaluate("()=>localStorage.getItem('klapp-calm')")=='"month"')
+  pg.click('[data-calnav="1"]');pg.wait_for_timeout(200);pg.click('[data-calnav="-1"]');pg.wait_for_timeout(200)
+  chk('листание месяцев',pg.locator('.calmo').count()==1)
+  pg.screenshot(path='/tmp/cal_month.png')
+  pg.click('[data-calm="week"]');pg.wait_for_timeout(200)
+  # запись
+  pg.click(f'[data-cald="{T0}"]');pg.wait_for_timeout(200)
+  pg.click('[data-calbook]');pg.wait_for_timeout(250)
+  pg.click('[data-cbksave]');pg.wait_for_timeout(200)
+  chk('без клиента не записывает',pg.locator('#cbk-c').count()==1)
+  pg.select_option('#cbk-c','k1');pg.click('[data-cbkk="proc"]');pg.wait_for_timeout(150)
+  chk('клиент не сбрасывается при переключении типа',pg.input_value('#cbk-c')=='k1')
+  pg.fill('#cbk-d',T2);pg.fill('#cbk-t','15:00');pg.fill('#cbk-n','мезотерапия');pg.click('[data-cbksave]');pg.wait_for_timeout(300)
+  m=pg.inner_text('#main')
+  chk('запись сохранена и показана на её дне','15:00' in m and 'мезотерапия' in m and pg.evaluate("()=>history.state.cd")==T2,m[-400:])
+  chk('запись заменила прежний «следующий визит»','11:30' not in m)
+  pg.screenshot(path='/tmp/cal_week.png')
+  # ics
+  ics=pg.evaluate("()=>__klappCal.ics('k1|book')")
+  chk('.ics: время, два напоминания',f"DTSTART:{T2.replace('-','')}T150000" in ics and 'TRIGGER:-P1D' in ics and 'TRIGGER:-PT2H' in ics,ics[:300])
+  g=pg.evaluate("()=>__klappCal.google('k1|book')")
+  chk('Google Календарь: ссылка с датой',g.startswith('https://calendar.google.com/') and T2.replace('-','') in g)
+  pg.locator('.calit [data-calics]').first.click();pg.wait_for_timeout(200)
+  chk('окно «В календарь телефона»',pg.locator('[data-calicsgo="file"]').count()==1 and pg.locator('[data-calicsgo="g"]').count()==1)
+  pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
+  # поздравление
+  pg.click(f'[data-cald="{T0}"]');pg.wait_for_timeout(200)
+  pg.locator('.calit [data-crmmsg*="|bd|"]').first.click();pg.wait_for_timeout(250)
+  chk('поздравление с днём рождения','С днём рождения' in pg.input_value('#crmtxt'))
+  pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
+  # прошлый визит → «Итоги»
+  pg.click(f'[data-cald="{T0}"]');pg.wait_for_timeout(100)
+  pg.evaluate("d=>{history.replaceState(Object.assign({},history.state,{cd:d}),'');dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}",TM3);pg.wait_for_timeout(250)
+  chk('прошлый визит с кнопкой «Итоги»',pg.locator('.calit [data-vshare]').count()>=1,pg.inner_text('#main')[-300:])
+  # карта клиента: день рождения
+  pg.evaluate(NAV,{'tab':'cab','view':'cedit','id':'k2'});pg.wait_for_timeout(300)
+  if pg.locator('#f-bd').count():
+    pg.fill('#f-bd','7.3');pg.click('[data-csave]');pg.wait_for_timeout(300)
+    chk('день рождения сохраняется как ММ-ДД',pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-cab-v1')).clients.find(c=>c.id==='k2').bd")=='03-07')
+  else: chk('поле «День рождения» в карте',False,pg.inner_text('#main')[:200])
+  # визит: время следующего визита
+  pg.evaluate(NAV,{'tab':'cab','view':'cab'});pg.wait_for_timeout(200)
+  pg.click('[data-tab="home"]');pg.wait_for_timeout(200);pg.click('[data-tab="cab"]');pg.wait_for_timeout(300)
+  chk('кабинет снова открывается на «Клиентах»',pg.get_attribute('.calsw [data-calv=""]','aria-selected')=='true')
+  pg.evaluate(NAV,{'tab':'cab','view':'cvisit','cid':'k1'});pg.wait_for_timeout(300)
+  for _ in range(3):
+    if pg.locator('[data-vnx="t"]').count(): break
+    nx=pg.locator('.wnav [data-vstep]').last
+    if nx.count(): nx.click();pg.wait_for_timeout(250)
+  chk('в визите есть поле времени следующего визита',pg.locator('[data-vnx="t"]').count()==1)
+  if pg.locator('[data-vnx="t"]').count():
+    pg.locator('[data-vnx="t"]').fill('09:15');pg.locator('[data-vnx="t"]').dispatch_event('change')
+    pg.click('[data-vnk="check"]');pg.wait_for_timeout(200)
+    chk('время сохраняется в черновике визита',pg.input_value('[data-vnx="t"]')=='09:15')
+  chk('ошибок JS нет',not errs,errs)
+  b.close()
+print('ИТОГ: всё чисто' if not bad else 'ИТОГ: '+str(len(bad))+' ✗')
+sys.exit(1 if bad else 0)

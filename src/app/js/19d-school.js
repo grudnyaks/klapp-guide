@@ -248,7 +248,7 @@ function sklVisitHint(c){const t=c&&SKL_T.find(x=>x.id===c.ptype);return t?`<p c
 
 function sklFollow(){const out=[];(CAB.clients||[]).forEach(c=>{const v=(c.visits||[]).slice().sort((a,b)=>a.date<b.date?1:-1)[0];if(!v||(v.hc!=='n'&&v.hc!=='l'))return;
   const dd=dDiff(v.date,todayS());if(dd<3||dd>21)return;if((c.log||[]).some(e=>e.k==='hc'&&e.ref===v.id))return;out.push({c,v,dd});});return out;}
-{const _cab=VIEWS.cab;VIEWS.cab=function(s){const h=_cab.apply(this,arguments);try{if(!sklOk()||!CAB.clients)return h;const L=sklFollow();if(!L.length)return h;
+{const _cab=VIEWS.cab;VIEWS.cab=function(s){const h=_cab.apply(this,arguments);try{if(!sklOk()||!CAB.clients||s.cv==='cal')return h;const L=sklFollow();if(!L.length)return h;
   const b=`<div class="grp">Код доверия · спросить о коже · ${L.length}</div>`+L.map(({c,v,dd})=>`<div class="skl-fu"><span><b>${esc(c.name)}</b><small>визит ${fD(v.date)} · домашний уход не приобретён · ${dd} ${plural(dd,'день','дня','дней')} назад</small></span><button class="btn ghost sm" data-crmmsg="${esc(c.id)}|hc|${esc(v.id)}">Написать</button></div>`).join('');
   const i=h.indexOf('<div class="grp">');return i<0?h+b:h.slice(0,i)+b+h.slice(i);}catch(e){return h;}};}
 

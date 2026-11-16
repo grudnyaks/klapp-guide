@@ -17,6 +17,7 @@ css/15-designs.css
 css/16-status.css
 css/17-mgr.css
 css/18-school.css
+css/19-calendar.css
 shell/boot.html
 js/01-index.js
 js/02-storage-icons-router.js
@@ -30,6 +31,7 @@ js/05c-consent.js
 js/05d-export.js
 js/05e-crm.js
 js/05f-mgr.js
+js/05g-calendar.js
 js/06-tests.js
 js/07-compare.js
 js/07b-alt.js

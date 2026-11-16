@@ -1,0 +1,34 @@
+/* 4.43: календарь в кабинете косметолога — префикс cal */
+.calsw{display:flex;gap:4px;margin:10px 20px 4px;padding:3px;border-radius:14px;background:var(--chip)}
+.calsw button{flex:1;padding:8px 6px;border:0;border-radius:11px;background:transparent;color:var(--muted);font:inherit;font-size:14px}
+.calsw button[aria-selected="true"]{background:var(--card);color:var(--ink);font-weight:500;box-shadow:0 0 0 1px var(--line)}
+.calw{padding:6px 20px 8px}
+.calh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.calh b{font-size:17px;font-weight:500;min-width:0}
+.calnav{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:20px;line-height:1}
+.calh .calm{margin-left:auto}
+.calwk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}
+.cald{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px 0 7px;text-align:center;color:var(--ink);font:inherit}
+.cald small{display:block;font-size:11px;color:var(--muted)}.cald b{display:block;font-size:16px;font-weight:500}
+.cald.past b{color:var(--muted)}.cald.td{border-color:var(--ink)}
+.cald.on,.calcell.on{background:var(--red);border-color:var(--red)}.cald.on b,.cald.on small,.calcell.on b{color:#fff}
+.caldt{display:flex;justify-content:center;gap:2px;height:6px;margin-top:3px}
+.caldt i,.calit>i,.callg i{display:inline-block;width:6px;height:6px;border-radius:50%;flex:none}
+.cald.on .caldt i,.calcell.on .caldt i{box-shadow:0 0 0 1.5px #fff}
+.ck-v{background:var(--red)}.ck-c{background:#1D9E75}.ck-w{background:#BA7517}.ck-bd{background:#7F77DD}
+.calsum{display:flex;gap:6px;margin-bottom:10px}.calsum div{flex:1;background:var(--chip);border-radius:12px;padding:7px 10px}
+.calsum b{display:block;font-size:17px;font-weight:500}.calsum span{font-size:12px;color:var(--muted)}
+.calwd,.calmo{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.calwd span{text-align:center;font-size:11px;color:var(--muted);padding-bottom:3px}
+.calcell{aspect-ratio:1/1.05;border:1px solid transparent;border-radius:10px;background:none;padding:5px 0 0;text-align:center;color:var(--ink);font:inherit}
+.calcell b{display:block;font-size:14px;font-weight:400}.calcell.we b{color:var(--muted)}.calcell.past b{opacity:.55}.calcell.td{border-color:var(--ink)}.calcell.e{pointer-events:none}
+.callg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin:10px 0 2px}.callg i{margin-right:5px;vertical-align:1px}
+.calw .grp{padding-left:0;padding-right:0}
+.calit{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.calit .calt{font-size:12.5px;color:var(--muted);min-width:40px;font-variant-numeric:tabular-nums}
+.calit .tx{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;font:inherit;color:var(--ink)}
+.calit .tx .nm{display:block;font-size:14.5px}.calit .tx .sb{display:block;font-size:12.5px;color:var(--muted)}
+.calit .btn{margin:0;flex:none}
+.calfree{margin:6px 0}
+.vhc .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calcell.on b,.cald.on b{opacity:1;color:#fff}
