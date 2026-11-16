@@ -137,9 +137,9 @@ with sync_playwright() as p:
     chk('партнёр: «Кабинет партнёра»', 'Кабинет партнёра' in pg.inner_text('#main'))
     # куратор: два кабинета
     e = login(pg, 'k', 'Катя Куратор'); pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
-    chk('куратор: «Смотреть как» на все роли и кабинет косметолога', pg.locator('.vaw [data-viewas]').count() == 7 and 'Кабинет косметолога' in pg.inner_text('#main'))
+    chk('куратор: «Смотреть как» на все роли и кабинет косметолога', pg.locator('.vaw [data-viewas]').count() == 8 and 'Кабинет косметолога' in pg.inner_text('#main'))
     # 4.41: «Смотреть как» — каждая роль, свои базы, полоса возврата
-    for r_, title_ in (('m','Кабинет менеджера'),('p','Кабинет партнёра'),('r','Кабинет регионального менеджера'),('t','Кабинет косметолога'),('c','Кабинет косметолога')):
+    for r_, title_ in (('m','Кабинет менеджера'),('p','Кабинет партнёра'),('r','Кабинет регионального менеджера'),('b','Кабинет бренд-менеджера'),('t','Кабинет косметолога'),('c','Кабинет косметолога')):
         pg.click(f'.vaw [data-viewas="{r_}"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
         pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
         pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
