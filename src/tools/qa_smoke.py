@@ -156,6 +156,7 @@ with sync_playwright() as p:
   pg.evaluate("()=>document.querySelectorAll('#gm,.fmtm,.sheet').forEach(e=>e.remove())")
   import json as _j;_d=_j.load(open(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','data3.json')));_o=_d['stock']['s'];oos_id=next(('home:'+p_['art'] for L_ in _d['lines'] for p_ in L_['home'] if _o.get(str(p_['art']))=='o' and '/' not in str(p_['art'])),'home:1954')
   pg.evaluate(NAV,{'tab':'catalog','view':'item','id':oos_id});pg.wait_for_timeout(500)
+  chk('состав: кнопки «Копировать» и «Отправить»', pg.locator('#a-inci [data-incicp]').count()==1 and pg.locator('#a-inci [data-incish]').count()==1 and 'INCI' in pg.evaluate("r=>__klappInci.text(r)",oos_id))
   chk('наличие: плашка в карточке',pg.locator('.stkp').count()>=1)
   chk('наличие: вместо «В заказ» — «Нет в наличии · замена»',pg.locator('.pbar .stkoff').count()==1)
   n0=pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-order-v1')||'{\"items\":[]}').items.length")

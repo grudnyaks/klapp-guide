@@ -120,3 +120,6 @@ details.vaw>summary::after{content:'▾';margin-left:auto;color:var(--muted,#888
 details.vaw>summary b{color:var(--ink,#111);text-transform:none;letter-spacing:0;font:500 13px/1.2 Jost,sans-serif}
 .vast{align-items:center}.vast span{font-size:13px;color:var(--muted,#888);margin-right:2px}.vast button{min-width:40px}
 #fmtm .vas{margin:8px 0}
+
+/* 4.50: копировать / отправить состав */
+.incibt{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.incibt .btn{flex:1;min-width:120px}

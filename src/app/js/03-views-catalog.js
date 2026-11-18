@@ -45,7 +45,7 @@ VIEWS.line=function(s){
   <div class="seg stk" role="tablist">${tabs.map(k=>`<button role="tab" aria-selected="${k===cur}" data-seg="${k}">${FMT[k]}<sup>${cnt[k]}</sup></button>`).join('')}</div>
   ${body||'<p class="empty">В этой категории препаратов нет.</p>'}`;
 };
-function inciBox(it,label,keys){
+function inciBox(it,label,keys,ref){
   if(isDemo())return `<button class="incibox acclk" data-acclk>${label?esc(label)+' · ':''}${it.length} компонентов — откроется по коду доступа</button>`;   /* 4.15.5: пробный режим */
   keys=keys||new Set(); let lab='';
   const parts=it.map(t=>{const txt=Array.isArray(t)?t[0]:t, c=Array.isArray(t)?compById[t[1]]:null; let pre='', body=txt;
@@ -56,7 +56,7 @@ function inciBox(it,label,keys){
   const hasAl=it.some(t=>Array.isArray(t)&&compById[t[1]]&&compById[t[1]].r==='allergen');
   return `<details class="incibox${label?' mini':''}"><summary>${label?esc(label)+' · ':''}${it.length} компонентов${I.plus}</summary>
    <p class="lg"><span class="il k">ключевые активы</span> · <span class="il a">активные компоненты</span>${hasAl?' · <sup>*</sup> аллерген отдушки по регламенту ЕС':''}<br>Нажмите на любой компонент — откроется пояснение.</p>
-   <div class="inci">${parts.join(', ')}</div></details>`;
+   <div class="inci">${parts.join(', ')}</div>${ref?`<div class="incibt"><button class="btn ghost sm" data-incicp="${esc(ref)}">Копировать</button><button class="btn ghost sm" data-incish="${esc(ref)}">Отправить</button></div>`:''}</details>`;
 }
 function actRow(a){
   const gs=(a.g||[]).filter(g=>gById[g]);
@@ -101,7 +101,7 @@ VIEWS.item=function(s){
   ${p.org?`<section class="sec" id="a-org"><h2>Органолептика</h2><div class="orgl">${[['Текстура',p.org.tex+(p.org.col?' · '+p.org.col:'')],['Аромат',p.org.aroma],['Ощущения на коже',p.org.feel],['Финиш',p.org.fin]].map(([k,v])=>`<div><small>${k}</small><span>${esc(v)}</span></div>`).join('')}</div><p class="snote" style="margin-top:6px">Восприятие текстуры и аромата индивидуально — протестируйте препарат самостоятельно в офисе.</p></section>`:''}
   ${p.actives&&p.actives.length?`<section class="sec" id="a-act"><h2>Ключевые активы</h2><div class="acts">${p.actives.map(actRow).join('')}</div></section>`:''}
   ${pxBlock(p)}
-  ${p.it?`<section class="sec" id="a-inci"><h2>Состав INCI</h2>${inciBox(p.it,'',keySet(p.actives))}</section>`:''}
+  ${p.it?`<section class="sec" id="a-inci"><h2>Состав INCI</h2>${inciBox(p.it,'',keySet(p.actives),p._id)}</section>`:''}
   ${tw?`<section class="sec"><h2>${p._f==='pro'?'Продолжение дома':'В кабинете'}</h2><button class="twin" data-item="${esc(tw._id)}"><span class="tx"><small>${tw._f==='pro'?'Профессиональный объём':'Домашний уход'} · арт. ${esc(tw.art)} · ${esc(tw.vol)}</small><span class="mono">${nice(tw.name)}</span></span>${I.go}</button></section>`:''}
   <section class="sec"><h2>Другие препараты линии</h2></section>
   ${(p._f==='pro'?L.pro:L.home).filter(x=>x!==p).slice(0,6).map(prow).join('')}
@@ -123,9 +123,9 @@ function kitView(k){
   </section>
   ${k.feature?`<div class="pad"><div class="redbox"><b>★</b><p>${nice(k.feature)}</p></div></div>`:''}
   <section class="sec"><h2>Идеальный клиент</h2><ul class="bul">${k.ideal.map(b=>`<li>${nice(b)}</li>`).join('')}</ul></section>
-  <section class="sec"><h2>Состав набора</h2><ul class="comp">${k.composition.map((c,ci)=>{const m=c.replace(/^\d+\.\s*/,'').match(/^(.*?)\s+([\d,.]+\s*(?:мл|г|шт).*)$/);return `<li>${nice(m?m[1]:c)}<span>${esc(m?m[2]:'')}</span></li>`+(k.cit&&k.cit[ci]?`<li class="cinci">${inciBox(k.cit[ci],'INCI',new Set(k.gi||[]))}</li>`:'')}).join('')}</ul></section>
+  <section class="sec"><h2>Состав набора</h2><ul class="comp">${k.composition.map((c,ci)=>{const m=c.replace(/^\d+\.\s*/,'').match(/^(.*?)\s+([\d,.]+\s*(?:мл|г|шт).*)$/);return `<li>${nice(m?m[1]:c)}<span>${esc(m?m[2]:'')}</span></li>`+(k.cit&&k.cit[ci]?`<li class="cinci">${inciBox(k.cit[ci],'INCI',new Set(k.gi||[]),k._id+'@'+ci)}</li>`:'')}).join('')}</ul></section>
   ${pxKitBlock(k)}
-  ${k.steps.length?`<section class="sec"><h2>Протокол по шагам</h2>${(D.kitvid||{})[k.art]?`<a class="vline" href="${esc(D.kitvid[k.art])}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Смотреть процедуру на видео<i>→</i></a>`:''}${k.steps.map((st,i)=>`<div class="step"><div class="n">${i+1}</div><div><h3>${nice(st.name)}</h3>${st.dose?`<div class="d">в наборе: ${esc(st.dose)}</div>`:''}${st.tags?`<div class="tg">${esc(st.tags)}</div>`:''}<p>${nice(st.how)}</p>${st.it?inciBox(st.it,'INCI',keySet(st.actives)):''}${st.actives.length?`<ul>${st.actives.map(a=>`<li>${(a.g||[]).length===1&&gById[a.g[0]]?`<button data-g="${a.g[0]}">${nice(a.n)}</button>`:nice(a.n)}</li>`).join('')}</ul>`:''}</div></div>`).join('')}</section>`
+  ${k.steps.length?`<section class="sec"><h2>Протокол по шагам</h2>${(D.kitvid||{})[k.art]?`<a class="vline" href="${esc(D.kitvid[k.art])}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Смотреть процедуру на видео<i>→</i></a>`:''}${k.steps.map((st,i)=>`<div class="step"><div class="n">${i+1}</div><div><h3>${nice(st.name)}</h3>${st.dose?`<div class="d">в наборе: ${esc(st.dose)}</div>`:''}${st.tags?`<div class="tg">${esc(st.tags)}</div>`:''}<p>${nice(st.how)}</p>${st.it?inciBox(st.it,'INCI',keySet(st.actives),k._id+'#'+i):''}${st.actives.length?`<ul>${st.actives.map(a=>`<li>${(a.g||[]).length===1&&gById[a.g[0]]?`<button data-g="${a.g[0]}">${nice(a.n)}</button>`:nice(a.n)}</li>`).join('')}</ul>`:''}</div></div>`).join('')}</section>`
    :`<div class="notice">Протокол набора с авторской массажной техникой подробно разбирается на семинаре ${esc(L.name)} с постановкой руки.</div>`}
   <div class="notice">В наборе нет препаратов для поверхностного очищения и тонизации — используйте кабинетные MLP Cleansing или Clean & Active. Остатки финишного средства вручите клиенту как знакомство с домашним уходом.</div>
   <div class="sec"><button class="twin" data-line="${L.id}"><span class="tx"><small>Вся линия</small><span class="mono">${esc(L.full)}</span></span>${I.go}</button></div>
