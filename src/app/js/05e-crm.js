@@ -103,7 +103,7 @@ function crmXP(){let x=0;try{CAB.clients.forEach(c=>{x+=(c.visits||[]).length*4;
 /* --- быстрый клиент: только имя --- */
 function crmQuickAdd(){const el=$('#cqname'),name=el?el.value.trim():'';if(!name){toast('Введите имя клиента');if(el)el.focus();return;}
   const c={id:uid(),created:todayS(),visits:[],plans:[],name,phone:'',year:'',skin:'',note:''};CAB.clients.push(c);cabSave();statEv('клиент','новый');go({tab:'cab',view:'cclient',id:c.id});toast('Клиент добавлен — детали можно внести позже');}
-const crmQuickHTML=()=>`<div class="cqadd"><input id="cqname" autocomplete="off" maxlength="60" placeholder="Новый клиент: имя — и «Добавить»" aria-label="Имя нового клиента"><button class="btn red sm" data-cqadd>Добавить</button></div>`;
+function crmQuickHTML(){return `<div class="cqadd"><input id="cqname" autocomplete="off" maxlength="60" placeholder="Новый клиент: имя — и «Добавить»" aria-label="Имя нового клиента"><button class="btn red sm" data-cqadd>Добавить</button></div>`;}
 function crmClick(d,b){
   if('cqadd' in d){crmQuickAdd();return true;}
   if(d.crmgo){const [ch,cid]=d.crmgo.split('|');const c=cById(cid);if(c)crmOpen(ch,c,'');return true;}

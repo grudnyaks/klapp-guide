@@ -1,8 +1,8 @@
 /* ---------- 3.9: копия данных, менеджер, подпись косметолога ---------- */
 let BK=LS('klapp-backup',{last:0,snooze:0});
 const bkDays=()=>BK.last?Math.floor((Date.now()-BK.last)/864e5):null;
-const bkNeed=()=>(CAB.clients.length>0||(typeof MB!=='undefined'&&MB.cos.length>0))&&(!BK.last||bkDays()>=7)&&Date.now()>(BK.snooze||0);
-function bkLine(){const d=bkDays();return BK.last?`Последняя копия: ${new Date(BK.last).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} · ${d===0?'сегодня':d+' '+plural(d,'день','дня','дней')+' назад'}`:'Копию ещё не сохраняли';}
+const bkNeed=()=>(CAB.clients.length>0||(typeof MB!=='undefined'&&MB.cos.length>0))&&(!BK.last||bkDays()>=(BK.auto&&Date.now()-BK.auto<10*864e5?30:7))&&Date.now()>(BK.snooze||0);
+function bkLine(){const d=bkDays(),al=(typeof bkAutoLine==='function'&&bkAutoLine())?bkAutoLine()+' · ':'';return al+(BK.last?`Последняя копия: ${new Date(BK.last).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} · ${d===0?'сегодня':d+' '+plural(d,'день','дня','дней')+' назад'}`:'Копию ещё не сохраняли');}
 function bkCard(){if(!bkNeed())return '';return `<div class="bkcard"><span class="hic">${I.safe}</span><span class="tx"><b>Сохраните копию клиентов</b><span>${esc(bkLine())}. Карты клиентов хранятся только на этом телефоне — сохраните копию на Google Диск, в iCloud или в «Избранное» Telegram.</span><span class="bkb"><button class="btn red sm" data-cexport>Сохранить копию</button><button class="btn ghost sm" data-bksnooze>Позже</button></span></span></div>`;}
 let MGR=LS('klapp-mgr',{n:'',ch:'wa',c:''});
 const mgrOk=()=>!!(MGR.c&&MGR.c.trim());
@@ -54,7 +54,7 @@ function settings39b(ch,ph,mgrBlock,contTitle,contNote,salon,bkTxt){
   ${stStyleSeg()}
   <div class="cbtns" style="padding-top:4px"><button class="btn ghost sm" data-tipsty="quote">Сторис «Совет эксперта»</button></div>
   <div class="grp">Резервная копия</div><p class="snote" style="padding:0 20px">${esc(bkLine())}. ${bkTxt}</p>
-  <div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-cexport>Сохранить копию</button><label class="btn ghost sm" style="cursor:pointer">Загрузить из файла<input type="file" accept="application/json,.json" data-cimport hidden></label></div>`;}
+  <div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-cexport>Сохранить копию</button><label class="btn ghost sm" style="cursor:pointer">Загрузить из файла<input type="file" accept="application/json,.json" data-cimport hidden></label>${BK.autof?'<button class="btn ghost sm" data-bkauto>Восстановить автокопию</button>':''}</div>`;}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;
   if(t.id==='pro-photo-in'){proPhotoSet(t.files&&t.files[0]);t.value='';return;}
   if(t.id.startsWith('mgr-')){MGR[t.id.slice(4)]=t.value.trim();LSset('klapp-mgr',MGR);if(t.id==='mgr-ch')render(false);else toast('Менеджер сохранён');}

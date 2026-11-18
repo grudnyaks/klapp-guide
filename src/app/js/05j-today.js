@@ -1,0 +1,66 @@
+/* ---------- 4.52: кабинет косметолога — «Сегодня», «давно не были», уход → «Мой заказ», телефон в быстрой записи и из контактов,
+   автокопия раз в неделю в память приложения. Префикс tdy. Решение Сергея 18.11 (разбор, раздел «Кабинет»). ---------- */
+/* «Давно не были»: последний визит дольше обычного интервала ×1,5 (не меньше 35 дней), без будущей записи, не писали 30 дней */
+function tdyLapsed(){const t=todayS(),out=[];
+  CAB.clients.forEach(c=>{const vs=(c.visits||[]).map(v=>v.date).filter(Boolean).sort();if(!vs.length)return;
+    if(c.book&&c.book.dt&&c.book.dt>=t)return;
+    const last=vs[vs.length-1],gaps=[];for(let i=1;i<vs.length;i++)gaps.push(dDiff(vs[i-1],vs[i]));
+    gaps.sort((a,b)=>a-b);const med=gaps.length?gaps[Math.floor(gaps.length/2)]:30,lim=Math.max(35,Math.round(med*1.5)),days=dDiff(last,t);
+    if(days<lim||days>365)return;if(crmLast(c,'back',null,30))return;
+    try{const co=clientCourse(c);if(co&&co.state!=='done'&&co.state!=='lapsed')return;}catch(e){}   /* курс — уже в «Пора пригласить» */
+    out.push({c,days,last});});
+  return out.sort((a,b)=>b.days-a.days);}
+function tdyHTML(){if(!CAB.clients.length)return '';const t=todayS();let E=[];try{E=(calEvents(t,t)[t]||[]);}catch(e){}
+  const vis=E.filter(e=>e.k==='v'||e.k==='c'),bd=E.filter(e=>e.k==='bd'),lap=tdyLapsed();
+  if(!vis.length&&!bd.length&&!lap.length)return `<div class="tdy"><div class="tdyh"><b>Сегодня</b><span>${esc(fD(t))}</span></div><p class="snote" style="margin:0">Записей и дел нет — можно пригласить клиенток или заняться заказом.</p><button class="btn ghost sm" data-calhome>Открыть календарь</button></div>`;
+  const row=(c,sub,btn)=>`<div class="tdyr"><button class="tx" data-cl="${esc(c.id)}"><span class="nm">${esc(c.name)}</span><span class="sb">${esc(sub)}</span></button>${btn}</div>`;
+  return `<div class="tdy"><div class="tdyh"><b>Сегодня</b><span>${esc(fD(t))}</span></div>
+   ${vis.length?`<p class="tdyg">Визиты · ${vis.length}</p>`+vis.map(e=>row(e.c,(e.t?e.t+' · ':'')+e.sub,e.act==='ics'?`<button class="btn ghost sm" data-calics="${esc(e.ref)}">В календарь</button>`:`<button class="btn ghost sm" data-vshare="${esc(e.ref)}">Итоги</button>`)).join(''):''}
+   ${bd.length?`<p class="tdyg">День рождения</p>`+bd.map(e=>row(e.c,'Поздравить',`<button class="btn ghost sm" data-crmmsg="${esc(e.ref)}">Поздравить</button>`)).join(''):''}
+   ${lap.length?`<p class="tdyg">Давно не были · ${lap.length}</p>`+lap.slice(0,5).map(x=>row(x.c,'Последний визит '+fD(x.last)+' · '+x.days+' '+plural(x.days,'день','дня','дней'),`<button class="btn ghost sm" data-crmmsg="${esc(x.c.id)}|back|">Пригласить</button>`)).join('')+(lap.length>5?`<p class="snote" style="margin:4px 0 0">И ещё ${lap.length-5} — в списке клиентов.</p>`:''):''}
+   <button class="btn ghost sm" data-calhome>Весь календарь</button></div>`;}
+{const _cab=VIEWS.cab;VIEWS.cab=function(s){const h=_cab.apply(this,arguments);
+  try{if(s.cv==='cal'||(typeof mbOnly==='function'&&mbOnly())||(typeof isBrand==='function'&&isBrand()))return h;
+    const k='<button class="ocard" data-oopen>';if(h.indexOf(k)<0)return h;return h.replace(k,tdyHTML()+k);}catch(e){return h;}};}
+/* --- тексты «давно не были» --- */
+{const _t=crmTexts;crmTexts=function(c,kind,ref){if(kind!=='back')return _t.apply(this,arguments);
+  const nm=crmFirst(c),hi=nm?nm+', здравствуйте!':'Здравствуйте!',sg=proSign()?'\n\n'+proSign():'';
+  return {soft:`${hi} Давно не виделись — как ваша кожа, как дела? Если захотите освежить уход или просто посоветоваться, я на связи.${sg}`,
+    use:`${hi} С последнего визита прошло время — самое удобное, чтобы оценить кожу и поправить домашний уход под сезон. Записать вас на короткий осмотр?${sg}`,
+    visit:`${hi} Соскучилась по вам! Приглашаю на уход — подберу процедуру под то, что сейчас нужно коже. Какой день вам удобен?${sg}`};};}
+/* заголовок окна для «back» и кнопка «В Мой заказ» для напоминания о средстве */
+{const _m=crmMsg;crmMsg=function(cid,kind,ref){_m.apply(this,arguments);
+  try{const st=document.querySelector('#fmtm .fmtc > b');if(kind==='back'&&st)st.textContent='Пригласить снова';
+    if(kind==='remind'){const c=cById(cid),pl=c&&(c.plans||[]).find(p=>p.id===ref),p=pl&&itemById[pl.item];
+      const ta=document.getElementById('crmtxt');if(p&&ta&&!document.querySelector('[data-tdyord]')){const v=(variants(p)[0]||{}).art||p.art;
+        ta.insertAdjacentHTML('afterend',`<button class="btn ghost" data-tdyord="${esc(p._id)}|${esc(v)}">${I.plus} Положить «${esc(p.name)}» в «Мой заказ»</button>`);}}}catch(e){}};}
+/* --- быстрая запись: имя и телефон; «Из контактов», если телефон умеет --- */
+const tdyContacts=()=>!!(navigator.contacts&&navigator.contacts.select);
+{const _q=crmQuickHTML;crmQuickHTML=function(){return `<div class="cqadd"><input id="cqname" autocomplete="off" maxlength="60" placeholder="Новый клиент: имя" aria-label="Имя нового клиента"><input id="cqphone" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="Телефон (можно потом)" aria-label="Телефон нового клиента"><button class="btn red sm" data-cqadd>Добавить</button></div>${tdyContacts()?'<div class="cbtns" style="padding-top:4px"><button class="btn ghost sm" data-cqcont>Из контактов телефона</button></div>':''}`;};}
+{const _a=crmQuickAdd;crmQuickAdd=function(){const ph=($('#cqphone')||{}).value||'';const n0=CAB.clients.length;_a.apply(this,arguments);
+  if(ph.trim()&&CAB.clients.length>n0){CAB.clients[CAB.clients.length-1].phone=ph.trim();cabSave();}};}
+async function tdyFromContacts(){try{const L=await navigator.contacts.select(['name','tel'],{multiple:false});const x=L&&L[0];if(!x)return;
+  const name=((x.name||[])[0]||'').trim(),phone=((x.tel||[])[0]||'').trim();if(!name&&!phone)return;
+  const c={id:uid(),created:todayS(),visits:[],plans:[],name:name||phone,phone,year:'',skin:'',note:''};CAB.clients.push(c);cabSave();statEv('клиент','из контактов');
+  go({tab:'cab',view:'cclient',id:c.id});toast('Клиент добавлен из контактов');}catch(e){toast('Не удалось открыть контакты');}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tdyord],[data-cqcont]');if(!b)return;e.preventDefault();
+  if('cqcont' in b.dataset){tdyFromContacts();return;}
+  const [id,art]=b.dataset.tdyord.split('|');if(stkArt(art)){toast('Этого средства сейчас нет на складе');return;}
+  ordAdd(id,art,1);try{ordSave();}catch(_){}b.disabled=true;b.textContent='В «Моём заказе» ✓';toast('Добавлено в «Мой заказ»');});
+/* --- автокопия: раз в неделю в память приложения (только приложение на телефоне), хранятся 4 последние --- */
+function bkPayload(){return JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),auto:1,clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,mb:MB,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},recent:LS('klapp-recent',[]),cph:CPH,
+  prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',345),fs:FS,card:cardStyle(),hints:HINTS,onb:LS('klapp-onb',null)}});}
+async function bkAuto(){try{const cap=await window.__cap;if(!cap||!cap.FS)return;
+  const has=CAB.clients.length>0||(typeof MB!=='undefined'&&MB.cos.length>0);if(!has)return;
+  if(BK.auto&&Date.now()-BK.auto<7*864e5)return;
+  const name='klapp-auto-'+todayS()+'.json';
+  await cap.FS.writeFile({path:'autobackup/'+name,data:bkPayload(),directory:'DATA',encoding:'utf8',recursive:true});
+  BK.auto=Date.now();BK.autof=name;LSset('klapp-backup',BK);
+  try{const r=await cap.FS.readdir({path:'autobackup',directory:'DATA'});const fs=(r.files||[]).map(f=>typeof f==='string'?f:f.name).filter(n=>/^klapp-auto-/.test(n)).sort();
+    for(const n of fs.slice(0,Math.max(0,fs.length-4)))await cap.FS.deleteFile({path:'autobackup/'+n,directory:'DATA'});}catch(e){}}catch(e){console.warn('автокопия',e);}}
+async function bkAutoRestore(){try{const cap=await window.__cap;if(!cap||!cap.FS||!BK.autof)return;
+  const r=await cap.FS.readFile({path:'autobackup/'+BK.autof,directory:'DATA',encoding:'utf8'});doImport(new File([r.data],BK.autof,{type:'application/json'}));}catch(e){toast('Автокопия не найдена');}}
+const bkAutoLine=()=>BK.auto?`Автокопия на телефоне: ${new Date(BK.auto).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}`:'';
+setTimeout(bkAuto,4000);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bkauto]');if(!b)return;e.preventDefault();bkAutoRestore();});
+window.__klappToday={lapsed:()=>tdyLapsed().map(x=>({id:x.c.id,days:x.days})),html:()=>tdyHTML(),payload:()=>bkPayload().length};
