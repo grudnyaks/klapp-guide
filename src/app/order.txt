@@ -35,6 +35,7 @@ js/05g-calendar.js
 js/05h-spec.js
 js/05i-inci-share.js
 js/05j-today.js
+js/05k-visit-send.js
 js/06-tests.js
 js/07-compare.js
 js/07b-alt.js

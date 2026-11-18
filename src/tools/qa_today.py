@@ -59,6 +59,7 @@ with sync_playwright() as p:
     pg.evaluate(NAV, {'tab': 'academy', 'view': 'academy', 'am': 'edu'}); pg.wait_for_timeout(600)
     tn = pg.evaluate("()=>[...document.querySelectorAll('#edu-team .trainer h3')].map(h=>h.textContent.split(' ')[0])")
     chk('тренеры: Алёна, Наталья, Сергей', tn == ['Алёна', 'Наталья', 'Сергей'], tn)
+    chk('переменная --card определена (белые плашки в тёмной теме)', pg.evaluate("()=>getComputedStyle(document.documentElement).getPropertyValue('--card').trim()")!='')
     chk('копия: данные собираются', pg.evaluate("()=>__klappToday.payload()") > 500)
     chk('без ошибок JS', not errs, errs[:2])
     b.close()

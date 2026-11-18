@@ -40,7 +40,7 @@ function gmOpen(){
   el.innerHTML=`<div class="gm-warp">${fly.join('')}</div>
    <div class="gm-title"><p class="gm-k">Секретная игра</p><h2>Лаборатория Клаппа</h2><p class="gm-d">Соединяйте два одинаковых препарата — получится следующий. Пятнадцать ступеней: от Clean & Active до Exo|Gen.</p>${QZS.gm.best?`<p class="gm-rec">Ваш рекорд: <b>${QZS.gm.best}</b></p>`:''}${!gmLock().open?`<div class="gm-lock"><p class="gm-lk">Откроется после тестов по линиям</p><p class="gm-ln"><b>${gmLock().n}</b> из ${gmLock().need}</p><div class="gm-lbar"><i style="width:${Math.round(100*gmLock().n/gmLock().need)}%"></i></div><p class="gm-d">Пройдите тесты по половине линий хотя бы на бронзу (75%) — и лаборатория откроется.</p><button class="btn red" data-gmx>Понятно</button></div>`:QZS.gm.save?`<button class="btn red" data-gmcont>Продолжить</button><button class="btn" data-gmplay>Новая игра</button><p class="gm-sv">Сохранена партия · счёт ${QZS.gm.save.score}</p>`:'<button class="btn red" data-gmplay>Играть</button>'}<button class="gm-lnk" data-gmchain>Посмотреть цепочку</button><button class="gm-lnk" data-gmx>Выйти</button></div>
    <div class="gm-game" hidden>
-    <div class="gm-bar"><button class="gm-ic" data-gmx aria-label="Закрыть">✕</button><div class="gm-sc"><small>Счёт</small><b id="gm-s">0</b><small class="gm-rc">рекорд <span id="gm-b">${QZS.gm.best||0}</span></small></div><div class="gm-nx"><small>Дальше</small><canvas id="gm-n" width="72" height="72"></canvas></div><button class="gm-zp" data-gmzap aria-label="Заряды">⚡ <b id="gm-z">${gmCharges().left}</b></button><button class="gm-ic" data-gmmute aria-label="Звук">${QZS.gm.mute?'🔇':'🔊'}</button></div>
+    <div class="gm-bar"><button class="gm-ic" data-gmx aria-label="Закрыть">✕</button><div class="gm-sc"><small>Счёт</small><b id="gm-s">0</b><small class="gm-rc">рекорд <span id="gm-b">${QZS.gm.best||0}</span></small></div><div class="gm-nx"><small>Дальше</small><canvas id="gm-n" width="108" height="108"></canvas></div><button class="gm-zp" data-gmzap aria-label="Заряды">⚡ <b id="gm-z">${gmCharges().left}</b></button><button class="gm-ic" data-gmmute aria-label="Звук">${QZS.gm.mute?'🔇':'🔊'}</button></div>
     <div class="gm-box"><canvas id="gm-c"></canvas><div class="gm-msg" id="gm-m" aria-live="polite"></div></div>
     <button class="gm-strip" data-gmchain aria-label="Цепочка препаратов">${GM_CHAIN.map((id,lv)=>`<i class="${lv<=Math.max(QZS.gm.seen,GM_SPAWN-1)?'on':''}" style="--bg:${GM_BG[lv]}">${PH[id]&&lv<=Math.max(QZS.gm.seen,GM_SPAWN-1)?`<img src="${PH[id]}" alt="">`:'?'}</i>`).join('')}</button>
    </div>`;
@@ -103,7 +103,7 @@ function gmStart(resume){
   const el=document.getElementById('gm');if(!el)return;
   el.classList.remove('gm-menu','gm-intro');el.querySelector('.gm-title').hidden=true;el.querySelector('.gm-game').hidden=false;
   const cv=document.getElementById('gm-c'),box=cv.parentElement;
-  const W=box.clientWidth,H=box.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=box.clientWidth,H=box.clientHeight,dpr=Math.min(3,window.devicePixelRatio||1)   /* 4.54: телефоны с плотностью 3× — шарики больше не мутные */;
   cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
   const R=lv=>W*.052*Math.pow(1.142,lv);
   const top=R(GM_SPAWN-1)*2+14;
@@ -128,7 +128,7 @@ function gmDrop(){
   const y=GM.top-r-4;GM.bodies.push({id:++GM.uid,x,y,px:x,py:y-.4,r,lv:GM.cur,age:0,pop:0,a:(Math.random()-.5)*.3,w:0});
   GM.cur=GM.next;GM.next=gmRand();GM.cool=.42;gmNext();buzz(6);
 }
-function gmNext(){const c=document.getElementById('gm-n');if(!c||!GM)return;const x=c.getContext('2d');x.clearRect(0,0,72,72);gmDisc(x,36,36,26,GM.next,1);}
+function gmNext(){const c=document.getElementById('gm-n');if(!c||!GM)return;const x=c.getContext('2d');x.clearRect(0,0,108,108);x.imageSmoothingQuality='high';gmDisc(x,54,54,39,GM.next,1);}
 function gmScore(){const s=document.getElementById('gm-s'),b=document.getElementById('gm-b');if(s&&GM)s.textContent=GM.score;if(b){b.textContent=Math.max(QZS.gm.best||0,GM?GM.score:0);gmFitRc();}}
 /* 4.9.2: рекорд всегда виден целиком — при крупном шрифте телефона строка сама уменьшается */
 function gmFitRc(){const r=document.querySelector('.gm-rc');if(!r)return;r.style.fontSize='';let f=parseFloat(getComputedStyle(r).fontSize)||11;for(let i=0;i<8&&r.scrollWidth>r.clientWidth+1&&f>7;i++){f-=.75;r.style.fontSize=f+'px';}}
@@ -151,7 +151,7 @@ function gmDisc(x,cx,cy,r,lv,s,ang,noGlow){
 function gmSprite(lv){const g=GM;if(!g)return null;g.spr=g.spr||[];const sp=g.spr[lv];if(sp)return sp;
   const im=GM_IMG&&GM_IMG[lv];const ready=!PH[GM_CHAIN[lv]]||(im&&im.complete&&im.naturalWidth);
   const r=g.R(lv),k=g.dpr*1.12,S=Math.ceil((r+3)*2*k),c=document.createElement('canvas');c.width=c.height=S;
-  const x=c.getContext('2d');x.scale(k,k);gmDisc(x,S/k/2,S/k/2,r,lv,1,0,true);c._r=S/k/2;
+  const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.scale(k,k);gmDisc(x,S/k/2,S/k/2,r,lv,1,0,true);c._r=S/k/2;
   if(ready)g.spr[lv]=c;return c;}
 function gmLoop(now){
   if(!GM)return;GM.raf=requestAnimationFrame(gmLoop);

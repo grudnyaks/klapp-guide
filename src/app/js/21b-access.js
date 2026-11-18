@@ -14,10 +14,10 @@ const DEMO_VIEWS=new Set(['catalog','lines','line','item','search','spec','step'
 const DEMO_KEYS=new Set(['back','cs','cs2','hint','hintbox','item','jump','line','lineh','seg','tab','anch','step','spec','mode','q','scht','thm','uiset','uihue','fsz']);
 let ACC=LS('klapp-acc',null);
 /* 4.41: куратор — «Смотреть как»: приложение ведёт себя как у выбранной роли (в памяти, код не меняется); у менеджерских ролей — свои демо-базы */
-const VIEWAS_L=[['c','Косметолог'],['cp','Косметолог-партнёр'],['m','Менеджер'],['p','Партнёр'],['r','Региональный'],['b','Бренд-менеджер'],['t','Тренер']];
+const VIEWAS_L=[['c','Косметолог'],['cp','В программе'],['m','Менеджер'],['p','Партнёр'],['r','Региональный'],['b','Бренд-менеджер'],['t','Тренер']];
 let ACC0=ACC,VIEWAS=null;
 /* 4.42: бренд-менеджер тоже «смотрит как», но только косметолог и косметолог в программе */
-const VIEWAS_B=[['c','Косметолог'],['cp','Косметолог-партнёр']];
+const VIEWAS_B=[['c','Косметолог'],['cp','В программе']];
 const vaList=()=>ACC0&&ACC0.r==='b'?VIEWAS_B:VIEWAS_L;
 (()=>{try{const v=LS('klapp-viewas',null);if(ACC&&(ACC.r==='k'||ACC.r==='b')&&v&&vaList().some(x=>x[0]===v.r)){VIEWAS=v;
   ACC=Object.assign({},ACC,{r:v.r==='cp'?'c':v.r,st:v.r==='cp'?(+v.st>=1&&+v.st<=4?+v.st:2):v.r==='c'?0:ACC.st,np:v.r==='c'?1:0,tr:v.r==='t'?1:0});}
@@ -28,11 +28,11 @@ function viewAs(r,st){try{if(!r)localStorage.removeItem('klapp-viewas');else LSs
 /* 4.48: «Смотреть как» — свёрнутый блок; «косметолог в программе» сразу со ступенями I–IV; то же меню — по нажатию на красный ярлык в шапке */
 const vaOpts=()=>{const cur=VIEWAS?VIEWAS.r:'',st=VIEWAS&&VIEWAS.r==='cp'?(+VIEWAS.st||2):0,L=vaList().filter(x=>x[0]!=='cp');
   return `<div class="vas" role="group" aria-label="Смотреть как">${[['',ACC0.r==='b'?'Бренд-менеджер':'Куратор'],...L].map(([k,n])=>`<button data-viewas="${k||'-'}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>
-   <div class="vas vast" role="group" aria-label="Косметолог-партнёр"><span>Косметолог-партнёр:</span>${['I','II','III','IV'].map((n,i)=>`<button data-viewst="${i+1}" aria-pressed="${st===i+1}">${n}</button>`).join('')}</div>`;};
+   <div class="vas vast" role="group" aria-label="Косметолог в программе лояльности"><span>В программе:</span>${['I','II','III','IV'].map((n,i)=>`<button data-viewst="${i+1}" aria-pressed="${st===i+1}">${n}</button>`).join('')}</div>`;};
 const vaSeg=()=>{if(!isViewerReal())return '';return `<details class="vaw"><summary class="vak">Смотреть как · <b>${esc(VIEWAS?vaName():(ACC0.r==='b'?'Бренд-менеджер':'Куратор'))}</b></summary>${vaOpts()}</details>`;};
 function vaSheet(){sheet(`<b>Смотреть как</b>${vaOpts()}<button class="cx2" data-sheetx>Закрыть</button>`);}
 /* 4.46: роль «смотрю как» — в шапке вместо «skin care science», ничего не закрывает */
-const vaShort=()=>{if(!VIEWAS)return '';if(VIEWAS.r==='cp')return 'Партнёр · '+['I','II','III','IV'][(+VIEWAS.st||2)-1];const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';return n.replace('Региональный','Регион. менеджер');};
+const vaShort=()=>{if(!VIEWAS)return '';if(VIEWAS.r==='cp')return 'В программе · '+['I','II','III','IV'][(+VIEWAS.st||2)-1];const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';return n.replace('Региональный','Регион. менеджер');};
 const vaName=()=>{if(!VIEWAS)return '';const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';return n+(VIEWAS.r==='cp'?' · ступень '+['I','II','III','IV'][(+VIEWAS.st||2)-1]:'');};
 function vaBar(){return;if(!VIEWAS||!isViewerReal()||document.getElementById('vabar'))return;const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';const b=document.createElement('button');b.id='vabar';b.dataset.viewas='-';
   b.innerHTML=`Вы смотрите как: <b>${esc(n)}${VIEWAS.r==='cp'?' · ступень '+['I','II','III','IV'][(+VIEWAS.st||2)-1]:''}</b> · вернуться`;document.body.appendChild(b);}
@@ -100,7 +100,7 @@ if(ACC&&ACC.c)accVerify(ACC.c).then(r=>{if(!r.ok&&!r.soft){ACC=null;LSset('klapp
 
 /* ---------- экраны ---------- */
 const ACC_TERMS_HTML=`<ol class="accterms">
-<li><b>KLAPP Pro — рабочий инструмент косметолога-партнёра KLAPP.</b> Полный доступ открывается персональным кодом, который выдаёт куратор KLAPP на ограниченный срок. Без кода доступен только просмотр каталога.</li>
+<li><b>KLAPP Pro — приложение, открывающее новые горизонты в работе с KLAPP.</b> Полный доступ открывается персональным кодом, который выдаёт куратор KLAPP на ограниченный срок. Без кода доступен только просмотр каталога.</li>
 <li><b>Код личный.</b> Его нельзя передавать другим людям. Имя и салон из кода показываются в приложении и на документах, которые оно создаёт.</li>
 <li><b>Карточки и сторис — для ваших клиентов и соцсетей.</b> Рекомендации, сторис, памятки, схемы и итоги визита, которые создаёт приложение, можно отправлять клиентам и публиковать у себя — для этого они и сделаны. Нельзя выкладывать и передавать третьим лицам сами материалы приложения целиком: каталог, протоколы, тесты, разборы составов. Ссылкой на приложение (gru-pro.ru) можно делиться с коллегами: полный доступ им откроет только личный код от куратора KLAPP.</li>
 <li><b>Сведения о препаратах справочные</b> и не заменяют инструкцию производителя и решение специалиста. Противопоказания проверяйте перед назначением.</li>

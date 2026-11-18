@@ -173,3 +173,15 @@ details.sgd .sgdot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;backgrou
 details.sgd .sgc{flex:0 0 auto;display:flex;transition:transform .2s;color:var(--muted)}details.sgd[open] .sgc{transform:rotate(90deg)}
 details.sgd .sgb{padding:0 0 12px}details.sgd .sgb>.grp:first-child{display:none}
 :root[data-ui] .setme,:root[data-ui] details.sgd[open]{background:var(--glass);border-color:var(--glass-line)}
+/* 4.53.1: --card не был определён — карточки с запасным #fff в тёмной теме теряли светлый текст (Обучение, «Сегодня» и др.) */
+:root{--card:var(--paper)}
+:root[data-ui]{--card:var(--glass-hi)}
+/* 4.54: «Запланировано» в карте клиента */
+.vsp{margin:0 20px 8px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.vsp .tx{display:flex;flex-direction:column;gap:2px}.vsp .tx b{font-weight:500;font-size:15px}.vsp .tx span{font-size:13px;color:var(--muted)}
+.vspb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+/* 4.54: тёмная тема, выбранная вручную (не системная), — те же правила, что и у системной: подборка сезона, заметки, верные ответы */
+:root[data-theme="dark"] .season{background:var(--soft)}
+:root[data-theme="dark"] .pnotes div{background:#3a2a10;color:#ffd79a}
+:root[data-theme="dark"] .qopt.ok .l,:root[data-theme="dark"] .qw .ok{color:#4cc985}
+.season>svg:first-child{color:var(--red)!important;stroke:currentColor}
