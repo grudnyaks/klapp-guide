@@ -185,3 +185,18 @@ details.sgd .sgb{padding:0 0 12px}details.sgd .sgb>.grp:first-child{display:none
 :root[data-theme="dark"] .pnotes div{background:#3a2a10;color:#ffd79a}
 :root[data-theme="dark"] .qopt.ok .l,:root[data-theme="dark"] .qw .ok{color:#4cc985}
 .season>svg:first-child{color:var(--red)!important;stroke:currentColor}
+/* 4.56: «Обучение команды» */
+details.tmt{margin:0 16px 10px;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+details.tmt>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}details.tmt>summary::-webkit-details-marker{display:none}
+details.tmt .tmn{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--red,#ff4438);color:var(--red,#ff4438);font-weight:500}
+details.tmt .tmn.ok{background:var(--red,#ff4438);color:#fff}
+details.tmt .tx{flex:1;min-width:0;display:flex;flex-direction:column}details.tmt .tx b{font-weight:500;font-size:16px}details.tmt .tx small{font-size:12.5px;color:var(--muted)}
+details.tmt>summary>svg{flex:none;width:18px;height:18px;transition:transform .2s;color:var(--muted)}details.tmt[open]>summary>svg{transform:rotate(90deg)}
+.tmb{padding:0 12px 14px;display:flex;flex-direction:column;gap:8px}.tmb .qcard{margin:0}.tmb .qcard[disabled]{opacity:.45}
+.tml{padding:12px;border-radius:12px;background:var(--soft)}.tml b{font-weight:500}.tml p{margin:4px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.tmlb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tmw{margin:0 16px 12px;padding:12px 14px;border-radius:14px;border:1px solid var(--red,#ff4438);display:flex;flex-direction:column;gap:4px}.tmw span{font-size:13px;color:var(--muted)}.tmw .btn{align-self:flex-start;margin-top:6px}
+.tma{margin:4px 16px 20px;padding:12px 14px;border-radius:14px;border:1px dashed var(--line);display:flex;align-items:center;gap:10px}.tma .tx{flex:1;display:flex;flex-direction:column}.tma b{font-weight:500}.tma small{font-size:12.5px;color:var(--muted)}
+.tmq{padding:8px 20px 12px}.tmq p{margin:0 0 8px;font-size:15px;line-height:1.4}
+.tmo{display:block;width:100%;text-align:left;margin:0 0 6px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.tmo.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.tmo.ok{border-color:#2e9e5b;background:rgba(46,158,91,.12)}.tmo.no{border-color:var(--red,#ff4438);background:rgba(255,68,56,.1)}

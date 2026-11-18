@@ -67,6 +67,7 @@ js/20b-code-update.js
 js/21-settings-help.js
 js/21b-access.js
 js/21c-stats.js
+js/17e-team.js
 js/22-backup-theme.js
 js/23-events.js
 js/23b-overlays.js
