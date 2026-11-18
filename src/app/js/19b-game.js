@@ -1,12 +1,16 @@
 /* 4.6: секретная игра «Лаборатория Клаппа» (до 4.10.1 — «Путь к Exo|Gen») — вход долгим нажатием на портрет Герхарда в «Бренде».
-   Падающие препараты: два одинаковых сливаются в следующий по цепочке. Финал — Exo|Gen → «Золотой Герхард».
+   Падающие препараты: два одинаковых сливаются в следующий по цепочке. 4.55: дизайн «Стекло». Финал — Exo|Gen → «Золотой Герхард».
    Своя физика кругов (без библиотек), canvas, работает офлайн. Префикс классов gm-. Рекорд и открытия — QZS.gm (едут в резервной копии). */
-const GM_CHAIN=['home:1202','home:C1001','home:2505','home:1706','home:1954','home:1802','home:2530','home:C6002','home:C3102','home:C2002','home:2523','home:4306','home:A9011','home:C9005','home:A9100']   /* 4.10.1: Skin Boost раньше Cell Pro */;
-/* акценты линий — по цвету упаковки (полоска под логотипом, крышка, текст) */
-const GM_AC=['#7FC2AE','#E2685E','#8E5A86','#A3304A','#D44A63','#B8913F','#6FB9DB','#F08A5D','#C48A4C','#CF5F5C','#2E2E33','#7A1F2B','#5FAFD3','#1D1D1B','#8C8FC9'];
+/* 4.55 (решение 18.11): цепочка — от очищения к лифтингу, каждая следующая ступень дороже (цены в игре не показываются),
+   без повторов линий и без препаратов «скоро в архив»; корона — Exo|Gen как новинка */
+const GM_CHAIN=['home:1202','home:2505','home:1706','home:C1001','home:C6002','home:1512','home:1954','home:C3102','home:1802','home:2530','home:172','home:C2002','home:4306','home:C9005','home:A9100'];
+/* цвета: у шести линий — цвет упаковки (C Pure, Niacinamide, A Classic, Repagen, Cell Pro, Exo|Gen), у белых баночек — фирменные тона;
+   соседние цвета различаются заметно (ΔE ≥ 40, было до 15) */
+const GM_AC=['#9BD3C0','#F2B3A6','#7FB6D6','#FF4438','#F2D36B','#FF8A3D','#B98AC2','#8A5A35','#D9B45A','#4E7CB0','#3F9B7A','#C77DB5','#7A1F2B','#1D1D1B','#CFE0F2'];
 const gmMix=(a,b,k)=>{const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('');};
-/* спокойные тона: обводка — акцент линии, приглушённый к тёплому серому; заливка — едва заметный оттенок */
-const GM_RING=GM_AC.map(c=>gmMix(c,'#CFC9C0',.38)),GM_TINT=GM_AC.map(c=>gmMix('#FBFAF8',c,.08)),GM_BG=GM_TINT;
+const gmA=(c,a)=>{const p=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return `rgba(${p[0]},${p[1]},${p[2]},${a})`;};
+/* «Стекло»: обводка — чистый цвет линии, заливка капли — тот же цвет, разбавленный белым; полоса прогресса — те же цвета */
+const GM_RING=GM_AC,GM_TINT=GM_AC.map(c=>gmMix('#FFFFFF',c,.42)),GM_BG=GM_TINT;
 const GM_TOP=GM_CHAIN.length-1, GM_SPAWN=5;
 QZS.gm=QZS.gm||{best:0,seen:0,plays:0,mute:false};
 let GM=null;
@@ -42,7 +46,7 @@ function gmOpen(){
    <div class="gm-game" hidden>
     <div class="gm-bar"><button class="gm-ic" data-gmx aria-label="Закрыть">✕</button><div class="gm-sc"><small>Счёт</small><b id="gm-s">0</b><small class="gm-rc">рекорд <span id="gm-b">${QZS.gm.best||0}</span></small></div><div class="gm-nx"><small>Дальше</small><canvas id="gm-n" width="108" height="108"></canvas></div><button class="gm-zp" data-gmzap aria-label="Заряды">⚡ <b id="gm-z">${gmCharges().left}</b></button><button class="gm-ic" data-gmmute aria-label="Звук">${QZS.gm.mute?'🔇':'🔊'}</button></div>
     <div class="gm-box"><canvas id="gm-c"></canvas><div class="gm-msg" id="gm-m" aria-live="polite"></div></div>
-    <button class="gm-strip" data-gmchain aria-label="Цепочка препаратов">${GM_CHAIN.map((id,lv)=>`<i class="${lv<=Math.max(QZS.gm.seen,GM_SPAWN-1)?'on':''}" style="--bg:${GM_BG[lv]}">${PH[id]&&lv<=Math.max(QZS.gm.seen,GM_SPAWN-1)?`<img src="${PH[id]}" alt="">`:'?'}</i>`).join('')}</button>
+    <button class="gm-strip" data-gmchain aria-label="Цепочка препаратов">${GM_CHAIN.map((id,lv)=>`<i class="${lv<=Math.max(QZS.gm.seen,GM_SPAWN-1)?'on':''}" style="--bg:${GM_BG[lv]};--rg:${GM_RING[lv]}">${PH[id]&&lv<=Math.max(QZS.gm.seen,GM_SPAWN-1)?`<img src="${PH[id]}" alt="">`:'?'}</i>`).join('')}</button>
    </div>`;
   document.body.appendChild(el);document.documentElement.classList.add('gm-on');
   try{history.pushState(Object.assign({},state,{gmo:1}),'');}catch(e){}
@@ -135,16 +139,20 @@ function gmFitRc(){const r=document.querySelector('.gm-rc');if(!r)return;r.style
 function gmMsg(t,long){const m=document.getElementById('gm-m');if(!m)return;m.innerHTML=t;m.classList.remove('in');void m.offsetWidth;m.classList.add('in');clearTimeout(gmMsg.t);gmMsg.t=setTimeout(()=>m.classList.remove('in'),long?3200:2000);}
 function gmSnd(lv){if(QZS.gm.mute)return;const c=audioCtx();if(!c)return;const t=c.currentTime+.01,f=330*Math.pow(1.0595,lv*2);tone(c,t,f,.16,'sine',.06);tone(c,t+.06,f*1.5,.16,'sine',.035);}
 function gmDisc(x,cx,cy,r,lv,s,ang,noGlow){
-  s=s||1;r*=s;const top=lv===GM_TOP&&!noGlow;
+  s=s||1;r*=s;const top=lv===GM_TOP&&!noGlow,c=GM_AC[lv];
   x.save();x.translate(cx,cy);if(ang)x.rotate(ang);
+  /* стеклянная капля: цветное стекло по краю, светлая середина */
   x.beginPath();x.arc(0,0,r,0,Math.PI*2);
-  const g=x.createRadialGradient(-r*.35,-r*.4,r*.05,0,0,r);g.addColorStop(0,'#fff');g.addColorStop(.55,GM_TINT[lv]);g.addColorStop(1,gmMix(GM_TINT[lv],GM_RING[lv],.25));x.fillStyle=g;x.fill();
+  const g=x.createRadialGradient(-r*.25,-r*.3,r*.1,0,0,r);g.addColorStop(0,'rgba(255,255,255,.96)');g.addColorStop(.62,gmA(gmMix('#FFFFFF',c,.25),.92));g.addColorStop(1,gmA(c,.95));x.fillStyle=g;x.fill();
   const im=GM_IMG&&GM_IMG[lv];
-  if(im&&im.complete&&im.naturalWidth){const k=Math.min(r*1.78/im.naturalWidth,r*1.78/im.naturalHeight);const w=im.naturalWidth*k,hh=im.naturalHeight*k;x.save();x.beginPath();x.arc(0,0,r*.96,0,Math.PI*2);x.clip();x.drawImage(im,-w/2,-hh/2,w,hh);x.restore();}
+  if(im&&im.complete&&im.naturalWidth){const k=Math.min(r*1.5/im.naturalWidth,r*1.5/im.naturalHeight);const w=im.naturalWidth*k,hh=im.naturalHeight*k;x.save();x.beginPath();x.arc(0,0,r*.84,0,Math.PI*2);x.clip();x.drawImage(im,-w/2,-hh/2,w,hh);x.restore();}
   else{x.fillStyle='#1d1d1b';x.font=`400 ${Math.round(r*.7)}px "Roboto Mono",monospace`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(lv+1),0,0);}
-  x.lineWidth=Math.max(1.5,r*.05);x.strokeStyle=GM_RING[lv];x.beginPath();x.arc(0,0,r-x.lineWidth/2,0,Math.PI*2);x.stroke();
+  /* ободок стекла и блики */
+  x.lineWidth=Math.max(2,r*.11);x.strokeStyle=gmA(c,.9);x.beginPath();x.arc(0,0,r-x.lineWidth/2,0,Math.PI*2);x.stroke();
+  x.lineWidth=Math.max(1,r*.035);x.strokeStyle='rgba(255,255,255,.75)';x.beginPath();x.arc(0,0,r*.86,Math.PI*1.05,Math.PI*1.55);x.stroke();
+  x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.ellipse(-r*.42,-r*.5,r*.2,r*.1,-.6,0,Math.PI*2);x.fill();
   x.restore();
-  if(top){x.save();x.globalAlpha=.35+.2*Math.sin(performance.now()/400);x.strokeStyle='#E3C27A';x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,r+3,0,Math.PI*2);x.stroke();x.restore();}
+  if(top){x.save();x.globalAlpha=.45+.25*Math.sin(performance.now()/400);x.strokeStyle='#D4AF37';x.lineWidth=3;x.beginPath();x.arc(cx,cy,r+3,0,Math.PI*2);x.stroke();x.restore();}
 }
 /* 4.10: банка рисуется один раз в отдельный холст (градиент, фото, обводка) и дальше только копируется с поворотом —
    раньше каждая банка каждый кадр заново строила градиент и обрезку, и полный стакан тормозил (45 банок ≈ 10 кадров/с на телефоне) */
