@@ -161,6 +161,13 @@ with sync_playwright() as p:
     chk('косметолог: «Новый визит» на месте', pg.locator('.qgrid [data-vnew]').count() == 1)
     pg.evaluate("()=>{history.pushState({tab:'home',view:'settings'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(400)
     chk('косметолог: «Мой менеджер» и салон на месте', pg.locator('#mgr-n').count()==1 and pg.locator('#pro-salon').count()==1)
+    # 4.56: «Как пользоваться» по ролям
+    HV="()=>{history.pushState({tab:'home',view:'help'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"
+    pg.evaluate(HV); pg.wait_for_timeout(300); h_=pg.inner_text('#main')
+    chk('косметолог: в помощи — запись клиенту и «Сегодня»', 'Как записать клиента' in h_ and 'Что показывает «Сегодня»' in h_ and 'Тренерской' not in h_, h_[:300])
+    for r_, w_ in (('k', 'глазами другой роли'), ('t', 'Что есть в Тренерской')):
+        login(pg, r_, 'Тест Роль'); pg.evaluate(HV); pg.wait_for_timeout(300)
+        chk(f'{r_}: в помощи — «{w_}»', w_ in pg.inner_text('#main'))
     chk('ошибок JS нет', not errs, '; '.join(errs)[:400])
     b.close()
 print('ИТОГ: всё чисто' if not bad else 'ИТОГ: ' + str(len(bad)) + ' ✗')
