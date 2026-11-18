@@ -113,3 +113,10 @@
 
 /* 4.46: «смотрю как» — чип в шапке */
 .top .brand #vabar.vachip{position:static;transform:none;left:auto;bottom:auto;z-index:auto;box-shadow:none;display:block;margin-top:2px;padding:2px 8px;border:0;border-radius:999px;background:#FF4438;color:#fff;font:400 10.5px/1.4 "Roboto Mono",monospace;letter-spacing:.02em;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+
+/* 4.48: «Смотреть как» свёрнут; ступени программы в одну строку */
+details.vaw>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px}details.vaw>summary::-webkit-details-marker{display:none}
+details.vaw>summary::after{content:'▾';margin-left:auto;color:var(--muted,#888)}details.vaw[open]>summary::after{content:'▴'}
+details.vaw>summary b{color:var(--ink,#111);text-transform:none;letter-spacing:0;font:500 13px/1.2 Jost,sans-serif}
+.vast{align-items:center}.vast span{font-size:13px;color:var(--muted,#888);margin-right:2px}.vast button{min-width:40px}
+#fmtm .vas{margin:8px 0}
