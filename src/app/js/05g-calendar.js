@@ -101,4 +101,5 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if('calicsfile' in d&&CALE){const E=CALE;closeSheet();shareFile('KLAPP-'+E.d+'.ics','text/calendar',btoa(unescape(encodeURIComponent(calIcs(E)))),E.title);return;}
   if(d.calicsgo&&CALE){const E=CALE;closeSheet();if(d.calicsgo==='g'){openExt(calGoogle(E));return;}calPhone(E);return;}
 },true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-calhome]');if(!b)return;e.preventDefault();go({tab:'cab',view:'cab',cv:'cal'});});
 window.__klappCal={events:(a,b)=>calEvents(a,b),ics:ref=>{const E=calEv(ref);return E?calIcs(E):''},google:ref=>{const E=calEv(ref);return E?calGoogle(E):''}};

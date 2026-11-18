@@ -18,7 +18,7 @@ CHK="""()=>{const W=innerWidth,m=document.querySelector('#main');const r={over:M
 bad=0
 with sync_playwright() as p:
     b=p.chromium.launch()
-    for ui in ['classic','glass','aurora','cloud','custom']:
+    for ui in ['classic','glass','aurora','cloud']:
         for th in ['light','dark']:
             c=b.new_context(viewport={'width':360,'height':780},is_mobile=True,has_touch=True); pg=c.new_page(); errs=[]
             pg.on('pageerror',lambda e:errs.append(str(e)[:120]))

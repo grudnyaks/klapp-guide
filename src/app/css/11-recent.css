@@ -123,3 +123,14 @@ details.vaw>summary b{color:var(--ink,#111);text-transform:none;letter-spacing:0
 
 /* 4.50: копировать / отправить состав */
 .incibt{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.incibt .btn{flex:1;min-width:120px}
+
+/* 4.51: «Обучение» — плашки «Темы семинаров» и «Кто ведёт семинары» */
+details.edudd{margin:10px 0 0;border:1px solid var(--line,#e5e3dd);border-radius:16px;background:var(--card,#fff);overflow:hidden}
+details.edudd>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:14px 16px;align-items:center}
+details.edudd>summary::-webkit-details-marker{display:none}
+details.edudd>summary b{font:500 16px/1.25 Jost,sans-serif;color:var(--ink,#111)}details.edudd>summary span{grid-column:1;font-size:13px;color:var(--muted,#888)}
+details.edudd>summary>svg:last-child{grid-row:1/span 2;grid-column:2;width:20px;height:20px;transition:transform .2s}details.edudd[open]>summary>svg:last-child{transform:rotate(45deg)}
+details.edudd .edub{padding:0 8px 10px}
+details.edutr{margin:18px 20px 4px}details.edutr>summary{grid-template-columns:auto 1fr auto}details.edutr>summary>svg:first-child{grid-row:1/span 2;width:24px;height:24px;color:var(--red,#ff4438)}
+details.edutr>summary b,details.edutr>summary span{grid-column:2}details.edutr>summary>svg:last-child{grid-column:3}
+details.edutop{margin:0 20px 8px}

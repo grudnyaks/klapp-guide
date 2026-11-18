@@ -155,7 +155,7 @@ VIEWS.home=function(){
   const fv=favs.map(id=>itemById[id]).filter(Boolean).slice(0,4);
   const DAY=dayTile();
   const MO=typeof mbOnly==='function'&&mbOnly(),MR=MO?mbRole():'',BR=isBrand();
-  const qa=BR?brandTiles(DAY):MO?mbHomeTiles(MR,DAY):[['vnew','Новый визит',I.cab,'клиент и диагностика'],['oopen','Мой заказ',I.plus,ORD.items.length?ordCount()+' '+plural(ordCount(),'позиция','позиции','позиций'):'список для менеджера'],[DAY.attr,DAY.t,DAY.ic,DAY.sub],['cmpgo','Сравнение',I.pick,CMP.length?CMP.length+' в списке':'2–3 препарата']];
+  const qa=BR?brandTiles(DAY):MO?mbHomeTiles(MR,DAY):[['vnew','Новый визит',I.cab,'клиент и диагностика'],['oopen','Мой заказ',I.plus,ORD.items.length?ordCount()+' '+plural(ordCount(),'позиция','позиции','позиций'):'список для менеджера'],[DAY.attr,DAY.t,DAY.ic,DAY.sub],['calhome','Календарь',I.bell,(()=>{try{const t=todayS(),E=(calEvents(t,t)[t]||[]),v=E.filter(e=>e.k==='v').length,o=E.length-v;return v?'сегодня '+v+' '+plural(v,'визит','визита','визитов'):o?'сегодня '+o+' '+plural(o,'дело','дела','дел'):'записи и напоминания';}catch(e){return 'записи и напоминания';}})()]];   /* 4.51: вместо «Сравнения» (оно — из карточки) */
   return accBanner()+`<section class="hhead"><p class="hi">${hi}${(()=>{const n=QZS.name||(ACC&&accMode()==='full'&&ACC.n)||'';return n?', '+esc(n.split(' ')[0]):'';})()} · <button class="lvchip" data-am2="path">${esc(xpInfo().level)}</button></p><h1>KLAPP Pro</h1>
    <button class="hsearch" data-open="search">${I.search}<span>Препарат, актив${BR?' или состояние кожи':', состояние кожи или '+(MO?(MR==='r'?'дистрибьютор':'косметолог'):'клиент')}</span></button></section>
    ${contentBanner()}
@@ -192,7 +192,7 @@ VIEWS.academy=function(s){
   const lvl=(am==='honors'||am==='coll'||(am==='path'&&inProgram()))?levelHTML():'';   /* 4.8.2: статус — только на экране «Награды» */
   if(state.tab==='academy') setTop('',false); else setTop('Академия',true);
   setTimeout(()=>{const sg=document.querySelector('.aseg'),a=sg&&sg.querySelector('[aria-selected="true"]');if(a)sg.scrollLeft=Math.max(0,a.offsetLeft-(sg.clientWidth-a.offsetWidth)/2);},0);
-  const segs=`<div class="seg stk aseg" role="tablist">${[['tests','Тесты'],['cards','Карточки'],['honors','Награды'],['path',inProgram()?'Мой путь':'Программа лояльности'],['edu','Обучение'],['team','Тренеры'],['brand','Бренд'],...(isTrainer()?[['trainer','Тренерская']]:[]),...(sklOk()?[['school','Школа']]:[]),['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${am===k||(k==='honors'&&am==='coll')}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
+  const segs=`<div class="seg stk aseg" role="tablist">${[['tests','Тесты'],['cards','Карточки'],['honors','Награды'],['path',inProgram()?'Мой путь':'Программа лояльности'],['edu','Обучение'],['brand','Бренд'],...(isTrainer()?[['trainer','Тренерская']]:[]),...(sklOk()?[['school','Школа']]:[]),['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${am===k||(k==='honors'&&am==='coll')||(k==='edu'&&am==='team')}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
   if(VIEWS.academy._am!==am){if(VIEWS.academy._am!==undefined)QDX=null;VIEWS.academy._am=am;}
   const qdOpen=!(DQ.days&&DQ.days[todayS()]);
   const qd=((qdOpen&&am!=='path'&&am!=='trainer')||am==='tests')?`<div class="qdwrap">${qdHTML()}</div>`:'';

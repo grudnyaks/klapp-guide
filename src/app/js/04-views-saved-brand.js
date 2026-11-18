@@ -46,26 +46,23 @@ VIEWS.brand=function(s){
    <p>127254, Москва, Огородный проезд, 16/1, стр. 4, офис 1201</p><div class="cbtns" style="padding:8px 0 0"><a class="btn sm" href="tel:+74959601436">+7 (495) 960-14-36</a><a class="btn ghost sm" href="https://klapprussia.ru" target="_blank" rel="noopener">klapprussia.ru</a></div></div>
    <p class="snote" style="margin-top:12px;color:var(--ink)">Партнёра KLAPP в вашем городе вы найдёте в папке «Контакты представителей» в нашем сообществе в Telegram.</p></section>
   <a class="tgc" href="${TG}" target="_blank" rel="noopener">${I.tgm}<span><b>Сообщество специалистов KLAPP</b><span>Telegram: новости, протоколы, вопросы коллегам</span></span><i>→</i></a>`;
-  else if(mode==='edu') body=`
-  <section class="sec"><p class="big" style="font-size:20px">Студия KLAPP · Москва · 2026–2027</p><p>20 семинаров в пяти направлениях. «Старт» — обязательный вход, дальше специалист выбирает темы под свою практику. Сквозной принцип: процедура в кабинете + домашний уход из той же линии.</p></section>
-
-  ${E.dirs.map((dd,i)=>`<div class="grp">0${i+1} · ${esc(dd.n)}</div><p class="snote" style="padding:0 20px 6px">${esc(dd.d)}. Для кого: ${esc(dd.who.toLowerCase())}.</p>`+E.sem.filter(x=>x.d===i+1).map(x=>`<details class="semc"><summary><div><b>${esc(x.t)}${x.b?` <em class="${x.b==='NEW'?'nw':'up'}">${x.b}</em>`:''}</b><span>${esc(x.s)}</span></div>${I.plus}</summary>
+  else if(mode==='edu'||mode==='team'){   /* 4.51: «Обучение» = семинары + тренеры: сначала инструкция, темы и тренеры — раскрывающиеся плашки */
+   const semList=E.dirs.map((dd,i)=>`<div class="grp">0${i+1} · ${esc(dd.n)}</div><p class="snote" style="padding:0 4px 6px">${esc(dd.d)}. Для кого: ${esc(dd.who.toLowerCase())}.</p>`+E.sem.filter(x=>x.d===i+1).map(x=>`<details class="semc"><summary><div><b>${esc(x.t)}${x.b?` <em class="${x.b==='NEW'?'nw':'up'}">${x.b}</em>`:''}</b><span>${esc(x.s)}</span></div>${I.plus}</summary>
      <div class="semb"><p class="sublbl">Для кого</p><ul class="bul">${x.who.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
      <p class="sublbl">Программа</p>${x.prog.map((p,j)=>`<div class="semp"><span>${String(j+1).padStart(2,'0')}</span><div><b>${esc(p[0])}</b><small>${esc(p[1])}</small></div></div>`).join('')}
      ${x.prac.length?`<p class="sublbl">Практика</p><ul class="bul">${x.prac.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
-     <p class="semf">${esc(x.fmt)}</p></div></details>`).join('')).join('')}
+     <p class="semf">${esc(x.fmt)}</p></div></details>`).join('')).join('');
+   const trList=E.tr.map(t=>`<div class="trainer"><img src="${D.img.trainers[t.id]}" alt="${esc(t.n)}" loading="lazy"><div class="tb"><h3>${esc(t.n)}</h3><p class="tr-r">${esc(t.r)}</p>
+    <div class="tcard"><div><small>Стаж с KLAPP</small><b>${esc(t.y)}</b></div><div><small>Любимый препарат</small><b>${esc(t.fav)}</b></div><div><small>Девиз</small><b>«${esc(t.m)}»</b></div></div>
+    <p>${esc(t.d)}</p><p class="tr-t"><span>Любимый семинар</span>${esc(t.topics)}</p></div></div>`).join('');
+   const steps=[['Выберите тему','Начните со «Старта», дальше — темы под вашу практику'],['Узнайте даты','Актуальное расписание — в официальных каналах и у менеджера KLAPP'],['Запишитесь','На сайте KLAPP или у вашего менеджера'],['Приходите','Москва, Огородный проезд, 16/1, стр. 4, офис 1201']];
+   body=`
+  <section class="sec"><p class="big" style="font-size:20px">Студия KLAPP · Москва · 2026–2027</p><p>${E.sem.length} ${plural(E.sem.length,'семинар','семинара','семинаров')} в ${E.dirs.length} направлениях. Сквозной принцип: процедура в кабинете + домашний уход из той же линии.</p></section>
   <div class="grp">Как попасть на семинар</div>
-  ${[['Выберите тему','Начните со «Старта», дальше — темы под вашу практику'],['Узнайте даты','Актуальное расписание — в официальных каналах и у менеджера KLAPP'],['Запишитесь','На сайте KLAPP или у вашего менеджера'],['Приходите','Москва, Огородный проезд, 16/1, стр. 4, офис 1201']].map((x,i)=>`<div class="step" style="padding:12px 20px"><div class="n">${i+1}</div><div><h3>${x[0]}</h3><p>${x[1]}</p></div></div>`).join('')}
+  ${steps.map((x,i)=>`<div class="step" style="padding:12px 20px"><div class="n">${i+1}</div><div><h3>${x[0]}</h3><p>${x[1]}</p></div></div>${i===0?`<details class="edudd edutop" id="edu-topics"${s.open==='topics'?' open':''}><summary><b>Выберите тему</b><span>${E.sem.length} ${plural(E.sem.length,'семинар','семинара','семинаров')} — описание и программа каждого</span>${I.plus}</summary><div class="edub">${semList}</div></details>`:''}`).join('')}
   <div class="cbtns" style="padding:8px 20px 4px"><a class="btn red" href="https://klapprussia.ru/studiya-klapp/calendar/" target="_blank" rel="noopener">Расписание и запись на сайте</a></div>
   <p class="snote" style="padding:6px 20px 0">В студии: демонстрации процедур, постановка руки в парах, дегустация препаратов и живое общение с тренером.</p>
-  <button class="ocard alt" ${lk('team')} style="margin-top:16px">${I.team}<span class="tx"><b>Кто ведёт семинары</b><span>${E.tr.length} ${plural(E.tr.length,'тренер','тренера','тренеров')} студии KLAPP</span></span>${I.go}</button>`;
-  else if(mode==='team') body=`
-  <section class="sec"><p class="big" style="font-size:20px">Тренеры студии KLAPP</p><p>Ведут семинары студии KLAPP в Москве: показывают процедуры, ставят руку и разбирают препараты вместе со специалистами.</p></section>
-  ${E.tr.map(t=>`<div class="trainer"><img src="${D.img.trainers[t.id]}" alt="${esc(t.n)}" loading="lazy"><div class="tb"><h3>${esc(t.n)}</h3><p class="tr-r">${esc(t.r)}</p>
-    <div class="tcard"><div><small>Стаж с KLAPP</small><b>${esc(t.y)}</b></div><div><small>Любимый препарат</small><b>${esc(t.fav)}</b></div><div><small>Девиз</small><b>«${esc(t.m)}»</b></div></div>
-    <p>${esc(t.d)}</p><p class="tr-t"><span>Любимый семинар</span>${esc(t.topics)}</p></div></div>`).join('')}
-  <button class="ocard alt" ${lk('edu')} style="margin-top:16px">${I.edu}<span class="tx"><b>Программа семинаров</b><span>${E.sem.length} ${plural(E.sem.length,'семинар','семинара','семинаров')} в ${E.dirs.length} направлениях</span></span>${I.go}</button>
-  <div class="cbtns" style="padding:4px 20px 4px"><a class="btn red" href="https://klapprussia.ru/studiya-klapp/calendar/" target="_blank" rel="noopener">Расписание и запись на сайте</a></div>`;
+  <details class="edudd edutr" id="edu-team"${mode==='team'?' open':''}><summary>${I.team}<b>Кто ведёт семинары</b><span>${E.tr.length} ${plural(E.tr.length,'тренер','тренера','тренеров')} студии KLAPP</span>${I.plus}</summary><div class="edub">${trList}</div></details>`;}
   else body=`<section class="author">
    <p class="kick">От автора</p>
    <p>Идея этого приложения появилась в 2018 году. Хотелось, чтобы у косметолога под рукой была не стопка каталогов и презентаций, а один понятный инструмент: открыл — и видишь линию, препарат, состав, протокол.</p>
@@ -74,8 +71,8 @@ VIEWS.brand=function(s){
    <p>Спасибо, что работаете с KLAPP и делаете свою работу хорошо.</p>
    <img class="sign" src="${D.img.sign}" alt="Подпись автора"><p class="who">Сергей Грудняк<br><span>главный тренер KLAPP Skin Care Science Russia</span></p></section>`;
   if(s.embed) return body+(mode==='brand'?'<p class="foot">made in Germany</p>':'');
-  return `<section class="intro"><h1>${mode==='brand'?'О бренде':mode==='edu'?'Обучение':mode==='team'?'Тренеры':'&nbsp;'}</h1></section>
-   <div class="seg stk" role="tablist">${[['brand','Бренд'],['edu','Обучение'],['team','Тренеры'],['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${mode===k}" data-bmode="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>${body}
+  return `<section class="intro"><h1>${mode==='brand'?'О бренде':mode==='edu'||mode==='team'?'Обучение':'&nbsp;'}</h1></section>
+   <div class="seg stk" role="tablist">${[['brand','Бренд'],['edu','Обучение'],['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${mode===k||(k==='edu'&&mode==='team')}" data-bmode="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>${body}
    ${mode==='brand'?'<p class="foot">made in Germany</p>':''}`;
 };
 
