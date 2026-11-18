@@ -68,7 +68,7 @@ function v39Click(d,b){
 let TH=LS('klapp-theme','auto'), UIX=LS('klapp-ui','classic');
 function setLook(t,u){if(t)TH=t;if(u)UIX=u;LSset('klapp-theme',TH);LSset('klapp-ui',UIX);window.__klappApplyLook&&window.__klappApplyLook(TH,UIX);}
 const UIS=[['classic','Классика','Белый, строгий'],['glass','Стекло','Тёплые тона KLAPP'],['aurora','Аврора','Холодное сияние'],
-  ['cloud','Облако','Цвет года Pantone 2026']];   /* 4.51: «Своя гамма» убрана (решение 18.11) */
+  ['cloud','Облако','Цвет года Pantone 2026'],['frost','Иней','Зима: морозное стекло'],['cherry','Вишня','Тренд: cherry red']];   /* 4.51: «Своя гамма» убрана; 4.53: + «Иней» и «Вишня» (решение 18.11) */
 if(UIX==='custom'){UIX='glass';try{localStorage.setItem('klapp-ui',JSON.stringify('glass'));}catch(e){}setTimeout(()=>{try{window.__klappApplyLook&&window.__klappApplyLook(TH,UIX);}catch(e){}},0);}
 const UI_HUES=[['Роза',345],['Персик',20],['Песок',40],['Мята',150],['Бирюза',182],['Небо',205],['Лаванда',255],['Слива',295]];
 function lookHTML(){return `<div class="grp">Оформление</div><p class="lkh">Тема</p>

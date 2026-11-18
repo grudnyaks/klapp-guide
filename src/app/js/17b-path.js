@@ -1,5 +1,5 @@
 /* ---------- 4.14: статус = ступень программы развития KLAPP «Карта развития: от новичка до эксперта» ----------
-   Ступень присваивает менеджер KLAPP по итогам квартала и зашивает в код доступа (поле st: 1–4; оборот в код больше не пишется — 4.15.5; прежнее поле o игнорируется, по данным
+   Ступень присваивает куратор KLAPP по итогам квартала и зашивает в код доступа (поле st: 1–4; оборот в код больше не пишется — 4.15.5; прежнее поле o игнорируется, по данным
    менеджера на дату выдачи кода). Без кода или в старом коде ступени нет — показываем «Новичок» с пометкой «не присвоена».
    Опыт (XP) остаётся мерой знаний: тесты, вопрос дня, карточки; он больше не меняет статус.
    Условия перехода (из программы): квартальный оборот, обучение (отмечает сам косметолог), подтверждение знаний — аттестация
@@ -45,13 +45,13 @@ function stInfo(){const s=stepNow(),x=xpInfo();
    <div class="st-ladder">${XP_GRADES.map((g,i)=>`<div class="st-step ${i===x.gi?'cur':i<x.gi?'done':''}"><span class="st-sw st-l${Math.min(3,i)}"></span><span class="st-sn"><b>${esc(g.n)}</b><small>${g.xp?'от '+g.xp+' XP':'старт'}</small></span>${i===x.gi?'<em>вы здесь</em>':i<x.gi?'<em class="ok">✓</em>':''}</div>`).join('')}</div>
    <p class="wnk" style="margin-top:14px">Статусы знаний</p>
    <div class="st-hid">${XP_TIERS.map((t,i)=>{const got=x.xp>=t.xp,show=got||i<=x.ti+1;return show?`<div class="st-step ${got?'done':''}"><span class="st-sw st-x${i}"></span><span class="st-sn"><b>${got?esc(t.n):'Секретный статус'}</b><small>${got?'получен':'откроется на '+t.xp+' XP · у вас '+x.xp}</small></span>${got?'<em class="ok">★</em>':'<em>?</em>'}</div>`:'';}).join('')}</div>
-   <p class="st-note">Опыт (XP) начисляется за тесты, вопрос дня, карточки, коллекцию линий и советы. Он показывает ваши знания в приложении и не зависит от программы лояльности KLAPP — в ней ступень присваивает менеджер.</p>
+   <p class="st-note">Опыт (XP) начисляется за тесты, вопрос дня, карточки, коллекцию линий и советы. Он показывает ваши знания в приложении и не зависит от программы лояльности KLAPP — в ней ступень присваивает куратор.</p>
    <button class="btn red" data-pthgo>Программа лояльности</button><button class="btn ghost" data-sheetx>Закрыть</button>`);return;}
   sheet(`<p class="wnk">Программа развития KLAPP</p><b class="wnt">Четыре ступени — от новичка до эксперта</b>
    <div class="st-ladder">${STEPS.map((l,i)=>`<div class="st-step ${i===s.i?'cur':i<s.i?'done':''}"><span class="st-sw st-l${l.css}"></span><span class="st-sn"><b>${esc(l.n)}</b><small>${l.m} · оборот от ${rub(l.turn)} в квартал</small></span>${i===s.i?'<em>вы здесь</em>':i<s.i?'<em class="ok">✓</em>':''}</div>`).join('')}</div>
    <p class="wnk" style="margin-top:14px">Статусы знаний</p>
    <div class="st-hid">${XP_TIERS.map((t,i)=>{const got=x.xp>=t.xp,show=got||i<=x.ti+1;return show?`<div class="st-step ${got?'done':''}"><span class="st-sw st-x${i}"></span><span class="st-sn"><b>${got?esc(t.n):'Секретный статус'}</b><small>${got?'получен':'откроется на '+t.xp+' XP · у вас '+x.xp}</small></span>${got?'<em class="ok">★</em>':'<em>?</em>'}</div>`:'';}).join('')}</div>
-   <p class="st-note">Ступень присваивает менеджер KLAPP и указывает в коде доступа. Она закрепляется за вами на квартал, а каждый следующий квартал подтверждается оборотом и другими условиями программы — так можно не только удержать ступень, но и подняться выше. Опыт (XP) за тесты, вопрос дня и карточки показывает ваши знания и помогает пройти аттестацию.</p>
+   <p class="st-note">Ступень присваивает куратор KLAPP и указывает в коде доступа. Она закрепляется за вами на квартал, а каждый следующий квартал подтверждается оборотом и другими условиями программы — так можно не только удержать ступень, но и подняться выше. Опыт (XP) за тесты, вопрос дня и карточки показывает ваши знания и помогает пройти аттестацию.</p>
    <button class="btn red" data-pthgo>Мой путь</button><button class="btn ghost" data-sheetx>Закрыть</button>`);}
 /* блоки «Моего пути» */
 const pthChk=(k,label,link)=>{const on=!!PTH.done[k];return `<button class="pthc ${on?'on':''}" data-pthk="${esc(k)}" aria-pressed="${on}"><span class="pthbox">${on?'✓':''}</span><span class="tx">${esc(label)}${on?`<small>отмечено ${esc(PTH.done[k])}</small>`:''}</span></button>${link?`<a class="pthl" href="${link}" target="_blank" rel="noopener">Открыть</a>`:''}`;};
@@ -65,10 +65,11 @@ VIEWS.path=function(s){const st=stepNow(),nx=STEPS[st.i+1];
     <div class="pthb"><div class="pthh"><span class="pthn">2</span><b>Обучение</b></div>${st.edu.map(e=>pthChk('edu:'+e,e)).join('')}
       <p class="snote"><button class="lnk" data-am="edu">Расписание семинаров</button> · отметьте пройденное — менеджер увидит это в вашем отчёте.</p></div>
     <div class="pthb"><div class="pthh"><span class="pthn">3</span><b>Подтверждение знаний</b></div>
+      <p class="snote"><b>Тестирование по программе — 3 больших теста:</b> профессиональные препараты, процедурные наборы и домашний уход.</p>
       <p class="snote">Аттестация: ${nx.att} вопросов по всему ассортименту, проходной балл ${ATT_PASS}%.${b!==null?` Ваш лучший результат — <b>${b}%</b>${pass?' ✓':''}.`:''}</p>
       <div class="schbtns"><button class="btn ${pass?'ghost':'red'} sm" data-qstart="${attScope(st.i+1)}">${b===null?'Пройти аттестацию':pass?'Пройти ещё раз':'Пройти снова'}</button>${b!==null?`<button class="btn ghost sm" data-pthsend>Отправить отчёт менеджеру</button>`:''}</div></div>`;}
   else next=`<div class="grp">Высшая ступень</div><p class="snote" style="padding:0 20px">Статус «Эксперт» подтверждается каждый квартал оборотом от ${rub(STEPS[3].turn)} — сколько выполнено, подскажет менеджер KLAPP.</p>`;
-  return `<section class="intro"><h1>Мой путь</h1><p>Программа развития KLAPP: четыре ступени — от новичка до эксперта. Ступень закрепляется за вами на квартал и каждый квартал подтверждается оборотом и условиями программы.${st.set?'':' Ступень присваивает менеджер KLAPP при выдаче кода доступа — пока она не указана, путь начинается с «Новичка».'}</p></section>
+  return `<section class="intro"><h1>Мой путь</h1><p>Программа развития KLAPP: четыре ступени — от новичка до эксперта. Ступень закрепляется за вами на квартал и каждый квартал подтверждается оборотом и условиями программы.${st.set?'':' Ступень присваивает куратор KLAPP при выдаче кода доступа — пока она не указана, путь начинается с «Новичка».'}</p></section>
    <div class="grp">Ваши привилегии · ${esc(st.n)}</div>
    <ul class="pthp">${st.bon.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>${st.i>0?'<p class="snote" style="padding:0 20px">Бонусы ступени действуют в квартале после её присвоения.</p>':''}
    ${next}
@@ -88,11 +89,11 @@ window.__klappPath={now:()=>stepNow(),steps:STEPS,done:()=>PTH.done};
 
 /* 4.22: «Программа лояльности» — для тех, кто не участвует (вместо «Моего пути») */
 VIEWS.loyal=function(){const x=xpInfo();
-  return `<section class="intro" style="padding-bottom:6px"><h1>Программа лояльности KLAPP</h1><p>Четыре ступени — от новичка до эксперта: скидки на заказы, подарки, обучение и ранний доступ к новинкам. Ступень присваивает менеджер KLAPP по итогам квартала.</p></section>
+  return `<section class="intro" style="padding-bottom:6px"><h1>Программа лояльности KLAPP</h1><p>Четыре ступени — от новичка до эксперта: скидки на заказы, подарки, обучение и ранний доступ к новинкам. Ступень присваивает куратор KLAPP по итогам квартала.</p></section>
    <div class="grp">Ваш опыт в приложении</div>
    <div class="lyx"><b>${esc(x.grade)}</b><span>${x.xp} XP${x.nextG?` · до «${esc(x.nextG.n)}» ${x.nextG.xp-x.xp} XP`:''}</span></div>
    <div class="grp">Ступени программы</div>
    ${STEPS.map(l=>`<details class="qdl lyst"><summary><span class="st-sw st-l${l.css}"></span><span><b>${esc(l.n)}</b><small>${esc(l.m)} · оборот от ${rub(l.turn)} в квартал</small></span>${I.plus}</summary>
      <div class="lyb"><p class="vh">Как получить</p><p>${esc(l.how)}</p><p class="vh">Что даёт</p><ul>${l.bon.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>${l.edu&&l.edu.length?`<p class="vh">Обучение</p><ul>${l.edu.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}</div></details>`).join('')}
    <div class="grp">Общие условия</div><ul class="accl">${STEP_COMMON.map(t=>`<li>${STEP_LINKS[t]?`<a href="${STEP_LINKS[t]}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</li>`).join('')}</ul>
-   <p class="snote" style="padding:6px 20px 0">Чтобы вступить, напишите своему менеджеру KLAPP — он выдаст новый код со ступенью, и здесь появится «Мой путь».</p>`;};
+   <p class="snote" style="padding:6px 20px 0">Чтобы вступить, напишите куратору KLAPP — он выдаст новый код со ступенью, и здесь появится «Мой путь».</p>`;};

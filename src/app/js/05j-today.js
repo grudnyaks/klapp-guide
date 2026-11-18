@@ -45,8 +45,18 @@ async function tdyFromContacts(){try{const L=await navigator.contacts.select(['n
   go({tab:'cab',view:'cclient',id:c.id});toast('Клиент добавлен из контактов');}catch(e){toast('Не удалось открыть контакты');}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tdyord],[data-cqcont]');if(!b)return;e.preventDefault();
   if('cqcont' in b.dataset){tdyFromContacts();return;}
-  const [id,art]=b.dataset.tdyord.split('|');if(stkArt(art)){toast('Этого средства сейчас нет на складе');return;}
-  ordAdd(id,art,1);try{ordSave();}catch(_){}b.disabled=true;b.textContent='В «Моём заказе» ✓';toast('Добавлено в «Мой заказ»');});
+  const [id,art]=b.dataset.tdyord.split('|');if(stkArt(art)){stkSheet(id);return;}
+  /* 4.53: ничего не кладём в заказ молча — сначала окно: что, артикул, сколько; решает косметолог */
+  const p=itemById[id]||{},had=oFind(id,art);let q=1;TDYB=b;
+  sheet(`<b>Добавить в «Мой заказ»?</b><p class="snote" style="margin:-4px 0 10px"><span class="art">${esc(art)}</span> ${esc(nice(p.name||''))}${had?' · уже есть в заказе — добавим ещё':''}</p>
+   <div class="tdyq"><button class="btn ghost sm" data-tdyq="-1" aria-label="Меньше">−</button><b id="tdyqn">1</b> шт.<button class="btn ghost sm" data-tdyq="1" aria-label="Больше">+</button></div>
+   <button class="btn red" data-tdyok="${esc(id)}|${esc(art)}">Добавить</button><button class="btn ghost" data-sheetx>Не сейчас</button>`);});
+let TDYB=null;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tdyq],[data-tdyok]');if(!b)return;e.preventDefault();
+  const n=$('#tdyqn');if('tdyq' in b.dataset){if(n)n.textContent=Math.max(1,Math.min(20,(+n.textContent||1)+(+b.dataset.tdyq)));return;}
+  const [id,art]=b.dataset.tdyok.split('|'),q=n?+n.textContent||1:1;ordAdd(id,art,q);try{ordSave();}catch(_){}
+  try{closeSheet();}catch(_){const x=document.querySelector('[data-sheetx]');if(x)x.click();}
+  if(TDYB){TDYB.disabled=true;TDYB.textContent='В «Моём заказе» ✓';}toast(`В «Мой заказ»: ${q} шт.`);});
 /* --- автокопия: раз в неделю в память приложения (только приложение на телефоне), хранятся 4 последние --- */
 function bkPayload(){return JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),auto:1,clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,mb:MB,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},recent:LS('klapp-recent',[]),cph:CPH,
   prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',345),fs:FS,card:cardStyle(),hints:HINTS,onb:LS('klapp-onb',null)}});}

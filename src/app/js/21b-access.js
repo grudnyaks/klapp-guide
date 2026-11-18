@@ -14,10 +14,10 @@ const DEMO_VIEWS=new Set(['catalog','lines','line','item','search','spec','step'
 const DEMO_KEYS=new Set(['back','cs','cs2','hint','hintbox','item','jump','line','lineh','seg','tab','anch','step','spec','mode','q','scht','thm','uiset','uihue','fsz']);
 let ACC=LS('klapp-acc',null);
 /* 4.41: куратор — «Смотреть как»: приложение ведёт себя как у выбранной роли (в памяти, код не меняется); у менеджерских ролей — свои демо-базы */
-const VIEWAS_L=[['c','Косметолог'],['cp','В программе'],['m','Менеджер'],['p','Партнёр'],['r','Региональный'],['b','Бренд-менеджер'],['t','Тренер']];
+const VIEWAS_L=[['c','Косметолог'],['cp','Косметолог-партнёр'],['m','Менеджер'],['p','Партнёр'],['r','Региональный'],['b','Бренд-менеджер'],['t','Тренер']];
 let ACC0=ACC,VIEWAS=null;
 /* 4.42: бренд-менеджер тоже «смотрит как», но только косметолог и косметолог в программе */
-const VIEWAS_B=[['c','Косметолог'],['cp','В программе']];
+const VIEWAS_B=[['c','Косметолог'],['cp','Косметолог-партнёр']];
 const vaList=()=>ACC0&&ACC0.r==='b'?VIEWAS_B:VIEWAS_L;
 (()=>{try{const v=LS('klapp-viewas',null);if(ACC&&(ACC.r==='k'||ACC.r==='b')&&v&&vaList().some(x=>x[0]===v.r)){VIEWAS=v;
   ACC=Object.assign({},ACC,{r:v.r==='cp'?'c':v.r,st:v.r==='cp'?(+v.st>=1&&+v.st<=4?+v.st:2):v.r==='c'?0:ACC.st,np:v.r==='c'?1:0,tr:v.r==='t'?1:0});}
@@ -28,10 +28,11 @@ function viewAs(r,st){try{if(!r)localStorage.removeItem('klapp-viewas');else LSs
 /* 4.48: «Смотреть как» — свёрнутый блок; «косметолог в программе» сразу со ступенями I–IV; то же меню — по нажатию на красный ярлык в шапке */
 const vaOpts=()=>{const cur=VIEWAS?VIEWAS.r:'',st=VIEWAS&&VIEWAS.r==='cp'?(+VIEWAS.st||2):0,L=vaList().filter(x=>x[0]!=='cp');
   return `<div class="vas" role="group" aria-label="Смотреть как">${[['',ACC0.r==='b'?'Бренд-менеджер':'Куратор'],...L].map(([k,n])=>`<button data-viewas="${k||'-'}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>
-   <div class="vas vast" role="group" aria-label="Косметолог в программе"><span>В программе:</span>${['I','II','III','IV'].map((n,i)=>`<button data-viewst="${i+1}" aria-pressed="${st===i+1}">${n}</button>`).join('')}</div>`;};
+   <div class="vas vast" role="group" aria-label="Косметолог-партнёр"><span>Косметолог-партнёр:</span>${['I','II','III','IV'].map((n,i)=>`<button data-viewst="${i+1}" aria-pressed="${st===i+1}">${n}</button>`).join('')}</div>`;};
 const vaSeg=()=>{if(!isViewerReal())return '';return `<details class="vaw"><summary class="vak">Смотреть как · <b>${esc(VIEWAS?vaName():(ACC0.r==='b'?'Бренд-менеджер':'Куратор'))}</b></summary>${vaOpts()}</details>`;};
 function vaSheet(){sheet(`<b>Смотреть как</b>${vaOpts()}<button class="cx2" data-sheetx>Закрыть</button>`);}
 /* 4.46: роль «смотрю как» — в шапке вместо «skin care science», ничего не закрывает */
+const vaShort=()=>{if(!VIEWAS)return '';if(VIEWAS.r==='cp')return 'Партнёр · '+['I','II','III','IV'][(+VIEWAS.st||2)-1];const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';return n.replace('Региональный','Регион. менеджер');};
 const vaName=()=>{if(!VIEWAS)return '';const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';return n+(VIEWAS.r==='cp'?' · ступень '+['I','II','III','IV'][(+VIEWAS.st||2)-1]:'');};
 function vaBar(){return;if(!VIEWAS||!isViewerReal()||document.getElementById('vabar'))return;const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';const b=document.createElement('button');b.id='vabar';b.dataset.viewas='-';
   b.innerHTML=`Вы смотрите как: <b>${esc(n)}${VIEWAS.r==='cp'?' · ступень '+['I','II','III','IV'][(+VIEWAS.st||2)-1]:''}</b> · вернуться`;document.body.appendChild(b);}
@@ -49,17 +50,17 @@ function accToday(){const t=todayS(),m=LS('klapp-maxd','');const r=m&&m>t?m:t;if
 /* проверка кода: {ok, p (данные), why} */
 async function accVerify(text){
   const m=ACC_RE.exec(String(text||'').replace(/\s+/g,''));
-  if(!m)return {ok:false,why:'Код не найден. Скопируйте сообщение менеджера целиком или только код — он начинается с «KP1.»'};
+  if(!m)return {ok:false,why:'Код не найден. Скопируйте сообщение куратора целиком или только код — он начинается с «KP1.»'};
   let p;try{p=JSON.parse(new TextDecoder().decode(accB64(m[1])));}catch(e){return {ok:false,why:'Код повреждён — скопируйте его ещё раз.'};}
-  const K=ACC_KEYS[p&&p.k];if(!K)return {ok:false,why:'Код выдан для другой версии приложения или отключён. Обратитесь к менеджеру.'};
+  const K=ACC_KEYS[p&&p.k];if(!K)return {ok:false,why:'Код выдан для другой версии приложения или отключён. Обратитесь к куратору KLAPP.'};
   if(!(window.crypto&&crypto.subtle))return {ok:false,soft:true,why:'Телефон не может проверить код: обновите браузер или Android System WebView и попробуйте снова.'};
   try{const key=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:K.x,y:K.y,ext:true},{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
     const good=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,accB64(m[2]),new TextEncoder().encode('KP1.'+m[1]));
     if(!good)return {ok:false,why:'Код не подходит. Проверьте, что скопировали его полностью, или попросите новый.'};}
   catch(e){return {ok:false,soft:true,why:'Не удалось проверить код на этом телефоне. Попробуйте ещё раз.'};}
   if(!p.i||!p.e||!/^\d{4}-\d\d-\d\d$/.test(p.e))return {ok:false,why:'Код повреждён — попросите новый.'};
-  if(ACC_REV.has(String(p.i)))return {ok:false,why:'Этот код отключён. Обратитесь к менеджеру KLAPP.'};
-  if(p.e<accToday())return {ok:false,why:`Срок этого кода закончился ${accDate(p.e)}. Попросите новый у менеджера.`};
+  if(ACC_REV.has(String(p.i)))return {ok:false,why:'Этот код отключён. Обратитесь к куратору KLAPP.'};
+  if(p.e<accToday())return {ok:false,why:`Срок этого кода закончился ${accDate(p.e)}. Попросите новый у куратора.`};
   return {ok:true,p,c:'KP1.'+m[1]+'.'+m[2]};
 }
 function accMode(){const t=accToday();
@@ -99,9 +100,9 @@ if(ACC&&ACC.c)accVerify(ACC.c).then(r=>{if(!r.ok&&!r.soft){ACC=null;LSset('klapp
 
 /* ---------- экраны ---------- */
 const ACC_TERMS_HTML=`<ol class="accterms">
-<li><b>KLAPP Pro — рабочий инструмент косметолога-партнёра KLAPP.</b> Полный доступ открывается персональным кодом, который выдаёт менеджер KLAPP на ограниченный срок. Без кода доступен только просмотр каталога.</li>
+<li><b>KLAPP Pro — рабочий инструмент косметолога-партнёра KLAPP.</b> Полный доступ открывается персональным кодом, который выдаёт куратор KLAPP на ограниченный срок. Без кода доступен только просмотр каталога.</li>
 <li><b>Код личный.</b> Его нельзя передавать другим людям. Имя и салон из кода показываются в приложении и на документах, которые оно создаёт.</li>
-<li><b>Карточки и сторис — для ваших клиентов и соцсетей.</b> Рекомендации, сторис, памятки, схемы и итоги визита, которые создаёт приложение, можно отправлять клиентам и публиковать у себя — для этого они и сделаны. Нельзя выкладывать и передавать третьим лицам сами материалы приложения целиком: каталог, протоколы, тесты, разборы составов. Ссылкой на приложение (gru-pro.ru) можно делиться с коллегами: полный доступ им откроет только личный код от менеджера KLAPP.</li>
+<li><b>Карточки и сторис — для ваших клиентов и соцсетей.</b> Рекомендации, сторис, памятки, схемы и итоги визита, которые создаёт приложение, можно отправлять клиентам и публиковать у себя — для этого они и сделаны. Нельзя выкладывать и передавать третьим лицам сами материалы приложения целиком: каталог, протоколы, тесты, разборы составов. Ссылкой на приложение (gru-pro.ru) можно делиться с коллегами: полный доступ им откроет только личный код от куратора KLAPP.</li>
 <li><b>Сведения о препаратах справочные</b> и не заменяют инструкцию производителя и решение специалиста. Противопоказания проверяйте перед назначением.</li>
 <li><b>Данные клиентов хранятся только на вашем телефоне</b> и уходят из него только по вашему действию (отправка, резервная копия). Согласие клиента на обработку персональных данных (152-ФЗ) оформляйте сами — бланк есть в карточке клиента.</li>
 <li><b>Доступ может быть прекращён</b> при нарушении этих условий или окончании сотрудничества.</li></ol>`;
@@ -114,11 +115,11 @@ function accTerms(next){const o=accOverlay();
 /* экран кода. after — что делать после (активация или «позже») */
 function accCodeScreen(after,why){const o=accOverlay(),m=accMode();
   const exp=ACC&&ACC.e&&accToday()>ACC.e,rev=ACC&&ACC_REV.has(String(ACC.i));
-  const lead=why||(rev?'Ваш код отключён. Обратитесь к менеджеру KLAPP за новым.':exp?`Срок вашего кода закончился ${accDate(ACC.e)}. Попросите новый у менеджера KLAPP.`
-    :m==='grace'?`До ${accDate(accGet('klapp-grace'))} приложение работает как раньше. Чтобы не потерять доступ, введите код от менеджера KLAPP.`
-    :'Полный доступ открывается персональным кодом. Его выдаёт ваш менеджер KLAPP.');
+  const lead=why||(rev?'Ваш код отключён. Обратитесь к куратору KLAPP за новым.':exp?`Срок вашего кода закончился ${accDate(ACC.e)}. Попросите новый у куратора KLAPP.`
+    :m==='grace'?`До ${accDate(accGet('klapp-grace'))} приложение работает как раньше. Чтобы не потерять доступ, введите код от куратора KLAPP.`
+    :'Полный доступ открывается персональным кодом. Его выдаёт ваш куратор KLAPP.');
   o.innerHTML=`<div class="onbin" role="dialog" aria-label="Код доступа"><h2 class="acch">Код доступа</h2><p>${esc(lead)}</p>
-    <ol class="accsteps"><li>Скопируйте сообщение менеджера с кодом целиком.</li><li>Нажмите на поле ниже и удерживайте палец — выберите «Вставить».</li></ol>
+    <ol class="accsteps"><li>Скопируйте сообщение куратора с кодом целиком.</li><li>Нажмите на поле ниже и удерживайте палец — выберите «Вставить».</li></ol>
     <textarea id="acccode" class="onbin2 acccode" rows="3" placeholder="Нажмите и удерживайте, чтобы вставить" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
     <p class="accerr" id="accerr" role="alert"></p>
     <div class="onbbtns"><button class="btn red" data-accok>Открыть доступ</button>
@@ -144,7 +145,7 @@ function accStart(next){
 /* окно «Доступно по коду» на закрытые действия */
 function accLockSheet(){let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm accm';
   m.innerHTML=`<div class="fmtc" role="dialog" aria-label="Доступно по коду"><b>Доступно по коду доступа</b>
-    <p class="snote" style="margin:4px 0 10px">В пробном режиме открыты только линии и карточки препаратов. Состав INCI, энциклопедия активов, кабинет, подбор, заказ, тесты, протоколы и отправка клиентам открываются кодом от менеджера KLAPP.</p>
+    <p class="snote" style="margin:4px 0 10px">В пробном режиме открыты только линии и карточки препаратов. Состав INCI, энциклопедия активов, кабинет, подбор, заказ, тесты, протоколы и отправка клиентам открываются кодом от куратора KLAPP.</p>
     <button class="btn red" data-accgo>Ввести код</button><button class="btn ghost" data-fmt="x">Закрыть</button></div>`;
   document.body.appendChild(m);}
 /* пробный режим: всё, что не просмотр каталога, — через окно «Доступно по коду» */
@@ -167,24 +168,24 @@ function accTermsView(){let m=document.getElementById('fmtm');if(m)m.remove();m=
   document.body.appendChild(m);}
 /* плашка на главной и в настройках: переходный период / скоро конец срока / пробный режим */
 function accBanner(){const m=accMode();
-  if(m==='grace')return `<div class="accbn"><span><b>Нужен код доступа</b>До ${accDate(accGet('klapp-grace'))} всё работает как раньше. Потом без кода откроется только каталог — попросите код у менеджера KLAPP.</span><button class="btn sm red" data-accgo>Ввести код</button></div>`;
-  if(m==='full'&&accLeft()<=ACC_WARN)return `<div class="accbn"><span><b>Доступ до ${accDate(ACC.e)}</b>Осталось ${accLeft()} ${plural(accLeft(),'день','дня','дней')}. Попросите новый код у менеджера KLAPP.</span><button class="btn sm red" data-accgo>Ввести код</button></div>`;
+  if(m==='grace')return `<div class="accbn"><span><b>Нужен код доступа</b>До ${accDate(accGet('klapp-grace'))} всё работает как раньше. Потом без кода откроется только каталог — попросите код у куратора KLAPP.</span><button class="btn sm red" data-accgo>Ввести код</button></div>`;
+  if(m==='full'&&accLeft()<=ACC_WARN)return `<div class="accbn"><span><b>Доступ до ${accDate(ACC.e)}</b>Осталось ${accLeft()} ${plural(accLeft(),'день','дня','дней')}. Попросите новый код у куратора KLAPP.</span><button class="btn sm red" data-accgo>Ввести код</button></div>`;
   return '';}
 /* страница вместо закрытого раздела в пробном режиме */
 VIEWS.locked=function(s){const home=!s||s.view==='home';setTop(home?'':'Доступно по коду',!home);
   const exp=ACC&&ACC.e&&accToday()>ACC.e,rev=ACC&&ACC_REV.has(String(ACC.i));
   return `<section class="intro acclock"><p class="kick">Пробный режим</p><h1>${home?'KLAPP Pro':'Этот раздел открывается кодом'}</h1>
-    <p>${rev?'Ваш код доступа отключён. ':exp?`Срок вашего кода закончился ${accDate(ACC.e)}. `:''}Без кода доступа можно смотреть каталог: линии, карточки препаратов и наборов. Всё остальное открывается персональным кодом от менеджера KLAPP.</p></section>
+    <p>${rev?'Ваш код доступа отключён. ':exp?`Срок вашего кода закончился ${accDate(ACC.e)}. `:''}Без кода доступа можно смотреть каталог: линии, карточки препаратов и наборов. Всё остальное открывается персональным кодом от куратора KLAPP.</p></section>
     <div class="acccta"><button class="btn red" data-accgo>Ввести код доступа</button><button class="btn ghost" data-tab="catalog">Открыть каталог</button></div>
     <div class="grp">С кодом откроются</div>
     <ul class="accl"><li>Кабинет: карты клиентов, визиты, курсы и напоминания</li><li>Подбор ухода и схемы для клиента</li><li>Заказ менеджеру и сравнение</li><li>Протоколы, процедуры и бланки для клиентов</li><li>Академия: тесты, карточки, семинары, награды</li></ul>
-    <p class="snote" style="padding:0 20px">Код выдаёт ваш менеджер KLAPP. <button class="lnk" data-accterms2>Условия использования</button></p>`;};
+    <p class="snote" style="padding:0 20px">Код выдаёт ваш куратор KLAPP. <button class="lnk" data-accterms2>Условия использования</button></p>`;};
 /* блок в настройках */
 function accSettings(){const m=accMode();
   const row=m==='full'?`<div class="accst"><b>${esc(accWho())||'Код доступа'}${accRole()!=='c'?' · '+esc(ROLES[accRole()].n.toLowerCase()):''}</b><span>${+ACC.st>=1&&+ACC.st<=4?'Ступень «'+esc(STEPS[+ACC.st-1].n)+'» · действует':'Действует'} ${accUntil(ACC.e)} · код №${esc(ACC.i)}</span></div>${isCurator()?`<p class="vh" style="padding:10px 20px 0">Подпись на бланках и в заказе</p><input id="cursign" class="vsel" style="margin:4px 20px 0;width:calc(100% - 40px)" maxlength="80" placeholder="куратор KLAPP Pro" value="${esc(curSign())}"><p class="snote" style="padding:4px 20px 0">Пусто — будет «куратор KLAPP Pro».</p>`:''}`
-    :m==='grace'?`<div class="accst"><b>Переходный период</b><span>До ${accDate(accGet('klapp-grace'))} — без кода. Попросите код у менеджера KLAPP.</span></div>`
+    :m==='grace'?`<div class="accst"><b>Переходный период</b><span>До ${accDate(accGet('klapp-grace'))} — без кода. Попросите код у куратора KLAPP.</span></div>`
     :`<div class="accst"><b>Пробный режим</b><span>Открыты только линии и карточки препаратов.</span></div>`;
-  return `<div class="grp">Доступ</div>${row}<button class="row" data-accgo><span class="tx"><span class="nm">${m==='full'?'Ввести новый код':'Ввести код доступа'}</span><span class="sb">Код выдаёт менеджер KLAPP</span></span>${I.go}</button>
+  return `<div class="grp">Доступ</div>${row}<button class="row" data-accgo><span class="tx"><span class="nm">${m==='full'?'Ввести новый код':'Ввести код доступа'}</span><span class="sb">Код выдаёт куратор KLAPP</span></span>${I.go}</button>
     <button class="row" data-accterms2><span class="tx"><span class="nm">Условия использования</span></span>${I.go}</button>`;}
 window.__klappAcc={role:accRole,program:()=>inProgram(),mode:accMode,verify:t=>accVerify(t),get:()=>ACC,rev:()=>[...ACC_REV],tag:()=>accTag(),sign:()=>mgrSign(),order:()=>orderText()};
 
@@ -198,7 +199,7 @@ function accWarn(next){next=next||(()=>{});if(!ACC||!ACC.i||LS('klapp-accw','')=
   o.innerHTML=`<div class="accw-c"><div class="accw-i" aria-hidden="true"><svg viewBox="0 0 64 64" width="64" height="64"><rect x="14" y="28" width="36" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M22 28v-7a10 10 0 0 1 20 0v7" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="40" r="4" fill="currentColor"/><path d="M32 44v5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></div>
    <p class="accw-k">важно · прочитайте</p><h2 id="accwt">Ваш код —<br>только ваш</h2>
    <p class="accw-big">Если код окажется у другого человека, доступ к KLAPP Pro отключат — <b>и у него, и у вас</b>.</p>
-   <ul class="accw-l"><li>В коде — ваше имя${ACC.n?' ('+esc(ACC.n)+')':''} и ступень программы.</li><li>Каждый заказ из приложения подписан номером кода № ${esc(ACC.i)}.</li><li>Нужен доступ коллеге — новый код выдаст менеджер KLAPP.</li></ul>
+   <ul class="accw-l"><li>В коде — ваше имя${ACC.n?' ('+esc(ACC.n)+')':''} и ступень программы.</li><li>Каждый заказ из приложения подписан номером кода № ${esc(ACC.i)}.</li><li>Нужен доступ коллеге — новый код выдаст куратор KLAPP.</li></ul>
    <button class="btn accw-b" data-accw disabled>Понятно, код — только мой <span id="accwn">3</span></button></div>`;
   document.body.appendChild(o);try{buzz(30);}catch(e){}
   let n=3;const b=o.querySelector('[data-accw]'),sp=o.querySelector('#accwn');const tk=setInterval(()=>{n--;if(n>0)sp.textContent=n;else{clearInterval(tk);sp.remove();b.disabled=false;b.focus();}},1000);

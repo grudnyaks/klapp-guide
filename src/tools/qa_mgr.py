@@ -150,7 +150,7 @@ with sync_playwright() as p:
     pg.click('[data-tab="cab"]'); pg.wait_for_timeout(400)
     pg.click('#vabar'); pg.wait_for_timeout(400); pg.click('#fmtm [data-viewst="3"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
     pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
-    chk('в программе: ступень III в полосе', 'ступень III' in pg.inner_text('#vabar'))
+    chk('косметолог-партнёр: ступень III в ярлыке', 'Партнёр · III' in pg.inner_text('#vabar') and 'ступень III' in (pg.get_attribute('#vabar','aria-label') or ''))
     pg.click('#vabar'); pg.wait_for_timeout(400); pg.click('#fmtm [data-viewas="-"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
     pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
     chk('вернулся к куратору: полосы нет', pg.locator('#vabar').count() == 0 and pg.evaluate("()=>localStorage.getItem('klapp-viewas')") is None)

@@ -12,8 +12,8 @@
   var d=t==='dark'||(t!=='light'&&!!(mq&&mq.matches));
   var gv=['--g-bg','--g1','--g2','--g3','--g4'],cv=u==='custom'?hv(get('klapp-ui-hue',345),d):null;
   for(var i=0;i<gv.length;i++){if(cv)r.style.setProperty(gv[i],cv[gv[i]]);else r.style.removeProperty(gv[i]);}
-  var LB={aurora:'#f1f2f8',cloud:'#f2f0ec'};
-  var c=(u&&u!=='classic')?(d?'#141217':(cv?cv['--g-bg']:(LB[u]||'#f8f1ef'))):(d?'#121212':'#ffffff');
+  var LB={aurora:'#f1f2f8',cloud:'#f2f0ec',frost:'#eef4f8',cherry:'#f7edee'},DB={frost:'#0e1626',cherry:'#1e1416'};
+  var c=(u&&u!=='classic')?(d?(DB[u]||'#141217'):(cv?cv['--g-bg']:(LB[u]||'#f8f1ef'))):(d?'#121212':'#ffffff');
   var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',c);
   window.__klappLookBar={c:c,d:d};
   if(window.__klappBars&&!document.getElementById('intro'))window.__klappBars(c,d);}

@@ -52,7 +52,7 @@ VIEWS.brand=function(s){
      <p class="sublbl">Программа</p>${x.prog.map((p,j)=>`<div class="semp"><span>${String(j+1).padStart(2,'0')}</span><div><b>${esc(p[0])}</b><small>${esc(p[1])}</small></div></div>`).join('')}
      ${x.prac.length?`<p class="sublbl">Практика</p><ul class="bul">${x.prac.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
      <p class="semf">${esc(x.fmt)}</p></div></details>`).join('')).join('');
-   const trList=E.tr.map(t=>`<div class="trainer"><img src="${D.img.trainers[t.id]}" alt="${esc(t.n)}" loading="lazy"><div class="tb"><h3>${esc(t.n)}</h3><p class="tr-r">${esc(t.r)}</p>
+   const trList=E.tr.map(t=>`<div class="trainer"><img src="${D.img.trainers[t.id]}" alt="${esc(t.n)}" loading="lazy"><div class="tb"><h3>${esc(t.n)}</h3><p class="tr-k">${/главный тренер/i.test(t.r)?'Главный тренер KLAPP':'Тренер-эксперт KLAPP'}</p><p class="tr-r">${esc(t.r)}</p>
     <div class="tcard"><div><small>Стаж с KLAPP</small><b>${esc(t.y)}</b></div><div><small>Любимый препарат</small><b>${esc(t.fav)}</b></div><div><small>Девиз</small><b>«${esc(t.m)}»</b></div></div>
     <p>${esc(t.d)}</p><p class="tr-t"><span>Любимый семинар</span>${esc(t.topics)}</p></div></div>`).join('');
    const steps=[['Выберите тему','Начните со «Старта», дальше — темы под вашу практику'],['Узнайте даты','Актуальное расписание — в официальных каналах и у менеджера KLAPP'],['Запишитесь','На сайте KLAPP или у вашего менеджера'],['Приходите','Москва, Огородный проезд, 16/1, стр. 4, офис 1201']];

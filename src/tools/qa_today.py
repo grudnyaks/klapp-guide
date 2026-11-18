@@ -39,9 +39,26 @@ with sync_playwright() as p:
         n0 = pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-order-v1')||'{\"items\":[]}').items.reduce((a,x)=>a+x.qty,0)")
         has = pg.locator('#fmtm [data-tdyord]').count() == 1
         if has: pg.click('#fmtm [data-tdyord]'); pg.wait_for_timeout(300)
+        ask = pg.locator('#fmtm [data-tdyok]').count() == 1
+        nm = pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-order-v1')||'{\"items\":[]}').items.reduce((a,x)=>a+x.qty,0)")
+        if ask:
+            chk('напоминание: до подтверждения в заказ ничего не попало', nm == n0, (n0, nm))
+            pg.click('#fmtm [data-tdyq="1"]'); pg.click('#fmtm [data-tdyok]'); pg.wait_for_timeout(300)
         n1 = pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-order-v1')||'{\"items\":[]}').items.reduce((a,x)=>a+x.qty,0)")
-        oos = pg.evaluate("()=>{const b=document.querySelector('#fmtm [data-tdyord]');return b?b.textContent:''}")
-        chk('напоминание: кнопка «в Мой заказ» добавляет позицию (или нет на складе)', has and (n1 == n0 + 1 or 'склад' in str(oos)), (has, n0, n1))
+        oos = pg.evaluate("()=>document.querySelector('#fmtm')?document.querySelector('#fmtm').textContent:''")
+        chk('напоминание: окно «Добавить в Мой заказ?» с количеством; добавляет 2 шт. (или нет на складе)', has and ((ask and n1 == n0 + 2) or 'склад' in str(oos) or 'наличии' in str(oos)), (has, ask, n0, n1))
+    # 4.53: настройки — карточка «кто я» и свёрнутые группы; «Карточки и сторис» убраны
+    pg.evaluate("()=>{window.__qaSgAll=0}"); pg.evaluate(NAV, {'view': 'settings'}); pg.wait_for_timeout(600)
+    g = pg.evaluate("()=>[...document.querySelectorAll('details.sgd')].map(d=>d.dataset.sg+(d.open?'+':''))")
+    chk('настройки: группы свёрнуты, есть «Оформление» и «Данные и копия»', 'look' in g and 'data' in g and not any(x.endswith('+') for x in g), g)
+    chk('настройки: нет «Карточки и сторис»', 'карточки и сторис' not in pg.inner_text('#main').lower())
+    pg.click('details.sgd[data-sg="look"] summary'); pg.wait_for_timeout(250); pg.click('details.sgd[data-sg="data"] summary'); pg.wait_for_timeout(250)
+    o = pg.evaluate("()=>[...document.querySelectorAll('details.sgd[open]')].map(d=>d.dataset.sg)")
+    chk('настройки: открыта одна группа', o == ['data'], o)
+    chk('настройки: темы «Иней» и «Вишня»', pg.locator('[data-uiset="frost"]').count() == 1 and pg.locator('[data-uiset="cherry"]').count() == 1)
+    pg.evaluate(NAV, {'tab': 'academy', 'view': 'academy', 'am': 'edu'}); pg.wait_for_timeout(600)
+    tn = pg.evaluate("()=>[...document.querySelectorAll('#edu-team .trainer h3')].map(h=>h.textContent.split(' ')[0])")
+    chk('тренеры: Алёна, Наталья, Сергей', tn == ['Алёна', 'Наталья', 'Сергей'], tn)
     chk('копия: данные собираются', pg.evaluate("()=>__klappToday.payload()") > 500)
     chk('без ошибок JS', not errs, errs[:2])
     b.close()

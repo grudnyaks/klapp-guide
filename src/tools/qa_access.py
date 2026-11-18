@@ -62,7 +62,7 @@ def enter(pg, text):
     return pg.evaluate("()=>{const e=document.getElementById('accerr');return e?e.textContent:''}")
 
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844})
+    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844}); pg.add_init_script('window.__qaSgAll=1')
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     # 1. новый телефон: условия → код → пробный режим
     fresh(pg)

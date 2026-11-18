@@ -93,7 +93,7 @@ with sync_playwright() as p:
         chk(f'{r_}: «Сегодня» — начните с базы', 'Начните с базы' in pg.inner_text('#main'))
         pg.screenshot(path=f'/tmp/home_{r_}.png', full_page=True)
         pg.evaluate("()=>{history.pushState({tab:'home',view:'settings'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(400)
-        m_=pg.inner_text('#main')
+        m_=pg.evaluate("()=>{document.querySelectorAll('details.sgd').forEach(d=>d.open=true);return document.getElementById('main').innerText}")
         if r_=='p': chk('p: настройки — «Мой региональный менеджер» и «Компания»', pg.locator('#mgr-n').count()==1 and 'мой региональный менеджер' in m_.lower() and 'компания' in m_.lower() and 'салон или клиника' not in m_.lower(), m_[:300])
         else: chk(f'{r_}: настройки без «Мой менеджер» и салона', pg.locator('#mgr-n').count()==0 and pg.locator('#pro-salon').count()==0 and 'мои контакты для' in m_.lower(), m_[:300])
         pg.evaluate("()=>{history.pushState({tab:'home',view:'help'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(300)

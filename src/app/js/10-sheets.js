@@ -9,7 +9,9 @@ function wrapLines(x,text,maxW){const words=glueShort(String(text).split(/\s+/).
    Фирменное (красная шапка KLAPP, красные заголовки, чёрный подвал) остаётся; у обезличенного бланка — нет. */
 const SHEET_LOOKS={glass:['#f6eeec','rgba(255,68,56,.42)','rgba(255,168,138,.55)','rgba(196,186,255,.50)','rgba(168,230,208,.45)'],
   aurora:['#eef0f6','rgba(120,110,255,.34)','rgba(80,200,230,.38)','rgba(255,120,170,.28)','rgba(150,240,200,.40)'],
-  cloud:['#f0eee9','rgba(240,214,196,.62)','rgba(246,232,176,.58)','rgba(196,198,214,.55)','rgba(222,212,236,.50)']};
+  cloud:['#f0eee9','rgba(240,214,196,.62)','rgba(246,232,176,.58)','rgba(196,198,214,.55)','rgba(222,212,236,.50)'],
+  frost:['#eef4f8','rgba(150,195,230,.50)','rgba(255,255,255,.80)','rgba(185,205,225,.55)','rgba(232,68,58,.16)'],
+  cherry:['#f7edee','rgba(210,32,58,.30)','rgba(120,40,50,.22)','rgba(240,170,180,.45)','rgba(150,95,80,.22)']};
 function sheetLook(){const u=typeof UIX!=='undefined'?UIX:'classic';if(!u||u==='classic')return null;
   if(u==='custom'&&window.__klappHueVars){const v=window.__klappHueVars(LS('klapp-ui-hue',345),false);if(v)return [v['--g-bg'],v['--g1'],v['--g2'],v['--g3'],v['--g4']];}
   return SHEET_LOOKS[u]||SHEET_LOOKS.glass;}

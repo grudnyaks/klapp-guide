@@ -144,3 +144,32 @@ details.edutop{margin:0 20px 8px}
 .tdyr .nm{font-weight:500}.tdyr .sb{font-size:13px;color:var(--muted,#888)}.tdy>.btn{margin-top:8px}
 .cqadd #cqphone{flex:1 1 40%;min-width:0}
 .cqadd{flex-wrap:wrap}.cqadd #cqname{flex:1 1 100%}
+/* 4.53: ярлык «как: …» не выталкивает иконки шапки (настройки) за край при крупном шрифте */
+.top .brand{min-width:0;flex:1 1 auto}
+.top .icons{flex:0 0 auto}
+.top .brand #vabar.vachip{max-width:100%}
+.tdyq{display:flex;align-items:center;gap:14px;margin:0 0 12px}.tdyq b{font-size:20px;min-width:24px;text-align:center}.tdyq .btn{width:44px;padding:8px 0}
+/* 4.53: карточки тренеров — фото и имя в шапке, регалии и факты на всю ширину, ничего не теснится */
+details.edutr .trainer,:root[data-ui] details.edutr .trainer{display:grid;grid-template-columns:76px 1fr;column-gap:14px;row-gap:0;align-items:center;margin:0 0 10px;padding:14px}
+details.edutr .trainer img{width:76px;height:96px;aspect-ratio:auto;grid-row:1/3;align-self:start}
+details.edutr .trainer .tb>h3{grid-column:2;align-self:end;font-size:17px;line-height:1.2}
+details.edutr .trainer .tr-k{grid-column:2;align-self:start;margin:4px 0 0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--red,#ff4438)}
+details.edutr .trainer .tb>.tr-r{grid-column:1/-1;margin:12px 0 0;font-size:13px;line-height:1.4}
+details.edutr .tcard{grid-column:1/-1;grid-template-columns:auto 1fr;margin:10px 0 2px}
+details.edutr .tcard div:nth-child(3){grid-column:1/-1}
+details.edutr .tcard b{word-break:normal;overflow-wrap:anywhere}
+details.edutr .trainer .tb>p:not(.tr-r):not(.tr-k){grid-column:1/-1}
+details.edutr .tr-t{margin-top:10px!important}
+/* 4.53: настройки — карточка «кто я» и свёрнутые группы */
+.setme{margin:4px 16px 14px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.setme .accst{padding-top:14px}.setme .row:last-child{border-bottom:0}
+details.sgd{border-top:1px solid var(--line)}details.sgd:last-of-type{border-bottom:1px solid var(--line)}
+details.sgd>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 20px;cursor:pointer}
+details.sgd>summary::-webkit-details-marker{display:none}
+details.sgd .sgi{flex:0 0 auto;display:flex;color:var(--muted)}details.sgd .sgi svg{width:22px;height:22px}
+details.sgd .tx{flex:1;min-width:0;display:flex;flex-direction:column}details.sgd .tx b{font-weight:500;font-size:16px}
+details.sgd .tx small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.sgd .sgdot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--red,#ff4438)}
+details.sgd .sgc{flex:0 0 auto;display:flex;transition:transform .2s;color:var(--muted)}details.sgd[open] .sgc{transform:rotate(90deg)}
+details.sgd .sgb{padding:0 0 12px}details.sgd .sgb>.grp:first-child{display:none}
+:root[data-ui] .setme,:root[data-ui] details.sgd[open]{background:var(--glass);border-color:var(--glass-line)}
