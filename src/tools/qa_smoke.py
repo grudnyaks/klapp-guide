@@ -154,7 +154,8 @@ with sync_playwright() as p:
   for x in bad[:20]: print('  ✗',x)
   # 4.23: наличие — у отсутствующего «Нет в наличии · замена», окно замен, в заказ не попадает
   pg.evaluate("()=>document.querySelectorAll('#gm,.fmtm,.sheet').forEach(e=>e.remove())")
-  pg.evaluate(NAV,{'tab':'catalog','view':'item','id':'home:1954'});pg.wait_for_timeout(500)
+  import json as _j;_d=_j.load(open(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','data3.json')));_o=_d['stock']['s'];oos_id=next(('home:'+p_['art'] for L_ in _d['lines'] for p_ in L_['home'] if _o.get(str(p_['art']))=='o' and '/' not in str(p_['art'])),'home:1954')
+  pg.evaluate(NAV,{'tab':'catalog','view':'item','id':oos_id});pg.wait_for_timeout(500)
   chk('наличие: плашка в карточке',pg.locator('.stkp').count()>=1)
   chk('наличие: вместо «В заказ» — «Нет в наличии · замена»',pg.locator('.pbar .stkoff').count()==1)
   n0=pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-order-v1')||'{\"items\":[]}').items.length")

@@ -283,7 +283,7 @@
       }
      ],
      "ideal": "Возрастная сухая тонкая кожа вокруг глаз с гиперпигментацией и тонкой сеткой морщин.",
-     "inci": "WATER (AQUA), ALOE BARBADENSIS LEAF JUICE, OCTYLDODECANOL, PETROLATUM, GLYCERIN, LANOLIN, CAPRYLIC/CAPRIC TRIGLYCERIDE, CERA ALBA (BEESWAX), SORBITAN OLEATE, ISOPROPYL MYRISTATE, CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX), PEG-45/DODECYL GLYCOL COPOLYMER, PARAFFINUM LIQUIDUM (MINERAL OIL), LANOLIN ALCOHOL, HYDROGENATED CASTOR OIL, FRAGRANCE (PARFUM), STEARALKONIUM HECTORITE, TOCOPHERYL ACETATE, MAGNESIUM SULFATE, STEARIC ACID, TRITICUM VULGARE (WHEAT) GERM OIL, PROPYLENE CARBONATE, RETINYL PALMITATE, SODIUM CETEARYL SULFATE, PHENOXYETHANOL, METHYLPARABEN, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, BISABOLOL, CITRIC ACID, LECITHIN, ASCORBYL PALMITATE, BHT, TOCOPHEROL, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, POTASSIUM SORBATE, SODIUM BENZOATE, CINNAMYL ALCOHOL, BENZYL SALICYLATE, COUMARIN, GERANIOL, FARNESOL, LINALOOL, CITRONELLOL, ALPHA-ISOMETHYL IONONE.",
+     "inci": "WATER (AQUA), ALOE BARBADENSIS LEAF JUICE, OCTYLDODECANOL, PETROLATUM, GLYCERIN, LANOLIN, CAPRYLIC/CAPRIC TRIGLYCERIDE, CERA ALBA (BEESWAX), SORBITAN OLEATE, ISOPROPYL MYRISTATE, CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX), PEG-45/DODECYL GLYCOL COPOLYMER, PARAFFINUM LIQUIDUM (MINERAL OIL), LANOLIN ALCOHOL, HYDROGENATED CASTOR OIL, FRAGRANCE (PARFUM), STEARALKONIUM HECTORITE, TOCOPHERYL ACETATE, MAGNESIUM SULFATE, STEARIC ACID, TRITICUM VULGARE (WHEAT) GERM OIL, PROPYLENE CARBONATE, RETINYL PALMITATE, SODIUM CETEARYL SULFATE, PHENOXYETHANOL, METHYLPARABEN, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, BISABOLOL, LECITHIN, CITRIC ACID, ASCORBYL PALMITATE, BHT, TOCOPHEROL, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, SODIUM BENZOATE, POTASSIUM SORBATE, CINNAMYL ALCOHOL, BENZYL SALICYLATE, COUMARIN, GERANIOL, FARNESOL, LINALOOL, CITRONELLOL, ALPHA-ISOMETHYL IONONE, ACETYLCEDRENE, AMYL SALICYLATE, CANANGA ODORATA OIL/EXTRACT, BETA-CARYOPHYLLENE, HEXAMETHYLINDANOPYRAN, PELARGONIUM GRAVEOLENS FLOWER OIL, GERANYL ACETATE, TETRAMETHYL ACETYLOCTAHYDRONAPHTHALENES, LINALYL ACETATE, POGOSTEMON CABLIN OIL",
      "it": [
       [
        "WATER (AQUA)",
@@ -398,12 +398,12 @@
        "c55"
       ],
       [
-       "CITRIC ACID",
-       "c23"
-      ],
-      [
        "LECITHIN",
        "c14"
+      ],
+      [
+       "CITRIC ACID",
+       "c23"
       ],
       [
        "ASCORBYL PALMITATE",
@@ -430,12 +430,12 @@
        "c61"
       ],
       [
-       "POTASSIUM SORBATE",
-       "c26"
-      ],
-      [
        "SODIUM BENZOATE",
        "c27"
+      ],
+      [
+       "POTASSIUM SORBATE",
+       "c26"
       ],
       [
        "CINNAMYL ALCOHOL",
@@ -468,6 +468,46 @@
       [
        "ALPHA-ISOMETHYL IONONE",
        "c35"
+      ],
+      [
+       "ACETYLCEDRENE",
+       "c667"
+      ],
+      [
+       "AMYL SALICYLATE",
+       "c663"
+      ],
+      [
+       "CANANGA ODORATA OIL/EXTRACT",
+       "c671"
+      ],
+      [
+       "BETA-CARYOPHYLLENE",
+       "c672"
+      ],
+      [
+       "HEXAMETHYLINDANOPYRAN",
+       "c664"
+      ],
+      [
+       "PELARGONIUM GRAVEOLENS FLOWER OIL",
+       "c666"
+      ],
+      [
+       "GERANYL ACETATE",
+       "c373"
+      ],
+      [
+       "TETRAMETHYL ACETYLOCTAHYDRONAPHTHALENES",
+       "c322"
+      ],
+      [
+       "LINALYL ACETATE",
+       "c323"
+      ],
+      [
+       "POGOSTEMON CABLIN OIL",
+       "c662"
       ]
      ],
      "gi": [
@@ -559,10 +599,10 @@
       }
      ],
      "ideal": "Сухая возрастная кожа с признаками фотоповреждения.",
-     "inci": "AQUA/WATER/EAU, CAPRYLIC/CAPRIC TRIGLYCERIDE, ISOPROPYL STEARATE, SORBITAN OLEATE, DECYL OLEATE, SORBITOL, CERA ALBA (BEESWAX), POLYGLYCERYL-3 DIISOSTEARATE, PEG-45/DODECYL GLYCOL COPOLYMER, PEG-22/DODECYL GLYCOL COPOLYMER, HYDROGENATED CASTOR OIL, OLEYL ERUCATE, TOCOPHERYL ACETATE, MAGNESIUM SULFATE, FRAGRANCE (PARFUM), STEARIC ACID, SESAMUM INDICUM (SESAME) SEED OIL, SODIUM CARBOMER, RETINYL PALMITATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, STEARALKONIUM HECTORITE, ALLANTOIN, BUTYLENE GLYCOL, KRAMERIA TRIANDRA ROOT EXTRACT, PROPYLENE CARBONATE, UREA, SODIUM LACTATE, LACTIC ACID, GLYCERIN, SERINE, TEA-LACTATE, PANTHENOL, SODIUM CHLORIDE, GLYCYRRHETINIC ACID, TOCOPHEROL, HYDROGENATED PALM GLYCERIDES CITRATE, PHENOXYETHANOL, METHYLPARABEN, SODIUM BENZOATE, POTASSIUM SORBATE, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, CINNAMYL ALCOHOL, BENZYL SALICYLATE, COUMARIN, GERANIOL, LINALOOL, CITRONELLOL, ALPHA-ISOMETHYL IONONE.",
+     "inci": "WATER (AQUA), CAPRYLIC/CAPRIC TRIGLYCERIDE, ISOPROPYL STEARATE, SORBITAN OLEATE, DECYL OLEATE, SORBITOL, CERA ALBA (BEESWAX), POLYGLYCERYL-3 DIISOSTEARATE, PEG-45/DODECYL GLYCOL COPOLYMER, PEG-22/DODECYL GLYCOL COPOLYMER, HYDROGENATED CASTOR OIL, OLEYL ERUCATE, TOCOPHERYL ACETATE, MAGNESIUM SULFATE, FRAGRANCE (PARFUM), STEARIC ACID, SESAMUM INDICUM (SESAME) SEED OIL, SODIUM CARBOMER, RETINYL PALMITATE, BUTYLENE GLYCOL, STEARALKONIUM HECTORITE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, ALLANTOIN, PHENOXYETHANOL, METHYLPARABEN, SODIUM BENZOATE, POTASSIUM SORBATE, KRAMERIA TRIANDRA ROOT EXTRACT, PANTHENOL, PROPYLENE CARBONATE, UREA, SODIUM LACTATE, LACTIC ACID, GLYCERIN, SERINE, TEA-LACTATE, SODIUM CHLORIDE, TOCOPHEROL, GLYCYRRHETINIC ACID, HYDROGENATED PALM GLYCERIDES CITRATE, PROPYLENE GLYCOL, ASCORBYL PALMITATE, GLYCERYL STEARATE, BHT, CITRIC ACID, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, CINNAMYL ALCOHOL, BENZYL SALICYLATE, COUMARIN, GERANIOL, LINALOOL, CITRONELLOL, ALPHA-ISOMETHYL IONONE",
      "it": [
       [
-       "AQUA/WATER/EAU",
+       "WATER (AQUA)",
        "c0"
       ],
       [
@@ -638,24 +678,44 @@
        "c12"
       ],
       [
-       "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
-       "c10"
+       "BUTYLENE GLYCOL",
+       "c72"
       ],
       [
        "STEARALKONIUM HECTORITE",
        "c47"
       ],
       [
+       "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
+       "c10"
+      ],
+      [
        "ALLANTOIN",
        "c71"
       ],
       [
-       "BUTYLENE GLYCOL",
-       "c72"
+       "PHENOXYETHANOL",
+       "c16"
+      ],
+      [
+       "METHYLPARABEN",
+       "c58"
+      ],
+      [
+       "SODIUM BENZOATE",
+       "c27"
+      ],
+      [
+       "POTASSIUM SORBATE",
+       "c26"
       ],
       [
        "KRAMERIA TRIANDRA ROOT EXTRACT",
        "c73"
+      ],
+      [
+       "PANTHENOL",
+       "c79"
       ],
       [
        "PROPYLENE CARBONATE",
@@ -686,40 +746,40 @@
        "c78"
       ],
       [
-       "PANTHENOL",
-       "c79"
-      ],
-      [
        "SODIUM CHLORIDE",
        "c80"
-      ],
-      [
-       "GLYCYRRHETINIC ACID",
-       "c81"
       ],
       [
        "TOCOPHEROL",
        "c20"
       ],
       [
+       "GLYCYRRHETINIC ACID",
+       "c81"
+      ],
+      [
        "HYDROGENATED PALM GLYCERIDES CITRATE",
        "c82"
       ],
       [
-       "PHENOXYETHANOL",
-       "c16"
+       "PROPYLENE GLYCOL",
+       "c110"
       ],
       [
-       "METHYLPARABEN",
-       "c58"
+       "ASCORBYL PALMITATE",
+       "c56"
       ],
       [
-       "SODIUM BENZOATE",
-       "c27"
+       "GLYCERYL STEARATE",
+       "c101"
       ],
       [
-       "POTASSIUM SORBATE",
-       "c26"
+       "BHT",
+       "c57"
+      ],
+      [
+       "CITRIC ACID",
+       "c23"
       ],
       [
        "ETHYLPARABEN",
@@ -767,6 +827,7 @@
       "aminoacids",
       "beeswax",
       "castor",
+      "citric",
       "glycerin",
       "glycyrrhizate",
       "lactic",
@@ -778,6 +839,7 @@
       "sunflower",
       "triglycerides",
       "urea",
+      "vitc",
       "vite"
      ],
      "org": {
@@ -2144,10 +2206,10 @@
        "x": 1
       }
      ],
-     "inci": "AQUA/WATER/EAU, CAPRYLIC/CAPRIC TRIGLYCERIDE, ISOPROPYL STEARATE, SORBITAN OLEATE, DECYL OLEATE, SORBITOL, CERA ALBA (BEESWAX), POLYGLYCERYL-3 DIISOSTEARATE, PEG-45/DODECYL GLYCOL COPOLYMER, PEG-22/DODECYL GLYCOL COPOLYMER, HYDROGENATED CASTOR OIL, OLEYL ERUCATE, TOCOPHERYL ACETATE, MAGNESIUM SULFATE, FRAGRANCE (PARFUM), STEARIC ACID, SESAMUM INDICUM (SESAME) SEED OIL, SODIUM CARBOMER, RETINYL PALMITATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, STEARALKONIUM HECTORITE, ALLANTOIN, BUTYLENE GLYCOL, KRAMERIA TRIANDRA ROOT EXTRACT, PROPYLENE CARBONATE, UREA, SODIUM LACTATE, LACTIC ACID, GLYCERIN, SERINE, TEA-LACTATE, PANTHENOL, SODIUM CHLORIDE, GLYCYRRHETINIC ACID, TOCOPHEROL, HYDROGENATED PALM GLYCERIDES CITRATE, PHENOXYETHANOL, METHYLPARABEN, SODIUM BENZOATE, POTASSIUM SORBATE, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, CINNAMYL ALCOHOL, BENZYL SALICYLATE, COUMARIN, GERANIOL, LINALOOL, CITRONELLOL, ALPHA-ISOMETHYL IONONE.",
+     "inci": "WATER (AQUA), CAPRYLIC/CAPRIC TRIGLYCERIDE, ISOPROPYL STEARATE, SORBITAN OLEATE, DECYL OLEATE, SORBITOL, CERA ALBA (BEESWAX), POLYGLYCERYL-3 DIISOSTEARATE, PEG-45/DODECYL GLYCOL COPOLYMER, PEG-22/DODECYL GLYCOL COPOLYMER, HYDROGENATED CASTOR OIL, OLEYL ERUCATE, TOCOPHERYL ACETATE, MAGNESIUM SULFATE, FRAGRANCE (PARFUM), STEARIC ACID, SESAMUM INDICUM (SESAME) SEED OIL, SODIUM CARBOMER, RETINYL PALMITATE, BUTYLENE GLYCOL, STEARALKONIUM HECTORITE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, ALLANTOIN, PHENOXYETHANOL, METHYLPARABEN, SODIUM BENZOATE, POTASSIUM SORBATE, KRAMERIA TRIANDRA ROOT EXTRACT, PANTHENOL, PROPYLENE CARBONATE, UREA, SODIUM LACTATE, LACTIC ACID, GLYCERIN, SERINE, TEA-LACTATE, SODIUM CHLORIDE, TOCOPHEROL, GLYCYRRHETINIC ACID, HYDROGENATED PALM GLYCERIDES CITRATE, PROPYLENE GLYCOL, ASCORBYL PALMITATE, GLYCERYL STEARATE, BHT, CITRIC ACID, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, CINNAMYL ALCOHOL, BENZYL SALICYLATE, COUMARIN, GERANIOL, LINALOOL, CITRONELLOL, ALPHA-ISOMETHYL IONONE",
      "it": [
       [
-       "AQUA/WATER/EAU",
+       "WATER (AQUA)",
        "c0"
       ],
       [
@@ -2223,24 +2285,44 @@
        "c12"
       ],
       [
-       "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
-       "c10"
+       "BUTYLENE GLYCOL",
+       "c72"
       ],
       [
        "STEARALKONIUM HECTORITE",
        "c47"
       ],
       [
+       "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
+       "c10"
+      ],
+      [
        "ALLANTOIN",
        "c71"
       ],
       [
-       "BUTYLENE GLYCOL",
-       "c72"
+       "PHENOXYETHANOL",
+       "c16"
+      ],
+      [
+       "METHYLPARABEN",
+       "c58"
+      ],
+      [
+       "SODIUM BENZOATE",
+       "c27"
+      ],
+      [
+       "POTASSIUM SORBATE",
+       "c26"
       ],
       [
        "KRAMERIA TRIANDRA ROOT EXTRACT",
        "c73"
+      ],
+      [
+       "PANTHENOL",
+       "c79"
       ],
       [
        "PROPYLENE CARBONATE",
@@ -2271,40 +2353,40 @@
        "c78"
       ],
       [
-       "PANTHENOL",
-       "c79"
-      ],
-      [
        "SODIUM CHLORIDE",
        "c80"
-      ],
-      [
-       "GLYCYRRHETINIC ACID",
-       "c81"
       ],
       [
        "TOCOPHEROL",
        "c20"
       ],
       [
+       "GLYCYRRHETINIC ACID",
+       "c81"
+      ],
+      [
        "HYDROGENATED PALM GLYCERIDES CITRATE",
        "c82"
       ],
       [
-       "PHENOXYETHANOL",
-       "c16"
+       "PROPYLENE GLYCOL",
+       "c110"
       ],
       [
-       "METHYLPARABEN",
-       "c58"
+       "ASCORBYL PALMITATE",
+       "c56"
       ],
       [
-       "SODIUM BENZOATE",
-       "c27"
+       "GLYCERYL STEARATE",
+       "c101"
       ],
       [
-       "POTASSIUM SORBATE",
-       "c26"
+       "BHT",
+       "c57"
+      ],
+      [
+       "CITRIC ACID",
+       "c23"
       ],
       [
        "ETHYLPARABEN",
@@ -2352,6 +2434,7 @@
       "aminoacids",
       "beeswax",
       "castor",
+      "citric",
       "glycerin",
       "glycyrrhizate",
       "lactic",
@@ -2363,6 +2446,7 @@
       "sunflower",
       "triglycerides",
       "urea",
+      "vitc",
       "vite"
      ],
      "cm": {
@@ -3185,7 +3269,7 @@
        "x": 1
       }
      ],
-     "inci": "WATER (AQUA), ALOE BARBADENSIS LEAF JUICE, OCTYLDODECANOL, PETROLATUM, GLYCERIN, LANOLIN, CAPRYLIC/CAPRIC TRIGLYCERIDE, CERA ALBA (BEESWAX), SORBITAN OLEATE, ISOPROPYL MYRISTATE, CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX), PEG-45/DODECYL GLYCOL COPOLYMER, PARAFFINUM LIQUIDUM (MINERAL OIL), LANOLIN ALCOHOL, HYDROGENATED CASTOR OIL, FRAGRANCE (PARFUM), STEARALKONIUM HECTORITE, TOCOPHERYL ACETATE, MAGNESIUM SULFATE, STEARIC ACID, TRITICUM VULGARE (WHEAT) GERM OIL, PROPYLENE CARBONATE, RETINYL PALMITATE, SODIUM CETEARYL SULFATE, PHENOXYETHANOL, METHYLPARABEN, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, BISABOLOL, CITRIC ACID, LECITHIN, ASCORBYL PALMITATE, BHT, TOCOPHEROL, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, POTASSIUM SORBATE, SODIUM BENZOATE, CINNAMYL ALCOHOL, BENZYL SALICYLATE, COUMARIN, GERANIOL, FARNESOL, LINALOOL, CITRONELLOL, ALPHA-ISOMETHYL IONONE.",
+     "inci": "WATER (AQUA), ALOE BARBADENSIS LEAF JUICE, OCTYLDODECANOL, PETROLATUM, GLYCERIN, LANOLIN, CAPRYLIC/CAPRIC TRIGLYCERIDE, CERA ALBA (BEESWAX), SORBITAN OLEATE, ISOPROPYL MYRISTATE, CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX), PEG-45/DODECYL GLYCOL COPOLYMER, PARAFFINUM LIQUIDUM (MINERAL OIL), LANOLIN ALCOHOL, HYDROGENATED CASTOR OIL, FRAGRANCE (PARFUM), STEARALKONIUM HECTORITE, TOCOPHERYL ACETATE, MAGNESIUM SULFATE, STEARIC ACID, TRITICUM VULGARE (WHEAT) GERM OIL, PROPYLENE CARBONATE, RETINYL PALMITATE, SODIUM CETEARYL SULFATE, PHENOXYETHANOL, METHYLPARABEN, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, BISABOLOL, LECITHIN, CITRIC ACID, ASCORBYL PALMITATE, BHT, TOCOPHEROL, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, SODIUM BENZOATE, POTASSIUM SORBATE, CINNAMYL ALCOHOL, BENZYL SALICYLATE, COUMARIN, GERANIOL, FARNESOL, LINALOOL, CITRONELLOL, ALPHA-ISOMETHYL IONONE, ACETYLCEDRENE, AMYL SALICYLATE, CANANGA ODORATA OIL/EXTRACT, BETA-CARYOPHYLLENE, HEXAMETHYLINDANOPYRAN, PELARGONIUM GRAVEOLENS FLOWER OIL, GERANYL ACETATE, TETRAMETHYL ACETYLOCTAHYDRONAPHTHALENES, LINALYL ACETATE, POGOSTEMON CABLIN OIL",
      "it": [
       [
        "WATER (AQUA)",
@@ -3300,12 +3384,12 @@
        "c55"
       ],
       [
-       "CITRIC ACID",
-       "c23"
-      ],
-      [
        "LECITHIN",
        "c14"
+      ],
+      [
+       "CITRIC ACID",
+       "c23"
       ],
       [
        "ASCORBYL PALMITATE",
@@ -3332,12 +3416,12 @@
        "c61"
       ],
       [
-       "POTASSIUM SORBATE",
-       "c26"
-      ],
-      [
        "SODIUM BENZOATE",
        "c27"
+      ],
+      [
+       "POTASSIUM SORBATE",
+       "c26"
       ],
       [
        "CINNAMYL ALCOHOL",
@@ -3370,6 +3454,46 @@
       [
        "ALPHA-ISOMETHYL IONONE",
        "c35"
+      ],
+      [
+       "ACETYLCEDRENE",
+       "c667"
+      ],
+      [
+       "AMYL SALICYLATE",
+       "c663"
+      ],
+      [
+       "CANANGA ODORATA OIL/EXTRACT",
+       "c671"
+      ],
+      [
+       "BETA-CARYOPHYLLENE",
+       "c672"
+      ],
+      [
+       "HEXAMETHYLINDANOPYRAN",
+       "c664"
+      ],
+      [
+       "PELARGONIUM GRAVEOLENS FLOWER OIL",
+       "c666"
+      ],
+      [
+       "GERANYL ACETATE",
+       "c373"
+      ],
+      [
+       "TETRAMETHYL ACETYLOCTAHYDRONAPHTHALENES",
+       "c322"
+      ],
+      [
+       "LINALYL ACETATE",
+       "c323"
+      ],
+      [
+       "POGOSTEMON CABLIN OIL",
+       "c662"
       ]
      ],
      "gi": [
@@ -5000,15 +5124,15 @@
       }
      ],
      "ideal": "Гиперчувствительная кожа с признаками раздражения, атопический дерматит.",
-     "inci": "AQUA/WATER/EAU, ALOE BARBADENSIS LEAF EXTRACT, PENTYLENE GLYCOL, BUTYLENE GLYCOL, PANTHENOL, XANTHAN GUM, POTASSIUM SORBATE, SODIUM BENZOATE, SODIUM CARBOXYMETHYL BETAGLUCAN, CITRIC ACID, DISODIUM EDTA.",
+     "inci": "AQUA/WATER/EAU, ALOE BARBADENSIS LEAF JUICE, PENTYLENE GLYCOL, BUTYLENE GLYCOL, PANTHENOL, BIOSACCHARIDE GUM-4,, OLIGOSACCHARIDE, PROPANEDIOL, TETRASODIUM GLUTAMATE DIACETATE, ETHYLHEXYLGLYCERIN, ALGIN, SODIUM BENZOATE, SODIUM CARBOXYMETHYL BETA-GLUCAN, CITRIC ACID, SODIUM HYDROXIDE, POTASSIUM SORBATE, PHENOXYETHANOL",
      "it": [
       [
        "AQUA/WATER/EAU",
        "c0"
       ],
       [
-       "ALOE BARBADENSIS LEAF EXTRACT",
-       "c200"
+       "ALOE BARBADENSIS LEAF JUICE",
+       "c2"
       ],
       [
        "PENTYLENE GLYCOL",
@@ -5023,19 +5147,35 @@
        "c79"
       ],
       [
-       "XANTHAN GUM",
-       "c131"
+       "BIOSACCHARIDE GUM-4",
+       "c673"
       ],
       [
-       "POTASSIUM SORBATE",
-       "c26"
+       "OLIGOSACCHARIDE",
+       "c674"
+      ],
+      [
+       "PROPANEDIOL",
+       "c181"
+      ],
+      [
+       "TETRASODIUM GLUTAMATE DIACETATE",
+       "c17"
+      ],
+      [
+       "ETHYLHEXYLGLYCERIN",
+       "c13"
+      ],
+      [
+       "ALGIN",
+       "c151"
       ],
       [
        "SODIUM BENZOATE",
        "c27"
       ],
       [
-       "SODIUM CARBOXYMETHYL BETAGLUCAN",
+       "SODIUM CARBOXYMETHYL BETA-GLUCAN",
        "c199"
       ],
       [
@@ -5043,14 +5183,23 @@
        "c23"
       ],
       [
-       "DISODIUM EDTA",
-       "c106"
+       "SODIUM HYDROXIDE",
+       "c95"
+      ],
+      [
+       "POTASSIUM SORBATE",
+       "c26"
+      ],
+      [
+       "PHENOXYETHANOL",
+       "c16"
       ]
      ],
      "gi": [
       "aloe",
       "betaglucan",
       "citric",
+      "gums",
       "panthenol"
      ],
      "org": {
@@ -5561,7 +5710,7 @@
      "name": "Витаминный крем",
      "vol": "100 мл",
      "ph": "",
-     "desc": "Комплексный крем с витамином C, церамидами и маслами для уставшей кожи, склонной к сухости. Быстро восстанавливает барьер.",
+     "desc": "Комплексный крем с витамином C, сфинголипидами и маслами для уставшей кожи, склонной к сухости. Быстро восстанавливает барьер.",
      "how": "Нанести на лицо, шею и декольте лёгкими массажными движениями до полного впитывания.",
      "nb": "Попробуйте в качестве массажного крема.",
      "effects": [
@@ -5580,11 +5729,11 @@
        ]
       },
       {
-       "n": "Церамиды и фитосфингозин",
-       "t": "Восстанавливают целостность эпидермиса",
+       "n": "Сфинголипиды и фосфолипиды",
+       "t": "Восстанавливают липидный барьер эпидермиса",
        "g": [
         "ceramides",
-        "phytosphingosine"
+        "lecithin"
        ]
       },
       {
@@ -5597,32 +5746,21 @@
        ]
       },
       {
-       "n": "Молочные липиды и лецитин",
-       "t": "Улучшают проникновение активов, регенерация",
-       "g": [
-        "lecithin",
-        "milklipids"
-       ]
+       "n": "Молочный протеин, лактоза и лизат бифидобактерий",
+       "t": "Питают, успокаивают, поддерживают микробиом кожи",
+       "g": []
       }
      ],
      "ideal": "Уставшая стрессированная кожа сухого типа и склонная к сухости, нормальная и жирная кожа с нарушенным балансом эпидермальных липидов.",
-     "inci": "AQUA/WATER/EAU, ALOE BARBADENSIS LEAF JUICE, SORBITOL, PENTYLENE GLYCOL, STEARETH-2, CETEARYL ALCOHOL, GLYCERIN, CYCLOPENTASILOXANE, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL, CARTHAMUS TINCTORIUS (SAFFLOWER) SEED OIL, STEARETH-21, BUTYROSPERMUM PARKII (SHEA) BUTTER, SODIUM ASCORBYL PHOSPHATE, ASCORBYL PALMITATE, FRAGRANCE (PARFUM), ETHYLHEXYLGLYCERIN, PHENOXYETHANOL, ETHYLHEXYL METHOXYCINNAMATE, TETRASODIUM GLUTAMATE DIACETATE, DIETHYLAMINO HYDROXYBENZOYL HEXYL BENZOATE, MILK LIPIDS, CITRIC ACID, LECITHIN, SODIUM POLYACRYLATE, SODIUM HYDROXIDE, CERAMIDE NP, PHYTOSPHINGOSINE, DISODIUM PHOSPHATE, TOCOPHERYL ACETATE, TOCOPHEROL, LACTIC ACID, BHT, SODIUM CHLORIDE, SODIUM SULFATE, POTASSIUM SORBATE, SODIUM BENZOATE, CHLORHEXIDINE DIGLUCONATE, CI 15985 (YELLOW 6), COUMARIN, LINALOOL, LIMONENE, ALPHA-ISOMETHYL IONONE.",
+     "inci": "WATER (AQUA), ALOE BARBADENSIS LEAF JUICE, STEARETH-2, CETEARYL ALCOHOL, SORBITOL, PENTYLENE GLYCOL, STEARETH-21, CYCLOPENTASILOXANE, GLYCERIN, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, CARTHAMUS TINCTORIUS (SAFFLOWER) SEED OIL, PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL, TOCOPHERYL ACETATE, PEG-8, DIMETHICONE, PANTHENOL, BUTYROSPERMUM PARKII (SHEA) BUTTER, SODIUM ASCORBYL PHOSPHATE, FRAGRANCE (PARFUM), CAPRYLYL GLYCOL, ETHYLHEXYLGLYCERIN, PHENOXYETHANOL, ETHYLHEXYL METHOXYCINNAMATE, TETRASODIUM GLUTAMATE DIACETATE, LACTIC ACID, PHOSPHOLIPIDS, DIETHYLAMINO HYDROXYBENZOYL HEXYL BENZOATE, LECITHIN, SODIUM POLYACRYLATE, CITRIC ACID, ASCORBYL PALMITATE, SPHINGOLIPIDS, SODIUM CITRATE, TOCOPHEROL, P-ANISIC ACID, SODIUM HYDROXIDE, BIFIDA FERMENT LYSATE, PHENETHYL ALCOHOL, LACTOSE, LACTIS PROTEINUM (MILK PROTEIN), SODIUM CHLORIDE, SODIUM SULFATE, SODIUM BENZOATE, POTASSIUM SORBATE, CI 15985 (SUNSET YELLOW FCF), COUMARIN, LINALOOL, LIMONENE, ALPHA-ISOMETHYL IONONE",
      "it": [
       [
-       "AQUA/WATER/EAU",
+       "WATER (AQUA)",
        "c0"
       ],
       [
        "ALOE BARBADENSIS LEAF JUICE",
        "c2"
-      ],
-      [
-       "SORBITOL",
-       "c65"
-      ],
-      [
-       "PENTYLENE GLYCOL",
-       "c5"
       ],
       [
        "STEARETH-2",
@@ -5633,28 +5771,52 @@
        "c102"
       ],
       [
-       "GLYCERIN",
-       "c1"
+       "SORBITOL",
+       "c65"
+      ],
+      [
+       "PENTYLENE GLYCOL",
+       "c5"
+      ],
+      [
+       "STEARETH-21",
+       "c176"
       ],
       [
        "CYCLOPENTASILOXANE",
        "c193"
       ],
       [
-       "SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL",
-       "c105"
+       "GLYCERIN",
+       "c1"
       ],
       [
-       "PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL",
-       "c196"
+       "SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL",
+       "c105"
       ],
       [
        "CARTHAMUS TINCTORIUS (SAFFLOWER) SEED OIL",
        "c207"
       ],
       [
-       "STEARETH-21",
-       "c176"
+       "PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL",
+       "c196"
+      ],
+      [
+       "TOCOPHERYL ACETATE",
+       "c48"
+      ],
+      [
+       "PEG-8",
+       "c126"
+      ],
+      [
+       "DIMETHICONE",
+       "c91"
+      ],
+      [
+       "PANTHENOL",
+       "c79"
       ],
       [
        "BUTYROSPERMUM PARKII (SHEA) BUTTER",
@@ -5665,12 +5827,12 @@
        "c202"
       ],
       [
-       "ASCORBYL PALMITATE",
-       "c56"
-      ],
-      [
        "FRAGRANCE (PARFUM)",
        "c9"
+      ],
+      [
+       "CAPRYLYL GLYCOL",
+       "c243"
       ],
       [
        "ETHYLHEXYLGLYCERIN",
@@ -5689,16 +5851,16 @@
        "c17"
       ],
       [
+       "LACTIC ACID",
+       "c76"
+      ],
+      [
+       "PHOSPHOLIPIDS",
+       "c675"
+      ],
+      [
        "DIETHYLAMINO HYDROXYBENZOYL HEXYL BENZOATE",
        "c19"
-      ],
-      [
-       "MILK LIPIDS",
-       "c208"
-      ],
-      [
-       "CITRIC ACID",
-       "c23"
       ],
       [
        "LECITHIN",
@@ -5709,36 +5871,48 @@
        "c209"
       ],
       [
-       "SODIUM HYDROXIDE",
-       "c95"
+       "CITRIC ACID",
+       "c23"
       ],
       [
-       "CERAMIDE NP",
-       "c210"
+       "ASCORBYL PALMITATE",
+       "c56"
       ],
       [
-       "PHYTOSPHINGOSINE",
-       "c211"
+       "SPHINGOLIPIDS",
+       "c676"
       ],
       [
-       "DISODIUM PHOSPHATE",
-       "c212"
-      ],
-      [
-       "TOCOPHERYL ACETATE",
-       "c48"
+       "SODIUM CITRATE",
+       "c128"
       ],
       [
        "TOCOPHEROL",
        "c20"
       ],
       [
-       "LACTIC ACID",
-       "c76"
+       "P-ANISIC ACID",
+       "c414"
       ],
       [
-       "BHT",
-       "c57"
+       "SODIUM HYDROXIDE",
+       "c95"
+      ],
+      [
+       "BIFIDA FERMENT LYSATE",
+       "c677"
+      ],
+      [
+       "PHENETHYL ALCOHOL",
+       "c290"
+      ],
+      [
+       "LACTOSE",
+       "c678"
+      ],
+      [
+       "LACTIS PROTEINUM (MILK PROTEIN)",
+       "c679"
       ],
       [
        "SODIUM CHLORIDE",
@@ -5749,19 +5923,15 @@
        "c205"
       ],
       [
-       "POTASSIUM SORBATE",
-       "c26"
-      ],
-      [
        "SODIUM BENZOATE",
        "c27"
       ],
       [
-       "CHLORHEXIDINE DIGLUCONATE",
-       "c213"
+       "POTASSIUM SORBATE",
+       "c26"
       ],
       [
-       "CI 15985 (YELLOW 6)",
+       "CI 15985 (SUNSET YELLOW FCF)",
        "c206"
       ],
       [
@@ -5784,14 +5954,12 @@
      "gi": [
       "almond",
       "aloe",
-      "ceramides",
       "citric",
       "glycerin",
       "jojoba",
       "lactic",
       "lecithin",
-      "milklipids",
-      "phytosphingosine",
+      "panthenol",
       "safflower",
       "shea",
       "sorbitol",
@@ -5807,7 +5975,7 @@
       "col": "оттенок: оранжевый"
      },
      "px": {
-      "f": "Восстанавливающий витаминный крем: аскорбилфосфат натрия и аскорбилпальмитат (водо- и жирорастворимая формы витамина C) работают как антиоксиданты и осветляют, церамиды и фитосфингозин восстанавливают целостность эпидермиса. Масла жожоба, ши, сафлора и миндаля и молочные липиды питают и улучшают проникновение активов.",
+      "f": "Восстанавливающий витаминный крем: аскорбилфосфат натрия и аскорбилпальмитат (водо- и жирорастворимая формы витамина C) работают как антиоксиданты и осветляют, сфинголипиды и фосфолипиды восстанавливают липидный барьер эпидермиса. Масла жожоба, ши, сафлора и миндаля питают, а молочный протеин, лактоза и лизат бифидобактерий успокаивают и поддерживают микробиом.",
       "use": "Финальный или массажный крем процедуры для уставшей кожи, склонной к сухости, и для кожи с нарушенным липидным барьером. Дома продолжает витаминный крем 1513.",
       "say": "Витамины и питание в одном креме: кожа восстановленная, мягкая и сияющая."
      }
@@ -7173,7 +7341,7 @@
      "vol": "50 мл",
      "ph": "",
      "when": "Утро · вечер",
-     "desc": "Витаминизирующий восстанавливающий крем с витамином C, маслами, церамидами и молочными липидами для уставшей кожи, склонной к сухости. Восстанавливает эпидермис, придаёт сияние.",
+     "desc": "Витаминизирующий восстанавливающий крем с витамином C, маслами, сфинголипидами и молочным протеином для уставшей кожи, склонной к сухости. Восстанавливает эпидермис, придаёт сияние.",
      "how": "Несколько кликов нанести на очищенную протонизированную кожу.",
      "nb": "",
      "effects": [
@@ -7192,11 +7360,11 @@
        ]
       },
       {
-       "n": "Церамиды и фитосфингозин",
-       "t": "Восстанавливают целостность эпидермиса",
+       "n": "Сфинголипиды и фосфолипиды",
+       "t": "Восстанавливают липидный барьер эпидермиса",
        "g": [
         "ceramides",
-        "phytosphingosine"
+        "lecithin"
        ]
       },
       {
@@ -7209,31 +7377,20 @@
        ]
       },
       {
-       "n": "Молочные липиды и лецитин",
-       "t": "Улучшают проникновение активов, регенерация",
-       "g": [
-        "lecithin",
-        "milklipids"
-       ]
+       "n": "Молочный протеин, лактоза и лизат бифидобактерий",
+       "t": "Питают, успокаивают, поддерживают микробиом кожи",
+       "g": []
       }
      ],
-     "inci": "AQUA/WATER/EAU, ALOE BARBADENSIS LEAF JUICE, SORBITOL, PENTYLENE GLYCOL, STEARETH-2, CETEARYL ALCOHOL, GLYCERIN, CYCLOPENTASILOXANE, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL, CARTHAMUS TINCTORIUS (SAFFLOWER) SEED OIL, STEARETH-21, BUTYROSPERMUM PARKII (SHEA) BUTTER, SODIUM ASCORBYL PHOSPHATE, ASCORBYL PALMITATE, FRAGRANCE (PARFUM), ETHYLHEXYLGLYCERIN, PHENOXYETHANOL, ETHYLHEXYL METHOXYCINNAMATE, TETRASODIUM GLUTAMATE DIACETATE, DIETHYLAMINO HYDROXYBENZOYL HEXYL BENZOATE, MILK LIPIDS, CITRIC ACID, LECITHIN, SODIUM POLYACRYLATE, SODIUM HYDROXIDE, CERAMIDE NP, PHYTOSPHINGOSINE, DISODIUM PHOSPHATE, TOCOPHERYL ACETATE, TOCOPHEROL, LACTIC ACID, BHT, SODIUM CHLORIDE, SODIUM SULFATE, POTASSIUM SORBATE, SODIUM BENZOATE, CHLORHEXIDINE DIGLUCONATE, CI 15985 (YELLOW 6), COUMARIN, LINALOOL, LIMONENE, ALPHA-ISOMETHYL IONONE.",
+     "inci": "WATER (AQUA), ALOE BARBADENSIS LEAF JUICE, STEARETH-2, CETEARYL ALCOHOL, SORBITOL, PENTYLENE GLYCOL, STEARETH-21, CYCLOPENTASILOXANE, GLYCERIN, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, CARTHAMUS TINCTORIUS (SAFFLOWER) SEED OIL, PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL, TOCOPHERYL ACETATE, PEG-8, DIMETHICONE, PANTHENOL, BUTYROSPERMUM PARKII (SHEA) BUTTER, SODIUM ASCORBYL PHOSPHATE, FRAGRANCE (PARFUM), CAPRYLYL GLYCOL, ETHYLHEXYLGLYCERIN, PHENOXYETHANOL, ETHYLHEXYL METHOXYCINNAMATE, TETRASODIUM GLUTAMATE DIACETATE, LACTIC ACID, PHOSPHOLIPIDS, DIETHYLAMINO HYDROXYBENZOYL HEXYL BENZOATE, LECITHIN, SODIUM POLYACRYLATE, CITRIC ACID, ASCORBYL PALMITATE, SPHINGOLIPIDS, SODIUM CITRATE, TOCOPHEROL, P-ANISIC ACID, SODIUM HYDROXIDE, BIFIDA FERMENT LYSATE, PHENETHYL ALCOHOL, LACTOSE, LACTIS PROTEINUM (MILK PROTEIN), SODIUM CHLORIDE, SODIUM SULFATE, SODIUM BENZOATE, POTASSIUM SORBATE, CI 15985 (SUNSET YELLOW FCF), COUMARIN, LINALOOL, LIMONENE, ALPHA-ISOMETHYL IONONE",
      "it": [
       [
-       "AQUA/WATER/EAU",
+       "WATER (AQUA)",
        "c0"
       ],
       [
        "ALOE BARBADENSIS LEAF JUICE",
        "c2"
-      ],
-      [
-       "SORBITOL",
-       "c65"
-      ],
-      [
-       "PENTYLENE GLYCOL",
-       "c5"
       ],
       [
        "STEARETH-2",
@@ -7244,28 +7401,52 @@
        "c102"
       ],
       [
-       "GLYCERIN",
-       "c1"
+       "SORBITOL",
+       "c65"
+      ],
+      [
+       "PENTYLENE GLYCOL",
+       "c5"
+      ],
+      [
+       "STEARETH-21",
+       "c176"
       ],
       [
        "CYCLOPENTASILOXANE",
        "c193"
       ],
       [
-       "SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL",
-       "c105"
+       "GLYCERIN",
+       "c1"
       ],
       [
-       "PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL",
-       "c196"
+       "SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL",
+       "c105"
       ],
       [
        "CARTHAMUS TINCTORIUS (SAFFLOWER) SEED OIL",
        "c207"
       ],
       [
-       "STEARETH-21",
-       "c176"
+       "PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL",
+       "c196"
+      ],
+      [
+       "TOCOPHERYL ACETATE",
+       "c48"
+      ],
+      [
+       "PEG-8",
+       "c126"
+      ],
+      [
+       "DIMETHICONE",
+       "c91"
+      ],
+      [
+       "PANTHENOL",
+       "c79"
       ],
       [
        "BUTYROSPERMUM PARKII (SHEA) BUTTER",
@@ -7276,12 +7457,12 @@
        "c202"
       ],
       [
-       "ASCORBYL PALMITATE",
-       "c56"
-      ],
-      [
        "FRAGRANCE (PARFUM)",
        "c9"
+      ],
+      [
+       "CAPRYLYL GLYCOL",
+       "c243"
       ],
       [
        "ETHYLHEXYLGLYCERIN",
@@ -7300,16 +7481,16 @@
        "c17"
       ],
       [
+       "LACTIC ACID",
+       "c76"
+      ],
+      [
+       "PHOSPHOLIPIDS",
+       "c675"
+      ],
+      [
        "DIETHYLAMINO HYDROXYBENZOYL HEXYL BENZOATE",
        "c19"
-      ],
-      [
-       "MILK LIPIDS",
-       "c208"
-      ],
-      [
-       "CITRIC ACID",
-       "c23"
       ],
       [
        "LECITHIN",
@@ -7320,36 +7501,48 @@
        "c209"
       ],
       [
-       "SODIUM HYDROXIDE",
-       "c95"
+       "CITRIC ACID",
+       "c23"
       ],
       [
-       "CERAMIDE NP",
-       "c210"
+       "ASCORBYL PALMITATE",
+       "c56"
       ],
       [
-       "PHYTOSPHINGOSINE",
-       "c211"
+       "SPHINGOLIPIDS",
+       "c676"
       ],
       [
-       "DISODIUM PHOSPHATE",
-       "c212"
-      ],
-      [
-       "TOCOPHERYL ACETATE",
-       "c48"
+       "SODIUM CITRATE",
+       "c128"
       ],
       [
        "TOCOPHEROL",
        "c20"
       ],
       [
-       "LACTIC ACID",
-       "c76"
+       "P-ANISIC ACID",
+       "c414"
       ],
       [
-       "BHT",
-       "c57"
+       "SODIUM HYDROXIDE",
+       "c95"
+      ],
+      [
+       "BIFIDA FERMENT LYSATE",
+       "c677"
+      ],
+      [
+       "PHENETHYL ALCOHOL",
+       "c290"
+      ],
+      [
+       "LACTOSE",
+       "c678"
+      ],
+      [
+       "LACTIS PROTEINUM (MILK PROTEIN)",
+       "c679"
       ],
       [
        "SODIUM CHLORIDE",
@@ -7360,19 +7553,15 @@
        "c205"
       ],
       [
-       "POTASSIUM SORBATE",
-       "c26"
-      ],
-      [
        "SODIUM BENZOATE",
        "c27"
       ],
       [
-       "CHLORHEXIDINE DIGLUCONATE",
-       "c213"
+       "POTASSIUM SORBATE",
+       "c26"
       ],
       [
-       "CI 15985 (YELLOW 6)",
+       "CI 15985 (SUNSET YELLOW FCF)",
        "c206"
       ],
       [
@@ -7395,14 +7584,12 @@
      "gi": [
       "almond",
       "aloe",
-      "ceramides",
       "citric",
       "glycerin",
       "jojoba",
       "lactic",
       "lecithin",
-      "milklipids",
-      "phytosphingosine",
+      "panthenol",
       "safflower",
       "shea",
       "sorbitol",
@@ -7430,7 +7617,7 @@
       "2505"
      ],
      "px": {
-      "f": "Восстанавливающий крем с двумя формами витамина C — аскорбилфосфатом натрия и аскорбилпальмитатом, церамидами и фитосфингозином. Масла жожоба, ши, сафлора и миндаля и молочные липиды питают и восстанавливают липидный барьер, поэтому крем подходит уставшей коже, склонной к сухости.",
+      "f": "Восстанавливающий крем с двумя формами витамина C — аскорбилфосфатом натрия и аскорбилпальмитатом, сфинголипидами и фосфолипидами. Масла жожоба, ши, сафлора и миндаля питают и восстанавливают липидный барьер, молочный протеин и лизат бифидобактерий успокаивают кожу, поэтому крем подходит уставшей коже, склонной к сухости.",
       "use": "Утром и вечером несколько нажатий на очищенную протонизированную кожу. Днём — SPF. Для комбинированной кожи утром можно заменить эмульсией 1512.",
       "say": "Крем-«заряд»: восстанавливает уставшую кожу и возвращает ей сияние."
      }
@@ -11231,16 +11418,20 @@
          "c104"
         ],
         [
-         "POLYGLYCERYL-6 BEHENATE",
-         "c336"
-        ],
-        [
          "BISABOLOL",
          "c55"
         ],
         [
          "GLYCERYL CAPRYLATE",
          "c252"
+        ],
+        [
+         "POLYGLYCERYL-6 BEHENATE",
+         "c336"
+        ],
+        [
+         "WATER (AQUA)",
+         "c0"
         ]
        ]
       },
@@ -11267,7 +11458,7 @@
        ],
        "it": [
         [
-         "⟦МАСКА⟧ AQUA/WATER/EAU",
+         "⟦МАСКА⟧ WATER (AQUA)",
          "c0"
         ],
         [
@@ -11283,7 +11474,7 @@
          "c151"
         ],
         [
-         "LITHIUM MAGNESIUM SODIUM SILICATE",
+         "LITHIUM MAGNESIUM SODIUM SILICATE (NANO)",
          "c152"
         ],
         [
@@ -11325,6 +11516,10 @@
         [
          "DEHYDROACETIC ACID",
          "c124"
+        ],
+        [
+         "TETRAMETHYL ACETYLOCTAHYDRONAPHTHALENES",
+         "c322"
         ],
         [
          "WINE EXTRACT",
@@ -11396,7 +11591,7 @@
        ],
        "it": [
         [
-         "AQUA/WATER/EAU",
+         "WATER (AQUA)",
          "c0"
         ],
         [
@@ -11436,10 +11631,6 @@
          "c104"
         ],
         [
-         "ALOE BARBADENSIS LEAF JUICE",
-         "c2"
-        ],
-        [
          "PHENOXYETHANOL",
          "c16"
         ],
@@ -11448,8 +11639,16 @@
          "c9"
         ],
         [
+         "ISOMALT",
+         "c326"
+        ],
+        [
          "CARBOMER",
          "c93"
+        ],
+        [
+         "CI 15985 (SUNSET YELLOW FCF)",
+         "c206"
         ],
         [
          "TOCOPHERYL ACETATE",
@@ -11464,20 +11663,12 @@
          "c50"
         ],
         [
-         "CAPRYLYL GLYCOL",
-         "c243"
-        ],
-        [
          "BENZOTRIAZOLYL DODECYL P-CRESOL",
          "c253"
         ],
         [
          "PENTAERYTHRITYL TETRA-DI-T-BUTYL HYDROXYHYDROCINNAMATE",
          "c254"
-        ],
-        [
-         "SODIUM HYDROXIDE",
-         "c95"
         ],
         [
          "PROPANEDIOL",
@@ -11492,56 +11683,56 @@
          "c24"
         ],
         [
-         "TETRASODIUM GLUTAMATE DIACETATE",
-         "c17"
-        ],
-        [
-         "XANTHAN GUM",
-         "c131"
-        ],
-        [
-         "DECARBOXY CARNOSINE HCL",
-         "c262"
-        ],
-        [
-         "ETHYLHEXYLGLYCERIN",
-         "c13"
-        ],
-        [
-         "MALUS DOMESTICA FRUIT CELL CULTURE EXTRACT",
-         "c316"
+         "SODIUM HYDROXIDE",
+         "c95"
         ],
         [
          "TOCOPHEROL",
          "c20"
         ],
         [
-         "GLYCERIN",
-         "c1"
+         "TETRASODIUM GLUTAMATE DIACETATE",
+         "c17"
         ],
         [
-         "SODIUM BENZOATE",
-         "c27"
+         "ETHYLHEXYLGLYCERIN",
+         "c13"
         ],
         [
-         "LECITHIN",
-         "c14"
+         "DECARBOXY CARNOSINE HCL",
+         "c262"
         ],
         [
-         "POTASSIUM SORBATE",
-         "c26"
+         "XANTHAN GUM",
+         "c131"
         ],
         [
-         "CI 15985 (SUNSET YELLOW FCF)",
-         "c206"
+         "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
+         "c10"
         ],
         [
-         "SODIUM CHLORIDE",
-         "c80"
+         "MALUS DOMESTICA FRUIT CELL CULTURE EXTRACT",
+         "c316"
         ],
         [
-         "SODIUM SULFATE",
-         "c205"
+         "ALOE BARBADENSIS LEAF JUICE POWDER",
+         "c107"
+        ],
+        [
+         "TETRAMETHYL ACETYLOCTAHYDRONAPHTHALENES",
+         "c322"
+        ],
+        [
+         "LINALYL ACETATE",
+         "c323"
+        ],
+        [
+         "VANILLIN",
+         "c324"
+        ],
+        [
+         "TERPINEOL",
+         "c325"
         ]
        ]
       }
@@ -11923,7 +12114,6 @@
       "gums",
       "ha",
       "lactic",
-      "lecithin",
       "mandelic",
       "meadowfoam",
       "niacinamide",
@@ -15057,7 +15247,7 @@
       }
      ],
      "ideal": "Тусклая уставшая кожа.",
-     "inci": "AQUA/WATER/EAU, PENTYLENE GLYCOL, GLYCERYL POLYMETHACRYLATE, POLYGLYCERYL-10 LAURATE, PROPYLENE GLYCOL, GLYCERIN, SODIUM HYALURONATE, CAPRYLYL GLYCOL, LECITHIN, ETHYLHEXYLGLYCERIN, CITRIC ACID, ALCOHOL, RETINOL (0,01%), POTASSIUM PHOSPHATE, PALMITOYL TRIPEPTIDE-1.",
+     "inci": "AQUA/WATER/EAU, PENTYLENE GLYCOL, GLYCERYL POLYMETHACRYLATE, POLYGLYCERYL-10 LAURATE, PROPYLENE GLYCOL, GLYCERIN, SODIUM HYALURONATE, CAPRYLYL GLYCOL, LECITHIN, ETHYLHEXYLGLYCERIN, HYDROLYZED XANTHOMONAS CAMPESTRIS POLYSACCHARIDE, CITRIC ACID, ALCOHOL, RETINOL (0,01%), POLYSORBATE 20, POTASSIUM PHOSPHATE, PALMITOYL TRIPEPTIDE-1",
      "it": [
       [
        "AQUA/WATER/EAU",
@@ -15100,6 +15290,10 @@
        "c13"
       ],
       [
+       "HYDROLYZED XANTHOMONAS CAMPESTRIS POLYSACCHARIDE",
+       "c680"
+      ],
+      [
        "CITRIC ACID",
        "c23"
       ],
@@ -15110,6 +15304,10 @@
       [
        "RETINOL (0,01%)",
        "c119"
+      ],
+      [
+       "POLYSORBATE 20",
+       "c8"
       ],
       [
        "POTASSIUM PHOSPHATE",
@@ -19652,10 +19850,10 @@
       }
      ],
      "ideal": "Чувствительная, нормальная, склонная к сухости и сухая кожа.",
-     "inci": "AQUA/WATER/EAU, PARAFFINUM LIQUIDUM (MINERAL OIL), ISOPROPYL PALMITATE, ALOE BARBADENSIS LEAF JUICE, POLYGLYCERYL-2 SESQUIISOSTEARATE, SORBITOL, CERA MICROCRISTALLINA, POLYGLYCERYL-3 DIISOSTEARATE, PEG-22/DODECYL GLYCOL COPOLYMER, MAGNESIUM SULFATE, FRAGRANCE (PARFUM), SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, PROPYLENE GLYCOL, PANTHENOL, CERA ALBA (BEESWAX), POLYETHYLENE, PARAFFIN, MAGNESIUM STEARATE, ALUMINUM DISTEARATE, TOCOPHERYL ACETATE, CAPRYLIC/CAPRIC TRIGLYCERIDE, GLYCERYL LINOLEATE, GLYCERIN, RETINYL PALMITATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, PHENOXYETHANOL, IMIDAZOLIDINYL UREA, METHYLPARABEN, CHONDRUS CRISPUS (CARRAGEENAN) EXTRACT, GLYCERYL LINOLENATE, CITRIC ACID, TEPRENONE, PHENETHYL ALCOHOL, GLYCINE SOJA (SOYBEAN) PROTEIN, SUPEROXIDE DISMUTASE, SODIUM DEXTRAN SULFATE, ETHYLHEXYLGLYCERIN, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, SODIUM BENZOATE, POTASSIUM SORBATE, EUGENOL, HYDROXYCITRONELLAL, BENZYL SALICYLATE, LINALOOL, CITRONELLOL, HEXYL CINNAMAL, ALPHA-ISOMETHYL IONONE.",
+     "inci": "WATER (AQUA), PARAFFINUM LIQUIDUM (MINERAL OIL), ISOPROPYL PALMITATE, ALOE BARBADENSIS LEAF JUICE, POLYGLYCERYL-2 SESQUIISOSTEARATE, SORBITOL, FRAGRANCE (PARFUM), CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX), POLYGLYCERYL-3 DIISOSTEARATE, PEG-22/DODECYL GLYCOL COPOLYMER, MAGNESIUM SULFATE, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, BUTYROSPERMUM PARKII (SHEA) BUTTER, PROPYLENE GLYCOL, PANTHENOL, CERA ALBA (BEESWAX), POLYETHYLENE, PARAFFIN, MAGNESIUM STEARATE, ALUMINUM DISTEARATE, TOCOPHERYL ACETATE, CAPRYLIC/CAPRIC TRIGLYCERIDE, GLYCERYL LINOLEATE, GLYCERIN, RETINYL PALMITATE, ETHYLHEXYLGLYCERIN, PHENOXYETHANOL, GLYCERYL OLEATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, GLYCERYL PALMITATE, CHONDRUS CRISPUS (CARRAGEENAN) EXTRACT, CITRIC ACID, GLYCERYL LINOLENATE, TEPRENONE, GLYCERYL STEARATE, PHENETHYL ALCOHOL, GLYCINE SOJA (SOYBEAN) PROTEIN, SUPEROXIDE DISMUTASE, TOCOPHEROL, SODIUM DEXTRAN SULFATE, GLYCINE SOJA (SOYBEAN) OIL, SODIUM BENZOATE, POTASSIUM SORBATE, EUGENOL, LINALOOL, CITRONELLOL, HEXYL CINNAMAL, ALPHA-ISOMETHYL IONONE",
      "it": [
       [
-       "AQUA/WATER/EAU",
+       "WATER (AQUA)",
        "c0"
       ],
       [
@@ -19679,7 +19877,11 @@
        "c65"
       ],
       [
-       "CERA MICROCRISTALLINA",
+       "FRAGRANCE (PARFUM)",
+       "c9"
+      ],
+      [
+       "CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX)",
        "c42"
       ],
       [
@@ -19695,12 +19897,12 @@
        "c49"
       ],
       [
-       "FRAGRANCE (PARFUM)",
-       "c9"
-      ],
-      [
        "SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL",
        "c105"
+      ],
+      [
+       "BUTYROSPERMUM PARKII (SHEA) BUTTER",
+       "c104"
       ],
       [
        "PROPYLENE GLYCOL",
@@ -19751,36 +19953,44 @@
        "c12"
       ],
       [
-       "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
-       "c10"
+       "ETHYLHEXYLGLYCERIN",
+       "c13"
       ],
       [
        "PHENOXYETHANOL",
        "c16"
       ],
       [
-       "IMIDAZOLIDINYL UREA",
-       "c421"
+       "GLYCERYL OLEATE",
+       "c100"
       ],
       [
-       "METHYLPARABEN",
-       "c58"
+       "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
+       "c10"
+      ],
+      [
+       "GLYCERYL PALMITATE",
+       "c681"
       ],
       [
        "CHONDRUS CRISPUS (CARRAGEENAN) EXTRACT",
        "c271"
       ],
       [
-       "GLYCERYL LINOLENATE",
-       "c108"
-      ],
-      [
        "CITRIC ACID",
        "c23"
       ],
       [
+       "GLYCERYL LINOLENATE",
+       "c108"
+      ],
+      [
        "TEPRENONE",
        "c463"
+      ],
+      [
+       "GLYCERYL STEARATE",
+       "c101"
       ],
       [
        "PHENETHYL ALCOHOL",
@@ -19795,24 +20005,16 @@
        "c465"
       ],
       [
+       "TOCOPHEROL",
+       "c20"
+      ],
+      [
        "SODIUM DEXTRAN SULFATE",
        "c466"
       ],
       [
-       "ETHYLHEXYLGLYCERIN",
-       "c13"
-      ],
-      [
-       "ETHYLPARABEN",
-       "c59"
-      ],
-      [
-       "BUTYLPARABEN",
-       "c60"
-      ],
-      [
-       "PROPYLPARABEN",
-       "c61"
+       "GLYCINE SOJA (SOYBEAN) OIL",
+       "c170"
       ],
       [
        "SODIUM BENZOATE",
@@ -19825,14 +20027,6 @@
       [
        "EUGENOL",
        "c163"
-      ],
-      [
-       "HYDROXYCITRONELLAL",
-       "c195"
-      ],
-      [
-       "BENZYL SALICYLATE",
-       "c29"
       ],
       [
        "LINALOOL",
@@ -19861,6 +20055,7 @@
       "panthenol",
       "renovage",
       "retpalm",
+      "shea",
       "sod",
       "sorbitol",
       "soy",
@@ -19923,7 +20118,7 @@
        ]
       },
       {
-       "n": "Витамин C (SAP)",
+       "n": "Витамин C (аскорбилпальмитат)",
        "t": "Улучшает тон, повышает упругость",
        "g": [
         "vitc"
@@ -19931,39 +20126,43 @@
       }
      ],
      "ideal": "Чувствительная кожа с травмированной гидролипидной мантией и эпидермальным барьером. Сухая кожа.",
-     "inci": "AQUA/WATER/EAU, PETROLATUM, PARAFFINUM LIQUIDUM (MINERAL OIL), CERA MICROCRISTALLINA, DECYL OLEATE, DICOCOYL PENTAERYTHRITYL DISTEARYL CITRATE, GLYCERYL OLEATE, SORBITOL, PEG-45/DODECYL GLYCOL COPOLYMER, PENTYLENE GLYCOL, DIMETHICONE, PEG-22/DODECYL GLYCOL COPOLYMER, BUTYROSPERMUM PARKII (SHEA) BUTTER, MAGNESIUM SULFATE, ALUMINUM STEARATES, POLYGLYCERYL-2 SESQUIISOSTEARATE, PROPYLENE GLYCOL, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, PERSEA GRATISSIMA (AVOCADO) OIL, FRAGRANCE (PARFUM), SORBITAN SESQUIOLEATE, ISOPROPYL PALMITATE, CERA ALBA (BEESWAX), GLYCERIN, BUTYLENE GLYCOL, PHENOXYETHANOL, METHYLPARABEN, POTASSIUM SORBATE, PANTHENOL, LECITHIN, ASCORBYL PALMITATE, UREA, GLYCINE SOJA (SOYBEAN) PROTEIN, SUPEROXIDE DISMUTASE, GLYCYRRHETINIC ACID, ETHYLHEXYLGLYCERIN, HYDROGENATED PALM GLYCERIDES CITRATE.",
+     "inci": "WATER (AQUA), PARAFFINUM LIQUIDUM (MINERAL OIL), PETROLATUM, POLYGLYCERYL-2 DIPOLYHYDROXYSTEARATE, DECYL OLEATE, CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX), C12-18 ALKANOYL GLYCERIN/SEBACIC ACID COPOLYMER, SORBITOL, GLYCERYL OLEATE, PEG-45/DODECYL GLYCOL COPOLYMER, PENTYLENE GLYCOL, ZINC STEARATE, DIMETHICONE, PEG-22/DODECYL GLYCOL COPOLYMER, BUTYROSPERMUM PARKII (SHEA) BUTTER, FRAGRANCE (PARFUM), MAGNESIUM SULFATE, POLYGLYCERYL-2 SESQUIISOSTEARATE, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, PERSEA GRATISSIMA (AVOCADO) OIL, ISOPROPYL PALMITATE, BUTYLENE GLYCOL, GLYCERIN, CERA ALBA (BEESWAX), PANTHENOL, LECITHIN, UREA, ASCORBYL PALMITATE, GLYCINE SOJA (SOYBEAN) PROTEIN, SUPEROXIDE DISMUTASE, GLYCYRRHETINIC ACID, TOCOPHEROL, ALLANTOIN, SODIUM DEXTRAN SULFATE, ETHYLHEXYLGLYCERIN, HYDROGENATED PALM GLYCERIDES CITRATE, PHENOXYETHANOL, METHYLPARABEN, POTASSIUM SORBATE, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, SODIUM BENZOATE, EUGENOL, LINALOOL, CITRONELLOL, HEXYL CINNAMAL, ALPHA-ISOMETHYL IONONE",
      "it": [
       [
-       "AQUA/WATER/EAU",
+       "WATER (AQUA)",
        "c0"
-      ],
-      [
-       "PETROLATUM",
-       "c37"
       ],
       [
        "PARAFFINUM LIQUIDUM (MINERAL OIL)",
        "c44"
       ],
       [
-       "CERA MICROCRISTALLINA",
-       "c42"
+       "PETROLATUM",
+       "c37"
+      ],
+      [
+       "POLYGLYCERYL-2 DIPOLYHYDROXYSTEARATE",
+       "c524"
       ],
       [
        "DECYL OLEATE",
        "c64"
       ],
       [
-       "DICOCOYL PENTAERYTHRITYL DISTEARYL CITRATE",
-       "c474"
+       "CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX)",
+       "c42"
       ],
       [
-       "GLYCERYL OLEATE",
-       "c100"
+       "C12-18 ALKANOYL GLYCERIN/SEBACIC ACID COPOLYMER",
+       "c682"
       ],
       [
        "SORBITOL",
        "c65"
+      ],
+      [
+       "GLYCERYL OLEATE",
+       "c100"
       ],
       [
        "PEG-45/DODECYL GLYCOL COPOLYMER",
@@ -19972,6 +20171,10 @@
       [
        "PENTYLENE GLYCOL",
        "c5"
+      ],
+      [
+       "ZINC STEARATE",
+       "c683"
       ],
       [
        "DIMETHICONE",
@@ -19986,20 +20189,16 @@
        "c104"
       ],
       [
+       "FRAGRANCE (PARFUM)",
+       "c9"
+      ],
+      [
        "MAGNESIUM SULFATE",
        "c49"
       ],
       [
-       "ALUMINUM STEARATES",
-       "c475"
-      ],
-      [
        "POLYGLYCERYL-2 SESQUIISOSTEARATE",
        "c471"
-      ],
-      [
-       "PROPYLENE GLYCOL",
-       "c110"
       ],
       [
        "SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL",
@@ -20010,40 +20209,20 @@
        "c476"
       ],
       [
-       "FRAGRANCE (PARFUM)",
-       "c9"
-      ],
-      [
-       "SORBITAN SESQUIOLEATE",
-       "c477"
-      ],
-      [
        "ISOPROPYL PALMITATE",
        "c86"
-      ],
-      [
-       "CERA ALBA (BEESWAX)",
-       "c39"
-      ],
-      [
-       "GLYCERIN",
-       "c1"
       ],
       [
        "BUTYLENE GLYCOL",
        "c72"
       ],
       [
-       "PHENOXYETHANOL",
-       "c16"
+       "GLYCERIN",
+       "c1"
       ],
       [
-       "METHYLPARABEN",
-       "c58"
-      ],
-      [
-       "POTASSIUM SORBATE",
-       "c26"
+       "CERA ALBA (BEESWAX)",
+       "c39"
       ],
       [
        "PANTHENOL",
@@ -20054,12 +20233,12 @@
        "c14"
       ],
       [
-       "ASCORBYL PALMITATE",
-       "c56"
-      ],
-      [
        "UREA",
        "c74"
+      ],
+      [
+       "ASCORBYL PALMITATE",
+       "c56"
       ],
       [
        "GLYCINE SOJA (SOYBEAN) PROTEIN",
@@ -20074,15 +20253,76 @@
        "c81"
       ],
       [
+       "TOCOPHEROL",
+       "c20"
+      ],
+      [
+       "ALLANTOIN",
+       "c71"
+      ],
+      [
+       "SODIUM DEXTRAN SULFATE",
+       "c466"
+      ],
+      [
        "ETHYLHEXYLGLYCERIN",
        "c13"
       ],
       [
        "HYDROGENATED PALM GLYCERIDES CITRATE",
        "c82"
+      ],
+      [
+       "PHENOXYETHANOL",
+       "c16"
+      ],
+      [
+       "METHYLPARABEN",
+       "c58"
+      ],
+      [
+       "POTASSIUM SORBATE",
+       "c26"
+      ],
+      [
+       "ETHYLPARABEN",
+       "c59"
+      ],
+      [
+       "BUTYLPARABEN",
+       "c60"
+      ],
+      [
+       "PROPYLPARABEN",
+       "c61"
+      ],
+      [
+       "SODIUM BENZOATE",
+       "c27"
+      ],
+      [
+       "EUGENOL",
+       "c163"
+      ],
+      [
+       "LINALOOL",
+       "c33"
+      ],
+      [
+       "CITRONELLOL",
+       "c34"
+      ],
+      [
+       "HEXYL CINNAMAL",
+       "c158"
+      ],
+      [
+       "ALPHA-ISOMETHYL IONONE",
+       "c35"
       ]
      ],
      "gi": [
+      "allantoin",
       "avocado",
       "beeswax",
       "glycerin",
@@ -20095,7 +20335,8 @@
       "sorbitol",
       "soy",
       "urea",
-      "vitc"
+      "vitc",
+      "vite"
      ],
      "org": {
       "tex": "Питательный плотный крем-паста",
@@ -20110,7 +20351,7 @@
       "954"
      ],
      "px": {
-      "f": "Одна из самых плотных текстур бренда: петролатум, минеральное масло и воски создают защитный слой, мочевина и масла ши, жожоба и авокадо восстанавливают барьер и устраняют шелушение. Супероксиддисмутаза и витамин C (SAP) добавляют антиоксидантную защиту.",
+      "f": "Одна из самых плотных текстур бренда: петролатум, минеральное масло и воски создают защитный слой, мочевина и масла ши, жожоба и авокадо восстанавливают барьер и устраняют шелушение. Супероксиддисмутаза и витамин C (аскорбилпальмитат) добавляют антиоксидантную защиту.",
       "use": "Финальный крем для аномально сухой кожи с травмированной гидролипидной мантией, а также после агрессивных процедур. Дома продолжает восстанавливающий крем 1708, особенно зимой.",
       "say": "SOS-крем для очень сухой кожи: шелушение и стянутость уходят сразу."
      }
@@ -21038,14 +21279,14 @@
        ]
       }
      ],
-     "inci": "AQUA/WATER/EAU, PARAFFINUM LIQUIDUM, ISOPROPYL PALMITATE, ALOE BARBADENSIS LEAF JUICE, POLYGLYCERYL-2 SESQUIISOSTEARATE, SORBITOL, CERA MICROCRISTALLINA, POLYGLYCERYL-3 DIISOSTEARATE, PEG-22/DODECYL GLYCOL COPOLYMER, MAGNESIUM SULFATE, FRAGRANCE (PARFUM), SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, PROPYLENE GLYCOL, PANTHENOL, CERA ALBA (BEESWAX), POLYETHYLENE, PARAFFIN, MAGNESIUM STEARATE, ALUMINUM DISTEARATE, TOCOPHERYL ACETATE, CAPRYLIC/CAPRIC TRIGLYCERIDE, GLYCERYL LINOLEATE, GLYCERIN, RETINYL PALMITATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, PHENOXYETHANOL, IMIDAZOLIDINYL UREA, METHYLPARABEN, CHONDRUS CRISPUS (CARRAGEENAN) EXTRACT, GLYCERYL LINOLENATE, CITRIC ACID, TEPRENONE, PHENETHYL ALCOHOL, GLYCINE SOJA (SOYBEAN) PROTEIN, SUPEROXIDE DISMUTASE, SODIUM DEXTRAN SULFATE, ETHYLHEXYLGLYCERIN, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, SODIUM BENZOATE, POTASSIUM SORBATE, EUGENOL, HYDROXYCITRONELLAL, BENZYL SALICYLATE, LINALOOL, CITRONELLOL, HEXYL CINNAMAL, ALPHA-ISOMETHYL IONONE.",
+     "inci": "WATER (AQUA), PARAFFINUM LIQUIDUM (MINERAL OIL), ISOPROPYL PALMITATE, ALOE BARBADENSIS LEAF JUICE, POLYGLYCERYL-2 SESQUIISOSTEARATE, SORBITOL, FRAGRANCE (PARFUM), CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX), POLYGLYCERYL-3 DIISOSTEARATE, PEG-22/DODECYL GLYCOL COPOLYMER, MAGNESIUM SULFATE, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, BUTYROSPERMUM PARKII (SHEA) BUTTER, PROPYLENE GLYCOL, PANTHENOL, CERA ALBA (BEESWAX), POLYETHYLENE, PARAFFIN, MAGNESIUM STEARATE, ALUMINUM DISTEARATE, TOCOPHERYL ACETATE, CAPRYLIC/CAPRIC TRIGLYCERIDE, GLYCERYL LINOLEATE, GLYCERIN, RETINYL PALMITATE, ETHYLHEXYLGLYCERIN, PHENOXYETHANOL, GLYCERYL OLEATE, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, GLYCERYL PALMITATE, CHONDRUS CRISPUS (CARRAGEENAN) EXTRACT, CITRIC ACID, GLYCERYL LINOLENATE, TEPRENONE, GLYCERYL STEARATE, PHENETHYL ALCOHOL, GLYCINE SOJA (SOYBEAN) PROTEIN, SUPEROXIDE DISMUTASE, TOCOPHEROL, SODIUM DEXTRAN SULFATE, GLYCINE SOJA (SOYBEAN) OIL, SODIUM BENZOATE, POTASSIUM SORBATE, EUGENOL, LINALOOL, CITRONELLOL, HEXYL CINNAMAL, ALPHA-ISOMETHYL IONONE",
      "it": [
       [
-       "AQUA/WATER/EAU",
+       "WATER (AQUA)",
        "c0"
       ],
       [
-       "PARAFFINUM LIQUIDUM",
+       "PARAFFINUM LIQUIDUM (MINERAL OIL)",
        "c44"
       ],
       [
@@ -21065,7 +21306,11 @@
        "c65"
       ],
       [
-       "CERA MICROCRISTALLINA",
+       "FRAGRANCE (PARFUM)",
+       "c9"
+      ],
+      [
+       "CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX)",
        "c42"
       ],
       [
@@ -21081,12 +21326,12 @@
        "c49"
       ],
       [
-       "FRAGRANCE (PARFUM)",
-       "c9"
-      ],
-      [
        "SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL",
        "c105"
+      ],
+      [
+       "BUTYROSPERMUM PARKII (SHEA) BUTTER",
+       "c104"
       ],
       [
        "PROPYLENE GLYCOL",
@@ -21137,36 +21382,44 @@
        "c12"
       ],
       [
-       "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
-       "c10"
+       "ETHYLHEXYLGLYCERIN",
+       "c13"
       ],
       [
        "PHENOXYETHANOL",
        "c16"
       ],
       [
-       "IMIDAZOLIDINYL UREA",
-       "c421"
+       "GLYCERYL OLEATE",
+       "c100"
       ],
       [
-       "METHYLPARABEN",
-       "c58"
+       "HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL",
+       "c10"
+      ],
+      [
+       "GLYCERYL PALMITATE",
+       "c681"
       ],
       [
        "CHONDRUS CRISPUS (CARRAGEENAN) EXTRACT",
        "c271"
       ],
       [
-       "GLYCERYL LINOLENATE",
-       "c108"
-      ],
-      [
        "CITRIC ACID",
        "c23"
       ],
       [
+       "GLYCERYL LINOLENATE",
+       "c108"
+      ],
+      [
        "TEPRENONE",
        "c463"
+      ],
+      [
+       "GLYCERYL STEARATE",
+       "c101"
       ],
       [
        "PHENETHYL ALCOHOL",
@@ -21181,24 +21434,16 @@
        "c465"
       ],
       [
+       "TOCOPHEROL",
+       "c20"
+      ],
+      [
        "SODIUM DEXTRAN SULFATE",
        "c466"
       ],
       [
-       "ETHYLHEXYLGLYCERIN",
-       "c13"
-      ],
-      [
-       "ETHYLPARABEN",
-       "c59"
-      ],
-      [
-       "BUTYLPARABEN",
-       "c60"
-      ],
-      [
-       "PROPYLPARABEN",
-       "c61"
+       "GLYCINE SOJA (SOYBEAN) OIL",
+       "c170"
       ],
       [
        "SODIUM BENZOATE",
@@ -21211,14 +21456,6 @@
       [
        "EUGENOL",
        "c163"
-      ],
-      [
-       "HYDROXYCITRONELLAL",
-       "c195"
-      ],
-      [
-       "BENZYL SALICYLATE",
-       "c29"
       ],
       [
        "LINALOOL",
@@ -21247,6 +21484,7 @@
       "panthenol",
       "renovage",
       "retpalm",
+      "shea",
       "sod",
       "sorbitol",
       "soy",
@@ -21318,46 +21556,50 @@
        ]
       },
       {
-       "n": "Витамин C (SAP)",
+       "n": "Витамин C (аскорбилпальмитат)",
        "t": "Улучшает тон, повышает упругость",
        "g": [
         "vitc"
        ]
       }
      ],
-     "inci": "AQUA/WATER/EAU, PETROLATUM, PARAFFINUM LIQUIDUM (MINERAL OIL), CERA MICROCRISTALLINA, DECYL OLEATE, DICOCOYL PENTAERYTHRITYL DISTEARYL CITRATE, GLYCERYL OLEATE, SORBITOL, PEG-45/DODECYL GLYCOL COPOLYMER, PENTYLENE GLYCOL, DIMETHICONE, PEG-22/DODECYL GLYCOL COPOLYMER, BUTYROSPERMUM PARKII (SHEA) BUTTER, MAGNESIUM SULFATE, ALUMINUM STEARATES, POLYGLYCERYL-2 SESQUIISOSTEARATE, PROPYLENE GLYCOL, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, PERSEA GRATISSIMA (AVOCADO) OIL, FRAGRANCE (PARFUM), SORBITAN SESQUIOLEATE, ISOPROPYL PALMITATE, CERA ALBA (BEESWAX), GLYCERIN, BUTYLENE GLYCOL, PHENOXYETHANOL, METHYLPARABEN, POTASSIUM SORBATE, PANTHENOL, LECITHIN, ASCORBYL PALMITATE, UREA, GLYCINE SOJA (SOYBEAN) PROTEIN, SUPEROXIDE DISMUTASE, GLYCYRRHETINIC ACID, ETHYLHEXYLGLYCERIN, HYDROGENATED PALM GLYCERIDES CITRATE.",
+     "inci": "WATER (AQUA), PARAFFINUM LIQUIDUM (MINERAL OIL), PETROLATUM, POLYGLYCERYL-2 DIPOLYHYDROXYSTEARATE, DECYL OLEATE, CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX), C12-18 ALKANOYL GLYCERIN/SEBACIC ACID COPOLYMER, SORBITOL, GLYCERYL OLEATE, PEG-45/DODECYL GLYCOL COPOLYMER, PENTYLENE GLYCOL, ZINC STEARATE, DIMETHICONE, PEG-22/DODECYL GLYCOL COPOLYMER, BUTYROSPERMUM PARKII (SHEA) BUTTER, FRAGRANCE (PARFUM), MAGNESIUM SULFATE, POLYGLYCERYL-2 SESQUIISOSTEARATE, SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL, PERSEA GRATISSIMA (AVOCADO) OIL, ISOPROPYL PALMITATE, BUTYLENE GLYCOL, GLYCERIN, CERA ALBA (BEESWAX), PANTHENOL, LECITHIN, UREA, ASCORBYL PALMITATE, GLYCINE SOJA (SOYBEAN) PROTEIN, SUPEROXIDE DISMUTASE, GLYCYRRHETINIC ACID, TOCOPHEROL, ALLANTOIN, SODIUM DEXTRAN SULFATE, ETHYLHEXYLGLYCERIN, HYDROGENATED PALM GLYCERIDES CITRATE, PHENOXYETHANOL, METHYLPARABEN, POTASSIUM SORBATE, ETHYLPARABEN, BUTYLPARABEN, PROPYLPARABEN, SODIUM BENZOATE, EUGENOL, LINALOOL, CITRONELLOL, HEXYL CINNAMAL, ALPHA-ISOMETHYL IONONE",
      "it": [
       [
-       "AQUA/WATER/EAU",
+       "WATER (AQUA)",
        "c0"
-      ],
-      [
-       "PETROLATUM",
-       "c37"
       ],
       [
        "PARAFFINUM LIQUIDUM (MINERAL OIL)",
        "c44"
       ],
       [
-       "CERA MICROCRISTALLINA",
-       "c42"
+       "PETROLATUM",
+       "c37"
+      ],
+      [
+       "POLYGLYCERYL-2 DIPOLYHYDROXYSTEARATE",
+       "c524"
       ],
       [
        "DECYL OLEATE",
        "c64"
       ],
       [
-       "DICOCOYL PENTAERYTHRITYL DISTEARYL CITRATE",
-       "c474"
+       "CERA MICROCRISTALLINA (MICROCRYSTALLINE WAX)",
+       "c42"
       ],
       [
-       "GLYCERYL OLEATE",
-       "c100"
+       "C12-18 ALKANOYL GLYCERIN/SEBACIC ACID COPOLYMER",
+       "c682"
       ],
       [
        "SORBITOL",
        "c65"
+      ],
+      [
+       "GLYCERYL OLEATE",
+       "c100"
       ],
       [
        "PEG-45/DODECYL GLYCOL COPOLYMER",
@@ -21366,6 +21608,10 @@
       [
        "PENTYLENE GLYCOL",
        "c5"
+      ],
+      [
+       "ZINC STEARATE",
+       "c683"
       ],
       [
        "DIMETHICONE",
@@ -21380,20 +21626,16 @@
        "c104"
       ],
       [
+       "FRAGRANCE (PARFUM)",
+       "c9"
+      ],
+      [
        "MAGNESIUM SULFATE",
        "c49"
       ],
       [
-       "ALUMINUM STEARATES",
-       "c475"
-      ],
-      [
        "POLYGLYCERYL-2 SESQUIISOSTEARATE",
        "c471"
-      ],
-      [
-       "PROPYLENE GLYCOL",
-       "c110"
       ],
       [
        "SIMMONDSIA CHINENSIS (JOJOBA) SEED OIL",
@@ -21404,40 +21646,20 @@
        "c476"
       ],
       [
-       "FRAGRANCE (PARFUM)",
-       "c9"
-      ],
-      [
-       "SORBITAN SESQUIOLEATE",
-       "c477"
-      ],
-      [
        "ISOPROPYL PALMITATE",
        "c86"
-      ],
-      [
-       "CERA ALBA (BEESWAX)",
-       "c39"
-      ],
-      [
-       "GLYCERIN",
-       "c1"
       ],
       [
        "BUTYLENE GLYCOL",
        "c72"
       ],
       [
-       "PHENOXYETHANOL",
-       "c16"
+       "GLYCERIN",
+       "c1"
       ],
       [
-       "METHYLPARABEN",
-       "c58"
-      ],
-      [
-       "POTASSIUM SORBATE",
-       "c26"
+       "CERA ALBA (BEESWAX)",
+       "c39"
       ],
       [
        "PANTHENOL",
@@ -21448,12 +21670,12 @@
        "c14"
       ],
       [
-       "ASCORBYL PALMITATE",
-       "c56"
-      ],
-      [
        "UREA",
        "c74"
+      ],
+      [
+       "ASCORBYL PALMITATE",
+       "c56"
       ],
       [
        "GLYCINE SOJA (SOYBEAN) PROTEIN",
@@ -21468,15 +21690,76 @@
        "c81"
       ],
       [
+       "TOCOPHEROL",
+       "c20"
+      ],
+      [
+       "ALLANTOIN",
+       "c71"
+      ],
+      [
+       "SODIUM DEXTRAN SULFATE",
+       "c466"
+      ],
+      [
        "ETHYLHEXYLGLYCERIN",
        "c13"
       ],
       [
        "HYDROGENATED PALM GLYCERIDES CITRATE",
        "c82"
+      ],
+      [
+       "PHENOXYETHANOL",
+       "c16"
+      ],
+      [
+       "METHYLPARABEN",
+       "c58"
+      ],
+      [
+       "POTASSIUM SORBATE",
+       "c26"
+      ],
+      [
+       "ETHYLPARABEN",
+       "c59"
+      ],
+      [
+       "BUTYLPARABEN",
+       "c60"
+      ],
+      [
+       "PROPYLPARABEN",
+       "c61"
+      ],
+      [
+       "SODIUM BENZOATE",
+       "c27"
+      ],
+      [
+       "EUGENOL",
+       "c163"
+      ],
+      [
+       "LINALOOL",
+       "c33"
+      ],
+      [
+       "CITRONELLOL",
+       "c34"
+      ],
+      [
+       "HEXYL CINNAMAL",
+       "c158"
+      ],
+      [
+       "ALPHA-ISOMETHYL IONONE",
+       "c35"
       ]
      ],
      "gi": [
+      "allantoin",
       "avocado",
       "beeswax",
       "glycerin",
@@ -21489,7 +21772,8 @@
       "sorbitol",
       "soy",
       "urea",
-      "vitc"
+      "vitc",
+      "vite"
      ],
      "cm": {
       "cat": "cream",
@@ -21510,7 +21794,7 @@
       "1954"
      ],
      "px": {
-      "f": "Насыщенный крем-концентрат: петролатум, минеральное масло и воски защищают, мочевина и масла ши, жожоба и авокадо восстанавливают барьер и устраняют сухость. Супероксиддисмутаза и витамин C (SAP) добавляют антиоксидантную защиту.",
+      "f": "Насыщенный крем-концентрат: петролатум, минеральное масло и воски защищают, мочевина и масла ши, жожоба и авокадо восстанавливают барьер и устраняют сухость. Супероксиддисмутаза и витамин C (аскорбилпальмитат) добавляют антиоксидантную защиту.",
       "use": "Утром и вечером на очищенную кожу. Особенно защищает от мороза — выбор на зиму для сухой и очень сухой кожи, после процедур с нарушением барьера. Для жирной кожи слишком плотный.",
       "say": "Зимний щит для сухой кожи: защищает от мороза и ветра, убирает шелушение."
      }
@@ -21858,10 +22142,10 @@
        ]
       }
      ],
-     "inci": "AQUA/WATER/EAU, BUTYLENE GLYCOL, PENTYLENE GLYCOL, GLYCERIN, RUSCUS ACULEATUS (BUTCHER'S BROOM) ROOT EXTRACT, CENTELLA ASIATICA LEAF EXTRACT, CALENDULA OFFICINALIS FLOWER EXTRACT, HYDROLYZED YEAST PROTEIN, PANTHENOL, PROPYLENE GLYCOL, XANTHAN GUM, AESCULUS HIPPOCASTANUM (HORSE CHESTNUT) SEED EXTRACT, GLYCINE SOJA (SOYBEAN) PROTEIN, AMMONIUM GLYCYRRHIZATE, OXIDO REDUCTASES, ALLANTOIN, PHENOXYETHANOL, METHYLPARABEN, BUTYLPARABEN, ETHYLPARABEN, PROPYLPARABEN.",
+     "inci": "WATER (AQUA), BUTYLENE GLYCOL, PENTYLENE GLYCOL, GLYCERIN, PANTHENOL, XANTHAN GUM, ETHYLHEXYLGLYCERIN, ALLANTOIN, PHENOXYETHANOL, SODIUM BENZOATE, POTASSIUM SORBATE, ESCIN, RUSCUS ACULEATUS (BUTCHERBROOM) ROOT EXTRACT, CITRIC ACID, AMMONIUM GLYCYRRHIZATE, CENTELLA ASIATICA (HYDROCOTYL) LEAF EXTRACT, HYDROLYZED YEAST PROTEIN, CALENDULA OFFICINALIS FLOWER EXTRACT, GLYCINE SOJA (SOYBEAN) PROTEIN, SUPEROXIDE DISMUTASE, SODIUM CITRATE, SODIUM DEXTRAN SULFATE",
      "it": [
       [
-       "AQUA/WATER/EAU",
+       "WATER (AQUA)",
        "c0"
       ],
       [
@@ -21877,48 +22161,16 @@
        "c1"
       ],
       [
-       "RUSCUS ACULEATUS (BUTCHER'S BROOM) ROOT EXTRACT",
-       "c392"
-      ],
-      [
-       "CENTELLA ASIATICA LEAF EXTRACT",
-       "c375"
-      ],
-      [
-       "CALENDULA OFFICINALIS FLOWER EXTRACT",
-       "c395"
-      ],
-      [
-       "HYDROLYZED YEAST PROTEIN",
-       "c394"
-      ],
-      [
        "PANTHENOL",
        "c79"
-      ],
-      [
-       "PROPYLENE GLYCOL",
-       "c110"
       ],
       [
        "XANTHAN GUM",
        "c131"
       ],
       [
-       "AESCULUS HIPPOCASTANUM (HORSE CHESTNUT) SEED EXTRACT",
-       "c478"
-      ],
-      [
-       "GLYCINE SOJA (SOYBEAN) PROTEIN",
-       "c464"
-      ],
-      [
-       "AMMONIUM GLYCYRRHIZATE",
-       "c393"
-      ],
-      [
-       "OXIDO REDUCTASES",
-       "c479"
+       "ETHYLHEXYLGLYCERIN",
+       "c13"
       ],
       [
        "ALLANTOIN",
@@ -21929,20 +22181,56 @@
        "c16"
       ],
       [
-       "METHYLPARABEN",
-       "c58"
+       "SODIUM BENZOATE",
+       "c27"
       ],
       [
-       "BUTYLPARABEN",
-       "c60"
+       "POTASSIUM SORBATE",
+       "c26"
       ],
       [
-       "ETHYLPARABEN",
-       "c59"
+       "ESCIN",
+       "c391"
       ],
       [
-       "PROPYLPARABEN",
-       "c61"
+       "RUSCUS ACULEATUS (BUTCHERBROOM) ROOT EXTRACT",
+       "c392"
+      ],
+      [
+       "CITRIC ACID",
+       "c23"
+      ],
+      [
+       "AMMONIUM GLYCYRRHIZATE",
+       "c393"
+      ],
+      [
+       "CENTELLA ASIATICA (HYDROCOTYL) LEAF EXTRACT",
+       "c375"
+      ],
+      [
+       "HYDROLYZED YEAST PROTEIN",
+       "c394"
+      ],
+      [
+       "CALENDULA OFFICINALIS FLOWER EXTRACT",
+       "c395"
+      ],
+      [
+       "GLYCINE SOJA (SOYBEAN) PROTEIN",
+       "c464"
+      ],
+      [
+       "SUPEROXIDE DISMUTASE",
+       "c465"
+      ],
+      [
+       "SODIUM CITRATE",
+       "c128"
+      ],
+      [
+       "SODIUM DEXTRAN SULFATE",
+       "c466"
       ]
      ],
      "gi": [
@@ -21950,11 +22238,12 @@
       "butchersbroom",
       "calendula",
       "centella",
+      "citric",
       "escin",
       "glycerin",
       "glycyrrhizate",
-      "oxidoreductases",
       "panthenol",
+      "sod",
       "soy",
       "yeast"
      ],
@@ -21973,7 +22262,7 @@
       "col": ""
      },
      "px": {
-      "f": "Лёгкая гелевая сыворотка для кожи с куперозом: экстракты иглицы и конского каштана сужают капилляры и укрепляют сосудистую стенку, центелла и календула уменьшают воспаление, глицирризинат аммония успокаивает. Протеин дрожжей и пантенол поддерживают восстановление.",
+      "f": "Лёгкая гелевая сыворотка для кожи с куперозом: экстракт иглицы и эсцин из конского каштана сужают капилляры и укрепляют сосудистую стенку, центелла и календула уменьшают воспаление, глицирризинат аммония успокаивает. Протеин дрожжей и пантенол поддерживают восстановление.",
       "use": "Утром и вечером на очищенную кожу перед антикуперозным кремом 1705. По материалам бренда входит в схему для кожи с куперозом вместе с сывороткой Niacinamide C3102. Избегать горячих процедур и агрессивного очищения.",
       "say": "Сыворотка для кожи с сосудиками: покраснение заметно меньше, кожа спокойнее."
      }
@@ -22600,10 +22889,10 @@
        "x": 1
       }
      ],
-     "inci": "AQUA/WATER/EAU, DIETHYLHEXYL CARBONATE, DICAPRYLYL CARBONATE, ISOPROPYL PALMITATE, GLYCERIN, CAPRYLIC/CAPRIC TRIGLYCERIDE, OLUS (VEGETABLE) OIL, PANTHENOL, CETEARYL GLUCOSIDE, CETYL ALCOHOL, STEARYL ALCOHOL, STEARIC ACID, HYDROLYZED CORN STARCH, BETA VULGARIS (BEET) ROOT EXTRACT, SODIUM CARBOMER, PALMITIC ACID, FRAGRANCE (PARFUM), PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL, XANTHAN GUM, TOCOPHEROL, GLYCERYL CAPRYLATE, SODIUM LACTATE, ETHYLHEXYLGLYCERIN, PHENOXYETHANOL, SODIUM HYALURONATE, PERSEA GRATISSIMA (AVOCADO) OIL, SODIUM HYDROXIDE, ALCOHOL, PHYTOSTEROLS, OLEA EUROPAEA (OLIVE) FRUIT OIL, COFFEA ROBUSTA SEED EXTRACT, BUTYLENE GLYCOL, PUERARIA LOBATA ROOT EXTRACT, POTASSIUM SORBATE.",
+     "inci": "WATER (AQUA), DIETHYLHEXYL CARBONATE, CAPRYLIC/CAPRIC TRIGLYCERIDE, DICAPRYLYL CARBONATE, GLYCERIN, GLYCERYL OLEATE CITRATE, ISOPROPYL PALMITATE, PANTHENOL, CETYL ALCOHOL, STEARYL ALCOHOL, STEARIC ACID, HYDROLYZED CORN STARCH, SODIUM CARBOMER, BETA VULGARIS (BEET) ROOT EXTRACT, PALMITIC ACID, FRAGRANCE (PARFUM), PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL, HYDROGENATED RAPESEED OIL, XANTHAN GUM, GLYCERYL CAPRYLATE, LACTIC ACID, TOCOPHEROL, ETHYLHEXYLGLYCERIN, SODIUM LACTATE, PHENOXYETHANOL, SODIUM HYALURONATE, GLYCINE SOJA (SOYBEAN) OIL, PERSEA GRATISSIMA (AVOCADO) OIL, SODIUM HYDROXIDE, CITRIC ACID, PHYTOSTEROLS, BUTYLENE GLYCOL, OLEA EUROPAEA (OLIVE) FRUIT OIL, COFFEA ROBUSTA SEED EXTRACT, PENTYLENE GLYCOL, PUERARIA LOBATA ROOT EXTRACT, SORBITAN OLEATE, ASCORBYL PALMITATE, TOCOPHERYL ACETATE, POTASSIUM SORBATE, TRISODIUM EDTA",
      "it": [
       [
-       "AQUA/WATER/EAU",
+       "WATER (AQUA)",
        "c0"
       ],
       [
@@ -22611,32 +22900,28 @@
        "c489"
       ],
       [
-       "DICAPRYLYL CARBONATE",
-       "c298"
+       "CAPRYLIC/CAPRIC TRIGLYCERIDE",
+       "c3"
       ],
       [
-       "ISOPROPYL PALMITATE",
-       "c86"
+       "DICAPRYLYL CARBONATE",
+       "c298"
       ],
       [
        "GLYCERIN",
        "c1"
       ],
       [
-       "CAPRYLIC/CAPRIC TRIGLYCERIDE",
-       "c3"
+       "GLYCERYL OLEATE CITRATE",
+       "c684"
       ],
       [
-       "OLUS (VEGETABLE) OIL",
-       "c490"
+       "ISOPROPYL PALMITATE",
+       "c86"
       ],
       [
        "PANTHENOL",
        "c79"
-      ],
-      [
-       "CETEARYL GLUCOSIDE",
-       "c491"
       ],
       [
        "CETYL ALCOHOL",
@@ -22655,12 +22940,12 @@
        "c492"
       ],
       [
-       "BETA VULGARIS (BEET) ROOT EXTRACT",
-       "c493"
-      ],
-      [
        "SODIUM CARBOMER",
        "c70"
+      ],
+      [
+       "BETA VULGARIS (BEET) ROOT EXTRACT",
+       "c493"
       ],
       [
        "PALMITIC ACID",
@@ -22675,24 +22960,32 @@
        "c196"
       ],
       [
-       "XANTHAN GUM",
-       "c131"
+       "HYDROGENATED RAPESEED OIL",
+       "c639"
       ],
       [
-       "TOCOPHEROL",
-       "c20"
+       "XANTHAN GUM",
+       "c131"
       ],
       [
        "GLYCERYL CAPRYLATE",
        "c252"
       ],
       [
-       "SODIUM LACTATE",
-       "c75"
+       "LACTIC ACID",
+       "c76"
+      ],
+      [
+       "TOCOPHEROL",
+       "c20"
       ],
       [
        "ETHYLHEXYLGLYCERIN",
        "c13"
+      ],
+      [
+       "SODIUM LACTATE",
+       "c75"
       ],
       [
        "PHENOXYETHANOL",
@@ -22703,6 +22996,10 @@
        "c24"
       ],
       [
+       "GLYCINE SOJA (SOYBEAN) OIL",
+       "c170"
+      ],
+      [
        "PERSEA GRATISSIMA (AVOCADO) OIL",
        "c476"
       ],
@@ -22711,12 +23008,16 @@
        "c95"
       ],
       [
-       "ALCOHOL",
-       "c18"
+       "CITRIC ACID",
+       "c23"
       ],
       [
        "PHYTOSTEROLS",
        "c494"
+      ],
+      [
+       "BUTYLENE GLYCOL",
+       "c72"
       ],
       [
        "OLEA EUROPAEA (OLIVE) FRUIT OIL",
@@ -22727,29 +23028,50 @@
        "c496"
       ],
       [
-       "BUTYLENE GLYCOL",
-       "c72"
+       "PENTYLENE GLYCOL",
+       "c5"
       ],
       [
        "PUERARIA LOBATA ROOT EXTRACT",
        "c497"
       ],
       [
+       "SORBITAN OLEATE",
+       "c40"
+      ],
+      [
+       "ASCORBYL PALMITATE",
+       "c56"
+      ],
+      [
+       "TOCOPHERYL ACETATE",
+       "c48"
+      ],
+      [
        "POTASSIUM SORBATE",
        "c26"
+      ],
+      [
+       "TRISODIUM EDTA",
+       "c685"
       ]
      ],
      "gi": [
       "almond",
       "avocado",
       "beet",
+      "citric",
       "coffee",
       "glycerin",
       "ha",
+      "lactic",
       "olive",
       "panthenol",
       "pueraria",
+      "rapeseed",
+      "soy",
       "triglycerides",
+      "vitc",
       "vite"
      ],
      "cm": {
@@ -24901,10 +25223,10 @@
        ]
       }
      ],
-     "inci": "AQUA/WATER/EAU, C12-15 ALKYL BENZOATE, BUTYL METHOXYDIBENZOYLMETHANE, GLYCERIN, ALCOHOL DENAT., DICAPRYLYL ETHER, ETHYLHEXYL SALICYLATE, ETHYLHEXYL TRIAZONE, GLYCERYL STEARATE, POTASSIUM CETYL PHOSPHATE, CETEARYL ALCOHOL, DIETHYLHEXYL BUTAMIDO TRIAZONE, PHENYLBENZIMIDAZOLE SULFONIC ACID, BUTYROSPERMUM PARKII (SHEA) BUTTER, MICROCRYSTALLINE CELLULOSE, HYDROXYACETOPHENONE, 1,2-HEXANEDIOL, CAPRYLYL GLYCOL, XANTHAN GUM, SODIUM HYDROXIDE, PANTHENOL, CELLULOSE GUM, DECYLENE GLYCOL, PIROCTONE OLAMINE, TOCOPHEROL, CITRIC ACID.",
+     "inci": "WATER (AQUA), C12-15 ALKYL BENZOATE, BUTYL METHOXYDIBENZOYLMETHANE, GLYCERIN, ALCOHOL DENAT., CETEARYL ALCOHOL, ETHYLHEXYL TRIAZONE, ETHYLHEXYL SALICYLATE, DICAPRYLYL ETHER, GLYCERYL STEARATE, POTASSIUM CETYL PHOSPHATE, DIETHYLHEXYL BUTAMIDO TRIAZONE, PHENYLBENZIMIDAZOLE SULFONIC ACID, BIS-ETHYLHEXYLOXYPHENOL METHOXYPHENYL TRIAZINE, BUTYROSPERMUM PARKII (SHEA) BUTTER, CAPRYLYL GLYCOL, PANTHENOL, HYDROXYACETOPHENONE, MICROCRYSTALLINE CELLULOSE, CELLULOSE GUM, 1,2-HEXANEDIOL, XANTHAN GUM, ISOPROPYL ALCOHOL, DECYLENE GLYCOL, TOCOPHEROL, SODIUM HYDROXIDE, CITRIC ACID, PIROCTONE OLAMINE, CETYL ALCOHOL, T-BUTYL ALCOHOL, BENZYL BENZOATE, BENZYL ALCOHOL, METHYL SALICYLATE",
      "it": [
       [
-       "AQUA/WATER/EAU",
+       "WATER (AQUA)",
        "c0"
       ],
       [
@@ -24924,16 +25246,20 @@
        "c127"
       ],
       [
-       "DICAPRYLYL ETHER",
-       "c103"
+       "CETEARYL ALCOHOL",
+       "c102"
+      ],
+      [
+       "ETHYLHEXYL TRIAZONE",
+       "c513"
       ],
       [
        "ETHYLHEXYL SALICYLATE",
        "c512"
       ],
       [
-       "ETHYLHEXYL TRIAZONE",
-       "c513"
+       "DICAPRYLYL ETHER",
+       "c103"
       ],
       [
        "GLYCERYL STEARATE",
@@ -24944,10 +25270,6 @@
        "c514"
       ],
       [
-       "CETEARYL ALCOHOL",
-       "c102"
-      ],
-      [
        "DIETHYLHEXYL BUTAMIDO TRIAZONE",
        "c515"
       ],
@@ -24956,56 +25278,84 @@
        "c516"
       ],
       [
+       "BIS-ETHYLHEXYLOXYPHENOL METHOXYPHENYL TRIAZINE",
+       "c686"
+      ],
+      [
        "BUTYROSPERMUM PARKII (SHEA) BUTTER",
        "c104"
-      ],
-      [
-       "MICROCRYSTALLINE CELLULOSE",
-       "c517"
-      ],
-      [
-       "HYDROXYACETOPHENONE",
-       "c518"
-      ],
-      [
-       "1,2-HEXANEDIOL",
-       "c258"
       ],
       [
        "CAPRYLYL GLYCOL",
        "c243"
       ],
       [
-       "XANTHAN GUM",
-       "c131"
-      ],
-      [
-       "SODIUM HYDROXIDE",
-       "c95"
-      ],
-      [
        "PANTHENOL",
        "c79"
+      ],
+      [
+       "HYDROXYACETOPHENONE",
+       "c518"
+      ],
+      [
+       "MICROCRYSTALLINE CELLULOSE",
+       "c517"
       ],
       [
        "CELLULOSE GUM",
        "c519"
       ],
       [
-       "DECYLENE GLYCOL",
-       "c520"
+       "1,2-HEXANEDIOL",
+       "c258"
       ],
       [
-       "PIROCTONE OLAMINE",
-       "c521"
+       "XANTHAN GUM",
+       "c131"
+      ],
+      [
+       "ISOPROPYL ALCOHOL",
+       "c182"
+      ],
+      [
+       "DECYLENE GLYCOL",
+       "c520"
       ],
       [
        "TOCOPHEROL",
        "c20"
       ],
       [
+       "SODIUM HYDROXIDE",
+       "c95"
+      ],
+      [
        "CITRIC ACID",
        "c23"
+      ],
+      [
+       "PIROCTONE OLAMINE",
+       "c521"
+      ],
+      [
+       "CETYL ALCOHOL",
+       "c398"
+      ],
+      [
+       "T-BUTYL ALCOHOL",
+       "c687"
+      ],
+      [
+       "BENZYL BENZOATE",
+       "c162"
+      ],
+      [
+       "BENZYL ALCOHOL",
+       "c125"
+      ],
+      [
+       "METHYL SALICYLATE",
+       "c688"
       ]
      ],
      "gi": [
@@ -28466,10 +28816,10 @@
        ]
       }
      ],
-     "inci": "AQUA/WATER/EAU, CETEARYL ALCOHOL, SQUALANE, C12-15 ALKYL BENZOATE, GLYCERIN, DIMETHICONE, BUTYLENE GLYCOL, PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL, HYDROGENATED VEGETABLE OIL, PHENOXYETHANOL, CETEARYL GLUCOSIDE, TOCOPHERYL ACETATE, FRAGRANCE (PARFUM), RETINYL PALMITATE, ACRYLATES/C10-30 ALKYL ACRYLATE CROSSPOLYMER, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, ETHYLHEXYLGLYCERIN, XANTHAN GUM, TETRASODIUM GLUTAMATE DIACETATE, STEARETH-20, CHLORHEXIDINE DIGLUCONATE, SODIUM HYDROXIDE, TOCOPHEROL, CAPRYLYL GLYCOL, POTASSIUM SORBATE, PALMITOYL TETRAPEPTIDE-7, ACETYL HEXAPEPTIDE-8, CI 16035 (ALLURA RED AC), CI 19140 (TARTRAZINE), CITRIC ACID.",
+     "inci": "WATER (AQUA), CETEARYL ALCOHOL, SQUALANE, C12-15 ALKYL BENZOATE, GLYCERIN, DIMETHICONE, BUTYLENE GLYCOL, PRUNUS AMYGDALUS DULCIS (SWEET ALMOND) OIL, HYDROGENATED VEGETABLE OIL, PHENOXYETHANOL, CETEARYL GLUCOSIDE, TOCOPHERYL ACETATE, FRAGRANCE (PARFUM), RETINYL PALMITATE, ACRYLATES/C10-30 ALKYL ACRYLATE CROSSPOLYMER, HELIANTHUS ANNUUS (SUNFLOWER) SEED OIL, ETHYLHEXYLGLYCERIN, XANTHAN GUM, TETRASODIUM GLUTAMATE DIACETATE, STEARETH-20, TETRAMETHYL ACETYLOCTAHYDRONAPHTHALENES, CHLORHEXIDINE DIGLUCONATE, SODIUM HYDROXIDE, TRIMETHYLBENZENEPROPANOL, TOCOPHEROL, CAPRYLYL GLYCOL, LINALYL ACETATE, DIMETHYL PHENETHYL ACETATE, POTASSIUM SORBATE, VANILLIN, GERANYL ACETATE, PALMITOYL TETRAPEPTIDE-7, ACETYL HEXAPEPTIDE-8, CI 16035 (ALLURA RED AC), CI 19140 (TARTRAZINE), CITRIC ACID",
      "it": [
       [
-       "AQUA/WATER/EAU",
+       "WATER (AQUA)",
        "c0"
       ],
       [
@@ -28549,12 +28899,20 @@
        "c233"
       ],
       [
+       "TETRAMETHYL ACETYLOCTAHYDRONAPHTHALENES",
+       "c322"
+      ],
+      [
        "CHLORHEXIDINE DIGLUCONATE",
        "c213"
       ],
       [
        "SODIUM HYDROXIDE",
        "c95"
+      ],
+      [
+       "TRIMETHYLBENZENEPROPANOL",
+       "c689"
       ],
       [
        "TOCOPHEROL",
@@ -28565,8 +28923,24 @@
        "c243"
       ],
       [
+       "LINALYL ACETATE",
+       "c323"
+      ],
+      [
+       "DIMETHYL PHENETHYL ACETATE",
+       "c690"
+      ],
+      [
        "POTASSIUM SORBATE",
        "c26"
+      ],
+      [
+       "VANILLIN",
+       "c324"
+      ],
+      [
+       "GERANYL ACETATE",
+       "c373"
       ],
       [
        "PALMITOYL TETRAPEPTIDE-7",
@@ -38800,7 +39174,7 @@
        ],
        "it": [
         [
-         "AQUA/WATER/EAU",
+         "WATER (AQUA)",
          "c0"
         ],
         [
@@ -38808,16 +39182,12 @@
          "c3"
         ],
         [
-         "HYDROGENATED CASTOR OIL",
-         "c46"
-        ],
-        [
          "CETEARYL ALCOHOL",
          "c102"
         ],
         [
-         "PENTYLENE GLYCOL",
-         "c5"
+         "HYDROGENATED CASTOR OIL",
+         "c46"
         ],
         [
          "GLYCERIN",
@@ -38832,8 +39202,8 @@
          "c301"
         ],
         [
-         "ARGANIA SPINOSA SHELL POWDER",
-         "c353"
+         "ARGANIA SPINOSA EXTRACT",
+         "c691"
         ],
         [
          "FRAGRANCE (PARFUM)",
@@ -38844,24 +39214,40 @@
          "c131"
         ],
         [
-         "DISODIUM EDTA",
-         "c106"
+         "PHENOXYETHANOL",
+         "c16"
         ],
         [
-         "ETHYLHEXYL METHOXYCINNAMATE",
-         "c22"
-        ],
-        [
-         "DIETHYLAMINO HYDROXYBENZOYL HEXYL BENZOATE",
-         "c19"
+         "BENZOIC ACID",
+         "c123"
         ],
         [
          "SODIUM HYALURONATE",
          "c24"
         ],
         [
-         "CI 42090 (FD&C BLUE NO.1)",
-         "c354"
+         "PROPYLENE GLYCOL",
+         "c110"
+        ],
+        [
+         "DEHYDROACETIC ACID",
+         "c124"
+        ],
+        [
+         "CITRIC ACID",
+         "c23"
+        ],
+        [
+         "ETHYLHEXYL METHOXYCINNAMATE",
+         "c22"
+        ],
+        [
+         "ETHYLHEXYLGLYCERIN",
+         "c13"
+        ],
+        [
+         "DIETHYLAMINO HYDROXYBENZOYL HEXYL BENZOATE",
+         "c19"
         ],
         [
          "SODIUM CHLORIDE",
@@ -38870,6 +39256,22 @@
         [
          "SODIUM SULFATE",
          "c205"
+        ],
+        [
+         "DISODIUM EDTA",
+         "c106"
+        ],
+        [
+         "LINALYL ACETATE",
+         "c323"
+        ],
+        [
+         "TETRAMETHYL ACETYLOCTAHYDRONAPHTHALENES",
+         "c322"
+        ],
+        [
+         "CI 42090 (BRILLIANT BLUE FCF)",
+         "c354"
         ]
        ]
       },
@@ -39342,13 +39744,13 @@
       "aminoacids",
       "atp",
       "castor",
+      "citric",
       "glycerin",
       "gums",
       "ha",
       "lactic",
       "lecithin",
       "papaya",
-      "scrub",
       "sorbitol",
       "squalane",
       "triglycerides",
@@ -43714,9 +44116,9 @@
     "kit:516",
     "kit:C9016P",
     "kit:C9017P",
-    "kit:C9018P",
     "pro:115",
     "pro:382",
+    "pro:384",
     "pro:512",
     "pro:513",
     "pro:706",
@@ -43873,6 +44275,7 @@
     "home:2523",
     "home:2563",
     "home:2564",
+    "home:4361",
     "home:4362",
     "home:A9001",
     "home:A9002",
@@ -44034,6 +44437,7 @@
     "pro:176",
     "pro:392",
     "pro:830",
+    "pro:HC305",
     "pro:HC306",
     "pro:HC310"
    ],
@@ -44317,6 +44721,7 @@
     "home:1707",
     "home:1708",
     "home:1713",
+    "home:1715",
     "home:1803",
     "home:1806",
     "home:1809",
@@ -44370,6 +44775,7 @@
     "pro:202",
     "pro:204",
     "pro:215",
+    "pro:384",
     "pro:392",
     "pro:393",
     "pro:394",
@@ -44440,7 +44846,6 @@
     "kit:660",
     "kit:834",
     "kit:C2016",
-    "kit:C9018P",
     "pro:172",
     "pro:513",
     "pro:709",
@@ -44585,6 +44990,7 @@
     "pro:175",
     "pro:204",
     "pro:215",
+    "pro:384",
     "pro:392",
     "pro:393",
     "pro:394",
@@ -44676,6 +45082,7 @@
     "kit:C9017P",
     "kit:C9018P",
     "pro:202",
+    "pro:384",
     "pro:392",
     "pro:393",
     "pro:394",
@@ -44712,7 +45119,6 @@
     "home:1825",
     "home:1958",
     "home:2530",
-    "home:4361",
     "home:5102",
     "home:A9001",
     "home:A9003",
@@ -44806,6 +45212,8 @@
     "home:1509",
     "home:1513",
     "home:1705",
+    "home:1707",
+    "home:1708",
     "home:1802",
     "home:1803",
     "home:1806",
@@ -44863,6 +45271,8 @@
     "pro:116",
     "pro:392",
     "pro:513",
+    "pro:707",
+    "pro:709",
     "pro:802",
     "pro:803",
     "pro:809",
@@ -44970,7 +45380,9 @@
     "home:1706",
     "home:1707",
     "home:1713",
+    "home:1715",
     "home:174",
+    "home:1802",
     "home:1803",
     "home:1806",
     "home:1809",
@@ -44984,6 +45396,7 @@
     "home:2505",
     "home:4306",
     "home:4308",
+    "home:4361",
     "home:4362",
     "home:5102",
     "home:A9001",
@@ -45020,6 +45433,7 @@
     "kit:507",
     "kit:516",
     "kit:533",
+    "kit:660",
     "kit:834",
     "kit:C2016",
     "kit:C9016P",
@@ -45036,6 +45450,7 @@
     "pro:706",
     "pro:707",
     "pro:718",
+    "pro:802",
     "pro:803",
     "pro:809",
     "pro:812",
@@ -45215,6 +45630,7 @@
     "home:1707",
     "home:1708",
     "home:1713",
+    "home:1715",
     "home:1802",
     "home:1810",
     "home:1825",
@@ -45255,7 +45671,6 @@
     "kit:834",
     "kit:C9016P",
     "kit:C9017P",
-    "kit:C9018P",
     "pro:110",
     "pro:113",
     "pro:114",
@@ -45317,7 +45732,9 @@
     "home:1703",
     "home:1706",
     "home:1707",
+    "home:1708",
     "home:1713",
+    "home:1715",
     "home:1802",
     "home:1810",
     "home:1825",
@@ -45354,7 +45771,6 @@
     "kit:C2016",
     "kit:C9016P",
     "kit:C9017P",
-    "kit:C9018P",
     "pro:110",
     "pro:114",
     "pro:115",
@@ -45367,6 +45783,7 @@
     "pro:513",
     "pro:706",
     "pro:707",
+    "pro:709",
     "pro:718",
     "pro:802",
     "pro:812",
@@ -45445,7 +45862,6 @@
     "home:1205",
     "home:1206",
     "home:1706",
-    "home:1707",
     "home:1802",
     "home:1803",
     "home:1806",
@@ -45476,7 +45892,6 @@
     "pro:204",
     "pro:215",
     "pro:706",
-    "pro:707",
     "pro:802",
     "pro:803",
     "pro:809",
@@ -45604,6 +46019,7 @@
     "home:1705",
     "home:1706",
     "home:1707",
+    "home:1708",
     "home:1713",
     "home:1802",
     "home:1803",
@@ -45642,6 +46058,7 @@
     "pro:513",
     "pro:706",
     "pro:707",
+    "pro:709",
     "pro:718",
     "pro:802",
     "pro:803",
@@ -45679,6 +46096,7 @@
     "home:1703",
     "home:1706",
     "home:1707",
+    "home:1708",
     "home:1713",
     "home:1802",
     "home:1803",
@@ -45705,6 +46123,7 @@
     "kit:C9017P",
     "pro:706",
     "pro:707",
+    "pro:709",
     "pro:718",
     "pro:802",
     "pro:803",
@@ -45742,6 +46161,7 @@
     "home:1703",
     "home:1706",
     "home:1707",
+    "home:1708",
     "home:1713",
     "home:1802",
     "home:1803",
@@ -45771,6 +46191,7 @@
     "pro:513",
     "pro:706",
     "pro:707",
+    "pro:709",
     "pro:718",
     "pro:802",
     "pro:803",
@@ -45920,6 +46341,7 @@
     "home:1802",
     "home:1810",
     "home:2564",
+    "home:4361",
     "home:A9002",
     "kit:307",
     "pro:802",
@@ -46145,6 +46567,7 @@
     "home:2015",
     "home:2505",
     "home:4306",
+    "home:4361",
     "home:4362",
     "home:7212",
     "home:A9100",
@@ -46369,6 +46792,7 @@
     "home:1509",
     "home:1513",
     "home:1708",
+    "home:1802",
     "home:1803",
     "home:1806",
     "home:1809",
@@ -46376,12 +46800,14 @@
     "home:1825",
     "home:1840",
     "home:2505",
+    "home:4361",
     "home:5102",
     "kit:307",
     "kit:516",
     "kit:834",
     "pro:513",
     "pro:709",
+    "pro:802",
     "pro:803",
     "pro:809",
     "pro:812",
@@ -46404,16 +46830,16 @@
    "g": null,
    "note": "Антиоксидант, защищающий масла в формуле от прогоркания. Используется в очень низких концентрациях.",
    "items": [
-    "home:1513",
     "home:1703",
+    "home:1802",
     "home:1810",
     "home:1825",
     "home:A9002",
     "kit:307",
     "kit:516",
     "kit:834",
-    "pro:513",
     "pro:718",
+    "pro:802",
     "pro:812"
    ],
    "cos": {
@@ -46436,10 +46862,8 @@
     "home:1512",
     "home:1703",
     "home:1706",
-    "home:1707",
     "home:1708",
     "home:1713",
-    "home:1715",
     "home:1802",
     "home:1810",
     "home:1954",
@@ -46449,7 +46873,6 @@
     "pro:116",
     "pro:512",
     "pro:706",
-    "pro:707",
     "pro:709",
     "pro:718",
     "pro:802",
@@ -46485,9 +46908,8 @@
     "home:1512",
     "home:1703",
     "home:1706",
-    "home:1707",
+    "home:1708",
     "home:1713",
-    "home:1715",
     "home:1802",
     "home:1810",
     "home:1954",
@@ -46496,7 +46918,7 @@
     "pro:116",
     "pro:512",
     "pro:706",
-    "pro:707",
+    "pro:709",
     "pro:718",
     "pro:802",
     "pro:812",
@@ -46531,8 +46953,7 @@
     "home:1512",
     "home:1703",
     "home:1706",
-    "home:1707",
-    "home:1715",
+    "home:1708",
     "home:1802",
     "home:1810",
     "home:1954",
@@ -46541,7 +46962,7 @@
     "pro:116",
     "pro:512",
     "pro:706",
-    "pro:707",
+    "pro:709",
     "pro:718",
     "pro:802",
     "pro:812",
@@ -46575,8 +46996,7 @@
     "home:1512",
     "home:1703",
     "home:1706",
-    "home:1707",
-    "home:1715",
+    "home:1708",
     "home:1802",
     "home:1810",
     "home:1954",
@@ -46585,7 +47005,7 @@
     "pro:116",
     "pro:512",
     "pro:706",
-    "pro:707",
+    "pro:709",
     "pro:718",
     "pro:802",
     "pro:812",
@@ -46876,6 +47296,7 @@
     "home:1191",
     "home:1703",
     "home:1705",
+    "home:1708",
     "home:171",
     "home:1713",
     "home:1715",
@@ -46918,6 +47339,7 @@
     "pro:174",
     "pro:175",
     "pro:176",
+    "pro:709",
     "pro:718",
     "pro:802",
     "pro:809",
@@ -47138,6 +47560,7 @@
     "home:1840",
     "home:1844",
     "home:2018",
+    "home:4361",
     "home:4362",
     "home:A9007",
     "home:A9104",
@@ -47262,6 +47685,7 @@
     "home:1113",
     "home:1114",
     "home:1115",
+    "home:1513",
     "home:1703",
     "home:1705",
     "home:1707",
@@ -47324,6 +47748,7 @@
     "pro:174",
     "pro:384",
     "pro:386",
+    "pro:513",
     "pro:707",
     "pro:709",
     "pro:718",
@@ -47379,7 +47804,6 @@
     "kit:660",
     "kit:710",
     "kit:834",
-    "kit:C9018P",
     "pro:114",
     "pro:115",
     "pro:124",
@@ -47687,6 +48111,7 @@
    "note": "Самый распространённый силикон: шелковистость, защитная «дышащая» плёнка, снижение потери влаги. Комедогенным не считается.",
    "items": [
     "home:1312",
+    "home:1513",
     "home:1703",
     "home:1706",
     "home:1708",
@@ -47709,6 +48134,7 @@
     "kit:834",
     "pro:382",
     "pro:386",
+    "pro:513",
     "pro:706",
     "pro:709",
     "pro:718",
@@ -47933,6 +48359,7 @@
     "kit:C9018P",
     "pro:173",
     "pro:202",
+    "pro:384",
     "pro:392",
     "pro:393",
     "pro:394",
@@ -48100,9 +48527,11 @@
    "g": null,
    "note": "",
    "items": [
+    "home:1707",
     "home:1708",
     "home:1809",
     "home:C1001",
+    "pro:707",
     "pro:709",
     "pro:809",
     "pro:C1001P"
@@ -48128,6 +48557,8 @@
     "home:1509",
     "home:1703",
     "home:1706",
+    "home:1707",
+    "home:1802",
     "home:1803",
     "home:1809",
     "home:1958",
@@ -48142,7 +48573,9 @@
     "kit:834",
     "pro:116",
     "pro:706",
+    "pro:707",
     "pro:718",
+    "pro:802",
     "pro:803",
     "pro:809",
     "pro:958"
@@ -48276,6 +48709,7 @@
     "home:1513",
     "home:1703",
     "home:1706",
+    "home:1707",
     "home:1708",
     "home:1713",
     "home:1803",
@@ -48300,6 +48734,7 @@
     "kit:C9018P",
     "pro:513",
     "pro:706",
+    "pro:707",
     "pro:709",
     "pro:718",
     "pro:803",
@@ -48379,7 +48814,6 @@
     "kit:C9017P",
     "pro:115",
     "pro:124",
-    "pro:384",
     "pro:803"
    ],
    "cos": {
@@ -48403,6 +48837,7 @@
     "home:1202",
     "home:1803",
     "kit:307",
+    "kit:C9018P",
     "pro:202",
     "pro:803"
    ],
@@ -48476,9 +48911,8 @@
     "home:1514",
     "home:1706",
     "home:1707",
-    "home:1708",
     "home:1713",
-    "home:1715",
+    "home:1802",
     "home:1806",
     "home:1840",
     "home:1958",
@@ -48508,6 +48942,7 @@
     "kit:507",
     "kit:516",
     "kit:533",
+    "kit:660",
     "kit:710",
     "kit:811",
     "kit:834",
@@ -48523,7 +48958,7 @@
     "pro:392",
     "pro:706",
     "pro:707",
-    "pro:709",
+    "pro:802",
     "pro:957",
     "pro:958",
     "pro:C1005P",
@@ -48792,6 +49227,7 @@
     "home:A9005",
     "kit:507",
     "kit:533",
+    "kit:660",
     "kit:710",
     "pro:110",
     "pro:393"
@@ -48828,6 +49264,7 @@
     "home:A9005",
     "kit:507",
     "kit:533",
+    "kit:660",
     "kit:834",
     "kit:C9017P",
     "kit:C9018P"
@@ -48856,6 +49293,7 @@
    "note": "Аромат: слабый сладковатый. Используется и как растворитель отдушки, и как консервант.",
    "items": [
     "home:1191",
+    "home:C6002",
     "kit:834",
     "kit:C9016P",
     "kit:C9017P",
@@ -48891,8 +49329,10 @@
    "g": null,
    "note": "",
    "items": [
+    "home:1513",
     "kit:710",
-    "kit:834"
+    "kit:834",
+    "pro:513"
    ],
    "cos": {
     "ref": "77303",
@@ -48945,7 +49385,9 @@
    "g": null,
    "note": "",
    "items": [
+    "home:1513",
     "home:1705",
+    "home:1715",
     "home:173",
     "home:5102",
     "home:A9001",
@@ -48972,7 +49414,8 @@
     "kit:C9016P",
     "kit:C9017P",
     "kit:C9018P",
-    "pro:173"
+    "pro:173",
+    "pro:513"
    ],
    "cos": {
     "ref": "37816",
@@ -49118,7 +49561,6 @@
     "pro:174",
     "pro:175",
     "pro:176",
-    "pro:384",
     "pro:392",
     "pro:393",
     "pro:394",
@@ -49582,6 +50024,7 @@
     "kit:C9016P",
     "kit:C9017P",
     "kit:C9018P",
+    "pro:384",
     "pro:960"
    ],
    "cos": {
@@ -49696,6 +50139,7 @@
     "home:1703",
     "home:1706",
     "home:1707",
+    "home:1708",
     "home:1713",
     "home:1840",
     "home:1958",
@@ -49716,6 +50160,7 @@
     "kit:C9017P",
     "pro:706",
     "pro:707",
+    "pro:709",
     "pro:718",
     "pro:957",
     "pro:958",
@@ -49843,6 +50288,7 @@
    "note": "Аромат: слабый сладко-бальзамический, фиксатор отдушки.",
    "items": [
     "home:1705",
+    "home:C6002",
     "home:Y6001",
     "kit:516",
     "kit:834"
@@ -49875,6 +50321,7 @@
     "home:1705",
     "home:1706",
     "home:1707",
+    "home:1708",
     "home:1713",
     "home:1806",
     "home:1840",
@@ -49883,6 +50330,7 @@
     "kit:710",
     "pro:706",
     "pro:707",
+    "pro:709",
     "pro:718",
     "pro:957",
     "pro:958"
@@ -50072,10 +50520,13 @@
    "g": "soy",
    "note": "",
    "items": [
+    "home:1707",
+    "home:4361",
     "home:A9002",
     "home:A9011",
     "kit:307",
-    "kit:834"
+    "kit:834",
+    "pro:707"
    ],
    "cos": {
     "ref": "34121",
@@ -50321,6 +50772,7 @@
     "kit:C9017P",
     "kit:C9018P",
     "pro:115",
+    "pro:384",
     "pro:392",
     "pro:393",
     "pro:394",
@@ -50352,6 +50804,7 @@
     "home:1113",
     "home:1114",
     "home:2563",
+    "home:C6002",
     "home:C9004",
     "kit:811",
     "pro:113",
@@ -50617,7 +51070,6 @@
    "items": [
     "home:1703",
     "home:1706",
-    "home:1707",
     "home:1713",
     "home:2523",
     "home:2563",
@@ -50629,7 +51081,6 @@
     "kit:C9017P",
     "pro:110",
     "pro:706",
-    "pro:707",
     "pro:718",
     "pro:C1002P"
    ],
@@ -50772,7 +51223,6 @@
     "kit:C9016P",
     "kit:C9017P",
     "kit:C9018P",
-    "pro:384",
     "pro:C1001P",
     "pro:C1002P",
     "pro:Y1003P"
@@ -50903,7 +51353,6 @@
     "kit:516",
     "kit:533",
     "kit:660",
-    "kit:C9018P",
     "pro:124",
     "pro:512",
     "pro:513",
@@ -50985,9 +51434,7 @@
    "g": "milklipids",
    "note": "",
    "items": [
-    "home:1513",
-    "kit:516",
-    "pro:513"
+    "kit:516"
    ],
    "cos": {
     "ref": "92512",
@@ -51038,7 +51485,6 @@
    "g": "ceramides",
    "note": "",
    "items": [
-    "home:1513",
     "home:1954",
     "home:A9101",
     "home:C2001",
@@ -51047,7 +51493,6 @@
     "kit:225",
     "kit:516",
     "kit:C2016",
-    "pro:513",
     "pro:954"
    ],
    "cos": {
@@ -51067,9 +51512,7 @@
    "g": "phytosphingosine",
    "note": "",
    "items": [
-    "home:1513",
-    "kit:516",
-    "pro:513"
+    "kit:516"
    ],
    "cos": {
     "ref": "36557",
@@ -51088,10 +51531,8 @@
    "g": null,
    "note": "",
    "items": [
-    "home:1513",
     "home:1705",
     "kit:516",
-    "pro:513",
     "pro:957"
    ],
    "cos": {
@@ -51112,12 +51553,10 @@
    "g": null,
    "note": "",
    "items": [
-    "home:1513",
     "home:4306",
     "home:4308",
     "kit:307",
-    "kit:516",
-    "pro:513"
+    "kit:516"
    ],
    "cos": {
     "ref": "32659",
@@ -51800,6 +52239,7 @@
    "g": null,
    "note": "Увлажнитель и усилитель консервантов.",
    "items": [
+    "home:1513",
     "home:1705",
     "home:2015",
     "home:2018",
@@ -51820,7 +52260,7 @@
     "kit:516",
     "kit:710",
     "kit:C9016P",
-    "kit:C9018P",
+    "pro:513",
     "pro:HC305",
     "pro:HC306",
     "pro:HC310"
@@ -52861,10 +53301,12 @@
    "g": null,
    "note": "",
    "items": [
+    "home:1513",
     "home:1706",
     "home:1707",
     "home:C3103",
     "kit:507",
+    "pro:513",
     "pro:706",
     "pro:707",
     "pro:HC306"
@@ -53681,13 +54123,18 @@
    "g": null,
    "note": "Аромат: бархатный древесно-амбровый, «эффект кожи» (известен как Iso E Super).",
    "items": [
+    "home:1810",
+    "home:4306",
     "home:A9100",
     "home:A9101",
     "home:A9102",
     "home:A9103",
     "home:C9008",
     "home:C9009",
-    "pro:551"
+    "kit:660",
+    "kit:C9018P",
+    "pro:551",
+    "pro:812"
    ],
    "cos": {
     "ref": "40504",
@@ -53707,8 +54154,13 @@
    "g": null,
    "note": "Аромат: свежий бергамот и лаванда.",
    "items": [
+    "home:1810",
+    "home:4306",
     "home:C9008",
-    "home:C9009"
+    "home:C9009",
+    "kit:660",
+    "kit:C9018P",
+    "pro:812"
    ],
    "cos": {
     "ref": "77311",
@@ -53726,8 +54178,10 @@
    "g": null,
    "note": "Аромат: ваниль.",
    "items": [
+    "home:4306",
     "home:C9008",
-    "home:C9009"
+    "home:C9009",
+    "kit:C9018P"
    ],
    "cos": {
     "ref": "38868",
@@ -53749,7 +54203,8 @@
     "home:A9101",
     "home:A9102",
     "home:C9008",
-    "home:C9009"
+    "home:C9009",
+    "kit:C9018P"
    ],
    "cos": {
     "ref": "80711",
@@ -53770,6 +54225,7 @@
    "items": [
     "home:A9104",
     "home:C9009",
+    "kit:C9018P",
     "pro:A9117P"
    ],
    "cos": {
@@ -54329,7 +54785,6 @@
    "items": [
     "home:1214",
     "kit:533",
-    "kit:660",
     "pro:124"
    ],
    "cos": {
@@ -54757,10 +55212,13 @@
    "note": "Аромат: фруктово-розовый, слегка лавандовый.",
    "items": [
     "home:1806",
+    "home:1810",
     "home:1811",
+    "home:4306",
     "home:A9100",
     "home:A9101",
     "home:A9102",
+    "pro:812",
     "pro:830"
    ],
    "cos": {
@@ -55111,6 +55569,7 @@
    "note": "",
    "items": [
     "home:1705",
+    "home:1715",
     "home:5102",
     "home:A9007"
    ],
@@ -55275,6 +55734,7 @@
     "home:1703",
     "home:2505",
     "home:4361",
+    "home:C6002",
     "pro:551",
     "pro:718"
    ],
@@ -55610,7 +56070,9 @@
    "g": null,
    "note": "",
    "items": [
-    "home:2560 / 2561"
+    "home:1513",
+    "home:2560 / 2561",
+    "pro:513"
    ],
    "cos": {
     "ref": "35837",
@@ -55747,9 +56209,7 @@
    "g": null,
    "note": "Консервант — донор формальдегида в микроколичествах; разрешён в ЕС с ограничением концентрации.",
    "items": [
-    "home:1707",
-    "kit:533",
-    "pro:707"
+    "kit:533"
    ],
    "cos": {
     "ref": "34567",
@@ -56610,40 +57070,6 @@
    "more": "Вино в формулах KLAPP — основа комплекса Vin-Uplift на ледяном вине. По данным производителя сырья, он оказывает антиоксидантное и подтягивающее действие, придаёт коже свежесть и тонус.\n\nСпирт в таком количестве на кожу практически не влияет. Хорошо переносится."
   },
   {
-   "id": "c458",
-   "n": "POLYGLYCERYL-2 STEARATE",
-   "r": "emuls",
-   "g": null,
-   "note": "",
-   "items": [],
-   "cos": {
-    "ref": "78788",
-    "f": [
-     "эмульгатор"
-    ],
-    "en": "Stearic acid, monoester with oxybis(propanediol)"
-   },
-   "more": "Полиглицерил-2 стеарат — растительный эмульгатор на основе глицерина. Стабилизирует кремы, хорошо переносится."
-  },
-  {
-   "id": "c459",
-   "n": "HYDROLYZED HYALURONIC ACID",
-   "r": "active",
-   "g": "ha",
-   "note": "",
-   "items": [],
-   "cos": {
-    "ref": "82209",
-    "f": [
-     "кондиционирует волосы",
-     "увлажнитель (гумектант)",
-     "кондиционирует кожу"
-    ],
-    "en": "Hydrolyzed Hyaluronic Acid is the hydrolysate of Hyaluronic Acid derived by acid, enzyme or other method of hydrolysis"
-   },
-   "more": "Гидролизованная гиалуроновая кислота — форма с очень низкой молекулярной массой. Она проникает в верхние слои эпидермиса и увлажняет глубже высокомолекулярной формы.\n\nПодходит всем, в том числе чувствительной коже."
-  },
-  {
    "id": "c460",
    "n": "SODIUM HYALURONATE CROSSPOLYMER",
    "r": "active",
@@ -56771,6 +57197,7 @@
     "home:1707",
     "home:1708",
     "home:1713",
+    "home:1715",
     "pro:706",
     "pro:707",
     "pro:709",
@@ -56797,10 +57224,13 @@
     "home:1703",
     "home:1706",
     "home:1707",
+    "home:1708",
     "home:1713",
+    "home:1715",
     "home:1958",
     "pro:706",
     "pro:707",
+    "pro:709",
     "pro:718",
     "pro:957",
     "pro:958"
@@ -56969,49 +57399,6 @@
    "more": "Дистеарат алюминия — загуститель масляной фазы. Стабилизирует эмульсии «вода в масле» и улучшает текстуру."
   },
   {
-   "id": "c474",
-   "n": "DICOCOYL PENTAERYTHRITYL DISTEARYL CITRATE",
-   "r": "emuls",
-   "g": null,
-   "note": "",
-   "items": [
-    "home:1708",
-    "pro:709"
-   ],
-   "cos": {
-    "ref": "75686",
-    "f": [
-     "кондиционирует кожу",
-     "смягчает (эмолент)"
-    ],
-    "en": "Citric acid, 1,2-dodecyl ester, ester with bis(coco acyl)pentaerythrytol"
-   },
-   "more": "Дикокоил пентаэритритил дистеарил цитрат — растительный эмульгатор для кремов типа «вода в масле» и «масло в воде». Даёт стабильную, мягкую текстуру."
-  },
-  {
-   "id": "c475",
-   "n": "ALUMINUM STEARATES",
-   "r": "thick",
-   "g": null,
-   "note": "",
-   "items": [
-    "home:1708",
-    "pro:709"
-   ],
-   "cos": {
-    "ref": "74235",
-    "f": [
-     "против слёживания",
-     "стабилизирует эмульсию",
-     "замутнитель",
-     "смягчает (эмолент)",
-     "регулирует вязкость"
-    ],
-    "en": "Aluminum distearate and aluminum tristearate"
-   },
-   "more": "Стеараты алюминия — загустители масляной фазы. Стабилизируют эмульсии и придают текстуре плотность."
-  },
-  {
    "id": "c476",
    "n": "PERSEA GRATISSIMA (AVOCADO) OIL",
    "r": "active",
@@ -57031,61 +57418,6 @@
     "en": "Persea Gratissima Oil is the fixed oil obtained by pressing the dehydrated sliced flesh of the avocado pear, Persea gratissima, Lauraceae. It consists principally of the glycerides of fatty acids"
    },
    "more": "Масло авокадо — насыщенное масло с олеиновой кислотой, фитостеринами и витаминами A и E. Оно интенсивно питает, смягчает и ускоряет восстановление сухой кожи.\n\nУместно для сухой, зрелой и обезвоженной кожи. Хорошо переносится."
-  },
-  {
-   "id": "c477",
-   "n": "SORBITAN SESQUIOLEATE",
-   "r": "emuls",
-   "g": null,
-   "note": "",
-   "items": [
-    "home:1708",
-    "pro:709"
-   ],
-   "cos": {
-    "ref": "38185",
-    "f": [
-     "эмульгатор"
-    ],
-    "en": "Sorbitan, (Z)-9-octadecenoate (2:3)"
-   },
-   "more": "Сорбитан сесквиолеат — эмульгатор для эмульсий «вода в масле». Используется в плотных питательных кремах."
-  },
-  {
-   "id": "c478",
-   "n": "AESCULUS HIPPOCASTANUM (HORSE CHESTNUT) SEED EXTRACT",
-   "r": "active",
-   "g": "escin",
-   "note": "",
-   "items": [
-    "home:1715"
-   ],
-   "cos": {
-    "ref": "54427",
-    "f": [
-     "кондиционирует кожу"
-    ],
-    "en": "Aesculus Hippocastanum Seed Extract is an extract of the nut of the Horse Chestnut, Aesculus hippocastanum L., Hippocastanaceae"
-   },
-   "more": "Экстракт семян конского каштана — источник эсцина. Он укрепляет стенки сосудов, снижает их проницаемость и уменьшает отёки.\n\nУместен при куперозе, отёчности, тёмных кругах под глазами. Хорошо переносится."
-  },
-  {
-   "id": "c479",
-   "n": "OXIDO REDUCTASES",
-   "r": "active",
-   "g": "oxidoreductases",
-   "note": "",
-   "items": [
-    "home:1715"
-   ],
-   "cos": {
-    "ref": "35772",
-    "f": [
-     "кондиционирует кожу"
-    ],
-    "en": "Yeast, enzymes, mixture"
-   },
-   "more": "Оксидоредуктазы — ферменты, которые участвуют в окислительно-восстановительных реакциях. В косметике их используют как антиоксидантную систему: они нейтрализуют активные формы кислорода.\n\nЗащищают клетки от окислительного стресса. Хорошо переносятся."
   },
   {
    "id": "c480",
@@ -57309,32 +57641,13 @@
    "more": "Диэтилгексилкарбонат — очень лёгкий эмолент. Быстро впитывается, даёт сухое бархатистое ощущение и хорошо растворяет жирорастворимые компоненты."
   },
   {
-   "id": "c490",
-   "n": "OLUS (VEGETABLE) OIL",
-   "r": "oil",
-   "g": null,
-   "note": "",
-   "items": [
-    "home:4361"
-   ],
-   "cos": {
-    "ref": "35729",
-    "f": [
-     "смягчает (эмолент)"
-    ],
-    "en": "Olus Oil is an expressed oil of vegetable origin consisting primarily of triglycerides of fatty acids"
-   },
-   "more": "Растительное масло без указания источника (обычно смесь масел). Оно смягчает, питает и служит основой формулы или носителем активов.\n\nХорошо переносится."
-  },
-  {
    "id": "c491",
    "n": "CETEARYL GLUCOSIDE",
    "r": "surf",
    "g": null,
    "note": "",
    "items": [
-    "home:4306",
-    "home:4361"
+    "home:4306"
    ],
    "cos": {
     "ref": "75137",
@@ -58058,7 +58371,9 @@
    "g": null,
    "note": "",
    "items": [
-    "home:C6004"
+    "home:1708",
+    "home:C6004",
+    "pro:709"
    ],
    "cos": {
     "ref": "84283",
@@ -60478,6 +60793,7 @@
    "g": "rapeseed",
    "note": "",
    "items": [
+    "home:4361",
     "home:C3005"
    ],
    "cos": {
@@ -60864,7 +61180,9 @@
    "note": "",
    "items": [
     "home:1806",
+    "home:1810",
     "home:1811",
+    "pro:812",
     "pro:830"
    ],
    "more": "Масло пачули — компонент отдушки с тёплым землистым ароматом. На коже работает как ароматизатор; у чувствительных людей эфирные масла могут раздражать."
@@ -60877,7 +61195,9 @@
    "note": "",
    "items": [
     "home:1806",
+    "home:1810",
     "home:1811",
+    "pro:812",
     "pro:830"
    ],
    "more": "Амилсалицилат — ароматическое вещество с цветочно-травяной нотой. Часть отдушки, на кожу как актив не действует."
@@ -60890,7 +61210,9 @@
    "note": "",
    "items": [
     "home:1806",
+    "home:1810",
     "home:1811",
+    "pro:812",
     "pro:830"
    ],
    "more": "Гексаметилинданопиран — синтетический мускус, фиксатор отдушки: делает аромат стойким. Активом не является."
@@ -60915,7 +61237,9 @@
    "note": "",
    "items": [
     "home:1806",
+    "home:1810",
     "home:1811",
+    "pro:812",
     "pro:830"
    ],
    "more": "Масло герани — компонент отдушки с цветочным ароматом. Считается мягко тонизирующим, но в формуле главное — запах; при чувствительности к эфирным маслам учитывать."
@@ -60928,7 +61252,9 @@
    "note": "",
    "items": [
     "home:1806",
+    "home:1810",
     "home:1811",
+    "pro:812",
     "pro:830"
    ],
    "more": "Ацетилцедрен — ароматическое вещество с древесной нотой, часть отдушки. Активом не является."
@@ -60965,6 +61291,226 @@
     "kit:834"
    ],
    "more": "Изофлавоны сои (в том числе генистеин и даидзеин) — растительные антиоксиданты с мягким эстрогеноподобным действием. Поддерживают упругость и плотность зрелой кожи. Это соевый компонент: при аллергии на сою учитывайте при подборе."
+  },
+  {
+   "id": "c671",
+   "n": "CANANGA ODORATA OIL/EXTRACT",
+   "r": "oil",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:1810",
+    "pro:812"
+   ]
+  },
+  {
+   "id": "c672",
+   "n": "BETA-CARYOPHYLLENE",
+   "r": "other",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:1810",
+    "pro:812"
+   ]
+  },
+  {
+   "id": "c673",
+   "n": "BIOSACCHARIDE GUM-4",
+   "r": "other",
+   "g": null,
+   "note": "",
+   "items": [
+    "pro:384"
+   ]
+  },
+  {
+   "id": "c674",
+   "n": "OLIGOSACCHARIDE",
+   "r": "other",
+   "g": null,
+   "note": "",
+   "items": [
+    "pro:384"
+   ]
+  },
+  {
+   "id": "c675",
+   "n": "PHOSPHOLIPIDS",
+   "r": "plant",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:1513",
+    "pro:513"
+   ]
+  },
+  {
+   "id": "c676",
+   "n": "SPHINGOLIPIDS",
+   "r": "plant",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:1513",
+    "pro:513"
+   ]
+  },
+  {
+   "id": "c677",
+   "n": "BIFIDA FERMENT LYSATE",
+   "r": "plant",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:1513",
+    "pro:513"
+   ]
+  },
+  {
+   "id": "c678",
+   "n": "LACTOSE",
+   "r": "other",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:1513",
+    "pro:513"
+   ]
+  },
+  {
+   "id": "c679",
+   "n": "LACTIS PROTEINUM (MILK PROTEIN)",
+   "r": "protein",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:1513",
+    "pro:513"
+   ]
+  },
+  {
+   "id": "c680",
+   "n": "HYDROLYZED XANTHOMONAS CAMPESTRIS POLYSACCHARIDE",
+   "r": "other",
+   "g": null,
+   "note": "",
+   "items": [
+    "pro:HC305"
+   ]
+  },
+  {
+   "id": "c681",
+   "n": "GLYCERYL PALMITATE",
+   "r": "emol",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:1707",
+    "pro:707"
+   ]
+  },
+  {
+   "id": "c682",
+   "n": "C12-18 ALKANOYL GLYCERIN/SEBACIC ACID COPOLYMER",
+   "r": "film",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:1708",
+    "pro:709"
+   ]
+  },
+  {
+   "id": "c683",
+   "n": "ZINC STEARATE",
+   "r": "emol",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:1708",
+    "pro:709"
+   ]
+  },
+  {
+   "id": "c684",
+   "n": "GLYCERYL OLEATE CITRATE",
+   "r": "emuls",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:4361"
+   ]
+  },
+  {
+   "id": "c685",
+   "n": "TRISODIUM EDTA",
+   "r": "chelat",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:4361"
+   ]
+  },
+  {
+   "id": "c686",
+   "n": "BIS-ETHYLHEXYLOXYPHENOL METHOXYPHENYL TRIAZINE",
+   "r": "active",
+   "g": "uvfilters",
+   "note": "",
+   "items": [
+    "home:C6002"
+   ]
+  },
+  {
+   "id": "c687",
+   "n": "T-BUTYL ALCOHOL",
+   "r": "other",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:C6002"
+   ]
+  },
+  {
+   "id": "c688",
+   "n": "METHYL SALICYLATE",
+   "r": "other",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:C6002"
+   ]
+  },
+  {
+   "id": "c689",
+   "n": "TRIMETHYLBENZENEPROPANOL",
+   "r": "other",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:4306"
+   ]
+  },
+  {
+   "id": "c690",
+   "n": "DIMETHYL PHENETHYL ACETATE",
+   "r": "other",
+   "g": null,
+   "note": "",
+   "items": [
+    "home:4306"
+   ]
+  },
+  {
+   "id": "c691",
+   "n": "ARGANIA SPINOSA EXTRACT",
+   "r": "plant",
+   "g": null,
+   "note": "",
+   "items": [
+    "kit:660"
+   ]
   }
  ],
  "roles": {

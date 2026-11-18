@@ -32,6 +32,7 @@ js/05d-export.js
 js/05e-crm.js
 js/05f-mgr.js
 js/05g-calendar.js
+js/05h-spec.js
 js/06-tests.js
 js/07-compare.js
 js/07b-alt.js
