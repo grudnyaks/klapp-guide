@@ -118,6 +118,12 @@ with sync_playwright() as p:
     pg.click('.qgrid [data-genset="ann"]'); pg.wait_for_timeout(700)
     chk('менеджер: генератор открыт, город — Москва', pg.evaluate("()=>history.state.view") == 'gen' and pg.evaluate("()=>__klappGen.state().city") == 'Москва')
     # 4.42: бренд-менеджер
+    # 4.49: «Знакомство» по роли
+    pg.evaluate("()=>{const b=document.createElement('button');b.dataset.onb='';b.id='onbt';document.querySelector('#main').appendChild(b);b.click();}"); pg.wait_for_timeout(400)
+    chk('менеджер: знакомство своё', 'для менеджера' in T_(pg, '#onb') and 'принять заказ' not in T_(pg, '#onb'), T_(pg,'#onb')[:120])
+    pg.click('#onb [data-onbskip]'); pg.wait_for_timeout(200)
+    chk('менеджер: финал знакомства — «Открыть кабинет»', pg.locator('#onb [data-onbgo="cab"]').count() == 1 and 'косметологам' in T_(pg, '#onb'))
+    pg.click('#onb [data-onbgo="cab"]'); pg.wait_for_timeout(500)
     e = login(pg, 'b', 'Борис Бренд')
     chk('бренд: код принят, роль b', pg.evaluate("()=>__klappAcc.role()") == 'b', e)
     pg.evaluate("()=>{history.pushState({tab:'home',view:'home'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(500)

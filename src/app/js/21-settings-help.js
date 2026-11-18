@@ -25,21 +25,50 @@ const vNum=v=>{const [a,b]=String(v).split('.');return (+a||0)*1000+(+b||0);};
 const WN_KEYS=()=>Object.keys(WHATSNEW).filter(k=>vNum(k)<=vNum(VERMIN)).sort((a,b)=>vNum(b)-vNum(a));
 function wnItems(from){const ks=WN_KEYS().filter(k=>from?vNum(k)>vNum(from):true);const L=[];(ks.length?ks:WN_KEYS().slice(0,1)).forEach(k=>WHATSNEW[k].forEach(x=>L.push(x)));return L.slice(0,6);}
 function whatsNew(from){const L=wnItems(from);if(!L.length)return;sheet(`<p class="wnk">KLAPP Pro · версия __VER__</p><b class="wnt">Что нового</b><div class="wnl">${L.map(([t,d],i)=>`<div><span class="wnn">${i+1}</span><span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div><button class="btn red" data-sheetx>Отлично</button>`);}
-const ONB=[
+const ONB_C=[
  {ic:'brand',t:'KLAPP Pro',d:'Рабочий инструмент косметолога: ассортимент, клиенты и заказы — в одном приложении. Работает без интернета.',ch:['145 препаратов','13 наборов','без интернета']},
  {ic:'lines',t:'Ответ на любой вопрос',d:'Каталог, составы INCI и подбор по состоянию кожи. Поиск понимает опечатки и неправильную раскладку.',ch:['Каталог','Подбор','Поиск']},
  {ic:'cab',t:'Ведите клиентов',d:'Карта клиента, визит в три шага и назначения. Приложение само напомнит, кому из клиентов пора докупить уход.',ch:['Карта клиента','Визит','Напоминания']},
  {ic:'edu',t:'Заказывайте и растите',d:'«Мой заказ» отправит менеджеру список с артикулами. В «Академии» — «Мой путь» по программе развития KLAPP, тесты, награды и семинары студии.',ch:['Мой заказ','Мой путь','Академия']}];
-function onbShow(){let o=document.getElementById('onb');if(o)o.remove();o=document.createElement('div');o.id='onb';o.className='onb';document.body.appendChild(o);let i=0;
+/* 4.49: «Как пользоваться» — своё знакомство для каждой роли */
+const ONB_R={
+ t:[{ic:'brand',t:'KLAPP Pro для тренера',d:'Ассортимент, протоколы и составы под рукой на семинаре и в кабинете. Работает без интернета.',ch:['145 препаратов','13 наборов','без интернета']},
+  {ic:'edu',t:'Тренерская',d:'Школа тренера, регламенты семинаров, миссия и материалы — в «Академии», раздел «Тренерская».',ch:['Школа тренера','Регламенты','Материалы']},
+  {ic:'test',t:'Тесты и награды',d:'Результаты тестов косметологов приходят куратору. Ваши — тоже: проходите тесты наравне со всеми и держите планку.',ch:['Тесты','Награды','Доска почёта']},
+  {ic:'cab',t:'Свои клиенты',d:'Если вы ведёте приём — кабинет косметолога с картами клиентов, визитами и календарём работает и у вас.',ch:['Клиенты','Календарь','Напоминания']}],
+ k:[{ic:'brand',t:'KLAPP Pro для куратора',d:'Вы видите приложение целиком: каталог, Академию, Тренерскую и кабинеты всех ролей.',ch:['Все разделы','Все роли']},
+  {ic:'search',t:'Смотреть как',d:'В кабинете — «Смотреть как»: любая роль и любая ступень программы. Красный ярлык в шапке быстро меняет роль или возвращает вас обратно.',ch:['Роли','Ступени I–IV','Красный ярлык']},
+  {ic:'edu',t:'Тренерская и Школа',d:'Регламенты, Школа тренера и материалы для команды. Результаты тестов тренеров приходят вам.',ch:['Тренерская','Школа','Тесты']},
+  {ic:'cab',t:'Генератор и сертификаты',d:'Анонсы семинаров и сертификаты участникам — в несколько касаний, PNG и PDF.',ch:['Анонс','Сертификат']}],
+ m:[{ic:'brand',t:'KLAPP Pro для менеджера',d:'Ваши косметологи, их заказы и ассортимент — в одном приложении. Работает без интернета.',ch:['Косметологи','Заказы','Ассортимент']},
+  {ic:'check',t:'Принять заказ',d:'Косметолог отправляет «Мой заказ» сообщением — вставьте его на главной, и заказ ляжет в карточку косметолога.',ch:['Вставить сообщение','Карточка косметолога']},
+  {ic:'bell',t:'Ждут поступления',d:'Кто ждёт препарат, которого нет на складе. Когда он поступит — «Написать всем» одной кнопкой.',ch:['Нет в наличии','Написать всем']},
+  {ic:'test',t:'Отчёт, анонсы, сертификаты',d:'Отчёт за месяц, анонс семинара для вашего города и сертификаты участникам — с главной.',ch:['Отчёт','Анонс','Сертификат']}],
+ r:[{ic:'brand',t:'KLAPP Pro для регионального менеджера',d:'Ваши дистрибьюторы, заказы и ассортимент — в одном приложении. Работает без интернета.',ch:['Дистрибьюторы','Заказы','Ассортимент']},
+  {ic:'team',t:'Мои дистрибьюторы',d:'База партнёров региона: контакты, заказы, связь. Заказ, присланный сообщением, вставляется в «Принять заказ».',ch:['База','Принять заказ']},
+  {ic:'bell',t:'Ждут поступления',d:'Что ждут партнёры и когда это пришло на склад — «Написать всем» одной кнопкой.',ch:['Нет в наличии','Написать всем']},
+  {ic:'edu',t:'Анонсы и сертификаты',d:'Афиши семинаров и сертификаты участникам — прямо с главной, PNG и PDF. Отчёт за месяц — там же.',ch:['Анонс','Сертификат','Отчёт']}],
+ p:[{ic:'brand',t:'KLAPP Pro для партнёра',d:'Ваши косметологи, их заказы и весь ассортимент KLAPP — в одном приложении. Работает без интернета.',ch:['Косметологи','Заказы','Ассортимент']},
+  {ic:'check',t:'Принять заказ',d:'Косметолог отправляет «Мой заказ» сообщением — вставьте его на главной, он ляжет в карточку косметолога.',ch:['Вставить сообщение','Мои косметологи']},
+  {ic:'plus',t:'Мой заказ',d:'Свой заказ региональному менеджеру — списком с артикулами. Отсутствующее на складе приложение подсветит и предложит замену.',ch:['Мой заказ','Замены']},
+  {ic:'edu',t:'Анонсы и сертификаты',d:'Афиши семинаров и сертификаты участникам — с главной, PNG и PDF.',ch:['Анонс','Сертификат']}],
+ b:[{ic:'brand',t:'KLAPP Pro для бренд-менеджера',d:'Весь ассортимент, наличие и материалы бренда. Клиентов и заказов здесь нет.',ch:['Ассортимент','Наличие','Материалы']},
+  {ic:'bell',t:'Нет в наличии',d:'Что отсутствует на складе по последнему бланку. Спецификация всех препаратов — в кабинете, Excel с фильтрами.',ch:['Наличие','Спецификация']},
+  {ic:'search',t:'Глазами косметолога',d:'«Смотреть как»: косметолог или участник программы любой ступени. Красный ярлык в шапке возвращает обратно.',ch:['Косметолог','Ступени I–IV']},
+  {ic:'share',t:'Анонсы и сторис',d:'Афиша семинара, сторис и карточки препаратов — для соцсетей бренда в пару касаний.',ch:['Анонс','Сторис','Карточки']}]};
+const onbRole=()=>{try{return (typeof accRole==='function'&&accRole())||'c';}catch(e){return 'c';}};
+const ONB_FIN={t:['client','Завести клиента'],k:['cab','Открыть кабинет'],m:['cab','Открыть кабинет'],r:['cab','Открыть кабинет'],p:['cab','Открыть кабинет'],b:['cab','Открыть кабинет']};
+const ONB_NOTE={c:'Имя появится в заказе менеджеру и на доске почёта.',t:'Имя появится на доске почёта и в материалах Тренерской.',k:'Имя появится в сертификатах и сообщениях команде.',m:'Имя появится в анонсах, сертификатах и сообщениях косметологам.',r:'Имя появится в анонсах, сертификатах и сообщениях партнёрам.',p:'Имя появится в анонсах, сертификатах и сообщениях косметологам.',b:'Имя появится в анонсах и материалах бренда.'};
+function onbShow(){const R=onbRole(),ONB=ONB_R[R]||ONB_C,FIN=ONB_FIN[R]||['client','Завести первого клиента'];let o=document.getElementById('onb');if(o)o.remove();o=document.createElement('div');o.id='onb';o.className='onb';document.body.appendChild(o);let i=0;
   const fin=goto=>{const nm=(o.querySelector('#onbname')||{}).value;if(nm&&nm.trim()){QZS.name=nm.trim();qzSave();}LSset('klapp-onb',VERMIN);LSset('klapp-seen-ver',VERMIN);o.classList.add('out');setTimeout(()=>o.remove(),350);if(goto)go(goto);else render(false);};
   const draw=()=>{const last=i===ONB.length;const sl=ONB[i];
     o.innerHTML=`<div class="onbin" role="dialog" aria-label="Знакомство с приложением"><div class="onbtop"><span class="onbdots">${ONB.concat([0]).map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</span>${last?'':'<button class="onbskip" data-onbskip>Пропустить</button>'}</div>
-     ${last?`<div class="onbart">${I.star}</div><h2>Как к вам обращаться?</h2><p>Имя появится в заказе менеджеру и на доске почёта. Его можно изменить в настройках.</p><input id="onbname" class="onbin2" placeholder="Имя и фамилия" autocomplete="name" value="${esc(QZS.name||'')}"><div class="onbbtns"><button class="btn red" data-onbgo="client">Завести первого клиента</button><button class="btn ghost" data-onbgo="home">Сначала осмотрюсь</button></div>`
+     ${last?`<div class="onbart">${I.star}</div><h2>Как к вам обращаться?</h2><p>${ONB_NOTE[R]||ONB_NOTE.c} Его можно изменить в настройках.</p><input id="onbname" class="onbin2" placeholder="Имя и фамилия" autocomplete="name" value="${esc(QZS.name||'')}"><div class="onbbtns"><button class="btn red" data-onbgo="${FIN[0]}">${FIN[1]}</button><button class="btn ghost" data-onbgo="home">Сначала осмотрюсь</button></div>`
      :`<div class="onbart">${I[sl.ic]}</div><h2>${sl.t}</h2><p>${sl.d}</p><div class="onbch">${sl.ch.map(c=>`<span>${c}</span>`).join('')}</div><div class="onbbtns">${i?'<button class="btn ghost" data-onbprev>Назад</button>':''}<button class="btn red" data-onbnext>Далее</button></div>`}</div>`;};
   o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if('onbnext' in d){i=Math.min(ONB.length,i+1);draw();buzz(6);}else if('onbprev' in d){i=Math.max(0,i-1);draw();}
     else if('onbskip' in d){i=ONB.length;draw();}
-    else if(d.onbgo){fin(d.onbgo==='client'?{tab:'cab',view:'cedit'}:null);}});
+    else if(d.onbgo){fin(d.onbgo==='client'?{tab:'cab',view:'cedit'}:d.onbgo==='cab'?{tab:'cab',view:'cab'}:null);}});
   let x0=null;o.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
   o.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60){if(dx<0&&i<ONB.length)i++;else if(dx>0&&i>0)i--;draw();}},{passive:true});
   draw();}

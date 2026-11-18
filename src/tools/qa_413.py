@@ -42,7 +42,12 @@ with sync_playwright() as p:
     o0 = pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-order-v1')||'{\"items\":[]}').items.length")
     pg.click('[data-schoa="Анна — жирная кожа"]'); pg.wait_for_timeout(400)
     o1 = pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-order-v1')||'{\"items\":[]}').items.length")
-    chk('«Всё в заказ» добавляет 3 позиции', o1 - o0 == 3, (o0, o1))
+    import json as _j, os as _os, re as _re
+    _st = _j.load(open(_os.path.join(_os.path.dirname(__file__), '..', 'data3.json')))['stock']['s']
+    _arts = [str(x['a']).split(':')[-1] for x in d['r'] + d['x']]
+    _exp = sum(1 for a_ in _arts if not all(_st.get(z) for z in _re.split(r'\s*/\s*', a_)))
+    chk('«Всё в заказ» добавляет всё, что есть на складе', o1 - o0 == _exp, (o0, o1, _arts, _exp))
+    pg.evaluate("()=>document.querySelectorAll('.fmtm,#gm,.sheet,.scrim').forEach(e=>e.remove())")
     pg.click('[data-sgrp="task"]'); pg.wait_for_timeout(300)
     t0 = pg.evaluate("()=>document.querySelector('details.scheme').dataset.scht")
     pg.locator('details.scheme').first.locator('summary').click(); pg.wait_for_timeout(200)
