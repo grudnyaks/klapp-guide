@@ -13,6 +13,9 @@ const ACC_RE=/KP1\.([A-Za-z0-9_-]{8,900})\.([A-Za-z0-9_-]{86})/;
 const DEMO_VIEWS=new Set(['catalog','lines','line','item','search','spec','step','settings','help','locked']);   /* 4.15.5: без энциклопедии активов и INCI */
 const DEMO_KEYS=new Set(['back','cs','cs2','hint','hintbox','item','jump','line','lineh','seg','tab','anch','step','spec','mode','q','scht','thm','uiset','uihue','fsz']);
 let ACC=LS('klapp-acc',null);
+/* 4.68: поля доступа — из самого кода (подпись проверяется ниже, асинхронно) */
+if(ACC&&ACC.c){try{const m=ACC_RE.exec(String(ACC.c));let b=m?m[1].replace(/-/g,'+').replace(/_/g,'/'):'';while(b.length%4)b+='=';const p=m&&JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),ch=>ch.charCodeAt(0))));ACC=p&&p.i?accFromP(p,ACC.c,ACC.t):null;}catch(e){ACC=null;}if(!ACC)try{localStorage.removeItem('klapp-acc');}catch(e){}}
+else if(ACC){ACC=null;try{localStorage.removeItem('klapp-acc');}catch(e){}}
 /* 4.41: куратор — «Смотреть как»: приложение ведёт себя как у выбранной роли (в памяти, код не меняется); у менеджерских ролей — свои демо-базы */
 const VIEWAS_L=[['c','Косметолог'],['cp','В программе'],['m','Менеджер'],['p','Партнёр'],['r','Региональный'],['b','Бренд-менеджер'],['t','Тренер']];
 let ACC0=ACC,VIEWAS=null;
@@ -98,6 +101,8 @@ const accTag=()=>ACC&&accMode()==='full'?`${accWho()}${curSign()?' · '+curSign(
   let old=false;try{old=!!localStorage.getItem('klapp-onb')||!!localStorage.getItem('klapp-cab-v1')||!!localStorage.getItem('klapp-quiz-v1');}catch(e){}
   if(old&&!ACC){const d=new Date(Date.parse(t)+ACC_GRACE*864e5);LSset('klapp-grace',iso(d));}})();
 /* сохранённый код перепроверяем при каждом запуске (вдруг правили память вручную) */
+/* 4.68: роль, ступень, срок и имя — всегда из самого кода, а не из сохранённой записи: правка памяти браузера (роль «куратор» при коде косметолога) не даёт прав */
+function accFromP(p,c,t){return {c,k:p.k,i:String(p.i),n:p.n||'',s:p.s||'',d:p.d||'',e:p.e,t:t||todayS(),st:+p.st>=1&&+p.st<=4?+p.st:0,tr:+p.tr===1?1:0,ml:typeof p.ml==='string'&&/^https:\/\//.test(p.ml)?p.ml.slice(0,300):'',r:/^[cmtpkrb]$/.test(p.r||'')?p.r:'',np:p.st===0?1:0};}
 if(ACC&&ACC.c)accVerify(ACC.c).then(r=>{if(!r.ok&&!r.soft){ACC=null;LSset('klapp-acc',null);render(false);}}).catch(()=>{});
 
 /* ---------- экраны ---------- */
@@ -129,7 +134,7 @@ function accCodeScreen(after,why){const o=accOverlay(),m=accMode();
   const ta=o.querySelector('#acccode'),er=o.querySelector('#accerr');let busy=false;
   const tryIt=async()=>{if(busy)return;busy=true;const b=o.querySelector('[data-accok]');b.disabled=true;er.textContent='Проверяю…';const r=await accVerify(ta.value);b.disabled=false;busy=false;
     if(!r.ok){er.textContent=r.why;buzz(20);return;}
-    ACC={c:r.c,k:r.p.k,i:String(r.p.i),n:r.p.n||'',s:r.p.s||'',d:r.p.d||'',e:r.p.e,t:todayS(),st:+r.p.st>=1&&+r.p.st<=4?+r.p.st:0,tr:+r.p.tr===1?1:0,ml:typeof r.p.ml==='string'&&/^https:\/\//.test(r.p.ml)?r.p.ml.slice(0,300):'',r:/^[cmtpkrb]$/.test(r.p.r||'')?r.p.r:'',np:r.p.st===0?1:0};LSset('klapp-acc',ACC);LSset('klapp-grace','');
+    ACC=accFromP(r.p,r.c,todayS());LSset('klapp-acc',ACC);LSset('klapp-grace','');
     ACC0=ACC;VIEWAS=null;try{localStorage.removeItem('klapp-viewas');}catch(e){}const vb=document.getElementById('vabar');if(vb)vb.remove();
     er.textContent='';ta.blur();accClose();toast(`Доступ открыт ${accUntil(ACC.e)}`);buzz(12);
     render(false);accWarn(()=>{if(after)setTimeout(()=>after(true),350);else if(!LS('klapp-onb',''))setTimeout(onbShow,350);else trnCheckHi();});};
