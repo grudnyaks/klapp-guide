@@ -18,7 +18,7 @@ async function recCanvas(id,o){await fontsReady();if(o&&o.fmt==='story')return s
   return drawRec(R);}
 function recAsk(id){const p=itemById[id];if(!p||!recData(id))return;RECF.id=id;const glow=false;   /* 4.30: сторис и для рождественской коллекции */
   sheet(`<b>Моя рекомендация</b><p class="snote" style="margin:-6px 0 2px">${esc(recName(p))} — фирменная карточка для клиента${glow?'':' или сторис'}.</p>
-  ${glow?'':`<div class="fsz stsg" role="group" aria-label="Формат">${[['card','Карточка'],['story','Сторис']].concat(recData(id)&&/^(home|kit)$/.test(recData(id).kind)?[['reel','Рилс']]:[]).map(([k,l])=>`<button data-recfmt="${k}" aria-pressed="${RECF.fmt===k}">${l}</button>`).join('')}</div><div class="cardonly">${stStyleSeg()}</div><div class="storyonly">${stStorySeg()}</div>`}
+  ${glow?'':`<div class="fsz stsg" role="group" aria-label="Формат">${[['card','Карточка'],['story','Сторис']].concat(recData(id)&&/^(home|kit|glow)$/.test(recData(id).kind)?[['reel','Рилс']]:[]).map(([k,l])=>`<button data-recfmt="${k}" aria-pressed="${RECF.fmt===k}">${l}</button>`).join('')}</div><div class="cardonly">${stStyleSeg()}</div><div class="storyonly">${stStorySeg()}</div>`}
   <div class="recpv" id="recpv"><span>Готовлю превью…</span></div>
   <label class="vf recfor"><span>Кому · по желанию</span><input id="rec-for" placeholder="Имя клиента, например: Мария" autocomplete="off" maxlength="40"></label>
   <label class="vf"><span class="cardonly">Ваш комментарий · по желанию</span><span class="storyonly">Подпись на сторис · по желанию</span><textarea id="rec-note" rows="3" maxlength="300" placeholder="Например: утром и вечером, через 4 недели — контрольный визит"></textarea></label>

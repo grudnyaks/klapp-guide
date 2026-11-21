@@ -45,7 +45,7 @@ const sentEnd=t=>{let dp=0,dq=0;for(let i=0;i<t.length;i++){const c=t[i];
     const nx=t.slice(i+1).replace(/^[\s"“”]+/,'');if(nx&&/^[a-zа-яё]/.test(nx))continue;
     return i+1;}}
   return -1;};
-/* 4.37: «как применять» для клиентки — без кабинетных слов («внедрить», «в завершение чистки», «протонизированную»),
+/* 4.37: «как применять» для клиента — без кабинетных слов («внедрить», «в завершение чистки», «протонизированную»),
    без обрезки по тире (раньше «Несколько капель…, после впитывания — крем по типу кожи» превращалось в «Крем по типу кожи») */
 const HOW_FIX={'1115':'Небольшую порцию — на очищенную кожу лёгкими массажными движениями, последним шагом ухода.','C3105':'Распределить маску по очищенной коже на 15–20 минут, остатки впитать.'};
 const HOW_CAB=/чист(ок|ки|ке)\b|процедур|аппарат|инъекц|компрессн/i;
@@ -180,8 +180,8 @@ function buildQuiz(scope,n){
   if(out.length<n){for(const g of gens){if(out.length>=n)break;const q=g();if(!q||seen.has(q.q))continue;seen.add(q.q);out.push(q);}}
   return out;
 }
-function scopeTitle(sc){if(/^team:L\d$/.test(sc)&&typeof MS_L!=='undefined'){const l=MS_L.find(x=>x.id===sc.slice(5));if(l)return 'Школа · '+l.t;}if(sc==='team:t1')return 'Адаптация · итоговый тест';if(sc==='team:t3')return 'Продажи и сервис · итоговый тест';if(/^att:[2-4]$/.test(sc))return 'Аттестация на ступень «'+STEPS[+sc.slice(4)-1].n+'»';if(sc==='global')return 'Глобальный тест по ассортименту';if(sc==='cat:home')return 'Домашний уход';if(sc==='cat:pro')return 'Профессиональные препараты';if(sc==='cat:kit')return 'Процедурные наборы';const L=byId[sc.slice(5)];return L?'Линия '+L.name:'Тест';}
-const SCOPE_N={'team:t1':8,'team:t3':8,'team:L1':5,'team:L2':5,'team:L3':5,'team:L4':5,'team:L5':5,'team:L6':5,global:50,'cat:home':30,'cat:pro':30,'cat:kit':30,'att:2':30,'att:3':40,'att:4':50};   /* 4.14: аттестация на ступень программы */
+function scopeTitle(sc){if(/^team:L\d+$/.test(sc)&&typeof MS_L!=='undefined'){const l=MS_L.find(x=>x.id===sc.slice(5));if(l)return 'Школа · '+l.t;}if(sc==='team:t1')return 'Адаптация · итоговый тест';if(sc==='team:t3')return 'Продажи и сервис · итоговый тест';if(/^att:[2-4]$/.test(sc))return 'Аттестация на ступень «'+STEPS[+sc.slice(4)-1].n+'»';if(sc==='global')return 'Глобальный тест по ассортименту';if(sc==='cat:home')return 'Домашний уход';if(sc==='cat:pro')return 'Профессиональные препараты';if(sc==='cat:kit')return 'Процедурные наборы';const L=byId[sc.slice(5)];return L?'Линия '+L.name:'Тест';}
+const SCOPE_N={'team:t1':8,'team:t3':8,'team:L1':5,'team:L2':5,'team:L3':5,'team:L4':5,'team:L5':5,'team:L6':5,'team:L7':5,'team:L8':5,'team:L9':5,'team:L10':5,global:50,'cat:home':30,'cat:pro':30,'cat:kit':30,'att:2':30,'att:3':40,'att:4':50};   /* 4.14: аттестация на ступень программы */
 const best=sc=>{const a=QZS.att.filter(x=>x.scope===sc);return a.length?Math.max(...a.map(x=>x.pct)):null;};
 const grade=p=>p>=90?'Эксперт по ассортименту':p>=75?'Уверенное знание':p>=55?'Хорошая база':'Есть над чем поработать';
 let QZ=null;

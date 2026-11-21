@@ -16,18 +16,18 @@ function cabDueHTML(due,s){
   const left=k=>k.left>0?'≈ '+k.left+' '+plural(k.left,'день','дня','дней'):k.left===0?'сегодня':'закончилось';
   const card=({c,L})=>{const ids=L.map(x=>x.pl.id).join(','),e=L.map(x=>crmLast(c,'remind',x.pl.id,30)).filter(Boolean).pop();
     const n=L.length,ttl=n>1?`заканчиваются ${n} ${plural(n,'средство','средства','средств')}`:'заканчивается средство';
-    return `<div class="chm-due"><div class="chm-dh"><button class="tx" data-cl="${esc(c.id)}"><b>${esc(c.name)}</b><span>${ttl}${e?' · написали '+fD(e.d)+(e.r==='no'?', не ответила':''):''}</span></button>
+    return `<div class="chm-due"><div class="chm-dh"><button class="tx" data-cl="${esc(c.id)}"><b>${esc(c.name)}</b><span>${ttl}${e?' · написали '+fD(e.d)+(e.r==='no'?', нет ответа':''):''}</span></button>
       <button class="btn ${e?'ghost':'red'} sm" data-crmmsg="${esc(c.id)}|remind|${esc(ids)}">${e?'Ещё раз':'Написать'}</button></div>
       ${L.map(({pl,k})=>`<div class="chm-pr"><button class="nm" data-item="${esc(k.p._id)}">${nice(k.p.name)}</button><div class="chm-r"><span class="sb"><i class="chm-bar"><u class="${k.due?'due':''}" style="width:${Math.round(k.used*100)}%"></u></i><b class="${k.due?'due':''}">${left(k)}</b></span>
         <button class="btn ghost sm" data-rebuy="${esc(c.id)}|${esc(pl.id)}" aria-label="Докупил">${I.check} Докупил</button><button class="chm-dots" data-chmmenu="${esc(c.id)}|${esc(pl.id)}" aria-label="Ещё действия">⋯</button></div></div>`).join('')}</div>`;};
   return `<div class="grp">Пора напомнить · ${G.length} ${plural(G.length,'клиент','клиента','клиентов')}</div>`+G.slice(0,lim).map(card).join('')
     +(G.length>3?`<button class="chm-more" data-chmdall="${s.dall?0:1}">${s.dall?'Свернуть':'Ещё '+(G.length-3)+' '+plural(G.length-3,'клиент','клиента','клиентов')}</button>`:'');}
 
-/* «⋯» у средства: изменить, в заказ, не ответила, карта */
+/* «⋯» у средства: изменить, в заказ, нет ответа, карта */
 function chmMenu(cid,pid){const c=cById(cid),pl=c&&(c.plans||[]).find(p=>p.id===pid),k=pl&&planCalc(pl);if(!k)return;const e=crmLast(c,'remind',pl.id,30);
   sheet(`<b>${esc(k.p.name)}</b><p class="snote" style="margin:-4px 0 10px">${esc(c.name)} · с ${fD(pl.start)} · хватит на ${k.days} ${plural(k.days,'день','дня','дней')}</p>
    ${k.p._f==='my'?'':`<button class="btn ghost" data-chmx data-oq="${esc(k.p._id)}|${esc(k.p.art.split(' ')[0])}|1">＋ В «Мой заказ»</button>`}
-   ${e&&!e.r?`<button class="btn ghost" data-chmx data-crmres="${esc(c.id)}|remind|${esc(pl.id)}|no">Не ответила — напомнить через неделю</button>`:''}
+   ${e&&!e.r?`<button class="btn ghost" data-chmx data-crmres="${esc(c.id)}|remind|${esc(pl.id)}|no">Нет ответа — напомнить через неделю</button>`:''}
    <button class="btn ghost" data-chmx data-pedit="${esc(c.id)}|${esc(pl.id)}">Изменить назначение</button>
    <button class="btn ghost" data-chmx data-cl="${esc(c.id)}">Карта клиента</button><button class="cx2" data-sheetx>Закрыть</button>`);}
 
@@ -46,7 +46,7 @@ function LS0(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.pars
 {const _h=tdyHTML;tdyHTML=function(){const h=_h.apply(this,arguments);if(!h)return h;
   const t=todayS();let E=[];try{E=(calEvents(t,t)[t]||[]);}catch(e){}
   const v=E.filter(e=>e.k==='v'||e.k==='c').length,bd=E.filter(e=>e.k==='bd').length,lp=(()=>{try{return tdyLapsed().length;}catch(e){return 0;}})();
-  const sum=[v?v+' '+plural(v,'визит','визита','визитов'):'',bd?'день рождения':'',lp?lp+' давно не '+plural(lp,'была','были','были'):''].filter(Boolean).join(' · ')||'дел нет';
+  const sum=[v?v+' '+plural(v,'визит','визита','визитов'):'',bd?'день рождения':'',lp?lp+' '+plural(lp,'давно не приходил','давно не приходили','давно не приходили'):''].filter(Boolean).join(' · ')||'дел нет';
   return h.replace('<div class="tdy"><div class="tdyh"><b>Сегодня</b><span>'+esc(fD(t))+'</span></div>',
     `<details class="tdy chm-tdy" data-chmtdy${CHM_TDY?' open':''}><summary class="tdyh"><b>Сегодня</b><span>${esc(fD(t))} · ${esc(sum)}</span></summary>`).replace(/<\/div>$/,'</details>');};}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&'chmtdy' in d.dataset){CHM_TDY=d.open;try{localStorage.setItem('klapp-tdy-open',JSON.stringify(CHM_TDY));}catch(_){}}},true);

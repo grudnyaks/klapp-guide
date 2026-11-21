@@ -43,10 +43,10 @@ function crmMsg(cid,kind,ref){const c=cById(cid);if(!c)return;const T=crmTexts(c
    <button class="btn ${d?'ghost':'red'}" data-crmsend="share">Другим способом</button><button class="cx2" data-sheetx>Отмена</button>`);}
 /* --- итог касания: кнопки в строке назначения и в сводке карты --- */
 function crmPlanBtns(c,pl,k){if(!k||!k.due)return '';const e=crmLast(c,'remind',pl.id,30);
-  return `<button class="btn ghost sm" data-crmmsg="${esc(c.id)}|remind|${esc(pl.id)}">${e?'Написать ещё раз':'Написать клиенту'}</button>${e&&!e.r?`<button class="btn ghost sm" data-crmres="${esc(c.id)}|remind|${esc(pl.id)}|no">Не ответила</button>`:''}`;}
-const crmPlanNote=(c,pl)=>{const e=crmLast(c,'remind',pl.id,30);return e?`<div class="crmnote">Написали ${fD(e.d)}${e.r==='no'?' · не ответила, напомним через неделю':''}</div>`:'';};
+  return `<button class="btn ghost sm" data-crmmsg="${esc(c.id)}|remind|${esc(pl.id)}">${e?'Написать ещё раз':'Написать клиенту'}</button>${e&&!e.r?`<button class="btn ghost sm" data-crmres="${esc(c.id)}|remind|${esc(pl.id)}|no">Нет ответа</button>`:''}`;}
+const crmPlanNote=(c,pl)=>{const e=crmLast(c,'remind',pl.id,30);return e?`<div class="crmnote">Написали ${fD(e.d)}${e.r==='no'?' · нет ответа, напомним через неделю':''}</div>`:'';};
 function crmInviteBtns(c,co){const e=crmLast(c,'invite',co.k._id,30);
-  return `<button class="btn red" data-crmmsg="${esc(c.id)}|invite|${esc(co.k._id)}">${e?'Пригласить ещё раз':'Пригласить на '+co.next+'-ю процедуру'}</button>${e&&!e.r?`<button class="btn ghost" data-crmres="${esc(c.id)}|invite|${esc(co.k._id)}|book">Записалась</button><button class="btn ghost" data-crmres="${esc(c.id)}|invite|${esc(co.k._id)}|no">Не ответила</button>`:''}`;}
+  return `<button class="btn red" data-crmmsg="${esc(c.id)}|invite|${esc(co.k._id)}">${e?'Пригласить ещё раз':'Пригласить на '+co.next+'-ю процедуру'}</button>${e&&!e.r?`<button class="btn ghost" data-crmres="${esc(c.id)}|invite|${esc(co.k._id)}|book">Записалась</button><button class="btn ghost" data-crmres="${esc(c.id)}|invite|${esc(co.k._id)}|no">Нет ответа</button>`:''}`;}
 const crmSnoozed=(o)=>!!(o&&o.snz&&o.snz>todayS());
 function crmRebuy(c,pl){const e=crmLast(c,'remind',pl.id,30);if(e&&!e.r)e.r='buy';crmLog(c,{k:'rebuy',ref:pl.id,by:e?1:0});delete pl.snz;}
 /* --- фото клиента: «до и после» --- */

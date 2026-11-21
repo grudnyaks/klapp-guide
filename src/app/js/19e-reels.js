@@ -30,8 +30,9 @@ const rlShort=(t,max,strict)=>{t=String(t||'').replace(/\s+/g,' ').trim();if(!t)
 const LORA=z=>`italic 400 ${z}px Lora`,JL=z=>`300 ${z}px Jost`,JM=z=>`500 ${z}px Jost`,MONO=z=>`400 ${z}px "Roboto Mono"`;
 /* --- модель ролика --- */
 async function reelModel(id,o){o=o||{};await fontsReady();try{await document.fonts.load(LORA(80),'Жя Aa');}catch(e){}
-  const R=recData(id);if(!R||(R.kind!=='home'&&R.kind!=='kit'))return null;const p=itemById[id];
+  const R=recData(id);if(!R||(R.kind!=='home'&&R.kind!=='kit'&&R.kind!=='glow'))return null;const p=itemById[id];
   if(R.kind==='kit')return reelKitModel(id,o,R,p);
+  if(R.kind==='glow')return reelGiftModel(id,o,R,p);
   let img=null;if(PH[id]){try{const im=new Image();im.src=PH[id];await im.decode();img=im;}catch(e){}}
   const sd=await sigData(),sg=sd.sign||{};
   let hook=rlShort(o.hook,90);if(!hook){const d=rlShort(R.desc,120,1);if(d&&d.length>=18)hook=d;}
@@ -51,6 +52,14 @@ async function reelKitModel(id,o,R,p){let img=null;if(PH[id]){try{const im=new I
   const when=[p.time,p.course?'курс '+p.course:'',p.freq].filter(Boolean).join(' · ');
   return {id,kit:1,R:Object.assign({},R,{name:kitLblT(p),line:'Процедурный набор',vol:p._l&&p._l.name||''}),img,tint:storyTint(img),st:o.st||REEL().st,hook,acts:st,how:res.join('. '),howT:'Результат',when,
     who:(sg.name||sg.salon||'').trim(),cont:storyAll(sg),photo:sd.photo||null,role:signRole(),L:{}};}
+/* 4.71: рождественская коллекция — подарочный набор: фраза → коробка → что в наборе → как применять → «Подарите уход к празднику» */
+async function reelGiftModel(id,o,R,p){let img=null;if(PH[id]){try{const im=new Image();im.src=PH[id];await im.decode();img=im;}catch(e){}}
+  const sd=await sigData(),sg=sd.sign||{};
+  let hook=rlShort(o.hook,90);if(!hook)hook=rlShort(R.arg,120,1)||rlShort(R.desc,120,1)||R.name;
+  const acts=(R.items||[]).slice(0,4).map(i=>({k:'В наборе',n:rlShort(i.t,60),t:i.v||''}));
+  let until='';try{until=gUntil();}catch(e){}
+  return {id,kit:1,R:Object.assign({},R,{name:R.name,line:'Рождественская коллекция',vol:R.line||'KLAPP'}),img,tint:storyTint(img),st:o.st||REEL().st,hook,acts,how:rlShort(R.how,170),howT:'Как применять',
+    when:until?'коллекция — до '+until:'',cta:'Подарите уход к празднику',who:(sg.name||sg.salon||'').trim(),cont:storyAll(sg),photo:sd.photo||null,role:signRole(),L:{}};}
 /* --- анимация --- */
 const rlE=u=>u<=0?0:u>=1?1:u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 const rlSeg=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
@@ -114,7 +123,7 @@ function drawReel(x,t,M){const P=REEL_PAL[M.st]||REEL_PAL.clean,pos=rlPos(t,M.ki
     else{const L=rlLay(M,x,'nosg',()=>rlFit(x,'Подберём уход под вашу кожу',LORA,[64,56],W,2));x.restore();x.save();x.globalAlpha=a;y+=rlLines(x,L,P.ink,cx,y,Math.round(L.z*1.15),'center',a);}
     if(M.cont){x.font=JL(36);x.fillStyle=P.sub;x.textAlign='center';x.fillText(rlWrap(x,M.cont,W)[0]||'',cx,y);}
     x.textAlign='left';x.restore();
-    x.save();x.globalAlpha=a;x.font=JL(32);x.fillStyle=P.sub;x.textAlign='center';if(M.kit){x.font=LORA(58);x.fillStyle=P.acc;x.fillText(rlPrep('Запишитесь на процедуру'),cx,1724);}else x.fillText(rlPrep('У вашей кожи много талантов. Мы раскроем их.'),cx,1730);
+    x.save();x.globalAlpha=a;x.font=JL(32);x.fillStyle=P.sub;x.textAlign='center';if(M.kit){x.font=LORA(58);x.fillStyle=P.acc;x.fillText(rlPrep(M.cta||'Запишитесь на процедуру'),cx,1724);}else x.fillText(rlPrep('У вашей кожи много талантов. Мы раскроем их.'),cx,1730);
     rlCaps(x,'KLAPP · made in Germany',20,P.mono,cx,1790,'center',5);x.restore();}}
   x.restore();}
 /* --- музыка: лаунж, синтез в OfflineAudioContext --- */
@@ -210,7 +219,7 @@ async function reelMake(M,mu,prog,force){const buf=mu==='off'?null:await reelMus
   throw new Error('Телефон не умеет создавать видео');}
 /* --- окно --- */
 let RLX={id:'',M:null,raf:0,t0:0,au:null,busy:0};
-function reelAsk(id){const R=recData(id);if(!R||(R.kind!=='home'&&R.kind!=='kit'))return;if(isDemo()){toast('Рилс — с кодом доступа');return;}
+function reelAsk(id){const R=recData(id);if(!R||(R.kind!=='home'&&R.kind!=='kit'&&R.kind!=='glow'))return;if(isDemo()){toast('Рилс — с кодом доступа');return;}
   const o=REEL();RLX.id=id;RLX.M=null;
   sheet(`<b>Рилс · 15 секунд</b><p class="snote" style="margin:-6px 0 2px">${esc(recName(itemById[id]))} — видео 1080×1920 с музыкой: для Reels, Shorts, сторис и Telegram.</p>
    <div class="rlpv"><canvas id="rlcv" width="540" height="960" aria-label="Превью рилс"></canvas><button class="rlplay" data-rlplay aria-label="Сначала со звуком">▶ Сначала со звуком</button></div>

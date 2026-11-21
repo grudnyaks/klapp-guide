@@ -239,7 +239,7 @@ details.chm-tdy>summary span::after{content:' ▾'}details.chm-tdy[open]>summary
 .mm-g{margin:12px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#888)}
 .mm-n{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--chip,#f3efe9);font-size:13px;line-height:1.4}
 /* 4.65 Школа менеджера */
-.ms-seg{margin:2px 0 10px}.ms-seg button{flex:1}
+.ms-seg{margin:2px 0 10px;padding:4px 0 8px;flex-wrap:wrap}.ms-seg button{flex:1 1 30%;min-width:0;white-space:nowrap}   /* 4.71: пять вкладок в два ряда — ничего не обрезается */
 .ms-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;background:none;border:0;border-bottom:1px solid var(--line,#eee);text-align:left;color:inherit;cursor:pointer}
 .ms-row .tx{flex:1;min-width:0}.ms-row b{display:block;font:500 15px/1.3 Jost,sans-serif}.ms-row small{display:block;font-size:13px;color:var(--muted,#888);margin-top:2px}
 .ms-sit{padding:10px 0 14px;border-bottom:1px solid var(--line,#eee)}.ms-sit>p{margin:0 0 8px;font-size:15px;line-height:1.4}
@@ -252,3 +252,5 @@ details.chm-tdy>summary span::after{content:' ▾'}details.chm-tdy[open]>summary
 .ms-mis{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line,#eee)}.ms-mis .tx{flex:1;min-width:0}.ms-mis b{font:500 15px/1.3 Jost,sans-serif}.ms-mis p{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--muted,#888)}
 .ms-txt{padding:0 20px}.ms-txt p{font-size:15px;line-height:1.55;margin:0 0 12px}
 .ms-dlg>summary{list-style:none}.ms-dlg>summary::-webkit-details-marker{display:none}.ms-dlg>summary::after{content:" ▾";color:var(--red)}.ms-dlg[open]>summary::after{content:" ▴"}
+
+.ms-sc{margin:0 0 10px;font-size:15px;line-height:1.5}.ms-dlg .btn.sm{margin:0 6px 10px 0}.ms-lt{display:block;font:400 13px/1.3 Jost,sans-serif;color:var(--muted);margin-top:2px}

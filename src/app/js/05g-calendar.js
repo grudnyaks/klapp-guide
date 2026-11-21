@@ -39,7 +39,7 @@ const calDots=L=>`<span class="caldt">${[...new Set(L.map(e=>e.k))].map(k=>`<i c
 function calWrap(s,head,grid,E,sel,from,to,mode){const t=todayS(),L=E[sel]||[];
   const step=mode==='week'?7:0;
   const btn=e=>e.act==='vshare'?`<button class="btn ghost sm" data-vshare="${esc(e.ref)}">Итоги</button>`:e.act==='ics'?`<button class="btn ghost sm" data-calics="${esc(e.ref)}">В календарь</button>`:`<button class="btn ghost sm" data-crmmsg="${esc(e.ref)}">${e.k==='bd'?'Поздравить':'Написать'}</button>`;
-  const day=`<div class="grp">${esc(fD(sel))}${sel===t?' · сегодня':''}</div>`+(L.length?L.map(e=>`<div class="calit"><i class="ck-${e.k}"></i><span class="calt">${esc(e.t||'—')}</span><button class="tx" data-cl="${esc(e.c.id)}"><span class="nm">${esc(e.c.name)}</span><span class="sb">${esc(e.sub)}</span></button>${btn(e)}</div>`).join(''):`<p class="snote calfree">${sel<t?'В этот день ничего не было.':'Свободный день — можно записать клиентку.'}</p>`);
+  const day=`<div class="grp">${esc(fD(sel))}${sel===t?' · сегодня':''}</div>`+(L.length?L.map(e=>`<div class="calit"><i class="ck-${e.k}"></i><span class="calt">${esc(e.t||'—')}</span><button class="tx" data-cl="${esc(e.c.id)}"><span class="nm">${esc(e.c.name)}</span><span class="sb">${esc(e.sub)}</span></button>${btn(e)}</div>`).join(''):`<p class="snote calfree">${sel<t?'В этот день ничего не было.':'Свободный день — можно записать клиента.'}</p>`);
   return `<div class="calw"><div class="calh"><button class="calnav" data-calnav="-1" aria-label="Назад">‹</button><b>${head}</b><button class="calnav" data-calnav="1" aria-label="Вперёд">›</button>
      <div class="fsz stsg calm" role="group" aria-label="Вид"><button data-calm="week" aria-pressed="${mode==='week'}">Неделя</button><button data-calm="month" aria-pressed="${mode==='month'}">Месяц</button></div></div>
    ${grid}
@@ -51,7 +51,7 @@ function calWrap(s,head,grid,E,sel,from,to,mode){const t=todayS(),L=E[sel]||[];
 let CALB=null;
 function calBook(d,cid){CALB={d,cid:cid||'',k:'proc',t:'',note:''};calBookSheet();}
 function calBookSheet(){const B=CALB,L=CAB.clients.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru'));
-  sheet(`<b>Записать клиентку</b>
+  sheet(`<b>Записать клиента</b>
    <label class="field"><span>Клиент</span><select id="cbk-c"><option value="">— выберите —</option>${L.map(c=>`<option value="${esc(c.id)}"${c.id===B.cid?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
    <div class="fsz stsg" role="group" style="margin:6px 0">${[['proc','процедура'],['check','чек-ап']].map(([k,l])=>`<button data-cbkk="${k}" aria-pressed="${B.k===k}">${l}</button>`).join('')}</div>
    <div class="row2"><label class="field"><span>Дата</span><input id="cbk-d" type="date" value="${esc(B.d)}" min="${todayS()}"></label><label class="field"><span>Время</span><input id="cbk-t" type="time" value="${esc(B.t)}"></label></div>
