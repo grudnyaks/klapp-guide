@@ -28,9 +28,14 @@ with sync_playwright() as p:
   chk('календарь открылся, неделя: 7 дней',pg.locator('.calwk .cald').count()==7)
   m=pg.inner_text('#main')
   chk('сегодня: день рождения Марии',('Мария Календарёва' in m) and ('День рождения' in m),m[:400])
-  pg.click(f'[data-cald="{T2}"]');pg.wait_for_timeout(250);m=pg.inner_text('#main')
+  def selday(d):   # неделя в календаре — с понедельника: нужный день может быть на соседней неделе
+    for step in ('1', '-1', '-1'):
+      if pg.locator(f'[data-cald="{d}"]').count(): break
+      pg.click(f'[data-calnav="{step}"]'); pg.wait_for_timeout(200)
+    pg.click(f'[data-cald="{d}"]')
+  selday(T2);pg.wait_for_timeout(250);m=pg.inner_text('#main')
   chk('следующий визит с временем 11:30 (чек-ап)','11:30' in m and 'Чек-ап' in m,m[-500:])
-  pg.click(f'[data-cald="{T1}"]');pg.wait_for_timeout(250);m=pg.inner_text('#main')
+  selday(T1);pg.wait_for_timeout(250);m=pg.inner_text('#main')
   chk('запись из календаря видна, опасное время не выводится',('Тест' in m) and pg.locator('.calw img').count()==0 and '<b>' not in pg.inner_html('.calit .nm') if pg.locator('.calit').count() else False, m[-400:])
   chk('время-ловушка заменено на «—»',pg.locator('.calit .calt').first.inner_text().strip()=='—')
   pg.click('[data-calm="month"]');pg.wait_for_timeout(250)

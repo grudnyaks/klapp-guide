@@ -133,8 +133,9 @@ function kitView(k){
 }
 
 /* 4.24: «Подбор» — три раздела с подвкладками: Профуход / Наборы / Дом */
-const PICK_G=[['pro','Профуход',[['step','По шагам'],['proto','Протоколы'],['myproto','Мои протоколы']]],['kits','Наборы',[['kits','Все наборы'],['kitst','По задаче']]],['home','Дом',[['sym','По состоянию'],['spec','По задаче'],['schemes','Схемы']]]];
+const PICK_G=[['pro','Профуход',[['step','По шагам'],['proto','Протоколы'],['myproto','Мои протоколы']]],['kits','Наборы',[['kits','Все наборы'],['kitst','По задаче']]],['home','Дом',[['sym','По состоянию'],['spec','По задаче'],['schemes','Рекомендация']]]];   /* 4.57: «Схемы» и «Моя рекомендация» — один вход (решение 18.11, шаг 1) */
 const pickGrp=m=>(PICK_G.find(g=>g[2].some(x=>x[0]===m))||PICK_G[2])[0];
+const recSeg=k=>`<div class="fsz rkseg" role="group" aria-label="Что рекомендуем"><button data-rk="sch" aria-pressed="${k==='sch'}">Схема ухода</button><button data-rk="one" aria-pressed="${k==='one'}">Один препарат</button></div>`;
 const recHomeBtn=()=>`<div class="rechome"><p>Процедура — только половина результата. Подберите клиенту уход между визитами.</p><button class="btn red" data-mode="sym">Рекомендовать домашний уход</button></div>`;
 VIEWS.pick=function(s){
   setTop('',false);
@@ -145,8 +146,13 @@ VIEWS.pick=function(s){
   } else if(mode==='spec'){
     body=D.specs.map((sp,i)=>{const ls=LINES.filter(L=>L.spec===sp.n).sort((a,b)=>a.order-b.order);
       return `<div class="card"><button class="cardh" data-spec="${i}"><div class="hd"><span class="no">${i+1}</span><h3>${esc(sp.n)}</h3></div><p>${esc(sp.d)}</p></button><div class="tags">${ls.map(L=>`<button data-lineh="${L.id}">${esc(L.name)}</button>`).join('')}</div></div>`}).join('');
+  } else if(mode==='schemes'&&s.rk==='one'){
+    const q=norm(s.rq||''),L=ALLP.filter(p=>p._f==='home'&&p.status!=='arch'&&(!q||norm(p.name+' '+p.art+' '+p._l.name).includes(q)));
+    body=recSeg('one')+`<section class="sec"><p>Выберите средство — откроется «Моя рекомендация»: фирменная карточка или сторис для клиента с вашей подписью.</p></section>
+     <div class="rksearch"><input id="rk-q" type="search" placeholder="Название, артикул или линия" value="${esc(s.rq||'')}" autocomplete="off"></div>
+     <div class="list" id="rk-list">${L.map(p=>prow(p).replace('data-item=','data-rkf="'+esc(norm(p.name+' '+p.art+' '+p._l.name))+'" data-recsh=')).join('')}</div><p class="snote" id="rk-none" style="padding:8px 20px;display:none">Ничего не нашли.</p>`;
   } else if(mode==='schemes'){
-    body=`<section class="sec"><p>Каждая схема — рутина (каждый день, утром и вечером) и расширение (курсами и по графику). Начните с рутины; когда клиент привыкнет к ежедневному уходу, добавляйте расширение по одному средству.</p></section>`+
+    body=recSeg('sch')+`<section class="sec"><p>Каждая схема — рутина (каждый день, утром и вечером) и расширение (курсами и по графику). Начните с рутины; когда клиент привыкнет к ежедневному уходу, добавляйте расширение по одному средству.</p></section>`+
    `<div class="filters" role="group" aria-label="Тип схем" style="padding-top:4px">${[['task','По задаче'],['type','По типу кожи'],['age','По возрасту'],['my','Мои']].map(([k,l])=>`<button class="fbtn" data-sgrp="${k}" aria-pressed="${(s.sg||'task')===k}">${l}</button>`).join('')}</div>`+
    ((s.sg||'task')==='my'?mySchemesHTML():D.schemes.filter(sc=>sc.grp===(s.sg||'task')).map((sc,i)=>`<details class="scheme" data-scht="${esc(sc.title)}" ${SCH_OPEN.has(sc.title)?'open':''}><summary><h3>${esc(sc.title)}</h3>${I.plus}</summary><div class="body">${schemeBody(sc)}</div></details>`).join(''))+
    `<p class="snote" style="padding:14px 20px 0">Схема — стартовая точка. Возрастные схемы ориентировочные: подбирайте уход по состоянию кожи, а не только по паспортному возрасту.</p>`;
@@ -165,7 +171,7 @@ VIEWS.pick=function(s){
     const all=ITEMS.filter(i=>i._f==='kit');
     body=all.map(k=>`<button class="prow" data-item="${esc(k._id)}">${thumb(k._id)}<span class="art">${esc(k.art)}</span><span class="tx"><span class="nm">${kitLbl(k)}</span><span class="sb">${esc(k.ideal.slice(0,2).join('; '))}</span></span><span class="vol">${esc(k.time)}</span></button>`).join('');
   }
-  return `<section class="intro"><h1>Подбор</h1><p>${mode==='sym'?'Что беспокоит клиента? Отметьте одно или несколько состояний — подберём домашний уход и процедуру в кабинете.':mode==='schemes'?'Готовые схемы домашнего ухода по задаче, типу кожи и возрасту.':mode==='spec'?'Девять задач кожи — и линии домашнего ухода, которые их решают.':mode==='step'?'Кабинетные препараты по шагам процедуры.':mode==='proto'?'Готовые протоколы KLAPP с домашним уходом к каждому.':mode==='myproto'?'Ваши авторские протоколы: свои шаги, препараты KLAPP и свои средства. Любой готовый протокол можно скопировать сюда и поменять.':mode==='kitst'?'Процедурные наборы по задачам кожи.':'Процедурные наборы: всё для одной процедуры в индивидуальной упаковке.'}</p></section>
+  return `<section class="intro"><h1>Подбор</h1><p>${mode==='sym'?'Что беспокоит клиента? Отметьте одно или несколько состояний — подберём домашний уход и процедуру в кабинете.':mode==='schemes'?'Рекомендация клиенту: схема ухода или один препарат. Готовые схемы домашнего ухода по задаче, типу кожи и возрасту.':mode==='spec'?'Девять задач кожи — и линии домашнего ухода, которые их решают.':mode==='step'?'Кабинетные препараты по шагам процедуры.':mode==='proto'?'Готовые протоколы KLAPP с домашним уходом к каждому.':mode==='myproto'?'Ваши авторские протоколы: свои шаги, препараты KLAPP и свои средства. Любой готовый протокол можно скопировать сюда и поменять.':mode==='kitst'?'Процедурные наборы по задачам кожи.':'Процедурные наборы: всё для одной процедуры в индивидуальной упаковке.'}</p></section>
    <div class="seg stk" role="tablist">${PICK_G.map(([g,l,subs])=>`<button role="tab" aria-selected="${pickGrp(mode)===g}" data-mode="${subs[0][0]}">${l}</button>`).join('')}</div>
    <div class="filters psub" role="group" aria-label="Раздел">${PICK_G.find(x=>x[0]===pickGrp(mode))[2].map(([k,l])=>`<button class="fbtn" data-mode="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>${body}`;
 };

@@ -200,3 +200,5 @@ details.tmt>summary>svg{flex:none;width:18px;height:18px;transition:transform .2
 .tmq{padding:8px 20px 12px}.tmq p{margin:0 0 8px;font-size:15px;line-height:1.4}
 .tmo{display:block;width:100%;text-align:left;margin:0 0 6px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
 .tmo.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.tmo.ok{border-color:#2e9e5b;background:rgba(46,158,91,.12)}.tmo.no{border-color:var(--red,#ff4438);background:rgba(255,68,56,.1)}
+/* 4.57: Подбор → «Рекомендация»: схема или один препарат */
+.rkseg{margin:6px 20px 4px}.rksearch{padding:4px 20px 8px}.rksearch input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px}

@@ -337,7 +337,7 @@ async function doShare(text){
   try{await navigator.clipboard.writeText(text);toast('Назначение скопировано');}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Назначение скопировано');}catch(_){}t.remove();}
 }
 async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK);syncNotifs();setTimeout(()=>render(false),800);
-  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,mb:MB,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},recent:LS('klapp-recent',[]),cph:CPH,
+  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,mb:MB,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},team:(typeof TEAM!=='undefined'?TEAM:null),recent:LS('klapp-recent',[]),cph:CPH,
     prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',345),fs:FS,card:cardStyle(),hints:HINTS,onb:LS('klapp-onb',null)}},null,1);
   const name='klapp-guide-backup-'+todayS()+'.json';
   const cap=await window.__cap;
@@ -369,6 +369,7 @@ function doImport(file){
       const mergeDone=(dst,src)=>{if(src&&typeof src==='object')Object.keys(src).forEach(k=>{if(typeof src[k]==='string'&&k.length<200&&!dst[k])dst[k]=src[k].slice(0,20);});};
       if(o.path&&typeof o.path==='object'){mergeDone(PTH.done,o.path.done);pthSave();}
       if(o.trainer&&typeof o.trainer==='object'){mergeDone(TRN.done,o.trainer.done);trnSave();}
+      if(o.team&&typeof o.team==='object'&&typeof TEAM!=='undefined'){Object.assign(TEAM.les,o.team.les||{});for(const k in (o.team.q||{}))TEAM.q[k]=Math.max(TEAM.q[k]||0,+o.team.q[k]||0);if(!TEAM.start&&o.team.start)TEAM.start=o.team.start;teamSave();}   /* 4.57: обучение команды — в копии */
       if(Array.isArray(o.mysch)){const have=new Set(MYS.map(x=>x.title));mysClean(o.mysch).forEach(x=>{if(!have.has(x.title)&&!(D.schemes||[]).some(b=>b.title===x.title)){MYS.push(x);have.add(x.title);}});mysSave();}
       if(o.schemes&&typeof o.schemes==='object'){Object.keys(o.schemes).forEach(k=>{if(!SCHX[k]&&o.schemes[k]&&typeof o.schemes[k]==='object')SCHX[k]=o.schemes[k];});schSave();}
       if(Array.isArray(o.compare)&&!CMP.length){o.compare.filter(id=>itemById[id]).slice(0,3).forEach(id=>CMP.push(id));try{cmpSave();}catch(e){}}
