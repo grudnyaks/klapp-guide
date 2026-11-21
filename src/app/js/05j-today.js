@@ -44,14 +44,27 @@ async function tdyPick(){const cap=await window.__cap;
   const ctOk=!!(window.Capacitor&&window.Capacitor.isPluginAvailable&&window.Capacitor.isPluginAvailable('Contacts'));
   if(cap&&window.androidBridge&&!ctOk){toast('Чтобы выбирать из контактов, обновите приложение: скачайте свежий APK на app.gru-pro.ru');return null;}   /* старый APK без плагина, код обновлён по сети */
   if(cap&&cap.CT&&ctOk){try{const p=await cap.CT.checkPermissions();if(!p||p.contacts!=='granted'){const r=await cap.CT.requestPermissions();if(!r||r.contacts!=='granted'){toast('Разрешите доступ к контактам в настройках телефона');return null;}}}catch(e){}
-    const r=await cap.CT.pickContact({projection:{name:true,phones:true}});const x=r&&r.contact;if(!x)return null;
-    const nm=x.name||{};return {name:(nm.display||[nm.given,nm.family].filter(Boolean).join(' ')||'').trim(),phone:(((x.phones||[])[0]||{}).number||'').trim()};}
+    const cv=x=>{const nm=(x&&x.name)||{};return {name:(nm.display||[nm.given,nm.family].filter(Boolean).join(' ')||'').trim(),phone:(((x&&x.phones||[])[0]||{}).number||'').trim()};};
+    try{const r=await cap.CT.pickContact({projection:{name:true,phones:true}});const x=r&&r.contact;if(!x)return null;return cv(x);}
+    catch(e){const m=String(e&&e.message||e);if(/cancel|отмен/i.test(m))return null;try{statEv('контакты','выбор: '+m.slice(0,100));}catch(_){}
+      /* 4.70: системное окно выбора не открылось — свой список с поиском */
+      try{const r=await cap.CT.getContacts({projection:{name:true,phones:true}});const L=((r&&r.contacts)||[]).map(cv).filter(x=>x.name||x.phone).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+        if(!L.length){toast('В контактах телефона пусто');return null;}return await tdyList(L);}
+      catch(e2){const m2=String(e2&&e2.message||e2);try{statEv('контакты','список: '+m2.slice(0,100));}catch(_){}toast('Контакты не открылись: '+m2.slice(0,80));return null;}}}
   if(navigator.contacts&&navigator.contacts.select){const L=await navigator.contacts.select(['name','tel'],{multiple:false});const x=L&&L[0];if(!x)return null;return {name:((x.name||[])[0]||'').trim(),phone:((x.tel||[])[0]||'').trim()};}
   toast('На этом телефоне выбор контакта недоступен — впишите имя и телефон');return null;}
+function tdyList(L){return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;ovlThen(()=>res(v));};   /* окно закрывается вместе со своей записью в истории — потом переход к клиенту */
+  const row=(x,i)=>`<button class="prow" data-tdyc="${i}"><span class="tx"><span class="nm">${esc(x.name||x.phone)}</span>${x.name&&x.phone?`<span class="sb">${esc(x.phone)}</span>`:''}</span></button>`;
+  sheet(`<b>Из контактов</b><input class="vsel" id="tdycq" type="search" autocomplete="off" placeholder="Имя или телефон" aria-label="Поиск по контактам" style="margin:8px 0"><div id="tdycl" style="max-height:55vh;overflow:auto">${L.slice(0,200).map(row).join('')}</div><button class="cx2" data-tdycx>Отмена</button>`);
+  const m=document.getElementById('fmtm');if(!m){res(null);return;}
+  const q=m.querySelector('#tdycq'),box=m.querySelector('#tdycl');let V=L.map((x,i)=>[x,i]);
+  q.addEventListener('input',()=>{const t=q.value.trim().toLowerCase(),d=t.replace(/\D/g,'');V=L.map((x,i)=>[x,i]).filter(([x])=>!t||x.name.toLowerCase().includes(t)||(d&&x.phone.replace(/\D/g,'').includes(d)));box.innerHTML=V.slice(0,200).map(([x,i])=>row(x,i)).join('')||'<p class="snote">Никого не нашли</p>';});
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-tdyc],[data-tdycx]');if(!b)return;e.preventDefault();e.stopPropagation();fin('tdyc' in b.dataset?L[+b.dataset.tdyc]:null);});
+  const ob=new MutationObserver(()=>{if(!document.getElementById('fmtm')){ob.disconnect();fin(null);}});ob.observe(document.body,{childList:true});});}
 async function tdyFromContacts(){try{const x=await tdyPick();if(!x)return;
   const name=x.name,phone=x.phone;if(!name&&!phone)return;
   const c={id:uid(),created:todayS(),visits:[],plans:[],name:name||phone,phone,year:'',skin:'',note:''};CAB.clients.push(c);cabSave();statEv('клиент','из контактов');
-  go({tab:'cab',view:'cclient',id:c.id});toast('Клиент добавлен из контактов');}catch(e){toast('Не удалось открыть контакты');}}
+  go({tab:'cab',view:'cclient',id:c.id});toast('Клиент добавлен из контактов');}catch(e){const m=String(e&&e.message||e);try{statEv('контакты','сбой: '+m.slice(0,100));}catch(_){}toast('Не удалось открыть контакты: '+m.slice(0,80));}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tdyord],[data-cqcont]');if(!b)return;e.preventDefault();
   if('cqcont' in b.dataset){tdyFromContacts();return;}
   const [id,art]=b.dataset.tdyord.split('|');if(stkArt(art)){stkSheet(id);return;}

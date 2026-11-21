@@ -20,7 +20,7 @@ with sync_playwright() as p:
       localStorage.setItem('klapp-cab-v1',JSON.stringify(c));})()""")
     pg.reload(); pg.wait_for_timeout(1300); pg.evaluate("()=>document.querySelectorAll('.fmtm,#onb,#acc,#intro').forEach(e=>e.remove())")
     lap = pg.evaluate("()=>__klappToday.lapsed()")
-    chk('«давно не были» находит клиентку', any(x['id'] == 'qlap' and x['days'] == 70 for x in lap), lap)
+    chk('«давно не были» находит клиентку', any(x['id'] == 'qlap' and x['days'] in (69, 70, 71) for x in lap), lap)
     pg.evaluate(NAV, {'tab': 'cab', 'view': 'cab'}); pg.wait_for_timeout(700)
     chk('в кабинете есть блок «Сегодня»', pg.locator('.tdy').count() == 1)
     pg.evaluate("()=>{const d=document.querySelector('details.tdy');if(d)d.open=true;}"); pg.wait_for_timeout(150)

@@ -29,16 +29,16 @@
    W.__OTA={on:true,ver:on,base:ss.getItem('klapp-ota-base')||''};
    var done=false;
    W.__otaOk=function(){done=true;var o=get();if(o&&o.ver===on&&o.state!=='good'){o.state='good';o.tries=0;put(o);}};
-   W.__otaFail=function(){if(done)return false;done=true;var o=get();if(o&&o.ver===on){o.state='bad';put(o);}
+   W.__otaFail=function(why){if(done)return false;done=true;var o=get();if(o&&o.ver===on){o.state='bad';put(o);}try{ls.setItem('klapp-ota-fail',JSON.stringify({v:on,w:String(why||'ошибка').slice(0,120)}));}catch(e){}
      ss.removeItem('klapp-ota-on');ss.setItem('klapp-ota-skip','1');nat('setServerAssetPath',{path:'public'}).catch(function(){});return true;};
-   setTimeout(function(){if(!done)W.__otaFail();},12000);
+   setTimeout(function(){if(!done)W.__otaFail('не ответила за 25 с');},25000);   /* 4.70: было 12 с */
    return;}
  try{ls.setItem('klapp-apk-ver',BV);}catch(e){}
  if(ss.getItem('klapp-ota-skip'))return;
  var o=get();if(!o||!o.ver||!o.dir||o.state==='bad')return;
  if(cmp(o.ver,BV)<=0)return;
  if(o.apk&&cmp(BV,o.apk)<0)return;
- if(o.state==='trying'){o.tries=(o.tries||0)+1;if(o.tries>=2){o.state='bad';put(o);return;}}
+ if(o.state==='trying'){o.tries=(o.tries||0)+1;if(o.tries>=2){o.state='bad';put(o);try{ls.setItem('klapp-ota-fail',JSON.stringify({v:o.ver,w:'приложение закрылось при запуске (2 раза)'}));}catch(e){}return;}}
  else if(o.state!=='good'){o.state='trying';o.tries=0;}
  put(o);ss.setItem('klapp-ota-on',o.ver);ss.setItem('klapp-ota-base',BV);
  var de=document.documentElement;de.style.visibility='hidden';setTimeout(function(){de.style.visibility='';},5000);
