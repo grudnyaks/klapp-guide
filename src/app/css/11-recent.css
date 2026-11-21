@@ -220,3 +220,5 @@ details.edutr .tcard b{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:aut
 .rlh{margin:8px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .rlprog{margin:6px 0 4px}.rlprog i{display:block;height:6px;border-radius:3px;background:var(--chip);overflow:hidden}.rlprog i b{display:block;height:100%;width:0;background:var(--red,#ff4438);transition:width .2s}.rlprog span{display:block;font-size:13px;color:var(--muted);margin-top:6px}
 .rlseg{flex-wrap:wrap}.rlseg button{flex:1 1 40%;min-width:0}
+
+.lasts{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;background:var(--chip);border-radius:var(--rm);padding:12px 14px}.lasts b{font:500 22px/1.15 Jost,sans-serif;color:var(--red);white-space:nowrap}.lasts span{font-size:14px;line-height:1.4;color:var(--muted);flex:1 1 180px}

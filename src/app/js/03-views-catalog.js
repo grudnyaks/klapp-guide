@@ -15,6 +15,17 @@ VIEWS.lines=function(){
     letters[c].map(L=>{const ids=[...L.pro,...L.home,...L.kits].map(i=>i._id),n=ids.filter(id=>SEEN.has(id)).length,pr=n/(ids.length||1);return `<button class="row${n?' lp':''}${n&&n===ids.length?' lpf':''}" data-line="${L.id}"${n?` style="--p:${pr.toFixed(3)}" aria-label="${esc(L.name)}: просмотрено ${n} из ${ids.length}"`:''}><span class="tx"><span class="nm">${esc(L.name)}</span><span class="sb">${esc(L.task)}</span></span>${mx(L)}</button>`;}).join('')).join('')}</div>
   <p class="foot">данные по материалам KLAPP 2026</p>`;
 };
+// 4.63: «на сколько хватит» — дом: cm (доза × раз в день), кабинет: por (доза на процедуру)
+const fmtN=x=>String(+(+x).toFixed(2)).replace('.',',');
+function lastsInfo(p){
+  if(p._f==='home'&&p.cm&&p.cm.qty&&p.cm.dose&&p.cm.fpd){const d=Math.round(p.cm.qty/(p.cm.dose*p.cm.fpd));if(!(d>0))return null;
+    const u=p.cm.cat==='amp'?'амп.':(p.cm.unit||'мл');const per=p.cm.fpd>=1?(p.cm.fpd===1?'раз в день':p.cm.fpd===2?'утром и вечером':p.cm.fpd+' раза в день'):((w=>Math.abs(w-Math.round(w))>.1?Math.floor(w)+'–'+Math.ceil(w)+' раза в неделю':Math.round(w)+' '+plural(Math.round(w),'раз','раза','раз')+' в неделю')(p.cm.fpd*7));
+    const big=d>=75?'≈ '+Math.round(d/30)+' '+plural(Math.round(d/30),'месяц','месяца','месяцев'):'≈ '+d+' '+plural(d,'день','дня','дней');
+    return {big,sub:'Упаковки хватит · '+fmtN(p.cm.dose)+' '+u+' за раз, '+per};}
+  if(p._f==='pro'&&p.por&&p.por.qty&&p.por.dose){const n=Math.floor(p.por.qty/p.por.dose+1e-9);if(!(n>0))return null;
+    return {big:'≈ '+n+' '+plural(n,'процедура','процедуры','процедур'),sub:'Из упаковки '+fmtN(p.por.qty)+' '+p.por.unit+' · '+fmtN(p.por.dose)+' '+p.por.unit+' на процедуру'};}
+  return null;}
+function lastsBlock(p){const x=lastsInfo(p);return x?`<section class="sec" id="a-lasts"><div class="lasts"><b>${esc(x.big)}</b><span>${esc(x.sub)}</span></div><p class="snote" style="margin-top:6px">Ориентир по нормам KLAPP — фактический расход зависит от зоны и техники нанесения.</p></section>`:'';}
 function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1===1)return a;return c;}
 
 VIEWS.line=function(s){
@@ -99,6 +110,7 @@ VIEWS.item=function(s){
   ${p.nb?`<div class="pad"><div class="redbox"><b>NB</b><p>${nice(p.nb)}</p></div></div>`:''}
   ${p.effects&&p.effects.length?`<section class="sec"><h2>Эффекты</h2><ul class="eff">${p.effects.map(e=>`<li>${nice(e)}</li>`).join('')}</ul></section>`:''}
   ${p.org?`<section class="sec" id="a-org"><h2>Органолептика</h2><div class="orgl">${[['Текстура',p.org.tex+(p.org.col?' · '+p.org.col:'')],['Аромат',p.org.aroma],['Ощущения на коже',p.org.feel],['Финиш',p.org.fin]].map(([k,v])=>`<div><small>${k}</small><span>${esc(v)}</span></div>`).join('')}</div><p class="snote" style="margin-top:6px">Восприятие текстуры и аромата индивидуально — протестируйте препарат самостоятельно в офисе.</p></section>`:''}
+  ${lastsBlock(p)}
   ${p.actives&&p.actives.length?`<section class="sec" id="a-act"><h2>Ключевые активы</h2><div class="acts">${p.actives.map(actRow).join('')}</div></section>`:''}
   ${pxBlock(p)}
   ${p.it?`<section class="sec" id="a-inci"><h2>Состав INCI</h2>${inciBox(p.it,'',keySet(p.actives),p._id)}</section>`:''}
