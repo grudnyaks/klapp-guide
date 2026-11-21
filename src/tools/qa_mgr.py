@@ -199,6 +199,8 @@ with sync_playwright() as p:
     chk('школа: верный ответ открывает «Урок пройден»', pg.locator('[data-skldone]:not([disabled])').count() == 1)
     pg.click('[data-skldone]'); pg.wait_for_timeout(300)
     chk('школа: урок засчитан', pg.evaluate("()=>!!__klappSkl.state().done.l51"))
+    chk('4.67: после урока — обратно в модуль', pg.evaluate("()=>history.state.view") == 'sklm' and pg.locator('[data-skll="l51"]').count() == 1, pg.evaluate("()=>history.state"))
+    chk('4.67: шесть модулей, 25 уроков', pg.evaluate("()=>__klappSkl.mods().length") == 6 and sum(n for _, n in pg.evaluate("()=>__klappSkl.mods()")) == 25)
     pg.evaluate("()=>{history.pushState({tab:'academy',view:'skld',_d:3},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(400)
     pg.click('[data-sklp="p1"]'); pg.wait_for_timeout(400)
     for i in range(4):
@@ -223,9 +225,9 @@ with sync_playwright() as p:
     chk('4.40: карточка «Что пройти дальше» на главной школы', pg.locator('.skl-rec [data-skll]').count() == 1)
     pg.screenshot(path='/tmp/sch_rec.png')
     seed_cab("[]")
-    chk('4.38: пять модулей', pg.evaluate("()=>__klappSkl.mods().length") == 5)
+    chk('4.67: шесть модулей', pg.evaluate("()=>__klappSkl.mods().length") == 6)
     pg.evaluate("()=>{history.pushState({tab:'academy',view:'skld',_d:6},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(400)
-    chk('4.38: три клиентки и уровни сложности', pg.locator('[data-sklp]').count() == 3 and pg.locator('[data-skllv]').count() == 2)
+    chk('4.38: пять клиенток и уровни сложности', pg.locator('[data-sklp]').count() == 5 and pg.locator('[data-skllv]').count() == 2)
     pg.click('[data-skllv="hard"]'); pg.wait_for_timeout(200); pg.click('[data-sklp="p3"]'); pg.wait_for_timeout(300)
     for i in range(4):
         pg.locator('[data-skla]').first.click(); pg.wait_for_timeout(200)

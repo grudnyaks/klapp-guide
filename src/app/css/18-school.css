@@ -61,3 +61,6 @@
 .skl-fu{display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--line)}.skl-fu span{flex:1;min-width:0}.skl-fu b{display:block;font-weight:500;font-size:15px}.skl-fu small{display:block;font-size:12px;color:var(--muted)}
 .skl-rec{margin:0 0 14px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,rgba(255,68,56,.16),rgba(207,174,107,.10));border:1px solid rgba(255,68,56,.35)}
 .skl-rec .skl-k{color:#ff8a7f}.skl-rec p{margin:8px 0 12px;font-size:14.5px;line-height:1.42;color:#efe8dc}.skl-rec .btn{width:100%;justify-content:center}
+/* 4.67: листание с фиксацией */
+.skl-cards{scroll-snap-type:x mandatory;scroll-padding:0 20px}.skl-card{scroll-snap-stop:always;scroll-snap-align:start}
+.skl-dots{display:flex;justify-content:center;gap:7px;margin:10px 0 14px}.skl-dots i{width:6px;height:6px;border-radius:50%;background:var(--sgs,#555);transition:width .2s,background .2s}.skl-dots i.on{width:18px;border-radius:3px;background:var(--sg,#cfae6b)}
