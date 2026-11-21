@@ -6,7 +6,7 @@
 const TEAM_PASS=80;
 let TEAM=LS('klapp-team',{start:'',les:{},q:{}});if(!TEAM||typeof TEAM!=='object')TEAM={start:'',les:{},q:{}};TEAM.les=TEAM.les||{};TEAM.q=TEAM.q||{};
 const teamSave=()=>LSset('klapp-team',TEAM);
-const teamOk=()=>{try{return accRole()==='m'||isCurator();}catch(e){return false;}};
+const teamOk=()=>{try{const r=accRole();return r==='m'||r==='p'||isCurator();}catch(e){return false;}};   /* 4.65: и партнёр — пилот «Школы менеджера» */
 const TEAM_L={
  t1:[{id:'a1',t:'Бренд KLAPP',d:'Откройте «Бренд» в Академии: история, философия и принципы KLAPP Skin Care Science. Это то, что вы рассказываете косметологу при первой встрече.',go:{tab:'academy',view:'academy',am:'brand'},b:'Открыть «Бренд»'},
   {id:'a2',t:'Как устроен ассортимент',d:'Каталог: линии, а в каждой — профессиональные препараты, процедурные наборы и домашний уход. Пролистайте 3–4 линии целиком: для чего линия, какие в ней препараты, какой набор.',go:{tab:'catalog',view:'catalog'},b:'Открыть каталог'},

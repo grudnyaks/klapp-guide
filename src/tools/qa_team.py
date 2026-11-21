@@ -34,7 +34,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>document.querySelectorAll('.fmtm,.celeb,#flash').forEach(e=>e.remove())")
     chk('результат 7 из 8 (88%)', '7 из 8 верно' in pg.inner_text('#main').replace('\u00a0',' '), pg.inner_text('#main')[:200])
     pg.evaluate("()=>document.querySelector('[data-teamback]').click()"); pg.wait_for_timeout(400)
-    chk('«К трекам» возвращает к трекам', pg.locator('details.tmt').count() == 3)
+    chk('«К трекам» возвращает к трекам', pg.locator('details.tmt').count() == 4)
     ev = pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-statq')||'[]').filter(e=>e[1]==='обучение').map(e=>e[2])")
     chk('событие «обучение» для таблицы', any(x.startswith('Т1 · Адаптация · 88% · сдано') for x in ev), ev)
     pg.evaluate(NAV, {'tab': 'academy', 'view': 'academy', 'am': 'crew'}); pg.wait_for_timeout(400)
