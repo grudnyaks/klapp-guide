@@ -27,7 +27,8 @@ const rlShort=(t,max,strict)=>{t=String(t||'').replace(/\s+/g,' ').trim();if(!t)
 const LORA=z=>`italic 400 ${z}px Lora`,JL=z=>`300 ${z}px Jost`,JM=z=>`500 ${z}px Jost`,MONO=z=>`400 ${z}px "Roboto Mono"`;
 /* --- модель ролика --- */
 async function reelModel(id,o){o=o||{};await fontsReady();try{await document.fonts.load(LORA(80),'Жя Aa');}catch(e){}
-  const R=recData(id);if(!R||R.kind!=='home')return null;const p=itemById[id];
+  const R=recData(id);if(!R||(R.kind!=='home'&&R.kind!=='kit'))return null;const p=itemById[id];
+  if(R.kind==='kit')return reelKitModel(id,o,R,p);
   let img=null;if(PH[id]){try{const im=new Image();im.src=PH[id];await im.decode();img=im;}catch(e){}}
   const sd=await sigData(),sg=sd.sign||{};
   let hook=rlShort(o.hook,90);if(!hook){const d=rlShort(R.desc,120,1);if(d&&d.length>=18)hook=d;}
@@ -37,12 +38,24 @@ async function reelModel(id,o){o=o||{};await fontsReady();try{await document.fon
   let how='';try{how=p&&p._f==='home'?homeHow(p):'';}catch(e){}how=rlShort(how||R.how||'',170)||(p&&p._f==='pro'?'Процедура в кабинете косметолога':'');
   return {id,R,img,tint:storyTint(img),st:o.st||REEL().st,hook,acts,how,when:p&&p._f==='home'?rlShort(R.when,60):'',
     who:(sg.name||sg.salon||'').trim(),cont:storyAll(sg),photo:sd.photo||null,role:signRole(),L:{}};}
+/* 4.60.1: набор — ролик-приглашение на процедуру: первая фраза → коробка → шаги → результат и курс → «Запишитесь на процедуру» */
+async function reelKitModel(id,o,R,p){let img=null;if(PH[id]){try{const im=new Image();im.src=PH[id];await im.decode();img=im;}catch(e){}}
+  const sd=await sigData(),sg=sd.sign||{},cap=t=>{t=String(t||'').toLowerCase().replace(/\s*·\s*/g,' · ').trim();return t.charAt(0).toUpperCase()+t.slice(1);};
+  let hook=rlShort(o.hook,90);if(!hook){const d=rlShort(String(p.intro||'').replace(/[:\s]+$/,''),120,1);if(d&&d.length>=18)hook=d;}
+  if(!hook)hook=rlShort(p.feature,110,1)||rlShort((p.bullets||[])[0],90,1)||kitLblT(p);
+  const st=(p.steps||[]).filter(x=>x&&x.name).slice(0,5).map(x=>({k:'Шаг',n:x.name,t:cap(x.tags)||rlShort(x.how,90)}));
+  const res=(p.bullets||[]).slice(0,3).map(b=>rlShort(b,80)).filter(Boolean);
+  const when=[p.time,p.course?'курс '+p.course:'',p.freq].filter(Boolean).join(' · ');
+  return {id,kit:1,R:Object.assign({},R,{name:kitLblT(p),line:'Процедурный набор',vol:p._l&&p._l.name||''}),img,tint:storyTint(img),st:o.st||REEL().st,hook,acts:st,how:res.join('. '),howT:'Результат',when,
+    who:(sg.name||sg.salon||'').trim(),cont:storyAll(sg),photo:sd.photo||null,role:signRole(),L:{}};}
 /* --- анимация --- */
 const rlE=u=>u<=0?0:u>=1?1:u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 const rlSeg=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
-const rlIn=(t,a,b,d)=>rlE(rlSeg(t,a,a+(d||.55)))*(1-rlE(rlSeg(t,b-.4,b)));
+const rlIn=(t,a,b,d,o)=>rlE(rlSeg(t,a,a+(d||.55)))*(1-rlE(rlSeg(t,b-(o||.4),b)));
 const RL_KF=[[0,540,2350,700,420],[1.5,540,1530,620,420],[3.1,540,1530,620,420],[3.9,540,860,960,820],[5.7,540,860,960,820],[6.5,800,800,720,360],[10.5,800,800,720,360],[11.2,270,760,680,330],[12.8,270,760,680,330],[13.5,540,720,700,560],[15,540,700,740,590]];   /* t, x, y, высота, ширина (банки кремов — по ширине) */
-function rlPos(t){let i=0;while(i<RL_KF.length-2&&t>RL_KF[i+1][0])i++;const a=RL_KF[i],b=RL_KF[i+1],u=rlE(rlSeg(t,a[0],b[0]));
+/* набор: коробка широкая — в сценах шагов и результата она сверху по центру, текст ниже на всю ширину */
+const RL_KF_KIT=[[0,540,2350,700,560],[1.5,540,1560,560,560],[3.1,540,1560,560,560],[3.9,540,860,900,900],[5.7,540,860,900,900],[6.5,540,500,300,640],[12.8,540,500,300,640],[13.5,540,720,600,760],[15,540,700,640,800]];
+function rlPos(t,kit){const KF=kit?RL_KF_KIT:RL_KF;let i=0;while(i<KF.length-2&&t>KF[i+1][0])i++;const a=KF[i],b=KF[i+1],u=rlE(rlSeg(t,a[0],b[0]));
   return {x:a[1]+(b[1]-a[1])*u,y:a[2]+(b[2]-a[2])*u+Math.sin(t*1.25)*9,h:a[3]+(b[3]-a[3])*u,w:a[4]+(b[4]-a[4])*u,r:Math.sin(t*.7)*.012};}
 function rlBg(x,M,t,P,pos){const st=M.st;
   if(st==='glass'){const g=x.createLinearGradient(0,0,0,RLH);g.addColorStop(0,'#f8eee8');g.addColorStop(1,'#eee5f3');x.fillStyle=g;x.fillRect(0,0,RLW,RLH);
@@ -56,7 +69,7 @@ function rlCaps(x,t,z,col,X,Y,al,sp){x.font=MONO(z);rlLS(x,(sp||4)+'px');x.fillS
 function rlLines(x,L,col,X,Y,lh,al,a,stag,t0,t){x.font=L.f;x.fillStyle=col;x.textAlign=al||'left';L.ls.forEach((l,i)=>{let aa=a;if(stag){const u=rlE(rlSeg(t,t0+i*stag,t0+i*stag+.5));aa=a*u;x.save();x.globalAlpha=aa;x.fillText(l,X,Y+i*lh+(1-u)*34);x.restore();}else{x.globalAlpha=aa;x.fillText(l,X,Y+i*lh);x.globalAlpha=1;}});x.textAlign='left';return L.ls.length*lh;}
 function rlCard(x,M,P,X,Y,W,H,a){if(M.st!=='glass'&&M.st!=='cherry')return;x.save();x.globalAlpha=a;x.fillStyle=P.card;cardRR(x,X,Y,W,H,36);x.fill();x.strokeStyle=P.line;x.lineWidth=2;x.stroke();x.restore();}
 function rlLay(M,x,k,fn){return M.L[k]||(M.L[k]=fn());}
-function drawReel(x,t,M){const P=REEL_PAL[M.st]||REEL_PAL.clean,pos=rlPos(t),R=M.R;
+function drawReel(x,t,M){const P=REEL_PAL[M.st]||REEL_PAL.clean,pos=rlPos(t,M.kit),R=M.R,K=!!M.kit;
   x.save();rlBg(x,M,t,P,pos);
   /* шапка */
   x.globalAlpha=1;x.font='600 46px Jost';x.fillStyle=P.logo;x.fillText('KLAPP',72,150);rlCaps(x,'Skin care science',17,P.acc,74,186,'left',5);
@@ -74,18 +87,18 @@ function drawReel(x,t,M){const P=REEL_PAL[M.st]||REEL_PAL.clean,pos=rlPos(t),R=M
     x.save();x.globalAlpha=a;rlCaps(x,[R.line,R.vol].filter(Boolean).join(' · '),24,P.acc,RLW/2,y0,'center',4);x.restore();
     rlLines(x,L,P.ink,RLW/2,y0+86,Math.round(L.z*1.22),'center',a);}}
   /* 3. три актива — по очереди, внизу список */
-  {const n=M.acts.length,T0=6.0,D=4.5/Math.max(1,n);if(n&&t>T0-.3&&t<10.7){const CW=520,X=72;
+  {const n=M.acts.length,T0=6.0,D=4.5/Math.max(1,n);if(n&&t>T0-.3&&t<10.7){const CW=K?W:520,X=72;
     const la=rlIn(t,T0,10.6);rlCard(x,M,P,X-24,1420,W+48,90+n*72,la*.9);
-    M.acts.forEach((ac,i)=>{const s=T0+i*D,e=i===n-1?10.6:s+D,a=rlIn(t,s,e,.5);
+    M.acts.forEach((ac,i)=>{const s=T0+i*D,e=i===n-1?10.6:s+D,a=K?rlIn(t,s,e,.3,.2):rlIn(t,s,e,.5);
       const on=t>=s&&t<e,ly=1500+i*72;x.save();x.globalAlpha=la*(t>=s-.1?1:.35);rlCaps(x,String(i+1).padStart(2,'0')+'  '+(ac.n||ac.t).slice(0,34),24,on?P.acc:P.mono,X,ly,'left',2);x.restore();
-      if(a<=0)return;const Ln=ac.n?rlLay(M,x,'an'+i,()=>rlFit(x,ac.n,LORA,[84,76,68,60,54],CW,3)):null,Lt=rlLay(M,x,'at'+i,()=>rlFit(x,ac.t,JL,[42,38,35,32],CW,ac.n?5:6));
-      const dy=(1-rlE(rlSeg(t,s,s+.6)))*40;let y=560+dy;x.save();x.globalAlpha=a;rlCaps(x,String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')+' · '+ac.k,24,P.acc,X,y,'left',3);x.restore();y+=86;
+      if(a<=0)return;const Ln=ac.n?rlLay(M,x,'an'+i,()=>rlFit(x,ac.n,LORA,[84,76,68,60,54],CW,K?2:3)):null,Lt=rlLay(M,x,'at'+i,()=>rlFit(x,ac.t,JL,[42,38,35,32],CW,K?3:(ac.n?5:6)));
+      const dy=(1-rlE(rlSeg(t,s,s+.6)))*40;let y=(K?800:560)+dy;x.save();x.globalAlpha=a;rlCaps(x,String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')+' · '+ac.k,24,P.acc,X,y,'left',3);x.restore();y+=86;
       if(Ln)y+=rlLines(x,Ln,P.ink,X,y+Ln.z*.8,Math.round(Ln.z*1.14),'left',a)+18;rlLines(x,Lt,P.sub,X,y+Lt.z*.9,Math.round(Lt.z*1.36),'left',a);});}}
   /* 4. как применять */
-  {const a=rlIn(t,11.0,12.95);if(a>0&&(M.how||M.when)){const X=500,CW=RLW-72-X,dy=(1-rlE(rlSeg(t,11,11.6)))*40;
-    const L=rlLay(M,x,'how',()=>rlFit(x,M.how,JL,[48,44,40,37,34],CW,9));let y=540+dy;rlCard(x,M,P,X-28,y-70,CW+56,Math.round(L.ls.length*L.z*1.38)+(M.when?190:130),a*.9);
-    x.save();x.globalAlpha=a;rlCaps(x,'Как применять',24,P.acc,X,y,'left',4);x.restore();y+=70;y+=rlLines(x,L,P.ink,X,y+L.z*.8,Math.round(L.z*1.38),'left',a);
-    if(M.when){x.save();x.globalAlpha=a;rlCaps(x,M.when,22,P.mono,X,y+40,'left',2);x.restore();}}}
+  {const a=rlIn(t,11.0,12.95);if(a>0&&(M.how||M.when)){const X=K?72:500,CW=RLW-72-X,dy=(1-rlE(rlSeg(t,11,11.6)))*40;
+    const L=rlLay(M,x,'how',()=>rlFit(x,M.how||M.when,JL,[48,44,40,37,34],CW,9));const Lw=M.when?rlLay(M,x,'when',()=>rlFit(x,M.when.toUpperCase(),MONO,[24,22,20],CW,2)):null;let y=(K?800:540)+dy;rlCard(x,M,P,X-28,y-70,CW+56,Math.round(L.ls.length*L.z*1.38)+(Lw?150+Lw.ls.length*34:130),a*.9);
+    x.save();x.globalAlpha=a;rlCaps(x,M.howT||'Как применять',24,P.acc,X,y,'left',4);x.restore();y+=70;y+=rlLines(x,L,P.ink,X,y+L.z*.8,Math.round(L.z*1.38),'left',a);
+    if(Lw){x.save();x.globalAlpha=a;rlLS(x,'2px');rlLines(x,Lw,P.mono,X,y+40,34,'left',a);rlLS(x,'0px');x.restore();}}}
   /* 5. подпись */
   {const a=rlE(rlSeg(t,13.3,13.9));if(a>0){const cx=RLW/2;let y=1160;x.save();x.globalAlpha=a;
     if(M.photo||M.who){const D=150,cy=y+D/2;x.save();x.beginPath();x.arc(cx,cy,D/2,0,Math.PI*2);x.clip();
@@ -98,7 +111,7 @@ function drawReel(x,t,M){const P=REEL_PAL[M.st]||REEL_PAL.clean,pos=rlPos(t),R=M
     else{const L=rlLay(M,x,'nosg',()=>rlFit(x,'Подберём уход под вашу кожу',LORA,[64,56],W,2));x.restore();x.save();x.globalAlpha=a;y+=rlLines(x,L,P.ink,cx,y,Math.round(L.z*1.15),'center',a);}
     if(M.cont){x.font=JL(36);x.fillStyle=P.sub;x.textAlign='center';x.fillText(rlWrap(x,M.cont,W)[0]||'',cx,y);}
     x.textAlign='left';x.restore();
-    x.save();x.globalAlpha=a;x.font=JL(32);x.fillStyle=P.sub;x.textAlign='center';x.fillText(rlPrep('У вашей кожи много талантов. Мы раскроем их.'),cx,1730);
+    x.save();x.globalAlpha=a;x.font=JL(32);x.fillStyle=P.sub;x.textAlign='center';if(M.kit){x.font=LORA(58);x.fillStyle=P.acc;x.fillText(rlPrep('Запишитесь на процедуру'),cx,1724);}else x.fillText(rlPrep('У вашей кожи много талантов. Мы раскроем их.'),cx,1730);
     rlCaps(x,'KLAPP · made in Germany',20,P.mono,cx,1790,'center',5);x.restore();}}
   x.restore();}
 /* --- музыка: лаунж, синтез в OfflineAudioContext --- */
@@ -194,7 +207,7 @@ async function reelMake(M,mu,prog,force){const buf=mu==='off'?null:await reelMus
   throw new Error('Телефон не умеет создавать видео');}
 /* --- окно --- */
 let RLX={id:'',M:null,raf:0,t0:0,au:null,busy:0};
-function reelAsk(id){const R=recData(id);if(!R||R.kind!=='home')return;if(isDemo()){toast('Рилс — с кодом доступа');return;}
+function reelAsk(id){const R=recData(id);if(!R||(R.kind!=='home'&&R.kind!=='kit'))return;if(isDemo()){toast('Рилс — с кодом доступа');return;}
   const o=REEL();RLX.id=id;RLX.M=null;
   sheet(`<b>Рилс · 15 секунд</b><p class="snote" style="margin:-6px 0 2px">${esc(recName(itemById[id]))} — видео 1080×1920 с музыкой: для Reels, Shorts, сторис и Telegram.</p>
    <div class="rlpv"><canvas id="rlcv" width="540" height="960" aria-label="Превью рилс"></canvas><button class="rlplay" data-rlplay aria-label="Сначала со звуком">▶ Сначала со звуком</button></div>

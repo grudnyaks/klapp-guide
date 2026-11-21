@@ -22,9 +22,12 @@ with sync_playwright() as p:
     r = pg.evaluate("""async()=>{const o=[];for(const id of __klappStory.items('^home:')){const M=await __klappReel.model(id,{});if(!M){o.push([id,'нет модели']);continue;}
       const last=M.hook.split(/[\\s\\u00a0]+/).pop().toLowerCase();if(!M.hook||/^(для|и|с|в|на|по|от|при|без|к)$/.test(last))o.push([id,M.hook]);if(!M.acts.length)o.push([id,'нет активов и эффектов']);}return o}""")
     ok(not r, 'фраза и активы у всех домашних средств: ' + '; '.join(f'{a} {b}' for a, b in r[:4]))
+    # наборы: модель для всех 13, шаги и курс
+    r = pg.evaluate("""async()=>{const o=[];for(const id of __klappStory.items('^kit:')){const M=await __klappReel.model(id,{});if(!M||!M.kit||M.acts.length<2||!M.when||!M.hook)o.push(id);}return o}""")
+    ok(not r, 'рилс для всех процедурных наборов: ' + ', '.join(r))
     # кадры всех сцен, 4 стиля
-    r = pg.evaluate("""async()=>{const c=document.createElement('canvas');c.width=270;c.height=480;let n=0;for(const st of ['clean','glass','cherry','edit'])for(const id of ['home:1802','home:A9100','home:C3102']){const M=await __klappReel.model(id,{st});for(let t=0;t<15;t+=.5){__klappReel.draw(M,t,c);n++;}}return n}""")
-    ok(r == 360, f'кадры: {r} без ошибок')
+    r = pg.evaluate("""async()=>{const c=document.createElement('canvas');c.width=270;c.height=480;let n=0;for(const st of ['clean','glass','cherry','edit'])for(const id of ['home:1802','home:A9100','home:C3102','kit:834']){const M=await __klappReel.model(id,{st});for(let t=0;t<15;t+=.5){__klappReel.draw(M,t,c);n++;}}return n}""")
+    ok(r == 480, f'кадры: {r} без ошибок')
     # окно из «Моей рекомендации»
     pg.evaluate(NAV, {'tab': 'catalog', 'view': 'item', 'id': 'home:C3102'}); pg.wait_for_timeout(500)
     pg.evaluate("()=>{const b=document.createElement('button');b.setAttribute('data-recsh','home:C3102');document.querySelector('#main').appendChild(b);b.click();}")
