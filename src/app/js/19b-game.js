@@ -38,7 +38,7 @@ function gmLock(){const need=Math.ceil(LINES.length/2);let n=0;LINES.forEach(L=>
 function gmOpen(){
   if(document.getElementById('gm'))return;
   gmImgs();
-  const el=document.createElement('div');el.id='gm';el.className='gm gm-intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','Секретная игра «Лаборатория Клаппа»');
+  const el=document.createElement('div');el.id='gm';el.className='gm gm-intro';GM_T=gmTheme();if(GM_LOOK!=='now'){el.dataset.look=GM_LOOK;if(GM_T.dark)el.classList.add('gm-dark');}el.setAttribute('role','dialog');el.setAttribute('aria-label','Секретная игра «Лаборатория Клаппа»');
   const fly=[];for(let k=0;k<24;k++){const lv=k%GM_CHAIN.length,id=GM_CHAIN[lv];if(!PH[id])continue;const a=(k*137.5)%360*Math.PI/180,d=38+((k*53)%26);
     fly.push(`<img class="gm-fly" src="${PH[id]}" alt="" style="--dx:${(Math.cos(a)*d).toFixed(1)}vmax;--dy:${(Math.sin(a)*d).toFixed(1)}vmax;--dl:${(k*55)}ms;--rt:${((k*47)%30)-15}deg">`);}
   el.innerHTML=`<div class="gm-warp">${fly.join('')}</div>
@@ -138,9 +138,34 @@ function gmScore(){const s=document.getElementById('gm-s'),b=document.getElement
 function gmFitRc(){const r=document.querySelector('.gm-rc');if(!r)return;r.style.fontSize='';let f=parseFloat(getComputedStyle(r).fontSize)||11;for(let i=0;i<8&&r.scrollWidth>r.clientWidth+1&&f>7;i++){f-=.75;r.style.fontSize=f+'px';}}
 function gmMsg(t,long){const m=document.getElementById('gm-m');if(!m)return;m.innerHTML=t;m.classList.remove('in');void m.offsetWidth;m.classList.add('in');clearTimeout(gmMsg.t);gmMsg.t=setTimeout(()=>m.classList.remove('in'),long?3200:2000);}
 function gmSnd(lv){if(QZS.gm.mute)return;const c=audioCtx();if(!c)return;const t=c.currentTime+.01,f=330*Math.pow(1.0595,lv*2);tone(c,t,f,.16,'sine',.06);tone(c,t+.06,f*1.5,.16,'sine',.035);}
+/* 4.69: внешний вид (now — как было до 4.69; a — тихие; b — стекло; c — матовые, выбран). Стакан и фон в цвет темы, в т.ч. тёмных */
+let GM_T=null;
+let GM_LOOK='c';   /* 4.69: Сергей выбрал вариант C — матовые шары, плотное матовое стекло, цвета темы */
+function gmTheme(){const cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim();
+  const paper=v('--g-bg')||v('--paper')||'#ffffff',ink=v('--ink')||'#000000';const hx=c=>{c=String(c);if(/^#[0-9a-f]{6}$/i.test(c))return c;if(/^#[0-9a-f]{3}$/i.test(c))return '#'+[...c.slice(1)].map(z=>z+z).join('');const m=c.match(/\d+(\.\d+)?/g);return m?'#'+m.slice(0,3).map(n=>(+n|0).toString(16).padStart(2,'0')).join(''):'#ffffff';};
+  const P=hx(paper),I=hx(ink),L=[1,3,5].map(i=>parseInt(P.slice(i,i+2),16)).reduce((a,b)=>a+b,0)/765;return {paper:P,ink:I,dark:L<.5};}
+function gmDiscLook(x,r,lv,c,T){const im=GM_IMG&&GM_IMG[lv],ok=im&&im.complete&&im.naturalWidth;
+  const pic=(k,clip)=>{if(!ok)return;const s=Math.min(r*k/im.naturalWidth,r*k/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;x.save();x.beginPath();x.arc(0,0,r*clip,0,Math.PI*2);x.clip();x.drawImage(im,-w/2,-h/2,w,h);x.restore();};
+  if(GM_LOOK==='a'){/* тихие: приглушённый цвет, тонкий ободок */
+    const m=gmMix(gmMix(c,T.dark?'#5a5a58':'#a3a19c',.45),T.paper,T.dark?.35:.3);
+    x.beginPath();x.arc(0,0,r,0,Math.PI*2);const g=x.createRadialGradient(-r*.3,-r*.35,r*.1,0,0,r);g.addColorStop(0,gmMix(T.paper,'#ffffff',T.dark?.08:.6));g.addColorStop(1,gmMix(T.paper,m,.55));x.fillStyle=g;x.fill();
+    pic(1.5,.88);x.lineWidth=Math.max(1,r*.035);x.strokeStyle=gmA(m,.9);x.beginPath();x.arc(0,0,r-x.lineWidth/2,0,Math.PI*2);x.stroke();
+    x.fillStyle=T.dark?'rgba(255,255,255,.14)':'rgba(255,255,255,.55)';x.beginPath();x.ellipse(-r*.42,-r*.5,r*.16,r*.07,-.6,0,Math.PI*2);x.fill();return;}
+  if(GM_LOOK==='b'){/* стекло: прозрачная сфера, внутри препарат, тонкий край, блик и рефлекс снизу */
+    x.beginPath();x.arc(0,0,r,0,Math.PI*2);const g=x.createRadialGradient(0,-r*.15,r*.2,0,0,r);g.addColorStop(0,T.dark?'rgba(255,255,255,.04)':'rgba(255,255,255,.22)');g.addColorStop(.8,gmA(c,T.dark?.10:.12));g.addColorStop(1,gmA(c,T.dark?.30:.34));x.fillStyle=g;x.fill();
+    pic(1.45,.92);
+    const e=x.createRadialGradient(0,0,r*.78,0,0,r);e.addColorStop(0,'rgba(0,0,0,0)');e.addColorStop(1,T.dark?'rgba(0,0,0,.35)':'rgba(40,30,30,.16)');x.fillStyle=e;x.beginPath();x.arc(0,0,r,0,Math.PI*2);x.fill();
+    x.lineWidth=1;x.strokeStyle=T.dark?'rgba(255,255,255,.28)':'rgba(255,255,255,.95)';x.beginPath();x.arc(0,0,r-.5,0,Math.PI*2);x.stroke();
+    const h=x.createLinearGradient(-r*.6,-r*.8,-r*.1,-r*.2);h.addColorStop(0,T.dark?'rgba(255,255,255,.32)':'rgba(255,255,255,.85)');h.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=h;x.beginPath();x.ellipse(-r*.36,-r*.46,r*.32,r*.14,-.7,0,Math.PI*2);x.fill();
+    x.fillStyle=T.dark?'rgba(255,255,255,.55)':'rgba(255,255,255,.9)';x.beginPath();x.arc(-r*.5,-r*.52,Math.max(1,r*.035),0,Math.PI*2);x.fill();
+    x.fillStyle=gmA(gmMix(c,'#ffffff',.4),T.dark?.12:.35);x.beginPath();x.ellipse(r*.18,r*.7,r*.42,r*.12,0,0,Math.PI*2);x.fill();return;}
+  /* c — матовые: ровная пастель без ободка, мягкая тень внутри */
+  const m=gmMix(T.paper,c,T.dark?.28:.2);x.beginPath();x.arc(0,0,r,0,Math.PI*2);x.fillStyle=m;x.fill();pic(1.5,.9);
+  const sh=x.createRadialGradient(-r*.2,-r*.3,r*.5,0,0,r);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,T.dark?'rgba(0,0,0,.30)':'rgba(60,40,30,.12)');x.fillStyle=sh;x.beginPath();x.arc(0,0,r,0,Math.PI*2);x.fill();}
 function gmDisc(x,cx,cy,r,lv,s,ang,noGlow){
   s=s||1;r*=s;const top=lv===GM_TOP&&!noGlow,c=GM_AC[lv];
   x.save();x.translate(cx,cy);if(ang)x.rotate(ang);
+  if(GM_LOOK!=='now'){gmDiscLook(x,r,lv,c,GM_T||(GM_T=gmTheme()));x.restore();if(top){x.save();x.globalAlpha=.45+.25*Math.sin(performance.now()/400);x.strokeStyle='#D4AF37';x.lineWidth=2;x.beginPath();x.arc(cx,cy,r+2,0,Math.PI*2);x.stroke();x.restore();}return;}
   /* стеклянная капля: цветное стекло по краю, светлая середина */
   x.beginPath();x.arc(0,0,r,0,Math.PI*2);
   const g=x.createRadialGradient(-r*.25,-r*.3,r*.1,0,0,r);g.addColorStop(0,'rgba(255,255,255,.96)');g.addColorStop(.62,gmA(gmMix('#FFFFFF',c,.25),.92));g.addColorStop(1,gmA(c,.95));x.fillStyle=g;x.fill();
@@ -184,9 +209,10 @@ function gmPhys(h){
   const B=GM.bodies,W=GM.W,H=GM.H,G=2000*W/360,gh=G*h*h,vmax=W*.022,merges=[];
   for(const b of B){let vx=(b.x-b.px)*.998,vy=(b.y-b.py)*.998;const v=Math.hypot(vx,vy);if(v>vmax){vx*=vmax/v;vy*=vmax/v;}
     b.px=b.x;b.py=b.y;b.x+=vx;b.y+=vy+gh;b.ox=b.x;b.oy=b.y;b.age+=h;b.c=0;b.tx=0;if(b.pop<1)b.pop=Math.min(1,b.pop+h*3.5);b.rc=b.r*(b.pop<1?.75+.25*b.pop:1);}
-  for(let it=0;it<8;it++){
-    for(let i=0;i<B.length;i++){const a=B[i];if(a.dead)continue;
-      for(let j=i+1;j<B.length;j++){const b=B[j];if(b.dead)continue;
+  const nB=B.length;
+  for(let it=0;it<8;it++){const rev=(it+(GM.flip=(GM.flip||0)+1))&1;   /* 4.69: порядок пар чередуется — раньше всегда слева направо, и стопка ползла влево */
+    for(let ii=0;ii<nB;ii++){const i=rev?nB-1-ii:ii,a=B[i];if(a.dead)continue;
+      for(let jj=ii+1;jj<nB;jj++){const j=rev?nB-1-jj:jj,b=B[j];if(b.dead)continue;
         const dx=b.x-a.x,dy=b.y-a.y,m=a.rc+b.rc,d2=dx*dx+dy*dy;if(d2>=m*m)continue;
         const d=Math.sqrt(d2)||.01,nx=dx/d,ny=dy/d;
         if(a.lv===b.lv){a.dead=b.dead=true;merges.push([a,b]);break;}
@@ -204,7 +230,10 @@ function gmPhys(h){
     }
   }
   // спокойствие: скорость в сторону выталкивания (отскок) гасится, в контакте скорость плавно затухает
+  const eps=GM.W*3.2e-5;
   for(const b of B){if(b.dead)continue;
+    /* 4.69: покой — в опоре и почти не сдвинулась за шаг → стоит ровно там же (иначе гравитация + выталкивание давали ползучесть вбок) */
+    if(b.c&&b.age>.6&&Math.abs(b.x-b.px)<eps&&Math.abs(b.y-b.py)<eps){b.x=b.px;b.y=b.py;continue;}
     const cx=b.x-b.ox,cy=b.y-b.oy,cl=Math.hypot(cx,cy);
     if(cl>1e-6){const nx=cx/cl,ny=cy/cl,vx=b.x-b.px,vy=b.y-b.py,vn=vx*nx+vy*ny;   // удар без отскока
       if(vn>0){b.px+=nx*vn*.95;b.py+=ny*vn*.95;}}
@@ -243,10 +272,10 @@ function gmEnd(){
 function gmDraw(){
   const g=GM;if(!g)return;const x=g.ctx;x.setTransform(g.dpr,0,0,g.dpr,0,0);x.clearRect(0,0,g.W,g.H);
   // опасная линия
-  x.save();x.setLineDash([6,6]);x.lineWidth=1.5;x.strokeStyle=g.over>0?`rgba(255,68,56,${.5+.5*Math.sin(performance.now()/90)})`:'rgba(29,29,27,.18)';x.beginPath();x.moveTo(0,g.top);x.lineTo(g.W,g.top);x.stroke();x.restore();
+  x.save();x.setLineDash([6,6]);x.lineWidth=1.5;x.strokeStyle=g.over>0?`rgba(255,68,56,${.5+.5*Math.sin(performance.now()/90)})`:(GM_LOOK!=='now'&&GM_T&&GM_T.dark?'rgba(255,255,255,.22)':'rgba(29,29,27,.18)');x.beginPath();x.moveTo(0,g.top);x.lineTo(g.W,g.top);x.stroke();x.restore();
   // прицел и препарат в руке
   if(!g.ended){const r=g.R(g.cur),ax=Math.max(r,Math.min(g.W-r,g.aim));
-    x.save();x.strokeStyle='rgba(29,29,27,.12)';x.lineWidth=1;x.setLineDash([2,5]);x.beginPath();x.moveTo(ax,g.top-r);x.lineTo(ax,g.H);x.stroke();x.restore();
+    x.save();x.strokeStyle=GM_LOOK!=='now'&&GM_T&&GM_T.dark?'rgba(255,255,255,.16)':'rgba(29,29,27,.12)';x.lineWidth=1;x.setLineDash([2,5]);x.beginPath();x.moveTo(ax,g.top-r);x.lineTo(ax,g.H);x.stroke();x.restore();
     x.globalAlpha=g.cool>0?.35:1;{const sp=gmSprite(g.cur);x.drawImage(sp,ax-sp._r,g.top-r-4-sp._r,sp._r*2,sp._r*2);}x.globalAlpha=1;}
   for(const b of g.bodies){const sc=.55+.45*b.pop+(b.pop<1?.08*Math.sin(b.pop*Math.PI):0),sp=gmSprite(b.lv),h=sp._r*sc,co=Math.cos(b.a)*g.dpr,si=Math.sin(b.a)*g.dpr;
     x.setTransform(co,si,-si,co,b.x*g.dpr,b.y*g.dpr);x.drawImage(sp,-h,-h,h*2,h*2);}
@@ -268,5 +297,5 @@ function gmClick(d){
   return false;
 }
 /* для проверок */
-window.__klappGame={lock:()=>gmLock(),passLines:()=>{LINES.forEach(L=>QZS.att.push({scope:'line:'+L.id,pct:80,correct:8,total:10,ts:Date.now()}));},open:gmOpen,start:gmStart,raw:()=>GM,state:()=>GM&&{n:GM.bodies.length,score:GM.score,ended:GM.ended,seen:GM.seen,jit:Math.max(0,...GM.bodies.map(b=>Math.hypot(b.x-b.px,b.y-b.py))),tilt:Math.max(0,...GM.bodies.map(b=>Math.abs(Math.atan2(Math.sin(b.a),Math.cos(b.a)))))},
+window.__klappGame={look:k=>{GM_LOOK=k||'c';GM_T=null;},lock:()=>gmLock(),passLines:()=>{LINES.forEach(L=>QZS.att.push({scope:'line:'+L.id,pct:80,correct:8,total:10,ts:Date.now()}));},open:gmOpen,start:gmStart,raw:()=>GM,state:()=>GM&&{n:GM.bodies.length,score:GM.score,ended:GM.ended,seen:GM.seen,jit:Math.max(0,...GM.bodies.map(b=>Math.hypot(b.x-b.px,b.y-b.py))),tilt:Math.max(0,...GM.bodies.map(b=>Math.abs(Math.atan2(Math.sin(b.a),Math.cos(b.a)))))},
   fit:gmFitRc,charges:gmCharges,grant:n=>{QZS.gm.spent=(QZS.gm.spent||0)-n;gmZap();},boost:gmBoost,end:()=>gmEnd(),drop:x=>{if(GM){GM.cool=0;GM.aim=x;gmDrop();}},put:(lv,x,y)=>{if(GM)GM.bodies.push({id:++GM.uid,x,y,px:x,py:y,r:GM.R(lv),rc:GM.R(lv),lv,age:2,pop:1,a:0,w:0});}};
