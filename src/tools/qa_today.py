@@ -23,6 +23,7 @@ with sync_playwright() as p:
     chk('«давно не были» находит клиентку', any(x['id'] == 'qlap' and x['days'] == 70 for x in lap), lap)
     pg.evaluate(NAV, {'tab': 'cab', 'view': 'cab'}); pg.wait_for_timeout(700)
     chk('в кабинете есть блок «Сегодня»', pg.locator('.tdy').count() == 1)
+    pg.evaluate("()=>{const d=document.querySelector('details.tdy');if(d)d.open=true;}"); pg.wait_for_timeout(150)
     chk('в «Сегодня» — приглашение «Ольга Давняя»', 'ольга давняя' in pg.inner_text('.tdy').lower() and pg.locator('.tdy [data-crmmsg="qlap|back|"]').count() == 1)
     pg.click('.tdy [data-crmmsg="qlap|back|"]'); pg.wait_for_timeout(400)
     chk('окно «Пригласить снова» с текстом', pg.locator('#fmtm').count() == 1 and 'пригласить снова' in pg.inner_text('#fmtm').lower() and 'ольга' in pg.input_value('#crmtxt').lower())

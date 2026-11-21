@@ -37,6 +37,7 @@ js/05i-inci-share.js
 js/05j-today.js
 js/05k-visit-send.js
 js/05l-memo.js
+js/05m-cabhome.js
 js/06-tests.js
 js/07-compare.js
 js/07b-alt.js

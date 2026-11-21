@@ -44,7 +44,7 @@ function cardSummary(c){
   const al=lastFilled(c,'allerg'),md=lastFilled(c,'med'),imp=[al?'Аллергия: '+al:'',md?'Противопоказания и лекарства: '+md:''].filter(Boolean);
   const inv=co&&(co.state==='now'||co.state==='late');
   const btns=[inv?crmInviteBtns(c,co):'',
-    lv?`<button class="btn ${inv?'ghost':'red'}" data-vrepeat="${c.id}">Повторить прошлый визит</button>`:''].filter(Boolean);
+''].filter(Boolean);
   return `<div class="cs-sum">${rows.map(([k,v])=>`<div class="cs-row"><span class="cs-k">${k}</span><span class="cs-v">${v}</span></div>`).join('')}
     ${imp.length?`<div class="cs-imp">${imp.map(esc).join('<br>')}</div>`:''}
     ${btns.length?`<div class="cs-btns">${btns.join('')}</div>`:''}</div>`;}
@@ -70,7 +70,10 @@ VIEWS.cquick=function(s){
   <div class="cbtns" style="padding-top:12px"><button class="btn red" data-vsave="${c.id}">Сохранить визит</button></div>
   <div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-vsave="${c.id}" data-vsend="1">Сохранить и отправить итоги клиенту</button><button class="btn ghost sm" data-vqedit="1">Заполнить подробно</button></div>`;};
 function quickClick(d){
-  if(d.vrepeat){VDRAFT=null;go({tab:'cab',view:'cquick',cid:d.vrepeat});return true;}
+  if(d.vrepeat){VDRAFT=null;try{closeSheet();}catch(e){const m=document.getElementById('fmtm');if(m)m.remove();}go({tab:'cab',view:'cquick',cid:d.vrepeat});return true;}
+  if(d.vask){const c=cById(d.vask),lv=c&&(c.visits||[]).slice().sort((a,b)=>a.date<b.date?1:-1)[0];if(!lv){VDRAFT=null;go({tab:'cab',view:'cvisit',cid:d.vask});return true;}
+    sheet(`<b>Визит · ${esc(c.name)}</b><p class="snote" style="margin:-4px 0 10px">Так же, как в прошлый раз — ${esc(fD(lv.date))}?<br><span class="cs-sub">${esc(visitWhat(lv))}</span></p>
+     <button class="btn red" data-vrepeat="${esc(c.id)}">Да, как в прошлый раз</button><button class="btn ghost" data-vnew="${esc(c.id)}">Нет — новый визит с диагностикой</button><button class="cx2" data-sheetx>Отмена</button>`);return true;}
   if(d.vqedit&&VDRAFT){VDRAFT.step=+d.vqedit||1;VDRAFT.quick=0;go({tab:'cab',view:'cvisit',cid:VDRAFT.cid},true);return true;}
   if(d.cinvite){const c=cById(d.cinvite),co=c&&clientCourse(c);if(co)shareInvite(inviteText(c,co));return true;}
   return false;}

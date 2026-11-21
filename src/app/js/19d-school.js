@@ -250,7 +250,7 @@ function sklFollow(){const out=[];(CAB.clients||[]).forEach(c=>{const v=(c.visit
   const dd=dDiff(v.date,todayS());if(dd<3||dd>21)return;if((c.log||[]).some(e=>e.k==='hc'&&e.ref===v.id))return;out.push({c,v,dd});});return out;}
 {const _cab=VIEWS.cab;VIEWS.cab=function(s){const h=_cab.apply(this,arguments);try{if(!sklOk()||!CAB.clients||s.cv==='cal')return h;const L=sklFollow();if(!L.length)return h;
   const b=`<div class="grp">Код доверия · спросить о коже · ${L.length}</div>`+L.map(({c,v,dd})=>`<div class="skl-fu"><span><b>${esc(c.name)}</b><small>визит ${fD(v.date)} · домашний уход не приобретён · ${dd} ${plural(dd,'день','дня','дней')} назад</small></span><button class="btn ghost sm" data-crmmsg="${esc(c.id)}|hc|${esc(v.id)}">Написать</button></div>`).join('');
-  const i=h.indexOf('<div class="grp">');return i<0?h+b:h.slice(0,i)+b+h.slice(i);}catch(e){return h;}};}
+  let i=h.indexOf('<!--cab-follow-->');if(i<0)i=h.indexOf('<div class="grp">');return i<0?h+b:h.slice(0,i)+b+h.slice(i);}catch(e){return h;}};}
 
 /* 4.40: «Что пройти дальше» — по работе в Кабинете: много «не приобретён» и «не ответила» → «Возражения»,
    низкая конверсия → «Как говорить о домашнем уходе», слабый тренажёр → тренажёр; иначе — следующий урок по порядку */

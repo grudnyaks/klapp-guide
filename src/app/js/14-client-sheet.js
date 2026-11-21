@@ -31,7 +31,7 @@ function visitJob(c,v){
   const job={doc:1,title:'Итоги визита',file:(nt?'vizit-':'klapp-vizit-')+v.date,short:'Итоги визита',parts,off:{}};
   const on=k=>!job.off[k];
   const careOn=()=>hasCare&&on('care');
-  const memoLines=m=>memoItems(m.x).map(i=>'• '+i.t).join('\n');
+  const memoLines=m=>memoItems(m.x).map(i=>i.hd?'\n'+i.t+':':'• '+i.t).join('\n');
   job.textf=()=>`${firstName(c.name)}, итоги визита ${fD(v.date)}:\n${on('done')&&done.length?'Выполнено:\n'+done.map(i=>'• '+i.t+(i.s?' — '+i.s:'')).join('\n')+'\n':''}${on('rec')&&recL.length?'\nРекомендации:\n'+recL.map(t=>'• '+t).join('\n')+'\n':''}${on('memo')?memos.map(m=>'\nПамятка · '+m.t+':\n'+memoLines(m)+'\n').join(''):''}${on('next')&&nx?'\nСледующий визит: '+nx.t+(nx.s?', '+nx.s:'')+'\n':''}${careOn()?'\n'+shareText(c):''}`;
   Object.defineProperty(job,'text',{get:job.textf,enumerable:true});
   job.canvas=()=>drawSheet({neutral:nt,kicker:'Итоги визита · '+fD(v.date),title:on('fam')?fullName(c.name):firstName(c.name),sub:'',sections:[{h:'Выполнено',items:on('done')?done:[]}].concat(on('rec')?[{h:'Рекомендации',items:recL.map(t=>({t,p:1}))}]:[]).concat(careOn()?care.map(s=>({h:'Домашний уход · '+s.h.toLowerCase(),items:s.items})):[]).concat(on('memo')?memos.map(m=>({h:'Памятка · '+m.t,items:memoItems(m.x)})):[]).concat(on('next')&&nx?[{h:'Следующий визит',items:[nx]}]:[]),

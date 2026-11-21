@@ -3,7 +3,7 @@
    Фото клиентов — IndexedDB 'cph' {cid:[{id,d,u}]} (в localStorage не поместятся), в копию входят. Префикс crm. */
 const crmDigits=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='8')d='7'+d.slice(1);if(d.length===10)d='7'+d;return d.length>=11?d:'';};
 const crmFirst=c=>String(c.name||'').trim().split(/\s+/)[0]||'';
-const crmLog=(c,e)=>{c.log=Array.isArray(c.log)?c.log:[];c.log.push(Object.assign({d:todayS(),r:''},e));if(c.log.length>300)c.log=c.log.slice(-300);};
+const crmLog=(c,e)=>{c.log=Array.isArray(c.log)?c.log:[];if(e&&String(e.ref||'').indexOf(',')>=0){String(e.ref).split(',').forEach(id=>crmLog(c,Object.assign({},e,{ref:id})));return;}c.log.push(Object.assign({d:todayS(),r:''},e));if(c.log.length>300)c.log=c.log.slice(-300);};
 const crmLast=(c,k,ref,days)=>{const L=(c.log||[]).filter(e=>e.k===k&&(ref==null||e.ref===ref)&&dDiff(e.d,todayS())<=(days||30));return L[L.length-1]||null;};
 /* --- кнопки связи в карте клиента --- */
 function crmContactHTML(c){const d=crmDigits(c.phone);if(!d)return '';

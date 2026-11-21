@@ -121,6 +121,7 @@ jobs:
           python3 tools/qa_memo.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
           python3 tools/qa_reels.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
           python3 tools/qa_lasts.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
+          python3 tools/qa_cabhome.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
           python3 tools/qa_team.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
 
       - name: Проверка безопасности (внедрение кода)

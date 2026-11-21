@@ -96,17 +96,17 @@ VIEWS.cab=function(s){
   const list=CAB.clients.filter(c=>!q||mkMatch(q).match(norm(c.name+' '+(c.phone||'')+' '+(c.note||'')))).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
   const dueBy={}; due.forEach(x=>dueBy[x.c.id]=(dueBy[x.c.id]||0)+1);
   return `<section class="intro"><h1>Кабинет косметолога</h1><p>Карты клиентов, назначения и напоминания о повторной покупке. Все данные хранятся только на этом устройстве.</p></section>
-  ${bkCard()}
   ${CAB.clients.length?'':`<div class="cfirst"><b>Начните с первого клиента</b><ol><li>Карта клиента: имя, телефон, тип кожи — минута.</li><li>Визит: состояние кожи, что выполнено, домашний уход.</li><li>Клиенту — итоги визита в фирменном стиле. Приложение само напомнит, когда пора докупить уход.</li></ol><button class="btn red" data-cnew>${I.plus} Первый клиент</button><p>Клиенты хранятся только на этом телефоне и никуда не отправляются.</p></div>`}
-  ${CAB.clients.length?hint('cab','С чего начать','Откройте клиента → «Визит и диагностика». Назначения из визита сами напомнят, когда клиенту пора докупить уход.'):''}
-  <button class="ocard" data-oopen><span class="tx"><b>Мой заказ</b><span>${ORD.items.length?`${ordCount()} ${plural(ordCount(),'позиция','позиции','позиций')} · ${ordUnits()} шт. — отправить менеджеру`:'Соберите список позиций для менеджера'}</span></span>${ORD.items.length?`<i>${ordCount()}</i>`:''}${I.go}</button>
-  ${crmMonthHTML()}
-  ${crmQuickHTML()}<div class="cbtns" style="padding-top:6px"><button class="btn ghost sm" data-cnew>${I.plus} Новый клиент с анкетой</button></div>
-  ${(()=>{const inv=cabInvite();return inv.length?`<div class="grp">Пора пригласить на процедуру · ${inv.length}</div>`+inv.map(inviteRow).join(''):'';})()}
-  ${due.length?`<div class="grp">Пора напомнить · ${due.length}</div>`+due.map(x=>planRow(x.c,x.pl,x.k,true)).join(''):''}
-  <div class="grp">Клиенты · ${CAB.clients.length}</div>
+  ${CAB.clients.length?hint('cab','С чего начать','Откройте клиента → «Визит». Назначения из визита сами напомнят, когда клиенту пора докупить уход.'):''}
+  ${CAB.clients.length?`<div class="grp">Клиенты · ${CAB.clients.length}</div>
   <div style="padding:0 20px 8px"><button class="hsearch" data-csearch>${I.search}<span>Клиент, телефон, препарат или протокол</span></button></div>
-  <div id="clist">${clientRows(list,dueBy)}</div>
+  <div id="clist">${cabTopList(list,dueBy,s)}</div>`:''}
+  ${crmQuickHTML()}<div class="cbtns" style="padding-top:6px"><button class="btn ghost sm" data-cnew>${I.plus} Новый клиент с анкетой</button></div>
+  <button class="ocard" data-oopen><span class="tx"><b>Мой заказ</b><span>${ORD.items.length?`${ordCount()} ${plural(ordCount(),'позиция','позиции','позиций')} · ${ordUnits()} шт. — отправить менеджеру`:'Соберите список позиций для менеджера'}</span></span>${ORD.items.length?`<i>${ordCount()}</i>`:''}${I.go}</button>
+  <!--cab-follow-->
+  ${(()=>{const inv=cabInvite();return inv.length?`<div class="grp">Пора пригласить на процедуру · ${inv.length}</div>`+inv.map(inviteRow).join(''):'';})()}
+  ${due.length?cabDueHTML(due,s):''}
+  ${crmMonthHTML()}
   <details class="cabmore"${s.cmore?' open':''}><summary>Ещё: авторские протоколы, ${_t('мои препараты')}, выгрузка<small>${PROTOS.length} ${plural(PROTOS.length,'протокол','протокола','протоколов')} · ${MY.length} ${plural(MY.length,'препарат','препарата','препаратов')}</small></summary>
   ${CAB.clients.length?'<div class="cbtns" style="padding-top:10px"><button class="btn ghost sm" data-cliexpask>Выгрузить клиентов таблицей</button></div>':''}
   <div class="grp">Мои авторские протоколы · ${PROTOS.length}</div>
@@ -115,6 +115,7 @@ VIEWS.cab=function(s){
   <div class="grp">${_t('Мои препараты')} · ${MY.length}</div>
   <button class="row" data-mylist><span class="tx"><span class="nm">${MY.length?esc(MY.slice(0,3).map(m=>m.name).join(', '))+(MY.length>3?'…':''):_t('Препараты других брендов')}</span><span class="sb">${_t('Для авторских протоколов и домашнего ухода — в каталог и заказ не попадают')}</span></span>${I.go}</button>
   </details>
+  ${bkCard()}
   <div class="grp">Резервная копия</div>
   <p class="bkst">${esc(bkLine())}</p>
   <p class="snote" style="padding:0 20px">В копию входят карты клиентов, авторские протоколы, ${_t('мои препараты')}, заказ, избранное, результаты тестов, карточки, серия и коллекция, а также ваши контакты для клиентов и фото. Сохраните её перед сменой телефона или переустановкой приложения — без неё эти данные не восстановить.</p>
@@ -171,14 +172,14 @@ VIEWS.cclient=function(s){
    <div class="cons1 ${c.consent?'on':''}"><label><input type="checkbox" data-cconsent="${esc(c.id)}" ${c.consent?'checked':''}><span>Согласие на обработку данных${c.consent&&c.consentDate?' · '+fD(c.consentDate):''}</span></label><button class="lnk" data-pdform="${esc(c.id)}">бланк</button></div>
   </section>
   ${cardSummary(c)}
-  <div class="cbtns" style="padding-top:14px"><button class="btn ${(c.visits||[]).length?'ghost':'red'}" data-vnew="${c.id}">${I.plus} ${(c.visits||[]).length?'Новый визит с диагностикой':'Визит и диагностика'}</button><button class="btn ghost" data-pnew="${c.id}">${I.plus} Назначение</button></div>
+  <div class="cbtns" style="padding-top:14px">${(c.visits||[]).length?`<button class="btn red" data-vask="${c.id}">${I.plus} Визит</button>`:`<button class="btn red" data-vnew="${c.id}">${I.plus} Визит и диагностика</button>`}<button class="btn ghost" data-pnew="${c.id}">${I.plus} Назначение</button></div>
   ${w.map(x=>`<div class="warn">${esc(x)}</div>`).join('')}
+  <div class="grp">Визиты · ${visits.length}</div>
+  ${visits.length?visits.map(v=>{const pr=v.proto?PROTOS.find(x=>x.id===v.proto):null;const kt=v.kit&&itemById[v.kit];return `<div class="vrow"><button class="row" data-vopen="${c.id}|${v.id}"><span class="tx"><span class="nm">${fD(v.date)}</span><span class="sb">${kt?'Набор «'+esc(kt.sub)+'» · ':''}${pr?'Протокол «'+esc(pr.name)+'» · ':''}${(v.other||[]).length?esc(v.other.join(', '))+' · ':''}${esc((v.sym||[]).map(x=>symById[x]?symById[x].n:'').filter(Boolean).join(', ')||v.note||'Без отметок')}</span></span>${I.go}</button><button class="btn ghost sm vsend" data-vshare="${c.id}|${v.id}">Итоги визита клиенту</button></div>`;}).join(''):'<p class="empty">Визитов пока нет.</p>'}
   <div class="grp">Назначения · ${act.length}</div>
   ${act.length?act.map(pl=>planRow(c,pl)).join(''):'<p class="empty">Активных назначений нет. Добавьте их после диагностики или вручную.</p>'}
   ${act.length||visits.length||(typeof cphPair==='function'&&cphPair(c))?`<div class="cbtns" style="padding-top:12px"><button class="btn red sm" data-cli2="${c.id}">Клиенту…</button></div>`:''}
   ${cphHTML(c)}
-  <div class="grp">Визиты · ${visits.length}</div>
-  ${visits.length?visits.map(v=>{const pr=v.proto?PROTOS.find(x=>x.id===v.proto):null;const kt=v.kit&&itemById[v.kit];return `<div class="vrow"><button class="row" data-vopen="${c.id}|${v.id}"><span class="tx"><span class="nm">${fD(v.date)}</span><span class="sb">${kt?'Набор «'+esc(kt.sub)+'» · ':''}${pr?'Протокол «'+esc(pr.name)+'» · ':''}${(v.other||[]).length?esc(v.other.join(', '))+' · ':''}${esc((v.sym||[]).map(x=>symById[x]?symById[x].n:'').filter(Boolean).join(', ')||v.note||'Без отметок')}</span></span>${I.go}</button><button class="btn ghost sm vsend" data-vshare="${c.id}|${v.id}">Итоги визита клиенту</button></div>`;}).join(''):'<p class="empty">Визитов пока нет.</p>'}
   ${done.length?`<div class="grp">Завершённые назначения · ${done.length}</div>`+done.map(pl=>{const p=itemById[pl.item];return p?`<div class="row" style="cursor:default"><span class="tx"><span class="nm">${nice(p.name)}</span><span class="sb">${esc(p._l.name)} · с ${fD(pl.start)}</span></span><button class="btn ghost sm" data-prestore="${c.id}|${pl.id}">Вернуть</button></div>`:''}).join(''):''}
   <div class="cbtns" style="padding-top:24px"><button class="btn ghost sm" data-cdel="${c.id}" style="border-color:var(--red);color:var(--red)">Удалить карту клиента</button></div>`;
 };
@@ -231,7 +232,8 @@ function cliSendSheet(c){const lv=(c.visits||[]).slice().sort((x,y)=>x.date<y.da
 let VDRAFT=null;
 VIEWS.cvisit=function(s){
   const c=cById(s.cid); if(!c) return VIEWS.cab({});
-  if(!VDRAFT||VDRAFT.cid!==c.id||VDRAFT.vid!==(s.vid||'')){const v=s.vid?(c.visits||[]).find(x=>x.id===s.vid):null;VDRAFT={cid:c.id,vid:s.vid||'',date:v?v.date:todayS(),sym:v?[...(v.sym||[])]:[],proc:v?[...(v.proc||[])]:[],note:v?v.note||'':'',proto:v?v.proto||'':'',kit:v?v.kit||'':'',other:v?[...(v.other||[])]:[],otherNote:v?v.otherNote||'':'',anam:Object.assign({},v&&v.anam||{}),stl:Object.assign({},v&&v.stl||{}),diag:Object.assign({},v&&v.diag||{}),hc:v?v.hc||'':'',hn:v?v.hn||'':'',q:JSON.parse(JSON.stringify(v&&v.q||{})),nx:Object.assign({},v&&v.nx||{}),rec:v?v.rec||'':'',memo:JSON.parse(JSON.stringify(v&&v.memo||[])),pq:'',step:1};}
+  if(!VDRAFT||VDRAFT.cid!==c.id||VDRAFT.vid!==(s.vid||'')){const v=s.vid?(c.visits||[]).find(x=>x.id===s.vid):null;VDRAFT={cid:c.id,vid:s.vid||'',date:v?v.date:todayS(),sym:v?[...(v.sym||[])]:[],proc:v?[...(v.proc||[])]:[],note:v?v.note||'':'',proto:v?v.proto||'':'',kit:v?v.kit||'':'',other:v?[...(v.other||[])]:[],otherNote:v?v.otherNote||'':'',anam:Object.assign({},v&&v.anam||{}),stl:Object.assign({},v&&v.stl||{}),diag:Object.assign({},v&&v.diag||{}),hc:v?v.hc||'':'',hn:v?v.hn||'':'',q:JSON.parse(JSON.stringify(v&&v.q||{})),nx:Object.assign({},v&&v.nx||{}),rec:v?v.rec||'':'',memo:JSON.parse(JSON.stringify(v&&v.memo||[])),pq:'',step:1};
+    if(!v){const pv=(c.visits||[]).slice().sort((x,y)=>x.date<y.date?1:-1)[0];if(pv&&pv.anam&&Object.values(pv.anam).some(x=>x&&String(x).trim())){VDRAFT.anam=Object.assign({},pv.anam);VDRAFT.anamFrom=pv.date;}}}
   const d=VDRAFT, st=d.step||1;
   setTop(c.name+' · визит',true);
   const steps=['Состояние кожи','Процедура','Домашний уход'];
@@ -241,11 +243,10 @@ VIEWS.cvisit=function(s){
    <p class="snote" style="padding:4px 20px 6px">Отметьте всё, что видите на коже, — на третьем шаге появятся рекомендации домашнего ухода.</p>
    <div class="syms" role="group" aria-label="Состояние кожи">${(D.symptoms||[]).map(x=>`<button data-sym="${x.id}" aria-pressed="${d.sym.includes(x.id)}">${esc(x.n)}</button>`).join('')}</div>
    ${cardSections(d)}`;
-  else if(st===2) body=`<p class="snote" style="padding:0 20px 8px">Отметьте всё, что выполнялось на приёме: процедурный набор, авторский протокол, отдельные препараты и другие манипуляции.</p>
-   <div class="vsec"><p class="vh">Процедурный набор</p><select class="vsel" id="v-kit"><option value="">— не использовался —</option>${KITS.map(k=>`<option value="${esc(k._id)}" ${d.kit===k._id?'selected':''}>${esc(k._l.name)} · «${esc(k.sub)}»</option>`).join('')}</select></div>
+  else if(st===2) body=`<p class="snote" style="padding:0 20px 8px">Отметьте всё, что выполнялось на приёме: набор и препараты KLAPP, авторский протокол, другие процедуры.</p>
+   <div class="vsec"><p class="vh">Процедура KLAPP: набор и препараты</p><input class="vsel" id="prq" type="search" autocomplete="off" placeholder="Набор, препарат или артикул" aria-label="Поиск процедурного набора или кабинетного препарата"><div id="prres" style="margin:4px -14px 0"></div><div class="gchips" id="procs">${procHTML()}</div><details class="vkits"><summary>Все процедурные наборы · ${KITS.length}</summary>${KITS.map(k=>`<button class="prow" data-procadd="${esc(k._id)}"><span class="art">${esc(k.art)}</span><span class="tx"><span class="nm">Набор «${esc(k.sub)}»</span><span class="sb">${esc(k._l.name)}</span></span></button>`).join('')}</details></div>
    <div class="vsec"><p class="vh">Авторский протокол</p><select class="vsel" id="v-proto"><option value="">— без протокола —</option>${PROTOS.map(p=>`<option value="${p.id}" ${d.proto===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
     <button class="btn ghost sm" data-vproto style="margin-top:8px">${I.plus} Составить протокол сейчас</button></div>
-   <div class="vsec"><p class="vh">Отдельные кабинетные препараты</p><input class="vsel" id="prq" type="search" autocomplete="off" placeholder="Название или артикул препарата" aria-label="Поиск кабинетного препарата"><div id="prres" style="margin:4px -14px 0"></div><div class="gchips" id="procs">${procHTML()}</div></div>
    <div class="vsec"><p class="vh">Другие процедуры и манипуляции</p><div class="syms" style="padding:0">${OTHER_PROC.map(x=>`<button data-oproc="${esc(x)}" aria-pressed="${d.other.includes(x)}">${esc(x)}</button>`).join('')}</div>
     <textarea class="vsel" id="v-other" style="margin-top:8px;min-height:60px" placeholder="Что ещё выполнено — увидит клиент">${esc(d.otherNote)}</textarea></div>
    <div class="vsec vdone"><p class="vh">Выполнено — так увидит клиент</p><div id="vdone">${vDoneHTML(d)}</div></div>
@@ -264,15 +265,12 @@ const ANAM=[['comp','Жалобы и запрос клиента'],['allerg','А
 const DIAG=[['hydv','Увлажнённость, %'],['sebv','Себум, мкг/см²'],['phv','pH кожи'],['elv','Эластичность']];
 function cardSections(d){
   const filled=o=>Object.values(o||{}).filter(v=>v&&String(v).trim()).length;
-  return hint('visit','Обязательно — только состояние кожи','Отметьте плашки выше и переходите к процедуре. Анамнез, status localis и диагностика — по желанию: раскройте нужный блок.')+`<div class="grp">Подробнее — по желанию</div><details class="vcard" ${filled(d.anam)?'open':''}><summary>Анамнез${filled(d.anam)?' · '+filled(d.anam):''}${I.plus}</summary>
+  return hint('visit','Обязательно — только состояние кожи','Отметьте плашки выше и переходите к процедуре. Анамнез и status localis — по желанию: раскройте нужный блок.')+`<div class="grp">Подробнее — по желанию</div><details class="vcard" ${filled(d.anam)&&!d.anamFrom?'open':''}><summary>Анамнез${d.anamFrom?' · как в визите '+fD(d.anamFrom)+', проверьте':filled(d.anam)?' · '+filled(d.anam):''}${I.plus}</summary>
    ${ANAM.map(([k,l])=>`<label class="vf"><span>${l}</span><textarea data-vc="anam|${k}" rows="2">${esc(d.anam[k]||'')}</textarea></label>`).join('')}
    <label class="vchk"><input type="checkbox" data-vc="anam|preg" ${d.anam.preg?'checked':''}> Беременность или грудное вскармливание</label></details>
   <details class="vcard" ${filled(d.stl)?'open':''}><summary>Status localis${filled(d.stl)?' · '+filled(d.stl):''}${I.plus}</summary>
    ${STL.map(([k,l,opts])=>`<div class="vstl" role="group" aria-label="${l}"><span>${l}</span><div>${opts.map(o=>`<button type="button" data-stl="${k}|${esc(o)}" aria-pressed="${d.stl[k]===o}">${o}</button>`).join('')}</div></div>`).join('')}
-   <label class="vf"><span>Описание</span><textarea data-vc="stl|txt" rows="3" placeholder="Локализация и характер изменений">${esc(d.stl.txt||'')}</textarea></label></details>
-  <details class="vcard" ${filled(d.diag)?'open':''}><summary>Данные диагностики${filled(d.diag)?' · '+filled(d.diag):''}${I.plus}</summary>
-   <div class="vgrid">${DIAG.map(([k,l])=>`<label class="vf"><span>${l}</span><input inputmode="decimal" data-vc="diag|${k}" value="${esc(d.diag[k]||'')}"></label>`).join('')}</div>
-   <label class="vf"><span>Методы и заключение</span><textarea data-vc="diag|txt" rows="3" placeholder="Визуальный осмотр, дерматоскопия, аппаратная диагностика — что показали">${esc(d.diag.txt||'')}</textarea></label></details>`;
+   <label class="vf"><span>Описание</span><textarea data-vc="stl|txt" rows="3" placeholder="Локализация и характер изменений">${esc(d.stl.txt||'')}</textarea></label></details>`;
 }
 function inPlan(c,item){return (c.plans||[]).some(p=>p.item===item&&p.status==='active');}
 function recsHTML(c){
@@ -286,7 +284,7 @@ function recRow(c,p,why){const on=inPlan(c,p._id);
 function pickHTML(c,q){q=norm(q||'').trim(); if(q.length<2) return '';
   const r=myFind(q,'home').concat(findItems(q,p=>p._f==='home')).slice(0,30);
   return r.length?r.map(p=>recRow(c,p,'')).join(''):'<p class="empty">Ничего не найдено.</p>';}
-function procHTML(){return VDRAFT.proc.map(id=>{const p=itemById[id];return p?`<button data-procdel="${esc(id)}">${esc(p.art)} · ${esc(p._f==='kit'?'набор «'+p.sub+'»':p.name)} ✕</button>`:'';}).join('');}
+function procHTML(){const k=VDRAFT.kit&&itemById[VDRAFT.kit];return (k?`<button data-kitdel>${esc(k.art)} · набор «${esc(k.sub)}» ✕</button>`:'')+VDRAFT.proc.map(id=>{const p=itemById[id];return p?`<button data-procdel="${esc(id)}">${esc(p.art)} · ${esc(p._f==='kit'?'набор «'+p.sub+'»':p.name)} ✕</button>`:'';}).join('');}
 VIEWS.cplan=function(s){
   const c=cById(s.cid); if(!c) return VIEWS.cab({});
   let pl=s.pid?(c.plans||[]).find(x=>x.id===s.pid):null;
@@ -398,7 +396,7 @@ function cabClick(d,b){
     if(isNew){history.replaceState(Object.assign({},state),'');go({tab:'cab',view:'cclient',id:c.id},true);} else history.back();
     return true;}
   if(d.cdel){const c=cById(d.cdel); if(c){const i=CAB.clients.indexOf(c);CAB.clients.splice(i,1);cabSave();go({tab:'cab',view:'cab'},true);undoToast('Карта '+nameCase(c.name,'gen')+' удалена',()=>{CAB.clients.splice(i,0,c);cabSave();render(false);});} return true;}
-  if(d.vnew){VDRAFT=null;go({tab:'cab',view:'cvisit',cid:d.vnew},state.view==='vpick');return true;}
+  if(d.vnew){VDRAFT=null;closeSheet();go({tab:'cab',view:'cvisit',cid:d.vnew},state.view==='vpick');return true;}
   if(d.vopen){const [cid,vid]=d.vopen.split('|');VDRAFT=null;go({tab:'cab',view:'cvisit',cid,vid});return true;}
   if(d.psym){const i=PSYM.indexOf(d.psym);if(i>=0)PSYM.splice(i,1);else PSYM.push(d.psym);b.setAttribute('aria-pressed',i<0);buzz(6);$('#psres').innerHTML=psymRes();return true;}
   if(d.oproc&&VDRAFT){const i=VDRAFT.other.indexOf(d.oproc);if(i>=0)VDRAFT.other.splice(i,1);else VDRAFT.other.push(d.oproc);b.setAttribute('aria-pressed',i<0);buzz(6);vDoneRef();return true;}
@@ -416,7 +414,8 @@ function cabClick(d,b){
     if(inPlan(c,item)){go({tab:'cab',view:'cplan',cid,pid:c.plans.find(p=>p.item===item&&p.status==='active').id});return true;}
     c.plans=c.plans||[]; c.plans.push(defaultPlan(item, VDRAFT&&VDRAFT.cid===cid?($('#v-date')||{}).value||todayS():todayS())); cabSave();
     b.setAttribute('aria-pressed','true'); b.innerHTML=I.check; toast('Добавлено в назначения'); return true;}
-  if(d.procadd){if(!VDRAFT.proc.includes(d.procadd)) VDRAFT.proc.push(d.procadd); $('#procs').innerHTML=procHTML(); vDoneRef(); $('#prres').innerHTML=''; const q=$('#prq'); if(q) q.value=''; return true;}
+  if('kitdel' in d&&VDRAFT){VDRAFT.kit='';$('#procs').innerHTML=procHTML();vDoneRef();return true;}
+  if(d.procadd){const it=itemById[d.procadd];if(it&&it._f==='kit'&&(!VDRAFT.kit||VDRAFT.kit===d.procadd)){VDRAFT.kit=d.procadd;}else if(!VDRAFT.proc.includes(d.procadd)&&VDRAFT.kit!==d.procadd) VDRAFT.proc.push(d.procadd);const kd=document.querySelector('details.vkits');if(kd)kd.open=false; $('#procs').innerHTML=procHTML(); vDoneRef(); $('#prres').innerHTML=''; const q=$('#prq'); if(q) q.value=''; return true;}
   if(d.procdel){VDRAFT.proc=VDRAFT.proc.filter(x=>x!==d.procdel); $('#procs').innerHTML=procHTML(); vDoneRef(); return true;}
   if(d.vsave){const c=cById(d.vsave); if(!c) return true; c.visits=c.visits||[];
     const v={id:VDRAFT.vid||uid(),date:VDRAFT.date||todayS(),sym:[...VDRAFT.sym],proc:[...VDRAFT.proc],note:(VDRAFT.note||'').trim(),proto:VDRAFT.proto||'',kit:VDRAFT.kit||'',other:[...VDRAFT.other],otherNote:(VDRAFT.otherNote||'').trim(),anam:VDRAFT.anam,stl:VDRAFT.stl,diag:VDRAFT.diag,hn:vHn(VDRAFT,c),hc:vHn(VDRAFT,c)==='y'?VDRAFT.hc||'':'',q:vQClean(VDRAFT),nx:VDRAFT.nx&&(VDRAFT.nx.k||VDRAFT.nx.d||VDRAFT.nx.dt)?Object.assign({},VDRAFT.nx):null,rec:(VDRAFT.rec||'').trim(),memo:(VDRAFT.memo||[]).filter(m=>m&&m.x)};
