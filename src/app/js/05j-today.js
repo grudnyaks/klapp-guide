@@ -41,7 +41,9 @@ const tdyContacts=()=>!!(window.androidBridge||(navigator.contacts&&navigator.co
 {const _a=crmQuickAdd;crmQuickAdd=function(){const ph=($('#cqphone')||{}).value||'';const n0=CAB.clients.length;_a.apply(this,arguments);
   if(ph.trim()&&CAB.clients.length>n0){CAB.clients[CAB.clients.length-1].phone=ph.trim();cabSave();}};}
 async function tdyPick(){const cap=await window.__cap;
-  if(cap&&cap.CT){try{const p=await cap.CT.checkPermissions();if(!p||p.contacts!=='granted'){const r=await cap.CT.requestPermissions();if(!r||r.contacts!=='granted'){toast('Разрешите доступ к контактам в настройках телефона');return null;}}}catch(e){}
+  const ctOk=!!(window.Capacitor&&window.Capacitor.isPluginAvailable&&window.Capacitor.isPluginAvailable('Contacts'));
+  if(cap&&window.androidBridge&&!ctOk){toast('Чтобы выбирать из контактов, обновите приложение: скачайте свежий APK на app.gru-pro.ru');return null;}   /* старый APK без плагина, код обновлён по сети */
+  if(cap&&cap.CT&&ctOk){try{const p=await cap.CT.checkPermissions();if(!p||p.contacts!=='granted'){const r=await cap.CT.requestPermissions();if(!r||r.contacts!=='granted'){toast('Разрешите доступ к контактам в настройках телефона');return null;}}}catch(e){}
     const r=await cap.CT.pickContact({projection:{name:true,phones:true}});const x=r&&r.contact;if(!x)return null;
     const nm=x.name||{};return {name:(nm.display||[nm.given,nm.family].filter(Boolean).join(' ')||'').trim(),phone:(((x.phones||[])[0]||{}).number||'').trim()};}
   if(navigator.contacts&&navigator.contacts.select){const L=await navigator.contacts.select(['name','tel'],{multiple:false});const x=L&&L[0];if(!x)return null;return {name:((x.name||[])[0]||'').trim(),phone:((x.tel||[])[0]||'').trim()};}
