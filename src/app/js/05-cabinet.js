@@ -204,7 +204,7 @@ function vDone(d){const L=[];if(d.kit&&itemById[d.kit])L.push(['kit','Проце
   (d.proc||[]).forEach(id=>{const it=itemById[id];if(it)L.push(['p:'+id,it._f==='kit'?'Процедурный набор «'+it.sub+'»':it.name,1]);});
   (d.other||[]).forEach(t=>L.push(['o:'+t,t,1]));return L;}
 function vDoneHTML(d){const L=vDone(d);if(!L.length)return '<p class="snote" style="margin:0">Отметьте выше, что выполнялось, — здесь появятся строки для клиента.</p>';
-  return L.map(([k,t,qn])=>{const q=d.q[k]||{},u=q.u!=null?q.u:vUnitDef(k);return `<div class="vq"><b>${esc(t)}</b><div class="vqr">${qn?`<input type="text" inputmode="decimal" maxlength="6" data-vq="${esc(k)}|n" value="${esc(q.n||'')}" placeholder="кол-во" aria-label="Количество: ${esc(t)}"><select data-vq="${esc(k)}|u" aria-label="Единица">${['',...VUNIT].map(x=>`<option value="${x}" ${u===x?'selected':''}>${x||'—'}</option>`).join('')}</select>`:''}<input type="text" list="vzl" maxlength="60" data-vq="${esc(k)}|z" value="${esc(q.z||'')}" placeholder="зона" aria-label="Зона: ${esc(t)}"></div></div>`;}).join('')+`<datalist id="vzl">${VZONES.map(z=>`<option value="${z}">`).join('')}</datalist>`;}
+  return L.map(([k,t,qn])=>{const q=d.q[k]||{},u=q.u!=null?q.u:vUnitDef(k);return `<div class="vq"><b>${esc(t)}</b><div class="vqr">${qn?`<input type="text" inputmode="decimal" maxlength="6" data-vq="${esc(k)}|n" value="${esc(q.n||'')}" placeholder="кол-во" aria-label="Количество: ${esc(t)}"><select data-vq="${esc(k)}|u" aria-label="Единица">${['',...VUNIT].map(x=>`<option value="${x}" ${u===x?'selected':''}>${x||'—'}</option>`).join('')}</select>`:''}<span class="vqz"><input type="text" maxlength="120" data-vq="${esc(k)}|z" value="${esc(q.z||'')}" placeholder="зоны через запятую" aria-label="Зоны: ${esc(t)}"><button class="btn ghost sm" data-vzone="${esc(k)}">Зоны</button></span></div></div>`;}).join('');}
 function vDoneRef(){const w=document.getElementById('vdone');if(w&&VDRAFT)w.innerHTML=vDoneHTML(VDRAFT);}
 function vQClean(d){const o={};vDone(d).forEach(([k])=>{const q=d.q[k]||{},u=q.u!=null?q.u:vUnitDef(k);const r={n:(q.n||'').trim(),u,z:(q.z||'').trim()};if(r.n||r.z)o[k]=r;});return o;}
 document.addEventListener('input',e=>{const a=e.target.dataset&&e.target.dataset.vq;if(!a||!VDRAFT)return;const i=a.lastIndexOf('|'),k=a.slice(0,i),f=a.slice(i+1);(VDRAFT.q[k]=VDRAFT.q[k]||{})[f]=e.target.value;});
@@ -231,7 +231,7 @@ function cliSendSheet(c){const lv=(c.visits||[]).slice().sort((x,y)=>x.date<y.da
 let VDRAFT=null;
 VIEWS.cvisit=function(s){
   const c=cById(s.cid); if(!c) return VIEWS.cab({});
-  if(!VDRAFT||VDRAFT.cid!==c.id||VDRAFT.vid!==(s.vid||'')){const v=s.vid?(c.visits||[]).find(x=>x.id===s.vid):null;VDRAFT={cid:c.id,vid:s.vid||'',date:v?v.date:todayS(),sym:v?[...(v.sym||[])]:[],proc:v?[...(v.proc||[])]:[],note:v?v.note||'':'',proto:v?v.proto||'':'',kit:v?v.kit||'':'',other:v?[...(v.other||[])]:[],otherNote:v?v.otherNote||'':'',anam:Object.assign({},v&&v.anam||{}),stl:Object.assign({},v&&v.stl||{}),diag:Object.assign({},v&&v.diag||{}),hc:v?v.hc||'':'',hn:v?v.hn||'':'',q:JSON.parse(JSON.stringify(v&&v.q||{})),nx:Object.assign({},v&&v.nx||{}),pq:'',step:1};}
+  if(!VDRAFT||VDRAFT.cid!==c.id||VDRAFT.vid!==(s.vid||'')){const v=s.vid?(c.visits||[]).find(x=>x.id===s.vid):null;VDRAFT={cid:c.id,vid:s.vid||'',date:v?v.date:todayS(),sym:v?[...(v.sym||[])]:[],proc:v?[...(v.proc||[])]:[],note:v?v.note||'':'',proto:v?v.proto||'':'',kit:v?v.kit||'':'',other:v?[...(v.other||[])]:[],otherNote:v?v.otherNote||'':'',anam:Object.assign({},v&&v.anam||{}),stl:Object.assign({},v&&v.stl||{}),diag:Object.assign({},v&&v.diag||{}),hc:v?v.hc||'':'',hn:v?v.hn||'':'',q:JSON.parse(JSON.stringify(v&&v.q||{})),nx:Object.assign({},v&&v.nx||{}),rec:v?v.rec||'':'',memo:JSON.parse(JSON.stringify(v&&v.memo||[])),pq:'',step:1};}
   const d=VDRAFT, st=d.step||1;
   setTop(c.name+' · визит',true);
   const steps=['Состояние кожи','Процедура','Домашний уход'];
@@ -249,12 +249,12 @@ VIEWS.cvisit=function(s){
    <div class="vsec"><p class="vh">Другие процедуры и манипуляции</p><div class="syms" style="padding:0">${OTHER_PROC.map(x=>`<button data-oproc="${esc(x)}" aria-pressed="${d.other.includes(x)}">${esc(x)}</button>`).join('')}</div>
     <textarea class="vsel" id="v-other" style="margin-top:8px;min-height:60px" placeholder="Что ещё выполнено — увидит клиент">${esc(d.otherNote)}</textarea></div>
    <div class="vsec vdone"><p class="vh">Выполнено — так увидит клиент</p><div id="vdone">${vDoneHTML(d)}</div></div>
-   <label class="field" style="margin-top:4px"><span>Заметки визита · видите только вы</span><textarea id="v-note" placeholder="Реакция кожи, пожелания клиента, что учесть в следующий раз">${esc(d.note)}</textarea></label>`;
+   <label class="field vnote" style="margin-top:4px"><span>Заметки для себя · клиент их не увидит</span><textarea id="v-note" rows="8" placeholder="Реакция кожи, пожелания клиента, что учесть в следующий раз">${esc(d.note)}</textarea></label>`;
   else body=`<div class="grp">Рекомендации по состоянию кожи</div><div id="recs">${recsHTML(c)}</div>
    <div class="grp">Найти препарат</div><div class="gsearch"><input id="pq" type="search" autocomplete="off" placeholder="Название или артикул" value="${esc(d.pq)}" aria-label="Поиск препарата"></div><div id="pres">${pickHTML(c,d.pq)}</div>`;
   const nav=st<3?`<div class="wnav">${st>1?`<button class="btn ghost" data-vstep="${st-1}">Назад</button>`:''}<button class="btn red" data-vstep="${st+1}">Далее</button></div>`
     :`<div class="wnav"><button class="btn ghost" data-vstep="2">Назад</button><button class="btn red" data-vsave="${c.id}">Сохранить</button></div><div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-vsave="${c.id}" data-vsend="1">Сохранить и отправить итоги клиенту</button></div>`;
-  const hcB=st===3?vHcBlock(d,c)+vNextBlock(d):'';
+  const hcB=st===3?vHcBlock(d,c)+vNextBlock(d)+vRecBlock(d)+memoBlock(d):'';
   return `<section class="intro" style="padding-bottom:4px"><h1>${s.vid?'Визит':'Новый визит'}</h1></section>${ind}${body}${hcB}${nav}
    ${s.vid?`<div class="cbtns" style="padding-top:18px"><button class="btn ghost sm danger" data-vdel="${c.id}|${s.vid}">Удалить визит</button></div>`:''}`;
 };
@@ -337,7 +337,7 @@ async function doShare(text){
   try{await navigator.clipboard.writeText(text);toast('Назначение скопировано');}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Назначение скопировано');}catch(_){}t.remove();}
 }
 async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK);syncNotifs();setTimeout(()=>render(false),800);
-  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,mb:MB,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},team:(typeof TEAM!=='undefined'?TEAM:null),recent:LS('klapp-recent',[]),cph:CPH,
+  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,mb:MB,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},team:(typeof TEAM!=='undefined'?TEAM:null),memos:(typeof MEMO!=='undefined'?MEMO:[]),recent:LS('klapp-recent',[]),cph:CPH,
     prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',345),fs:FS,card:cardStyle(),hints:HINTS,onb:LS('klapp-onb',null)}},null,1);
   const name='klapp-guide-backup-'+todayS()+'.json';
   const cap=await window.__cap;
@@ -370,6 +370,7 @@ function doImport(file){
       if(o.path&&typeof o.path==='object'){mergeDone(PTH.done,o.path.done);pthSave();}
       if(o.trainer&&typeof o.trainer==='object'){mergeDone(TRN.done,o.trainer.done);trnSave();}
       if(o.team&&typeof o.team==='object'&&typeof TEAM!=='undefined'){Object.assign(TEAM.les,o.team.les||{});for(const k in (o.team.q||{}))TEAM.q[k]=Math.max(TEAM.q[k]||0,+o.team.q[k]||0);if(!TEAM.start&&o.team.start)TEAM.start=o.team.start;teamSave();}   /* 4.57: обучение команды — в копии */
+      if(Array.isArray(o.memos)&&typeof MEMO!=='undefined'){o.memos.forEach(m=>{if(m&&typeof m.t==='string'&&typeof m.x==='string'&&!MEMO.some(z=>z.id===m.id))MEMO.push({id:String(m.id||uid()).slice(0,40),t:m.t.slice(0,80),x:m.x.slice(0,3000)});});memoSave();}   /* 4.59: свои памятки */
       if(Array.isArray(o.mysch)){const have=new Set(MYS.map(x=>x.title));mysClean(o.mysch).forEach(x=>{if(!have.has(x.title)&&!(D.schemes||[]).some(b=>b.title===x.title)){MYS.push(x);have.add(x.title);}});mysSave();}
       if(o.schemes&&typeof o.schemes==='object'){Object.keys(o.schemes).forEach(k=>{if(!SCHX[k]&&o.schemes[k]&&typeof o.schemes[k]==='object')SCHX[k]=o.schemes[k];});schSave();}
       if(Array.isArray(o.compare)&&!CMP.length){o.compare.filter(id=>itemById[id]).slice(0,3).forEach(id=>CMP.push(id));try{cmpSave();}catch(e){}}
@@ -418,7 +419,7 @@ function cabClick(d,b){
   if(d.procadd){if(!VDRAFT.proc.includes(d.procadd)) VDRAFT.proc.push(d.procadd); $('#procs').innerHTML=procHTML(); vDoneRef(); $('#prres').innerHTML=''; const q=$('#prq'); if(q) q.value=''; return true;}
   if(d.procdel){VDRAFT.proc=VDRAFT.proc.filter(x=>x!==d.procdel); $('#procs').innerHTML=procHTML(); vDoneRef(); return true;}
   if(d.vsave){const c=cById(d.vsave); if(!c) return true; c.visits=c.visits||[];
-    const v={id:VDRAFT.vid||uid(),date:VDRAFT.date||todayS(),sym:[...VDRAFT.sym],proc:[...VDRAFT.proc],note:(VDRAFT.note||'').trim(),proto:VDRAFT.proto||'',kit:VDRAFT.kit||'',other:[...VDRAFT.other],otherNote:(VDRAFT.otherNote||'').trim(),anam:VDRAFT.anam,stl:VDRAFT.stl,diag:VDRAFT.diag,hn:vHn(VDRAFT,c),hc:vHn(VDRAFT,c)==='y'?VDRAFT.hc||'':'',q:vQClean(VDRAFT),nx:VDRAFT.nx&&(VDRAFT.nx.k||VDRAFT.nx.d||VDRAFT.nx.dt)?Object.assign({},VDRAFT.nx):null};
+    const v={id:VDRAFT.vid||uid(),date:VDRAFT.date||todayS(),sym:[...VDRAFT.sym],proc:[...VDRAFT.proc],note:(VDRAFT.note||'').trim(),proto:VDRAFT.proto||'',kit:VDRAFT.kit||'',other:[...VDRAFT.other],otherNote:(VDRAFT.otherNote||'').trim(),anam:VDRAFT.anam,stl:VDRAFT.stl,diag:VDRAFT.diag,hn:vHn(VDRAFT,c),hc:vHn(VDRAFT,c)==='y'?VDRAFT.hc||'':'',q:vQClean(VDRAFT),nx:VDRAFT.nx&&(VDRAFT.nx.k||VDRAFT.nx.d||VDRAFT.nx.dt)?Object.assign({},VDRAFT.nx):null,rec:(VDRAFT.rec||'').trim(),memo:(VDRAFT.memo||[]).filter(m=>m&&m.x)};
     try{if(v.hc||v.hn==='n')statEv('уход',v.hn==='n'?'не назначен':v.hc==='y'?'приобретён':v.hc==='l'?'приобретёт позже':'не приобретён');if(sklOk()){sklAct('visit');if(v.hc)sklAct('hc');}}catch(e){}
     const i=c.visits.findIndex(x=>x.id===v.id); if(i>=0) c.visits[i]=v; else c.visits.push(v);
     VDRAFT=null; cabSave(); buzz(20); toast('Визит сохранён'); history.back(); if(d.vsend){setTimeout(()=>askFormat(visitJob(c,v)),250);} return true;}

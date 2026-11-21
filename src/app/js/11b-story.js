@@ -54,25 +54,28 @@ async function drawStory(S){await fontsReady();
   const caps=(t,f,col,X,Y,ls,al)=>{setF(f);LSp(ls||'4px');x.fillStyle=col;x.textAlign=al||'left';x.fillText(String(t).toUpperCase(),X,Y);x.textAlign='left';LSp('0px');};
   const fit=(im,X,Y,w,h,sh)=>{if(!im)return;const k=Math.min(w/im.width,h/im.height);const iw=im.width*k,ih=im.height*k;x.save();if(sh){x.shadowColor=sh;x.shadowBlur=70;x.shadowOffsetY=26;}x.drawImage(im,X+(w-iw)/2,Y+(h-ih)/2,iw,ih);x.restore();};
   const logo=(col,sub)=>{setF('600 58px Jost');x.fillStyle=col;x.fillText('KLAPP',P,236);setF('400 17px Jost');LSp('5px');x.fillStyle=sub;x.fillText('SKIN CARE SCIENCE',P+2,268);LSp('0px');};
-  const sg=S.sign||{},who=(sg.name||sg.salon||'').trim(),roleL=signWho()==='косметолог'?'':'ваш '+signWho(),whoR=who&&roleL?who+' · '+roleL:who,hd=storyHandle(sg),hda=storyAll(sg),PHO=S.photo||null;
+  const sg=S.sign||{},who=(sg.name||sg.salon||'').trim(),roleK=signRole().toUpperCase(),whoR=who,hd=storyHandle(sg),hda=storyAll(sg),PHO=S.photo||null;
   const sign=(Y,ink,sub)=>{if(!who&&!PHO&&!hda)return;let TX=P;const D=112;
     if(PHO||who){const cx=P+D/2,cy=Y+D/2;x.save();x.beginPath();x.arc(cx,cy,D/2,0,Math.PI*2);x.clip();
       if(PHO){const k=Math.max(D/PHO.width,D/PHO.height);x.drawImage(PHO,cx-PHO.width*k/2,cy-PHO.height*k/2,PHO.width*k,PHO.height*k);}
       else{x.fillStyle=RED;x.fillRect(cx-D/2,cy-D/2,D,D);setF('500 40px Jost');x.fillStyle='#fff';x.textAlign='center';x.fillText(who.split(/\s+/).slice(0,2).map(w=>w.charAt(0)).join('').toUpperCase(),cx,cy+14);x.textAlign='left';}
       x.restore();if(PHO){x.strokeStyle=RED;x.lineWidth=3;x.beginPath();x.arc(cx,cy,D/2+6,0,Math.PI*2);x.stroke();}TX=P+D+32;}
-    const l1=whoR||hda,l2=who?(hda||(sg.name&&sg.salon?sg.salon:'ваш '+signWho())):'';
-    setF('500 38px Jost');x.fillStyle=ink;x.fillText(lines(l1,'500 38px Jost',W-P-TX,1)[0]||'',TX,Y+(l2?48:68));
-    if(l2){setF('400 32px Jost');x.fillStyle=sub;x.fillText(lines(l2,'400 32px Jost',W-P-TX,1)[0]||'',TX,Y+94);}};
+    const l1=whoR||hda,l2=who?(hda||(sg.name&&sg.salon?sg.salon:'')):'';
+    /* 4.59: роль всегда отдельной строкой над именем — как на карточках («Ваш косметолог», «Ваш менеджер»…) */
+    setF('500 20px Jost');LSp('3px');x.fillStyle=RED;x.fillText(roleK,TX,Y+(l2?14:30));LSp('0px');
+    setF('500 38px Jost');x.fillStyle=ink;x.fillText(lines(l1,'500 38px Jost',W-P-TX,1)[0]||'',TX,Y+(l2?60:80));
+    if(l2){setF('400 32px Jost');x.fillStyle=sub;x.fillText(lines(l2,'400 32px Jost',W-P-TX,1)[0]||'',TX,Y+104);}};
   /* 4.29: подпись в сторис «Продукт» — фото (или инициалы), имя и контакты; без подписи — запасной текст */
-  const pill=(bg,stroke,ink,accent,fallback)=>{const Y=1650,Hh=120;x.fillStyle=bg;cardRR(x,P,Y,IW,Hh,60);x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke();}
+  const pill=(bg,stroke,ink,accent,fallback)=>{const sgd=!!(who||PHO||hda),Y=sgd?1636:1650,Hh=sgd?148:120;x.fillStyle=bg;cardRR(x,P,Y,IW,Hh,60);x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke();}
     if(!who&&!PHO&&!hda){setF('400 32px Jost');x.fillStyle=ink;x.fillText(lines(fallback,'400 32px Jost',IW-88,1)[0]||'',P+44,Y+71);return;}
     let TX=P+44;if(PHO||who){const D=88,cx=P+16+D/2,cy=Y+Hh/2;x.save();x.beginPath();x.arc(cx,cy,D/2,0,Math.PI*2);x.clip();
       if(PHO){const k=Math.max(D/PHO.width,D/PHO.height);x.drawImage(PHO,cx-PHO.width*k/2,cy-PHO.height*k/2,PHO.width*k,PHO.height*k);}
       else{x.fillStyle=RED;x.fillRect(cx-D/2,cy-D/2,D,D);setF('500 32px Jost');x.fillStyle='#fff';x.textAlign='center';x.fillText(who.split(/\s+/).slice(0,2).map(w=>w.charAt(0)).join('').toUpperCase(),cx,cy+11);x.textAlign='left';}
       x.restore();TX=P+16+D+24;}
     const mw=W-P-36-TX,l1=whoR||hda,l2=who?hda:'';
-    if(l2){setF('500 32px Jost');x.fillStyle=ink;x.fillText(lines(l1,'500 32px Jost',mw,1)[0]||'',TX,Y+52);setF('400 28px Jost');x.fillStyle=accent;x.fillText(lines(l2,'400 28px Jost',mw,1)[0]||'',TX,Y+92);}
-    else{setF('500 34px Jost');x.fillStyle=who?ink:accent;x.fillText(lines(l1,'500 34px Jost',mw,1)[0]||'',TX,Y+72);}};
+    setF('500 18px Jost');LSp('3px');x.fillStyle=accent;x.fillText(roleK,TX,l2?Y+40:Y+56);LSp('0px');
+    if(l2){setF('500 32px Jost');x.fillStyle=ink;x.fillText(lines(l1,'500 32px Jost',mw,1)[0]||'',TX,Y+82);setF('400 28px Jost');x.fillStyle=accent;x.fillText(lines(l2,'400 28px Jost',mw,1)[0]||'',TX,Y+120);}
+    else{setF('500 34px Jost');x.fillStyle=who?ink:accent;x.fillText(lines(l1,'500 34px Jost',mw,1)[0]||'',TX,Y+100);}};
   const R=Object.assign({},S.R||{}),T=S.tip||{};if(R.kind==='kit'&&R.sub)R.name=R.sub;
   /* 4.30: длинное название — линия (или тип средства) на одной строке, имя препарата на другой */
   const nmT=(f,w)=>{const n=cl(R.name);if(wrap(n,f,w).length<=1)return n;const L=cl(R.line);
@@ -143,8 +146,9 @@ async function drawStory(S){await fontsReady();
       const room=(PHO?1560:1604)-y-30,fb=note?fitT([note],IW-40,room,[40,36,32,29]):fitT(hookC(),IW-40,room,[40,36,33]);
       if(fb){y+=30;txt(fb.t,fb.f,PL.grey,fb.lh,W/2,y,IW-40,{al:'center'});}
       if(PHO){const D=84,cx=W/2,cy=1622;x.save();x.beginPath();x.arc(cx,cy,D/2,0,Math.PI*2);x.clip();const k=Math.max(D/PHO.width,D/PHO.height);x.drawImage(PHO,cx-PHO.width*k/2,cy-PHO.height*k/2,PHO.width*k,PHO.height*k);x.restore();}else{x.fillStyle=RED;x.fillRect(W/2-30,1640,60,4);}
-      if(who){setF('500 36px Jost');x.fillStyle=PL.ink;x.textAlign='center';x.fillText(lines(whoR,'500 36px Jost',IW,1)[0],W/2,1706);}
-      if(hda){setF('400 32px Jost');x.fillStyle=RED;x.textAlign='center';x.fillText(lines(hda,'400 32px Jost',IW,1)[0],W/2,who?1752:1706);}
+      if(who||hda||PHO){setF('500 19px Jost');LSp('3px');x.fillStyle=RED;x.textAlign='center';x.fillText(roleK,W/2,1696);LSp('0px');}
+      if(who){setF('500 36px Jost');x.fillStyle=PL.ink;x.textAlign='center';x.fillText(lines(whoR,'500 36px Jost',IW,1)[0],W/2,1742);}
+      if(hda){setF('400 32px Jost');x.fillStyle=RED;x.textAlign='center';x.fillText(lines(hda,'400 32px Jost',IW,1)[0],W/2,who?1786:1742);}
       setF('400 20px "Roboto Mono"');LSp('5px');x.fillStyle=PL.mute;x.textAlign='center';x.fillText('MADE IN GERMANY',W/2,1836);x.textAlign='left';LSp('0px');}
     else{x.fillStyle=PL.paper;x.fillRect(0,0,W,H);
       logo('#fff','rgba(255,255,255,.6)');caps(cl(S.badge)||'Рекомендую','500 27px Jost',RED,P,350,'5px');
@@ -252,4 +256,4 @@ async function sigData(){const o=sigOpt();if(o.off)return {sign:{name:'',salon:'
 function sigSeg(){const o=sigOpt(),av=[['ph','Фото',!!PROPH],['nm','Имя',!!(QZS.name||PRO.salon||(signWho()!=='косметолог'&&ACC&&ACC.n))],['ct','Контакты',!!PRO.phone],['nk','Ник',!!PRO.link]].filter(a=>a[2]);
   if(!av.length)return '<p class="snote">Имя, контакты, ник и фото для подписи — в Настройках, «Мои контакты для клиентов».</p>';
   return `<div class="sigo" role="group" aria-label="Подпись"><span>Подпись:</span>${av.map(([k,l])=>`<button data-sigo="${k}" aria-pressed="${!o.off&&o[k]}" ${o.off?'disabled':''}>${l}</button>`).join('')}<button data-sigo="off" aria-pressed="${o.off}">Инкогнито</button></div>`;}
-window.__klappStory={draw:drawStory,data:id=>recData(id),styles:()=>Object.keys(CARD_ST),style:cardStyle,tip:()=>TIP&&{tpl:TIP.tpl,data:tipData()},rec:(id,o)=>recCanvas(id,o),ask:t=>tipAsk(t),tipCanvas:()=>tipCanvas(),items:re=>Object.keys(itemById).filter(k=>new RegExp(re).test(k))};
+window.__klappStory={draw:drawStory,story:(id,o)=>storyFromRec(id,o||{}),data:id=>recData(id),styles:()=>Object.keys(CARD_ST),style:cardStyle,tip:()=>TIP&&{tpl:TIP.tpl,data:tipData()},rec:(id,o)=>recCanvas(id,o),ask:t=>tipAsk(t),tipCanvas:()=>tipCanvas(),items:re=>Object.keys(itemById).filter(k=>new RegExp(re).test(k))};

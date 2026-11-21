@@ -95,6 +95,10 @@
 .vq{padding:8px 0;border-top:1px solid var(--line,#e4e4e2)}.vq:first-child{border-top:0}.vq b{display:block;font-weight:500;font-size:14px;margin-bottom:6px}
 .vqr{display:flex;gap:6px}.vqr input,.vqr select{min-width:0;flex:1;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit}
 .vqr input[data-vq$="|n"]{flex:0 0 76px}.vqr select{flex:0 0 72px}
+.vqr{flex-wrap:wrap}.vqz{display:flex;gap:6px;flex:1 1 100%;min-width:0}.vqz input{flex:1;min-width:0}.vqz .btn{flex:0 0 auto;margin:0}
+.vnote textarea{min-height:190px;resize:vertical}
+#v-rec{min-height:96px;resize:vertical}
+.mmr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line,#e4e4e2)}.mmr .tx{flex:1;min-width:0}.mmr .tx b{display:block;font-weight:500;font-size:15px}.mmr .tx small{color:var(--muted);font-size:12.5px}.mmr .btn{flex:0 0 auto;margin:0}
 .vhc{margin:14px 20px 0;padding:12px 14px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#e4e4e2);display:grid;gap:8px}
 .vhr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.vhr>span{font-size:14px}.vhr .fsz{margin:0}
 .rfparts{display:flex;flex-wrap:wrap;gap:6px}.rfparts button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line,#ddd);background:transparent;color:inherit}

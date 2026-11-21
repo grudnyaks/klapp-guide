@@ -32,3 +32,6 @@
 .calfree{margin:6px 0}
 .vhc .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .calcell.on b,.cald.on b{opacity:1;color:#fff}
+/* 4.59: крупный шрифт — кнопки «через, дней» переносятся, дата и время не вылезают за карточку */
+.vhc .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vhc .row2 input{width:100%;min-width:0;box-sizing:border-box}
+.vhr .stsg{flex-wrap:wrap;max-width:100%}

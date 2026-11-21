@@ -79,6 +79,8 @@ const inProgram=()=>{const r=accRole();return !!r&&(+ACC.st>=1&&+ACC.st<=4||+ACC
 const canSharePro=()=>'mtpkrb'.includes(accRole()||'x');
 const isBrand=()=>accRole()==='b';
 const signWho=()=>({m:'менеджер',r:'менеджер',p:'партнёр',t:'тренер',b:'бренд-менеджер'})[accRole()]||'косметолог';   /* 4.30: подпись на карточках и сторис по роли */
+/* 4.59: подпись роли — «Ваш косметолог»; у сотрудников и партнёров — с маркой: «Ваш менеджер KLAPP» (решение 21.11) */
+const signRole=()=>{const w=signWho();return 'Ваш '+w+(w==='косметолог'?'':' KLAPP');};
 const isCurator=()=>accRole()==='k';
 const roleTitle=()=>{const r=accRole();return r?ROLES[r].t:'';};
 /* подпись куратора — своя, редактируется в Настройках */

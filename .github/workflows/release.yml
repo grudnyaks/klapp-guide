@@ -118,6 +118,7 @@ jobs:
           python3 tools/qa_home_roles.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
           python3 tools/qa_calendar.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
           python3 tools/qa_today.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
+          python3 tools/qa_memo.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
           python3 tools/qa_team.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
 
       - name: Проверка безопасности (внедрение кода)
