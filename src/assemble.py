@@ -10,6 +10,9 @@ for fam,dir_,ws in [('Jost','jost',[300,400,500,600]),('Roboto Mono','roboto-mon
             fn=f'{F}{dir_}/{dir_}-{sub}-{w}-normal.woff2'
             b=base64.b64encode(open(fn,'rb').read()).decode()
             css+=f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:swap;src:url(data:font/woff2;base64,{b}) format('woff2');unicode-range:{UR[sub]}}}\n"
+# 4.60: Lora Italic (SIL OFL) — заголовки рилс; кириллица и латиница одним файлом
+_lb=base64.b64encode(open(F+'lora/lora-italic-400.woff','rb').read()).decode()
+css+=f"@font-face{{font-family:'Lora';font-style:italic;font-weight:400;font-display:swap;src:url(data:font/woff;base64,{_lb}) format('woff')}}\n"
 import re as _re
 _gr=os.environ.get('KLAPP_GRADLE','../klapp-guide-android/android/app/build.gradle')
 _ver=_re.search(r'versionName "([^"]+)"',open(_gr).read()).group(1) if os.path.exists(_gr) else os.environ.get('KLAPP_VER','3.4')

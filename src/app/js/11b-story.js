@@ -237,12 +237,13 @@ function storyClick(d,b){
   if(d.tipsty){if(isDemo()){toast('Сторис — с кодом доступа');return true;}tipAsk(d.tipsty);return true;}
   if(d.tiptpl&&TIP){TIP.tpl=d.tiptpl;document.querySelectorAll('[data-tiptpl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tiptpl===TIP.tpl));const f=$('#tipf');if(f){f.innerHTML=tipFields();tipBind();}tipPreview();return true;}
   if(d.sigo){const o=sigOpt();if(d.sigo==='off')o.off=!o.off;else o[d.sigo]=!o[d.sigo];LSset('klapp-sigo',{ph:o.ph?1:0,nm:o.nm?1:0,ct:o.ct?1:0,nk:o.nk?1:0,off:o.off?1:0});
-    const w=$('#sigw');if(w)w.innerHTML=sigSeg();if($('#rfpv'))rfPreview();else if($('#tipf'))tipPreview();else if($('#recpv')&&RECF.id)recPreview(RECF.id);return true;}
+    const w=$('#sigw');if(w)w.innerHTML=sigSeg();if($('#rfpv'))rfPreview();else if($('#tipf'))tipPreview();else if($('#recpv')&&RECF.id)recPreview(RECF.id);else if($('#rlcv')&&RLX.id)reelPreview(RLX.id);return true;}
   if(d.recsts){LSset('klapp-sts',d.recsts);document.querySelectorAll('[data-recsts]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.recsts===d.recsts));if($('#recpv')&&RECF.id)recPreview(RECF.id);return true;}
   if(d.docst){setDocStyle(d.docst);document.querySelectorAll('[data-docst]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.docst===d.docst));
     if($('#rfpv'))rfPreview();else if($('#recpv')&&RECF.id)recPreview(RECF.id);else render(false);return true;}
   if(d.recst){setCardStyle(d.recst);document.querySelectorAll('[data-recst]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.recst===d.recst));
     if($('#tipf'))tipPreview();else if($('#recpv')&&RECF.id)recPreview(RECF.id);else render(false);return true;}
+  if(d.recfmt==='reel'){reelAsk(RECF.id);return true;}
   if(d.recfmt){RECF.fmt=d.recfmt;document.querySelectorAll('[data-recfmt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.recfmt===RECF.fmt));
     const m=document.querySelector('#fmtm .fmtc');if(m)m.classList.toggle('isstory',RECF.fmt==='story');if(RECF.id)recPreview(RECF.id);return true;}
   if('tipgo' in d&&TIP){const t=TIP.tpl;SHEET_JOB={title:'Сторис',file:'KLAPP-storis-'+t,short:STORY_T[t],canvas:()=>tipCanvas()};runFormat('png');return true;}
