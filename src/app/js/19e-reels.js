@@ -5,9 +5,9 @@
    Видео: WebCodecs H.264 + свой упаковщик MP4 (AAC, если умеет телефон, иначе Opus); где WebCodecs нет — запись экрана (MediaRecorder).
    Правило текста: короткие слова и числа не висят на конце строки (glueShort + typoGlue). */
 const REEL_ST=[['clean','Чистый'],['glass','Стекло'],['cherry','Вишня'],['edit','Редакция']];
-const REEL_MU=[['m1','Лаунж 1'],['m2','Лаунж 2'],['m3','Лаунж 3'],['off','Без музыки']];
+const REEL_MU=[['m3','Лаунж'],['off','Без музыки']];   /* 4.66: Сергей оставил только третью мелодию */
 const REEL_T=15,REEL_FPS=30,RLW=1080,RLH=1920;
-const REEL=()=>{const o=LS('klapp-reel',null)||{};return {st:REEL_ST.some(s=>s[0]===o.st)?o.st:'clean',mu:REEL_MU.some(s=>s[0]===o.mu)?o.mu:'m1'};};
+const REEL=()=>{const o=LS('klapp-reel',null)||{};return {st:REEL_ST.some(s=>s[0]===o.st)?o.st:'clean',mu:REEL_MU.some(s=>s[0]===o.mu)?o.mu:'m3'};};
 const REEL_PAL={
   clean:{ink:'#141414',sub:'#5f5e59',acc:'#ff4438',mono:'#8d8c86',card:'rgba(20,20,20,.045)',line:'rgba(20,20,20,.14)',sh:'rgba(0,0,0,.18)',logo:'#141414'},
   glass:{ink:'#1f1a1c',sub:'#5a5154',acc:'#e5372d',mono:'#8a7c80',card:'rgba(255,255,255,.58)',line:'rgba(255,255,255,.95)',sh:'rgba(120,60,70,.24)',logo:'#1f1a1c'},
@@ -18,7 +18,10 @@ const rlPrep=t=>{let s=String(t||'').replace(/\s+/g,' ').trim();s=s.replace(/(\d
 function rlWrap(x,t,w){const ws=glueShort(rlPrep(t).split(' ').filter(Boolean)),out=[];let cur='';
   for(const wd of ws){const tr=cur?cur+' '+wd:wd;if(!cur||x.measureText(tr).width<=w)cur=tr;else{out.push(cur);cur=wd;}}if(cur)out.push(cur);return out;}
 function rlFit(x,t,fam,sizes,w,maxL){for(const z of sizes){x.font=fam(z);const ls=rlWrap(x,t,w);if(ls.length<=maxL&&ls.every(l=>x.measureText(l).width<=w+1))return {ls,z,f:fam(z)};}
-  const z=sizes[sizes.length-1];x.font=fam(z);return {ls:rlWrap(x,t,w).slice(0,maxL),z,f:fam(z)};}
+  /* 4.66: слово длиннее колонки («Супероксиддисмутаза») — уменьшаем кегль, пока самая длинная строка не войдёт: текст не заходит на банку */
+  let z=sizes[sizes.length-1];x.font=fam(z);let ls=rlWrap(x,t,w).slice(0,maxL);
+  for(let i=0;i<12;i++){const mw=Math.max(...ls.map(l=>x.measureText(l).width));if(mw<=w+1||z<=24)break;z=Math.max(24,Math.floor(z*w/mw));x.font=fam(z);ls=rlWrap(x,t,w).slice(0,maxL);}
+  return {ls,z,f:fam(z)};}
 /* фраза целиком; длинная — до запятой или тире; strict — иначе пусто (не обрываем на полуслове: «…для интенсивного») */
 const rlShort=(t,max,strict)=>{t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return '';const m=t.match(/^.+?[.!?](?=\s|$)/);let s=m?m[0]:t;
   if(s.length>max){const c=s.slice(0,max+1),k=Math.max(c.lastIndexOf(', '),c.lastIndexOf(' — '),c.lastIndexOf('; '),c.lastIndexOf(': '));
@@ -244,4 +247,4 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(d.rlback){rlStopAu();recAsk(d.rlback);return;}
 },true);
 window.__klappReel={model:(id,o)=>reelModel(id,o||{}),draw:(M,t,c)=>{const x=c.getContext('2d');x.setTransform(c.width/RLW,0,0,c.height/RLH,0,0);drawReel(x,t,M);},
-  make:(id,o)=>reelModel(id,o||{}).then(M=>reelMake(M,(o&&o.mu)||'m1',()=>{},o&&o.force)),music:v=>reelMusic(v),mux:mp4Mux,ask:id=>reelAsk(id)};
+  make:(id,o)=>reelModel(id,o||{}).then(M=>reelMake(M,(o&&o.mu)||'m3',()=>{},o&&o.force)),music:v=>reelMusic(v),mux:mp4Mux,ask:id=>reelAsk(id)};
