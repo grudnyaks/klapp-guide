@@ -84,6 +84,7 @@ if os.path.isdir(A):
     shutil.rmtree(A+'/content',ignore_errors=True); os.makedirs(A+'/content/ph',exist_ok=True)
     for k,v in PF.items(): shutil.copy('photos900/'+v,A+'/content/ph/'+PHH[k]+'.webp')
     img_write(A)
+    if os.path.isdir('docs'): shutil.rmtree(A+'/docs',ignore_errors=True); shutil.copytree('docs',A+'/docs')   # 4.72: PDF о бренде
 else: open(os.path.join(OUT,'index-apk.html'),'w').write(h2)
 shutil.rmtree(A+'/img',ignore_errors=True)
 print('apk',len(h2)//1024,'KB')
@@ -93,6 +94,7 @@ W=os.path.join(OUT,'web'); shutil.rmtree(W,ignore_errors=True); os.makedirs(W+'/
 cfile=f'content-{CV}.json'; cbytes=CP_TXT.encode('utf-8'); open(W+'/content/'+cfile,'wb').write(cbytes)
 for k,v in PF.items(): shutil.copy('photos900/'+v,W+'/content/ph/'+PHH[k]+'.webp')
 img_write(W)
+if os.path.isdir('docs'): shutil.copytree('docs',W+'/docs')
 man={'cv':CV,'date':CDATE,'app':C_MINAPP,'file':cfile,'sha':hashlib.sha256(cbytes).hexdigest(),'size':len(cbytes),'notes':C_NOTES,'ph':PHH}
 json.dump(man,open(W+'/content/manifest.json','w'),ensure_ascii=False,separators=(',',':'))
 open(W+'/index.html','w').write(h2)
