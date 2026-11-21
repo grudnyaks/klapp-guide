@@ -82,7 +82,7 @@ with sync_playwright() as p:
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     for r_, nm, must, base in (('m', 'Ольга Менеджер', ['Принять заказ', 'Мои косметологи', 'Ждут поступления', 'Отчёт за месяц', 'Анонс семинара', 'Сертификат'], 'Мои косметологи'),
                                ('r', 'Роман Регион', ['Анонс семинара', 'Сертификат', 'Мои дистрибьюторы', 'Отчёт за месяц', 'Принять заказ', 'Ждут поступления'], 'Мои дистрибьюторы'),
-                               ('p', 'Пётр Партнёр', ['Анонс семинара', 'Сертификат', 'Мои косметологи', 'Принять заказ', 'Ждут поступления', 'Мой заказ'], 'Мои косметологи')):
+                               ('p', 'Пётр Партнёр', ['Мой заказ', 'Анонс семинара', 'Мои косметологи', 'Принять заказ', 'Ждут поступления'], 'Мои косметологи')):
         e = login(pg, r_, nm)
         chk(f'{r_}: код принят', pg.evaluate("()=>__klappAcc.role()") == r_, e)
         pg.evaluate("()=>{history.pushState({tab:'home',view:'home'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(500)
@@ -99,7 +99,12 @@ with sync_playwright() as p:
         pg.evaluate("()=>{history.pushState({tab:'home',view:'help'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(300)
         chk(f'{r_}: свои частые вопросы', ('дистрибьютор' if r_=='r' else 'заказ') in pg.inner_text('#main') and 'Как завести клиента' not in pg.inner_text('#main'))
         pg.evaluate("()=>{history.pushState({tab:'home',view:'home'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(400)
-        if r_ in 'rpm':
+        if r_=='p':
+            chk('p: плитка «Мой заказ» первая, сертификата нет', q.strip().startswith('Мой заказ') and 'Сертификат' not in q and pg.locator('[data-genset="cert"]').count()==0, q[:200])
+            pg.click('.qgrid [data-genset="ann"]'); pg.wait_for_timeout(600)
+            chk('p: генератор без сертификата', pg.evaluate("()=>history.state.view") == 'gen' and pg.locator('[data-genk="cert"]').count() == 0)
+            pg.evaluate("()=>history.back()"); pg.wait_for_timeout(500)
+        if r_ in 'rm':
             pg.click('.qgrid [data-genset="cert"]'); pg.wait_for_timeout(600)
             chk(f'{r_}: плитка «Сертификат» открывает генератор на сертификате', pg.evaluate("()=>history.state.view") == 'gen' and pg.locator('[data-genk="cert"][aria-selected="true"]').count() == 1)
             pg.evaluate("()=>history.back()"); pg.wait_for_timeout(500)

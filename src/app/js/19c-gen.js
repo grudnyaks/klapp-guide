@@ -2,6 +2,8 @@
    Открыт тренеру, партнёру, региональному менеджеру и куратору. 8 шаблонов анонса (7 сторис 1080×1920, пост 4:5) и 2 сертификата A4.
    Картинки — D.img.gen (лица из модулей бренда, логотипы, печать, подписи), фото тренеров — D.img.trainers. Подвала с контактами нет,
    только тонкая красная плашка BEAUTY ALLIANCE. Состояние формы — LS klapp-gen. Префикс gen. */
+/* 4.62: у партнёра и бренд-менеджера — только анонсы, без сертификатов (решение 21.11) */
+const genNoCert=()=>{let r='';try{r=accRole();}catch(e){}return r==='b'||r==='p';};
 const genOk=()=>{let r='';try{r=accRole();}catch(e){}return 'tpkrmb'.includes(r||'x');};   /* 4.42: + менеджер и бренд-менеджер */
 const GEN_T=[['A1','Образец','Классика бренда: красный блок, лицо, дата'],['A2','Крупная дата','Редакционный: огромная дата моноширинным'],['A4','Билет','Приглашение-билет с отрывной линией'],
   ['A5','Ночь','Тёмный фон и красное свечение'],['A6','Спикер','Цветное фото тренера крупно'],['A7','Сетка','Строгая сетка: город, дата, время'],['A8','Пост 4:5','Для ленты: лицо и красная панель'],
@@ -132,11 +134,11 @@ function genPdf(cs){const enc=s=>{const a=new Uint8Array(s.length);for(let i=0;i
   const N=3+n*3,xref=len;push('xref\n0 '+N+'\n0000000000 65535 f \n');for(let i=1;i<N;i++)push(String(offs[i]).padStart(10,'0')+' 00000 n \n');
   push(`trailer\n<< /Size ${N} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);const out=new Uint8Array(len);let o=0;parts.forEach(p=>{out.set(p,o);o+=p.length;});return out;}
 /* ---- экран ---- */
-VIEWS.gen=function(s){setTop(accRole()==='b'?'Анонсы':'Анонсы и сертификаты',true);{let r='';try{r=accRole();}catch(e){}const g=genState();if(r==='m'&&!g.city){g.city='Москва';if(!g.ccity)g.ccity='Москва';genSave();}if(r==='b'&&g.kind==='cert'){g.kind='ann';genSave();}}setTimeout(genPreview,30);if(!genOk())return '<p class="empty">Раздел открыт тренерам, менеджерам, партнёрам и бренд-менеджерам.</p>';const G=genState(),ann=G.kind!=='cert',tp=ann?G.ta:G.tc;
+VIEWS.gen=function(s){setTop(genNoCert()?'Анонсы':'Анонсы и сертификаты',true);{let r='';try{r=accRole();}catch(e){}const g=genState();if(r==='m'&&!g.city){g.city='Москва';if(!g.ccity)g.ccity='Москва';genSave();}if(genNoCert()&&g.kind==='cert'){g.kind='ann';genSave();}}setTimeout(genPreview,30);if(!genOk())return '<p class="empty">Раздел открыт тренерам, менеджерам, партнёрам и бренд-менеджерам.</p>';const G=genState(),ann=G.kind!=='cert',tp=ann?G.ta:G.tc;
   const sem=((D.edu||{}).sem||[]).map(x=>x.t),trs=((D.edu||{}).tr||[]);
   const selT=(id,v)=>`<select id="${id}" class="genin">${sem.map(t=>`<option ${t===v?'selected':''}>${esc(t)}</option>`).join('')}<option value="__own" ${v&&!sem.includes(v)?'selected':''}>Своё название…</option></select>${v&&!sem.includes(v)?`<input id="${id}-own" class="genin" value="${esc(v)}" maxlength="90" placeholder="Название">`:''}`;
   const fi=(lab,html)=>`<label class="vf gvf"><span>${lab}</span>${html}</label>`;
-  return `${accRole()==='b'?'':`<div class="seg gensw" role="tablist"><button role="tab" aria-selected="${ann}" data-genk="ann">Анонс семинара</button><button role="tab" aria-selected="${!ann}" data-genk="cert">Сертификат</button></div>`}
+  return `${genNoCert()?'':`<div class="seg gensw" role="tablist"><button role="tab" aria-selected="${ann}" data-genk="ann">Анонс семинара</button><button role="tab" aria-selected="${!ann}" data-genk="cert">Сертификат</button></div>`}
    <div class="gentp noswipe">${GEN_T.filter(t=>(t[0][0]==='A')===ann).map(([k,n,dsc],i)=>`<button data-gent="${k}" aria-pressed="${tp===k}" title="${esc(dsc)}"><span>${esc(n)}</span><small>${esc(dsc)}</small></button>`).join('')}</div>
    <div class="genpv" id="genpv"><span>Готовлю превью…</span></div>
    <div class="genf">
@@ -168,7 +170,7 @@ async function genGo(fmt){genRead();const G=genState(),cert=G.kind==='cert',tp=c
     const c=await genDraw(tp,{name:L[0]||'',num:start});await shareFile(file+'.png','image/png',c.toDataURL('image/png').split(',')[1],t);return;}
   const c=await genDraw(tp);if(fmt==='pdf')await shareFile(file+'.pdf','application/pdf',b64(genPdf([c])),t);else await shareFile(file+'.png','image/png',c.toDataURL('image/png').split(',')[1],t);}
 function genClick(d){
-  if(d.genset){genState().kind=d.genset==='cert'?'cert':'ann';genSave();go({view:'gen'});return true;}
+  if(d.genset){genState().kind=d.genset==='cert'&&!genNoCert()?'cert':'ann';genSave();go({view:'gen'});return true;}
   if('genopen' in d){go({view:'gen'});return true;}
   if(d.genk){genRead();genState().kind=d.genk;genSave();render(false);setTimeout(genPreview,30);return true;}
   if(d.gent){genRead();const G=genState(),was=(d.gent[0]==='C'?G.tc:G.ta);if(d.gent[0]==='C')G.tc=d.gent;else G.ta=d.gent;genSave();
@@ -180,6 +182,6 @@ function genClick(d){
   return false;}
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('genin'))return;clearTimeout(genClick.t);genClick.t=setTimeout(()=>{genRead();genPreview();},400);});
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('genin'))return;if((t.id==='gf-title'||t.id==='gf-prog')&&(t.value==='__own')!==!!$('#'+t.id+'-own')){genRead();render(false);setTimeout(genPreview,30);return;}genRead();genPreview();});
-const genEntry=()=>genOk()?`<button class="ocard ro" data-genopen><span class="tx"><b>Анонсы и сертификаты</b><span>Афиша семинара в 8 вариантах и сертификаты участникам — PNG и PDF</span></span>${I.go}</button>`:'';
+const genEntry=()=>genOk()?`<button class="ocard ro" data-genopen><span class="tx"><b>${genNoCert()?'Анонсы семинаров':'Анонсы и сертификаты'}</b><span>${genNoCert()?'Афиша семинара в 8 вариантах — PNG и PDF':'Афиша семинара в 8 вариантах и сертификаты участникам — PNG и PDF'}</span></span>${I.go}</button>`:'';
 {const _tr=VIEWS.trainer;if(_tr)VIEWS.trainer=function(){return genEntry()+_tr.apply(this,arguments);};}
 window.__klappGen={draw:(t,o)=>genDraw(t,o),state:()=>genState(),set:o=>{Object.assign(genState(),o);genSave();},ok:genOk,pdf:cs=>genPdf(cs)};

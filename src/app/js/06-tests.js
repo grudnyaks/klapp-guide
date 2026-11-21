@@ -171,6 +171,8 @@ function poolFor(scope){
   return P;
 }
 function buildQuiz(scope,n){
+  /* 4.62: итоговые тесты обучения команды (треки 1 и 3) — в общем движке тестов: вопрос за вопросом, разбор, результат */
+  if(scope.startsWith('team:')){const Q=(typeof TEAM_Q!=='undefined'&&TEAM_Q[scope.slice(5)])||[];return shuffle(Q.map(([q,o,c])=>{const ord=shuffle(o.map((_,i)=>i));return {t:'team',q,opts:ord.map(i=>o[i]),c:ord.indexOf(c),ex:''};}));}
   const gens=shuffle(poolFor(scope)); const out=[], seen=new Set(), perType={};
   const cap=Math.max(2,Math.ceil(n*0.35));
   for(const g of gens){ if(out.length>=n) break; const q=g(); if(!q) continue; const key=q.q; if(seen.has(key)) continue;
@@ -178,8 +180,8 @@ function buildQuiz(scope,n){
   if(out.length<n){for(const g of gens){if(out.length>=n)break;const q=g();if(!q||seen.has(q.q))continue;seen.add(q.q);out.push(q);}}
   return out;
 }
-function scopeTitle(sc){if(/^att:[2-4]$/.test(sc))return 'Аттестация на ступень «'+STEPS[+sc.slice(4)-1].n+'»';if(sc==='global')return 'Глобальный тест по ассортименту';if(sc==='cat:home')return 'Домашний уход';if(sc==='cat:pro')return 'Профессиональные препараты';if(sc==='cat:kit')return 'Процедурные наборы';const L=byId[sc.slice(5)];return L?'Линия '+L.name:'Тест';}
-const SCOPE_N={global:50,'cat:home':30,'cat:pro':30,'cat:kit':30,'att:2':30,'att:3':40,'att:4':50};   /* 4.14: аттестация на ступень программы */
+function scopeTitle(sc){if(sc==='team:t1')return 'Адаптация · итоговый тест';if(sc==='team:t3')return 'Продажи и сервис · итоговый тест';if(/^att:[2-4]$/.test(sc))return 'Аттестация на ступень «'+STEPS[+sc.slice(4)-1].n+'»';if(sc==='global')return 'Глобальный тест по ассортименту';if(sc==='cat:home')return 'Домашний уход';if(sc==='cat:pro')return 'Профессиональные препараты';if(sc==='cat:kit')return 'Процедурные наборы';const L=byId[sc.slice(5)];return L?'Линия '+L.name:'Тест';}
+const SCOPE_N={'team:t1':8,'team:t3':8,global:50,'cat:home':30,'cat:pro':30,'cat:kit':30,'att:2':30,'att:3':40,'att:4':50};   /* 4.14: аттестация на ступень программы */
 const best=sc=>{const a=QZS.att.filter(x=>x.scope===sc);return a.length?Math.max(...a.map(x=>x.pct)):null;};
 const grade=p=>p>=90?'Эксперт по ассортименту':p>=75?'Уверенное знание':p>=55?'Хорошая база':'Есть над чем поработать';
 let QZ=null;
@@ -240,7 +242,7 @@ VIEWS.qres=function(s){
    <p class="qg" id="qgrade" style="${s.anim?'opacity:0':''}">${grade(a.pct)}</p>
    ${(()=>{const aw=awardOf(a.scope,a.pct);if(aw)return `<div class="qaw" style="${s.anim?'opacity:0':''}">${awSVG(aw.kind,aw.rank,64)}<span>${KINDN[aw.kind]} · ${RANKN[aw.rank]}</span></div>`;if(a.pct===0)return `<div class="qaw" style="${s.anim?'opacity:0':''}">${awSVG('zero','',56)}<span>Номинация «${JOKES.zero.n}»</span></div>`;if(a.pct<20)return `<div class="qaw" style="${s.anim?'opacity:0':''}">${awSVG('low','',56)}<span>Номинация «${JOKES.low.n}»</span></div>`;return '';})()}
    <p class="qs">${a.correct} из ${a.total} верно · ${m?m+' мин ':''}${sc} с${QZS.name?' · '+esc(QZS.name):''}</p>
-   <div class="qbtns"><button class="btn wh" data-qsend="${a.id}">${/^att:/.test(a.scope)?'Отправить отчёт '+qzTo():'Отправить '+qzTo()}</button><button class="btn wo" data-qstart="${a.scope}">Пройти ещё раз</button></div>
+   <div class="qbtns"><button class="btn wh" data-qsend="${a.id}">${/^att:/.test(a.scope)?'Отправить отчёт '+qzTo():'Отправить '+qzTo()}</button><button class="btn wo" data-qstart="${a.scope}">Пройти ещё раз</button>${/^team:/.test(a.scope)?'<button class="btn wo" data-teamback>К трекам</button>':''}</div>
   </section>
   ${a.qs?`<div class="grp">Спорные вопросы${Object.keys(a.disp||{}).length?' · отмечено '+Object.keys(a.disp).length:''}</div>
    <p class="snote" style="padding:0 20px">Если в вопросе, на ваш взгляд, ошибка или подходит несколько ответов — отметьте его. Отметки уйдут ${qzTo()} вместе с результатом.</p>

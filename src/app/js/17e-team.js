@@ -45,7 +45,7 @@ function teamLessons(t){return TEAM_L[t].map(l=>`<div class="tml"><div class="tx
 VIEWS.crew=function(s){if(!TEAM.start){TEAM.start=todayS();teamSave();}
   const p1=teamPassed('t1'),dl=addD(TEAM.start,14),left=dDiff(todayS(),dl);
   const warn=statOn()?'':`<div class="tmw"><b>Включите статистику</b><span>Без неё итоги тестов не увидит куратор. Данные клиентов не передаются.</span><button class="btn red sm" data-statset="1">Разрешить отправку</button></div>`;
-  const q=(t)=>{const b=TEAM.q[t];return `<button class="btn ${b!=null&&b>=TEAM_PASS?'ghost':'red'}" data-teamq="${t}">${b==null?'Итоговый тест':'Итоговый тест · лучший '+b+'%'}</button>`;};
+  const q=(t)=>{const b=TEAM.q[t];return `<button class="btn ${b!=null&&b>=TEAM_PASS?'ghost':'red'}" data-qstart="team:${t}">${b==null?'Итоговый тест':'Итоговый тест · лучший '+b+'%'}</button>`;};
   const t1=teamTrack(1,'t1','Адаптация · 2 недели',p1?'пройден':`уроки ${teamLesDone('t1')} из 4 · ${left>=0?'осталось '+left+' '+plural(left,'день','дня','дней'):'срок прошёл'}`,teamLessons('t1')+q('t1'),!p1);
   const t2b=T2S.map(([sc,n])=>{const b=teamBest(sc);return `<button class="qcard" data-qstart="${sc}"${p1?'':' disabled'}><span class="tx"><span class="nm">${n}</span><span class="sb">большой тест · засчитано от ${TEAM_PASS}%</span></span><span class="qbest${b===null?' none':''}">${b===null?'—':b+'%'}</span></button>`;}).join('');
   const t2=teamTrack(2,'t2','Продукт в глубину',p1?T2S.filter(([sc])=>(teamBest(sc)||0)>=TEAM_PASS).length+' из 3 тестов засчитано':'откроется после «Адаптации»',t2b,p1&&!teamPassed('t2'));
@@ -64,12 +64,13 @@ VIEWS.crewq=function(s){const t=s.t==='t3'?'t3':'t1';setTop(t==='t1'?'Адапт
 function teamEv(d){try{statEv('обучение',d);statSend();}catch(e){}}
 /* тесты трека 2 и аттестация — из обычных тестов приложения: дублируем итог событием «обучение» */
 {const _s=statEv;statEv=function(t,d){_s(t,d);try{if(t!=='тест'||!teamOk())return;const m=/^(.*) · (\d+)%$/.exec(String(d||''));if(!m)return;const pc=+m[2],ok=pc>=TEAM_PASS?'сдано':'не сдано';
-  const T=T2S.find(([,n])=>n===m[1]);if(T)_s('обучение',`Т2 · ${T[1]} · ${pc}% · ${ok}`);else if(m[1]==='Глобальный тест по ассортименту')_s('обучение',`Аттестация · ${todayS().slice(0,7)} · ${pc}% · ${ok}`);}catch(e){}};}
+  const T=T2S.find(([,n])=>n===m[1]);if(T)_s('обучение',`Т2 · ${T[1]} · ${pc}% · ${ok}`);
+  else if(m[1]==='Адаптация · итоговый тест'||m[1]==='Продажи и сервис · итоговый тест'){const t=m[1][0]==='А'?'t1':'t3';TEAM.q[t]=Math.max(TEAM.q[t]||0,pc);teamSave();_s('обучение',`${t==='t1'?'Т1 · Адаптация':'Т3 · Продажи и сервис'} · ${pc}% · ${ok}`);}else if(m[1]==='Глобальный тест по ассортименту')_s('обучение',`Аттестация · ${todayS().slice(0,7)} · ${pc}% · ${ok}`);}catch(e){}};}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-teamles],[data-teamgo],[data-teamq],[data-teama],[data-teamfin],[data-teamback]');if(!b)return;e.preventDefault();const d=b.dataset;
   if('teamback' in d){TEAMQ=null;go({tab:'academy',view:'academy',am:'crew'});return;}   /* 4.58: «К трекам» не срабатывала */
   if(d.teamles){TEAM.les[d.teamles]=TEAM.les[d.teamles]?0:1;teamSave();if(TEAM.les[d.teamles])teamEv('урок · '+d.teamles);render(false);return;}
   if(d.teamgo){const [t,id]=d.teamgo.split('|'),l=TEAM_L[t].find(x=>x.id===id);if(l&&l.go)go(l.go);return;}
-  if(d.teamq){TEAMQ=null;go({tab:state.tab||'academy',view:'crewq',t:d.teamq});return;}
+  if(d.teamq){const b2=document.createElement('button');b2.dataset.qstart='team:'+d.teamq;document.body.appendChild(b2);b2.click();b2.remove();return;}   /* 4.62: старая кнопка → общий движок тестов */
   if(d.teama&&TEAMQ&&!TEAMQ.done){const [i,j]=d.teama.split('|').map(Number);TEAMQ.a[i]=j;const y=main.scrollTop;render(false);main.scrollTop=y;return;}
   if('teamfin' in d&&TEAMQ){const n=TEAMQ.qs.length;if(Object.keys(TEAMQ.a).length<n){toast('Ответьте на все вопросы');return;}
     TEAMQ.done=true;const sc=Math.round(100*TEAMQ.qs.filter((x,i)=>TEAMQ.a[i]===x.c).length/n),t=TEAMQ.t;TEAM.q[t]=Math.max(TEAM.q[t]||0,sc);teamSave();

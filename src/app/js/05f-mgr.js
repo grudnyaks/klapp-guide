@@ -58,7 +58,7 @@ VIEWS.mgr=function(s){setTop('',false);
   return `${mbSwitch(s)}<section class="intro"><h1>Кабинет ${mbWho()}</h1><p>Ваши ${mbW('many')}, связь, заказы и ${mbW('goal')}. База хранится только на этом телефоне.</p></section>${mbReg()?mbRegionHTML():''}
    ${mbBkCard()}
    ${MB.cos.length?hint('mb1','Как вести базу','После каждого заказа нажмите «Вставить заказ» — приложение само разберёт сообщение из «Моего заказа» и посчитает, сколько '+mbW('dat')+(mbReg()?' осталось до плана квартала.':' осталось до следующей ступени.')):''}
-   <div class="mbtop"><button class="btn red sm" data-mbpaste>${I.plus} Вставить заказ</button><button class="btn ghost sm" data-mbnew>${I.plus} ${mbW('add')}</button><button class="btn ghost sm" data-mbrep>Отчёт за месяц</button>${genOk()?'<button class="btn ghost sm" data-genopen>Анонс · сертификат</button>':''}</div>
+   <div class="mbtop"><button class="btn red sm" data-mbpaste>${I.plus} Вставить заказ</button><button class="btn ghost sm" data-mbnew>${I.plus} ${mbW('add')}</button><button class="btn ghost sm" data-mbrep>Отчёт за месяц</button>${mbRole()==='p'?`<button class="btn ghost sm" data-oopen>Мой заказ${ORD.items.length?' · '+ordCount():''}</button>`:''}${genOk()?`<button class="btn ghost sm" data-genopen>${genNoCert()?'Анонс семинара':'Анонс · сертификат'}</button>`:''}</div>
    ${w.length?`<div class="grp">Неделя ${mbWho()} · ${w.length}</div><div class="mbweek">${w.slice(0,8).map(x=>`<button class="row" data-mbc="${esc(x.c.id)}"><span class="tx"><span class="nm">${esc(x.c.n)}</span><span class="sb">${esc(x.t)}</span></span><i class="mbtag mbt-${x.k}">${esc(x.l)}</i></button>`).join('')}</div>`:''}
    ${mbWaitsHTML()}
    <div class="grp">${mbW('Many')} · ${MB.cos.length}</div>
@@ -94,7 +94,7 @@ function mbHomeTiles(r,DAY){const n=MB.cos.length,W=mbWaitStat(),cnt=(k,a)=>n?n+
     my=['oopen','Мой заказ',I.plus,ORD.items.length?ordCount()+' '+plural(ordCount(),'позиция','позиции','позиций'):'список по артикулам'],
     ann=['genset="ann"','Анонс семинара',I.edu,'афиша · PNG и PDF'],cert=['genset="cert"','Сертификат',I.star,'участникам семинара'];
   if(r==='r')return [ann,cert,base,rep,paste,wait];   /* 4.46: у регионального нет «Моего менеджера» — вместо «Мой заказ» ожидания */
-  if(r==='p')return [ann,cert,base,paste,wait,my];
+  if(r==='p')return [my,ann,base,paste,wait];   /* 4.62: у партнёра заказ первым, сертификатов нет */
   return [paste,base,wait,rep,ann,cert];}
 function mbHomeToday(){const w=mbWeek(),W=mbWaitStat(),t=[mbBkCard()];
   if(W.inS)t.push(`<button class="ocard" data-mbgowait><span class="tx"><b>Поступило · ${W.inS} ${plural(W.inS,'позиция','позиции','позиций')}</b><span>Напишите тем, кто ждал, — в кабинете кнопка «Написать всем»</span></span>${I.go}</button>`);
