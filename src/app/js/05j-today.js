@@ -35,12 +35,19 @@ function tdyHTML(){if(!CAB.clients.length)return '';const t=todayS();let E=[];tr
       const ta=document.getElementById('crmtxt');if(p&&ta&&!document.querySelector('[data-tdyord]')){const v=(variants(p)[0]||{}).art||p.art;
         ta.insertAdjacentHTML('afterend',`<button class="btn ghost" data-tdyord="${esc(p._id)}|${esc(v)}">${I.plus} Положить «${esc(p.name)}» в «Мой заказ»</button>`);}}}catch(e){}};}
 /* --- быстрая запись: имя и телефон; «Из контактов», если телефон умеет --- */
-const tdyContacts=()=>!!(navigator.contacts&&navigator.contacts.select);
+/* 4.58: в приложении Android — нативный выбор контакта (плагин Contacts): браузерная функция выбора контактов в WebView не работает */
+const tdyContacts=()=>!!(window.androidBridge||(navigator.contacts&&navigator.contacts.select));
 {const _q=crmQuickHTML;crmQuickHTML=function(){return `<div class="cqadd"><input id="cqname" autocomplete="off" maxlength="60" placeholder="Новый клиент: имя" aria-label="Имя нового клиента"><input id="cqphone" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="Телефон (можно потом)" aria-label="Телефон нового клиента"><button class="btn red sm" data-cqadd>Добавить</button></div>${tdyContacts()?'<div class="cbtns" style="padding-top:4px"><button class="btn ghost sm" data-cqcont>Из контактов телефона</button></div>':''}`;};}
 {const _a=crmQuickAdd;crmQuickAdd=function(){const ph=($('#cqphone')||{}).value||'';const n0=CAB.clients.length;_a.apply(this,arguments);
   if(ph.trim()&&CAB.clients.length>n0){CAB.clients[CAB.clients.length-1].phone=ph.trim();cabSave();}};}
-async function tdyFromContacts(){try{const L=await navigator.contacts.select(['name','tel'],{multiple:false});const x=L&&L[0];if(!x)return;
-  const name=((x.name||[])[0]||'').trim(),phone=((x.tel||[])[0]||'').trim();if(!name&&!phone)return;
+async function tdyPick(){const cap=await window.__cap;
+  if(cap&&cap.CT){try{const p=await cap.CT.checkPermissions();if(!p||p.contacts!=='granted'){const r=await cap.CT.requestPermissions();if(!r||r.contacts!=='granted'){toast('Разрешите доступ к контактам в настройках телефона');return null;}}}catch(e){}
+    const r=await cap.CT.pickContact({projection:{name:true,phones:true}});const x=r&&r.contact;if(!x)return null;
+    const nm=x.name||{};return {name:(nm.display||[nm.given,nm.family].filter(Boolean).join(' ')||'').trim(),phone:(((x.phones||[])[0]||{}).number||'').trim()};}
+  if(navigator.contacts&&navigator.contacts.select){const L=await navigator.contacts.select(['name','tel'],{multiple:false});const x=L&&L[0];if(!x)return null;return {name:((x.name||[])[0]||'').trim(),phone:((x.tel||[])[0]||'').trim()};}
+  toast('На этом телефоне выбор контакта недоступен — впишите имя и телефон');return null;}
+async function tdyFromContacts(){try{const x=await tdyPick();if(!x)return;
+  const name=x.name,phone=x.phone;if(!name&&!phone)return;
   const c={id:uid(),created:todayS(),visits:[],plans:[],name:name||phone,phone,year:'',skin:'',note:''};CAB.clients.push(c);cabSave();statEv('клиент','из контактов');
   go({tab:'cab',view:'cclient',id:c.id});toast('Клиент добавлен из контактов');}catch(e){toast('Не удалось открыть контакты');}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tdyord],[data-cqcont]');if(!b)return;e.preventDefault();

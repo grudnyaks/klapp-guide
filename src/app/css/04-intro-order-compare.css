@@ -28,7 +28,7 @@
 #intro .skip{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);font-family:"Jost",sans-serif;font-size:12px;letter-spacing:.12em;opacity:0;animation:iFade .4s ease 1s forwards;color:#fff}
 @media (prefers-reduced-motion: reduce){#intro *{animation-duration:.01s!important;animation-delay:0s!important}#intro .tick div{animation:none!important}#intro .sq{display:none}#intro.out{animation:iFadeOut .4s forwards!important}@keyframes iFadeOut{to{opacity:0}}}
 /* overflow safety */
-.lhead h1,.phead h1,.row .nm,.prow .nm,.gchips button,.gchips span,.acts b,.acts span,.trio b,.card h3,.step h3,.top .ttl,.sb{overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.lhead h1,.phead h1,.row .nm,.prow .nm,.gchips button,.gchips span,.acts b,.acts span,.trio b,.card h3,.step h3,.top .ttl,.sb{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;-webkit-hyphens:auto}
 .prow .tx,.row .tx{min-width:0}
 .gchips button{max-width:100%;text-align:left}
 .parts{border-top:1px solid var(--line);margin-top:8px}
@@ -55,13 +55,13 @@
 .ocard i{font-style:normal;font-family:"Roboto Mono",monospace;background:var(--ink);color:var(--paper);border-radius:999px;padding:2px 9px;font-size:13px;letter-spacing:var(--mono-ls)}
 .ocard svg{width:18px;height:18px}
 .orow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
-.orow .tx{flex:1;min-width:min(150px,100%)}.orow .nm{display:block;text-align:left;font-family:"Roboto Mono",monospace;font-size:14px;margin-top:4px;overflow-wrap:anywhere;letter-spacing:var(--mono-ls)}.orow .sb{display:block;font-size:12.5px;color:var(--muted);margin:2px 0 4px}
+.orow .tx{flex:1;min-width:min(150px,100%)}.orow .nm{display:block;text-align:left;font-family:"Roboto Mono",monospace;font-size:14px;margin-top:4px;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;letter-spacing:var(--mono-ls)}.orow .sb{display:block;font-size:12.5px;color:var(--muted);margin:2px 0 4px}
 .osum{padding:4px 20px 8px;font-size:14px;color:var(--muted)}.osum b{color:var(--ink);font-family:"Roboto Mono",monospace;font-weight:400;letter-spacing:var(--mono-ls)}
 /* protocols */
 .pstep{padding:12px 20px;border-bottom:1px solid var(--line)}
 .psh{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}.psh .no{font-family:"Roboto Mono",monospace;color:var(--red);letter-spacing:var(--mono-ls)}.psh b{font-weight:500}
 .pit{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line)}
-.pit .tx{flex:1;min-width:0}.pit .nm{display:block;font-family:"Roboto Mono",monospace;font-size:14px;overflow-wrap:anywhere;letter-spacing:var(--mono-ls)}.pit .sb{display:block;font-size:12px;color:var(--muted)}
+.pit .tx{flex:1;min-width:0}.pit .nm{display:block;font-family:"Roboto Mono",monospace;font-size:14px;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;letter-spacing:var(--mono-ls)}.pit .sb{display:block;font-size:12px;color:var(--muted)}
 .pth.cust{font-size:18px;color:var(--muted)}
 .prow2{display:flex;gap:6px;margin-top:6px}.prow2 label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
 .pin{font:inherit;font-size:14px;color:var(--ink);background:var(--chip);border:0;padding:7px 8px;width:100%;min-width:0;border-radius:0;-webkit-appearance:none}
@@ -91,7 +91,7 @@
 .cx{width:34px;height:34px;flex:none;display:grid;place-items:center;color:var(--muted)}
 .chead{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));border-bottom:1px solid var(--line)}
 .cc{position:relative;padding:14px 12px 12px 16px;border-right:1px solid var(--line)}.cc:last-child{border-right:0}
-.cc .nm{display:block;text-align:left;font-family:"Roboto Mono",monospace;font-size:14px;line-height:1.3;margin-top:6px;overflow-wrap:anywhere;letter-spacing:var(--mono-ls)}
+.cc .nm{display:block;text-align:left;font-family:"Roboto Mono",monospace;font-size:14px;line-height:1.3;margin-top:6px;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;letter-spacing:var(--mono-ls)}
 .cc .sb{display:block;font-size:12px;color:var(--muted);margin-top:4px}
 .cc .cx{position:absolute;top:6px;right:2px;width:28px;height:28px}
 .ctag{display:inline-grid;place-items:center;width:22px;height:22px;font-family:"Roboto Mono",monospace;font-size:12px;color:#fff;flex:none;letter-spacing:var(--mono-ls)}
@@ -100,7 +100,7 @@
 .crow{padding:10px 20px;border-bottom:1px solid var(--line)}
 .crow h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:400;margin:0 0 6px}
 .cv{display:flex;gap:10px;align-items:flex-start;padding:4px 0;font-size:14px;line-height:1.45}
-.cv>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.cv>div{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .cz{display:inline-block;margin:0 5px 5px 0;padding:2px 8px;background:var(--chip);color:var(--chip-ink);font-size:13px;font-weight:400;text-align:left}
 .cz.sh{background:var(--hl);color:var(--hl-ink);font-weight:500}.cz small{font-size:10px;color:var(--muted)}
 .cn{color:var(--muted)}

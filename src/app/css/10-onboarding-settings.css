@@ -5,7 +5,7 @@
 .hint{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:12px 16px 4px;padding:14px 14px 14px 14px;border-radius:16px;background:var(--hl);color:var(--ink);transition:opacity .25s,transform .25s}
 .hint.out{opacity:0;transform:translateY(-6px)}
 .hint .hic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--red)}.hint .hic svg{width:19px;height:19px}
-.hint .tx{flex:1;min-width:min(170px,70%);overflow-wrap:anywhere;display:flex;flex-direction:column;gap:3px}.hint b{font-weight:600;font-size:14.5px}.hint .tx>span{font-size:13.5px;line-height:1.45;color:var(--ink);opacity:.82}
+.hint .tx{flex:1;min-width:min(170px,70%);overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;display:flex;flex-direction:column;gap:3px}.hint b{font-weight:600;font-size:14.5px}.hint .tx>span{font-size:13.5px;line-height:1.45;color:var(--ink);opacity:.82}
 .hint .hx{flex:none;align-self:center;margin-left:auto;padding:8px 12px;border-radius:999px;font-size:13px;background:var(--paper);color:var(--ink)}
 :root[data-ui] .hint{border:1px solid var(--glass-line);box-shadow:var(--glass-in)}
 .empty2{margin:6px 20px 8px;padding:18px;border-radius:18px;background:var(--chip)}

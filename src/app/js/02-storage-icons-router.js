@@ -72,9 +72,18 @@ function setTop(title,back,extra){
 let GLOW_ON=false,SWIPE_DIR=0;
 /* 4.41: типографика экрана — неразрывный пробел после коротких предлогов и союзов, чтобы они не висели в конце строки */
 const NBSP_RE=/(^|[\s(«"„—–])((?:[вВкКсСуУоОиИаАяЯ]|во|Во|ко|Ко|со|Со|на|На|по|По|за|За|из|Из|от|От|до|До|не|Не|ни|Ни|но|Но|об|Об|для|Для|без|Без|под|Под|над|Над|при|При|про|Про)) +/g;
+/* 4.58: ещё правила, чтобы на строке не оставались одиночные буквы и короткие слова (решение 21.11):
+   число + ₽/%/мл/г/шт./дн. и т. п.; одиночная буква или цифра после слова («витамина C», «G 2%»); тире не начинает строку;
+   частицы же/ли/бы; короткое (до 3 букв) последнее слово фразы держится за предыдущее («…их.») */
+const typoGlue=v=>v
+  .replace(/(\d) (?=(₽|%|руб\.?|мл|г|кг|л|шт\.?|дн\.?|дней|дня|день|мин\.?|ч|лет|года?|раз|×|x)(?=$|[\s.,;:!?)»]))/g,'$1\u00a0')
+  .replace(/(\S) (?=[A-Za-zА-ЯЁа-яё0-9][%®™)]*(?:$|[\s.,;:!?)»]))/g,'$1\u00a0')
+  .replace(/ (?=[—–] )/g,'\u00a0')
+  .replace(/ (?=(же|ли|бы|ль)(?:$|[\s.,;:!?)»]))/g,'\u00a0')
+  .replace(/ (?=[^\s]{1,3}[.!?…»)]*\s*$)/,'\u00a0');
 function typoNbsp(root){try{if(!root||root.nodeType!==1)return;if(root.closest&&root.closest('textarea,script,style,code,pre,[contenteditable]'))return;
   const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;return p&&/^(TEXTAREA|SCRIPT|STYLE|CODE|PRE|OPTION)$/.test(p.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
-  let n;while((n=tw.nextNode())){const v=n.nodeValue;if(v.length>3&&v.indexOf(' ')>=0){const w=v.replace(NBSP_RE,'$1$2 ').replace(NBSP_RE,'$1$2 ');if(w!==v)n.nodeValue=w;}}}catch(e){}}
+  let n;while((n=tw.nextNode())){const v=n.nodeValue;if(v.length>3&&v.indexOf(' ')>=0){const w=typoGlue(v.replace(NBSP_RE,'$1$2 ').replace(NBSP_RE,'$1$2 '));if(w!==v)n.nodeValue=w;}}}catch(e){}}
 try{new MutationObserver(ms=>{for(const m of ms)for(const a of m.addedNodes)if(a.nodeType===1)typoNbsp(a);}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
 function render(fresh){
   const due=cabDueCount();

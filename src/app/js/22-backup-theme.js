@@ -10,7 +10,12 @@ const MGRCH={wa:'WhatsApp',tg:'Telegram',max:'MAX'};
 const mgrCh=()=>MGRCH[MGR.ch]||'WhatsApp';
 function mgrUrl(text){const c=MGR.c.trim();
   if(MGR.ch==='max'){let u=c.replace(/^https?:\/\//,'').replace(/^(web\.)?max\.ru\//,'').replace(/^@/,'').replace(/[\s?#].*$/,'');return 'https://max.ru/'+u;}
-  if(MGR.ch==='tg'){const u=c.replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'').replace(/[^\w]/g,'');return 'https://t.me/'+u+'?text='+encodeURIComponent(text);}
+  if(MGR.ch==='tg'){
+    /* 4.58: контакт менеджера в Telegram — номер телефона или имя пользователя. По номеру — t.me/+7…, иначе Telegram открывался
+       на главном экране, а не в чате (так работает и «Жду поступления»). */
+    const raw=c.replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'').trim(),dg=raw.replace(/\D/g,'');
+    if(/^[+\d\s()\-]+$/.test(raw)&&dg.length>=10){let d=dg;if(d.length===11&&d[0]==='8')d='7'+d.slice(1);if(d.length===10)d='7'+d;return 'https://t.me/+'+d;}
+    const u=raw.replace(/^\+/,'').replace(/[^\w]/g,'');return 'https://t.me/'+u+'?text='+encodeURIComponent(text);}
   let d=c.replace(/\D/g,'');if(d.length===11&&d[0]==='8')d='7'+d.slice(1);if(d.length===10)d='7'+d;return 'https://wa.me/'+d+'?text='+encodeURIComponent(text);}
 /* 4.11: внешняя ссылка (мессенджер менеджера, сайт). В приложении — прямой переход главного окна: Android отдаёт его
    системе как Intent каждый раз (ссылка-«якорь» с target=_blank в WebView срабатывала через раз). Повторное нажатие в течение 1,5 с игнорируем */

@@ -60,12 +60,13 @@ VIEWS.crewq=function(s){const t=s.t==='t3'?'t3':'t1';setTop(t==='t1'?'Адапт
   const Q=TEAMQ,sc=Q.done?Math.round(100*Q.qs.filter((x,i)=>Q.a[i]===x.c).length/Q.qs.length):null;
   return `<section class="intro"><h1>${Q.done?sc+'%':'Итоговый тест'}</h1><p>${Q.done?(sc>=TEAM_PASS?'Засчитано — итог уйдёт куратору.':'Нужно '+TEAM_PASS+'% — посмотрите ошибки и пройдите ещё раз.'):Q.qs.length+' вопросов. Засчитано от '+TEAM_PASS+'%.'}</p></section>
    ${Q.qs.map((x,i)=>`<div class="tmq"><p><b>${i+1}.</b> ${esc(x.q)}</p>${x.o.map((o,j)=>{const cls=Q.done?(j===x.c?' ok':Q.a[i]===j?' no':''):(Q.a[i]===j?' on':'');return `<button class="tmo${cls}" data-teama="${i}|${j}"${Q.done?' disabled':''}>${esc(o)}</button>`;}).join('')}</div>`).join('')}
-   <div class="cbtns" style="padding:12px 20px 24px">${Q.done?`<button class="btn red" data-teamq="${t}">Пройти ещё раз</button><button class="btn ghost" data-am="crew">К трекам</button>`:`<button class="btn red" data-teamfin>Проверить</button>`}</div>`;};
+   <div class="cbtns" style="padding:12px 20px 24px">${Q.done?`<button class="btn red" data-teamq="${t}">Пройти ещё раз</button><button class="btn ghost" data-teamback>К трекам</button>`:`<button class="btn red" data-teamfin>Проверить</button>`}</div>`;};
 function teamEv(d){try{statEv('обучение',d);statSend();}catch(e){}}
 /* тесты трека 2 и аттестация — из обычных тестов приложения: дублируем итог событием «обучение» */
 {const _s=statEv;statEv=function(t,d){_s(t,d);try{if(t!=='тест'||!teamOk())return;const m=/^(.*) · (\d+)%$/.exec(String(d||''));if(!m)return;const pc=+m[2],ok=pc>=TEAM_PASS?'сдано':'не сдано';
   const T=T2S.find(([,n])=>n===m[1]);if(T)_s('обучение',`Т2 · ${T[1]} · ${pc}% · ${ok}`);else if(m[1]==='Глобальный тест по ассортименту')_s('обучение',`Аттестация · ${todayS().slice(0,7)} · ${pc}% · ${ok}`);}catch(e){}};}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-teamles],[data-teamgo],[data-teamq],[data-teama],[data-teamfin]');if(!b)return;e.preventDefault();const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-teamles],[data-teamgo],[data-teamq],[data-teama],[data-teamfin],[data-teamback]');if(!b)return;e.preventDefault();const d=b.dataset;
+  if('teamback' in d){TEAMQ=null;go({tab:'academy',view:'academy',am:'crew'});return;}   /* 4.58: «К трекам» не срабатывала */
   if(d.teamles){TEAM.les[d.teamles]=TEAM.les[d.teamles]?0:1;teamSave();if(TEAM.les[d.teamles])teamEv('урок · '+d.teamles);render(false);return;}
   if(d.teamgo){const [t,id]=d.teamgo.split('|'),l=TEAM_L[t].find(x=>x.id===id);if(l&&l.go)go(l.go);return;}
   if(d.teamq){TEAMQ=null;go({tab:state.tab||'academy',view:'crewq',t:d.teamq});return;}

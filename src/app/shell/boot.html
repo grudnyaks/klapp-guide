@@ -54,7 +54,7 @@
 window.__cap=new Promise(function(res){
   if(!window.androidBridge&&!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.bridge)){res(null);return;}
   var sc=document.createElement('script');sc.src='capacitor.js';
-  sc.onload=function(){try{var C=window.Capacitor;var o={SB:C.registerPlugin('SystemBars'),LN:C.registerPlugin('LocalNotifications'),FS:C.registerPlugin('Filesystem'),SH:C.registerPlugin('Share'),HP:C.registerPlugin('Haptics')};window.__capv=o;res(o);}catch(e){res(null);}};
+  sc.onload=function(){try{var C=window.Capacitor;var o={SB:C.registerPlugin('SystemBars'),LN:C.registerPlugin('LocalNotifications'),FS:C.registerPlugin('Filesystem'),SH:C.registerPlugin('Share'),HP:C.registerPlugin('Haptics'),CT:C.registerPlugin('Contacts')};window.__capv=o;res(o);}catch(e){res(null);}};
   sc.onerror=function(){res(null);};document.head.appendChild(sc);
 });
 window.__klappBars=function(color,dark){window.__cap.then(function(c){if(c&&c.SB){c.SB.setColor({color:color,lightIcons:!!dark}).catch(function(){});}});};

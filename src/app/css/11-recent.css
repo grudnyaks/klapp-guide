@@ -157,7 +157,7 @@ details.edutr .trainer .tr-k{grid-column:2;align-self:start;margin:4px 0 0;font-
 details.edutr .trainer .tb>.tr-r{grid-column:1/-1;margin:12px 0 0;font-size:13px;line-height:1.4}
 details.edutr .tcard{grid-column:1/-1;grid-template-columns:auto 1fr;margin:10px 0 2px}
 details.edutr .tcard div:nth-child(3){grid-column:1/-1}
-details.edutr .tcard b{word-break:normal;overflow-wrap:anywhere}
+details.edutr .tcard b{word-break:normal;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 details.edutr .trainer .tb>p:not(.tr-r):not(.tr-k){grid-column:1/-1}
 details.edutr .tr-t{margin-top:10px!important}
 /* 4.53: настройки — карточка «кто я» и свёрнутые группы */
@@ -202,3 +202,10 @@ details.tmt>summary>svg{flex:none;width:18px;height:18px;transition:transform .2
 .tmo.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.tmo.ok{border-color:#2e9e5b;background:rgba(46,158,91,.12)}.tmo.no{border-color:var(--red,#ff4438);background:rgba(255,68,56,.1)}
 /* 4.57: Подбор → «Рекомендация»: схема или один препарат */
 .rkseg{margin:6px 20px 4px}.rksearch{padding:4px 20px 8px}.rksearch input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+/* 4.58: «Бренд» — текст обтекает фото Герхарда (фото там же, слева) */
+.founder::after{content:'';display:block;clear:both}
+.founder img{float:left;margin:4px 16px 8px 0;shape-outside:inset(0 round 14px)}
+.founder>div{display:block}.founder p+p{margin-top:10px}
+/* 4.58: факты тренера — столбиком, длинное название препарата не ломается посреди слова («Восстанавливающа / я») */
+details.edutr .tcard{grid-template-columns:1fr;row-gap:10px}details.edutr .tcard div:nth-child(3){grid-column:auto}
+details.edutr .tcard b{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
