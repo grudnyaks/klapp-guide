@@ -219,7 +219,7 @@ async function reelMake(M,mu,prog,force){const buf=mu==='off'?null:await reelMus
   throw new Error('Телефон не умеет создавать видео');}
 /* --- окно --- */
 let RLX={id:'',M:null,raf:0,t0:0,au:null,busy:0};
-function reelAsk(id){const R=recData(id);if(!R||(R.kind!=='home'&&R.kind!=='kit'&&R.kind!=='glow'))return;if(isDemo()){toast('Рилс — с кодом доступа');return;}
+function reelAsk(id){if(typeof featOn==='function'&&!featOn('reel'))return;const R=recData(id);if(!R||(R.kind!=='home'&&R.kind!=='kit'&&R.kind!=='glow'))return;if(isDemo()){toast('Рилс — с кодом доступа');return;}
   const o=REEL();RLX.id=id;RLX.M=null;
   sheet(`<b>Рилс · 15 секунд</b><p class="snote" style="margin:-6px 0 2px">${esc(recName(itemById[id]))} — видео 1080×1920 с музыкой: для Reels, Shorts, сторис и Telegram.</p>
    <div class="rlpv"><canvas id="rlcv" width="540" height="960" aria-label="Превью рилс"></canvas><button class="rlplay" data-rlplay aria-label="Сначала со звуком">▶ Сначала со звуком</button></div>

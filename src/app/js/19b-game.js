@@ -24,7 +24,7 @@ function gmImgs(){if(GM_IMG)return GM_IMG;GM_IMG=GM_CHAIN.map(id=>{const im=new 
 /* ---------- вход: долгое нажатие на портрет ---------- */
 (function(){let t=0,sx=0,sy=0,el=null;
   const stop=()=>{clearTimeout(t);t=0;if(el)el.classList.remove('gm-hold');el=null;};
-  document.addEventListener('pointerdown',e=>{const im=e.target.closest&&e.target.closest('[data-gmh]');if(!im)return;stop();el=im;sx=e.clientX;sy=e.clientY;im.classList.add('gm-hold');
+  document.addEventListener('pointerdown',e=>{const im=e.target.closest&&e.target.closest('[data-gmh]');if(!im||(typeof featOn==='function'&&!featOn('game')))return;stop();el=im;sx=e.clientX;sy=e.clientY;im.classList.add('gm-hold');
     t=setTimeout(()=>{const x=el;stop();if(x){buzz(30);gmOpen();}},900);},{passive:true});
   document.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-sx,e.clientY-sy)>12)stop();},{passive:true});
   ['pointerup','pointercancel','scroll'].forEach(k=>document.addEventListener(k,()=>{if(t)stop();},{passive:true,capture:true}));

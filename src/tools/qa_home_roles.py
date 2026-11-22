@@ -72,7 +72,7 @@ ORDER = """Заказ KLAPP · 14.11.2026
 Комментарий: к пятнице"""
 def T_(pg, sel): return pg.inner_text(sel).replace('\u00a0',' ').replace('\u202f',' ').lower()
 def login(pg, r, n):
-    fresh(pg, "()=>localStorage.setItem('klapp-stat',JSON.stringify({ok:0}))"); pg.click('[data-accterms]'); pg.wait_for_timeout(400)
+    fresh(pg, "()=>{localStorage.setItem('klapp-stat',JSON.stringify({ok:0}));localStorage.setItem('klapp-featqa','10')}"); pg.click('[data-accterms]'); pg.wait_for_timeout(400)
     e = enter(pg, code(i='MGR' + r.upper(), n=n, r=r)); pg.evaluate("()=>{['onb','acc','fmtm'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
     return e
 

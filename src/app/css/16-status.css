@@ -217,3 +217,9 @@ body.ovl main{overflow:hidden;touch-action:none}
 .st-xpl .xpbar{display:block;height:4px;border-radius:2px;background:rgba(127,127,127,.22);margin-top:7px;overflow:hidden;max-width:220px}.st-xpl .xpbar i{display:block;height:100%;background:var(--red);border-radius:2px}
 .accreqt{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--chip);font:inherit;font-size:14px;line-height:1.5;white-space:pre-wrap;color:var(--ink)}
 .accov .onbbtns a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center}
+/* 4.76: функции косметолога, открываемые «обновлениями» (21d-feat.js) */
+html[data-fh~="cmp"] [data-cmptoggle],html[data-fh~="cmp"] [data-cmpgo],html[data-fh~="cmp"] [data-cmpopen],html[data-fh~="cmp"] [data-cmpadd],html[data-fh~="cmp"] [data-cmppick],html[data-fh~="cmp"] .cmpbar{display:none!important}
+html[data-fh~="cal"] [data-calbook],html[data-fh~="cal"] [data-calics],html[data-fh~="cal"] [data-calhome]{display:none!important}
+html[data-fh~="mysch"] [data-mysnew],html[data-fh~="mysch"] [data-myscopy],html[data-fh~="mysch"] [data-mysedit],html[data-fh~="mysch"] [data-sgrp="my"]{display:none!important}
+html[data-fh~="story"] [data-tipsty],html[data-fh~="story"] .factst{display:none!important}
+html[data-fh~="run"] [data-runk],html[data-fh~="run"] [data-runp],html[data-fh~="run"] [data-runm]{display:none!important}

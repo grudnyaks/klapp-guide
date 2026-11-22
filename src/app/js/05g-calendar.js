@@ -6,7 +6,7 @@ const closeSheet=()=>{const m=document.getElementById('fmtm');if(m)m.remove();};
 const calT=t=>/^\d\d:\d\d$/.test(t||'')?t:'';
 const CAL_K={v:'визит',c:'чек-ап',w:'пора написать',bd:'день рождения'};
 const calMode=()=>LS('klapp-calm','week')==='month'?'month':'week';
-const calOk=()=>!(typeof mbOnly==='function'&&mbOnly())&&!(typeof isBrand==='function'&&isBrand())&&!isDemo();
+const calOk=()=>!(typeof mbOnly==='function'&&mbOnly())&&!(typeof isBrand==='function'&&isBrand())&&!isDemo()&&(typeof featOn!=='function'||featOn('cal'));
 const calSup=(c,d)=>(c.visits||[]).some(v=>v.date>=d);   /* запись выполнена, если после неё уже был визит */
 function calEvents(from,to){const E={},add=(d,e)=>{if(d&&d>=from&&d<=to)(E[d]=E[d]||[]).push(e);},t=todayS();
   CAB.clients.forEach(c=>{const vs=(c.visits||[]).slice().sort((a,b)=>a.date<b.date?-1:1);

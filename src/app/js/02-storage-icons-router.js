@@ -86,6 +86,7 @@ function typoNbsp(root){try{if(!root||root.nodeType!==1)return;if(root.closest&&
   let n;while((n=tw.nextNode())){const v=n.nodeValue;if(v.length>3&&v.indexOf(' ')>=0){const w=typoGlue(v.replace(NBSP_RE,'$1$2 ').replace(NBSP_RE,'$1$2 '));if(w!==v)n.nodeValue=w;}}}catch(e){}}
 try{new MutationObserver(ms=>{for(const m of ms)for(const a of m.addedNodes)if(a.nodeType===1)typoNbsp(a);}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
 function render(fresh){
+  try{featApply();}catch(e){}
   const due=cabDueCount();
   const curTab=TABMAP[state.tab]||state.tab;
   if(fresh!==false){try{statTab(state.view||curTab);}catch(e){}}

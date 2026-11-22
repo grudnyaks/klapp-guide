@@ -30,7 +30,7 @@ function sheet(html){let m=document.getElementById('fmtm');if(m)m.remove();m=doc
    и при выпуске без записи — например, 4.38–4.40 — новости 4.37 никто не видел). Не больше 6 пунктов, новые сверху. */
 const vNum=v=>{const [a,b]=String(v).split('.');return (+a||0)*1000+(+b||0);};
 const WN_KEYS=()=>Object.keys(WHATSNEW).filter(k=>vNum(k)<=vNum(VERMIN)).sort((a,b)=>vNum(b)-vNum(a));
-function wnItems(from){const ks=WN_KEYS().filter(k=>from?vNum(k)>vNum(from):true);const L=[];(ks.length?ks:WN_KEYS().slice(0,1)).forEach(k=>WHATSNEW[k].forEach(x=>L.push(x)));/* 4.53: правило «Что нового» (решение 18.11): только то, что нужно всем — без удалений, сверок по фото и инструментов одной роли;
+function wnItems(from){const ks=WN_KEYS().filter(k=>from?vNum(k)>vNum(from):true);const L=[];(ks.length?ks:WN_KEYS().slice(0,1)).forEach(k=>WHATSNEW[k].forEach(x=>{if(typeof featText!=='function'||featText(x.join(' ')))L.push(x);}));/* 4.53: правило «Что нового» (решение 18.11): только то, что нужно всем — без удалений, сверок по фото и инструментов одной роли;
    первым — исправления и мелкие доработки, последним — тёплая строка */
   return [WN_FIRST,...L.slice(0,4),WN_LAST];}
 const WN_FIRST=['Исправления и доработки','Поправили ошибки и мелкие недочёты — приложение работает стабильнее.'],WN_LAST=['Ещё больше заботы о вас','И ещё больше удобных функций — уже в работе. Спасибо, что вы с KLAPP.'];
@@ -172,7 +172,7 @@ function helpList(){let r='';try{r=accRole();}catch(e){}if(r==='b')return HELP_B
   let prog=false;try{prog=inProgram();}catch(e){}
   const base=HELP.filter(([q])=>prog||!/^(Как растёт статус|Как сдать аттестацию)/.test(q));
   const i=base.findIndex(([q])=>q.startsWith('Как отправить клиенту шпаргалку'));base.splice(i<0?3:i+1,0,...HELP_ADD);
-  return (r==='k'?HELP_K:r==='t'?HELP_T:[]).concat(base);}
+  return (r==='k'?HELP_K:r==='t'?HELP_T:[]).concat(base).filter(x=>typeof featText!=='function'||featText(x.join(' ')));}
 VIEWS.help=function(){setTop('Как пользоваться',true);
   return `<section class="intro"><h1>Как пользоваться</h1><p>Короткие ответы на частые вопросы. Нажмите на вопрос, чтобы раскрыть ответ.</p></section>
   ${helpList().map(([q,a])=>`<details class="qdl"><summary>${q}${I.plus}</summary><p class="snote" style="padding:0 20px 14px">${a}</p></details>`).join('')}
