@@ -173,3 +173,5 @@
 @media (min-width:600px){.intro h1{font-size:32px}.lhead h1,.phead h1{font-size:32px}}
 
 .incibox.acclk{display:block;width:100%;text-align:left;padding:14px 16px;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}.incibox.acclk::before{content:"🔒 "}
+/* 4.74: содержимое закрытых <details> не должно давать пустое место под нижней панелью карточки */
+details:not([open])>:not(summary){display:none!important}

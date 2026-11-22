@@ -208,7 +208,7 @@ function gmLoop(now){
 function gmPhys(h){
   const B=GM.bodies,W=GM.W,H=GM.H,G=2000*W/360,gh=G*h*h,vmax=W*.022,merges=[];
   for(const b of B){let vx=(b.x-b.px)*.998,vy=(b.y-b.py)*.998;const v=Math.hypot(vx,vy);if(v>vmax){vx*=vmax/v;vy*=vmax/v;}
-    b.px=b.x;b.py=b.y;b.x+=vx;b.y+=vy+gh;b.ox=b.x;b.oy=b.y;b.age+=h;b.c=0;b.tx=0;if(b.pop<1)b.pop=Math.min(1,b.pop+h*3.5);b.rc=b.r*(b.pop<1?.75+.25*b.pop:1);}
+    b.px=b.x;b.py=b.y;b.x+=vx;b.y+=vy+gh;b.ox=b.x;b.oy=b.y;b.age+=h;b.c=0;b.tx=0;b.sL=b.sR=b.sV=0;if(b.pop<1)b.pop=Math.min(1,b.pop+h*3.5);b.rc=b.r*(b.pop<1?.75+.25*b.pop:1);}
   const nB=B.length;
   for(let it=0;it<8;it++){const rev=(it+(GM.flip=(GM.flip||0)+1))&1;   /* 4.69: порядок пар чередуется — раньше всегда слева направо, и стопка ползла влево */
     for(let ii=0;ii<nB;ii++){const i=rev?nB-1-ii:ii,a=B[i];if(a.dead)continue;
@@ -218,26 +218,28 @@ function gmPhys(h){
         if(a.lv===b.lv){a.dead=b.dead=true;merges.push([a,b]);break;}
         const ma=a.r*a.r,mb=b.r*b.r,ov=(m-d)*.6,ka=mb/(ma+mb),kb=ma/(ma+mb); // мягко: 60% перекрытия за проход
         a.x-=nx*ov*ka;a.y-=ny*ov*ka;b.x+=nx*ov*kb;b.y+=ny*ov*kb;
-        if(it===0){ // трение по касательной: гасим взаимное скольжение
-          const tx=-ny,ty=nx,rv=((b.x-b.px)-(a.x-a.px))*tx+((b.y-b.py)-(a.y-a.py))*ty,f=rv*.07;
+        if(it===0){ // трение по касательной: гасим взаимное скольжение (4.74: слабее — шары скатываются, а не липнут)
+          /* опора: кто под кем и с какой стороны — покой разрешён только устойчиво лежащим */
+          if(ny>0){if(Math.abs(nx)<.02)a.sV=1;else if(nx<0)a.sL=1;else a.sR=1;}else if(ny<0){if(Math.abs(nx)<.02)b.sV=1;else if(nx>0)b.sL=1;else b.sR=1;}
+          const tx=-ny,ty=nx,rv=((b.x-b.px)-(a.x-a.px))*tx+((b.y-b.py)-(a.y-a.py))*ty,f=rv*.012;
           a.px-=tx*f*ka;a.py-=ty*f*ka;b.px+=tx*f*kb;b.py+=ty*f*kb;a.c++;b.c++;a.tx-=rv*kb;b.tx+=rv*ka;}
       }
     }
     for(const b of B){
-      if(b.x-b.rc<0){b.x=b.rc;if(it===0){b.c++;b.tx+=(b.y-b.py);}}
-      if(b.x+b.rc>W){b.x=W-b.rc;if(it===0){b.c++;b.tx-=(b.y-b.py);}}
-      if(b.y+b.rc>H){b.y=H-b.rc;if(it===0){b.px=b.x-(b.x-b.px)*.985;b.c++;b.tx+=(b.x-b.px);}}
+      if(b.x-b.rc<0){b.x=b.rc;if(it===0){b.c++;b.sL=1;b.tx+=(b.y-b.py);}}
+      if(b.x+b.rc>W){b.x=W-b.rc;if(it===0){b.c++;b.sR=1;b.tx-=(b.y-b.py);}}
+      if(b.y+b.rc>H){b.y=H-b.rc;if(it===0){b.sV=1;b.px=b.x-(b.x-b.px)*.985;b.c++;b.tx+=(b.x-b.px);}}
     }
   }
   // спокойствие: скорость в сторону выталкивания (отскок) гасится, в контакте скорость плавно затухает
   const eps=GM.W*3.2e-5;
   for(const b of B){if(b.dead)continue;
     /* 4.69: покой — в опоре и почти не сдвинулась за шаг → стоит ровно там же (иначе гравитация + выталкивание давали ползучесть вбок) */
-    if(b.c&&b.age>.6&&Math.abs(b.x-b.px)<eps&&Math.abs(b.y-b.py)<eps){b.x=b.px;b.y=b.py;continue;}
+    if(b.c&&b.age>.6&&(b.sV||(b.sL&&b.sR))&&Math.abs(b.x-b.px)<eps&&Math.abs(b.y-b.py)<eps){b.x=b.px;b.y=b.py;continue;}
     const cx=b.x-b.ox,cy=b.y-b.oy,cl=Math.hypot(cx,cy);
     if(cl>1e-6){const nx=cx/cl,ny=cy/cl,vx=b.x-b.px,vy=b.y-b.py,vn=vx*nx+vy*ny;   // удар без отскока
       if(vn>0){b.px+=nx*vn*.95;b.py+=ny*vn*.95;}}
-    if(b.c){b.px=b.x-(b.x-b.px)*.996;b.py=b.y-(b.y-b.py)*.996;}}
+    if(b.c){b.px=b.x-(b.x-b.px)*.998;b.py=b.y-(b.y-b.py)*.998;}   /* 4.74: меньше вязкости в контакте — шары катятся и соскальзывают */}
   // поворот: в контакте — катится (угол = путь / радиус), в полёте — медленно затухает
   for(const b of B){if(b.dead)continue;const vx=b.x-b.px;
     if(b.c){const tw=(b.y+b.rc>=H-.5?vx:vx*.6+b.tx*.4)/b.r;b.w+=(tw-b.w)*.25;}else b.w*=.995;

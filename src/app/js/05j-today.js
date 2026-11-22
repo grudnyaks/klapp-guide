@@ -50,7 +50,7 @@ async function tdyPick(){const cap=await window.__cap;
       /* 4.70: системное окно выбора не открылось — свой список с поиском */
       try{const r=await cap.CT.getContacts({projection:{name:true,phones:true}});const L=((r&&r.contacts)||[]).map(cv).filter(x=>x.name||x.phone).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
         if(!L.length){toast('В контактах телефона пусто');return null;}return await tdyList(L);}
-      catch(e2){const m2=String(e2&&e2.message||e2);try{statEv('контакты','список: '+m2.slice(0,100));}catch(_){}toast('Контакты не открылись: '+m2.slice(0,80));return null;}}}
+      catch(e2){const m2=String(e2&&e2.message||e2);try{statEv('контакты','список: '+m2.slice(0,100));}catch(_){}toast(/Missing the following permissions/i.test(m2)?'Для контактов нужна новая версия приложения: скачайте KLAPP Pro заново с gru-pro.ru и установите поверх — данные сохранятся':'Контакты не открылись: '+m2.slice(0,80));return null;}}}
   if(navigator.contacts&&navigator.contacts.select){const L=await navigator.contacts.select(['name','tel'],{multiple:false});const x=L&&L[0];if(!x)return null;return {name:((x.name||[])[0]||'').trim(),phone:((x.tel||[])[0]||'').trim()};}
   toast('На этом телефоне выбор контакта недоступен — впишите имя и телефон');return null;}
 function tdyList(L){return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;ovlThen(()=>res(v));};   /* окно закрывается вместе со своей записью в истории — потом переход к клиенту */

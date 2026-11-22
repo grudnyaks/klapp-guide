@@ -133,3 +133,5 @@
 .qday.qdmini{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:0 16px;padding:9px 14px;text-align:left;font:500 13.5px/1.2 Jost,sans-serif;color:var(--ink)}
 .qday.qdmini .fk{margin:0}.qday.qdmini .qds{margin-left:auto}.qday.qdmini svg{width:14px;height:14px;flex:none;opacity:.6}
 .qday.qdmini.ok>span:nth-child(2){color:var(--ok,#2e7d32)}
+/* 4.74: «подложка» под панелью растягивала прокрутку — пустое поле под «В заказ» в самом низу карточки */
+.pbar::after{display:none!important}
