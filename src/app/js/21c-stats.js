@@ -5,7 +5,10 @@
    Адрес приёмника — D.stats.url (в базе, обновляется по воздуху). Очередь — LS klapp-statq, до 400 событий. */
 const STAT_URL=(D.stats&&D.stats.url)||'',STAT_KEY='acPajbwgcvXmZCHisNbkYxtV',STAT_Q='klapp-statq';
 const statOn=()=>{try{const o=LS('klapp-stat',null);return !!(STAT_URL&&o&&o.ok===1&&ACC&&ACC.i);}catch(e){return false;}};
-const statPl=()=>{try{const p=window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform();if(p&&p!=='web')return p;}catch(e){}return /iPhone|iPad/.test(navigator.userAgent)?'iphone-web':/Android/.test(navigator.userAgent)?'android-web':'web';};
+/* 4.73: мягкая метка устройства — случайные 5 знаков, к телефону и личным данным не привязаны; пишутся в «Версия · устройство» */
+const statDev=()=>{try{let m=localStorage.getItem('kpdev');if(!/^[A-Z0-9]{5}$/.test(m||'')){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(5));m=[...r].map(x=>A[x%A.length]).join('');localStorage.setItem('kpdev',m);}return m;}catch(e){return '';}};
+const statPl0=()=>{try{const p=window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform();if(p&&p!=='web')return p;}catch(e){}return /iPhone|iPad/.test(navigator.userAgent)?'iphone-web':/Android/.test(navigator.userAgent)?'android-web':'web';};
+const statPl=()=>{const d=statDev();return statPl0()+(d?' · '+d:'');};
 let STQ=LS(STAT_Q,[]);if(!Array.isArray(STQ))STQ=[];
 const STS={t0:Date.now(),tabs:{},cnt:{}};
 /* 4.31: мелкие действия не шлём строкой каждое — считаем и добавляем к строке «сессия» */
@@ -24,7 +27,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){statSess()
 /* внешние ссылки — только адрес сайта */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="http"],a[href^="tg:"]');if(!a)return;try{const u=new URL(a.href);statEv('ссылка',u.protocol==='tg:'?'telegram':u.hostname.replace(/^www\./,''));}catch(e){}},true);
 /* согласие: спрашиваем один раз, когда есть код и адрес приёмника; поменять — в Настройках */
-const STAT_TXT='Чтобы делать приложение лучше, KLAPP Pro отправляет в KLAPP обезличенную по клиентам статистику: когда вы открываете приложение и сколько им пользуетесь, какие разделы открываете, результаты тестов и игры, отмеченное обучение, запуск процедур по шагам, сколько карточек повторили, факт отправки заказа (число позиций, без состава), что отправляете клиентам (карточка, сторис, схема) и переходы на сайт. Вместе со статистикой передаются номер и имя из вашего кода доступа. Данные ваших клиентов не передаются никогда. Согласие можно отозвать в Настройках в любой момент.';
+const STAT_TXT='Чтобы делать приложение лучше, KLAPP Pro отправляет в KLAPP обезличенную по клиентам статистику: когда вы открываете приложение и сколько им пользуетесь, какие разделы открываете, результаты тестов и игры, отмеченное обучение, запуск процедур по шагам, сколько карточек повторили, факт отправки заказа (число позиций, без состава), что отправляете клиентам (карточка, сторис, схема) и переходы на сайт. Вместе со статистикой передаются номер и имя из вашего кода доступа. Также передаётся служебная отметка устройства — случайный номер, который не связан с телефоном и личными данными: по нему видно, на скольких устройствах работает код. Данные ваших клиентов не передаются никогда. Согласие можно отозвать в Настройках в любой момент.';
 function statAsk(){if(!STAT_URL||!ACC||!ACC.i||LS('klapp-stat',null))return false;
   sheet(`<b>Статистика использования</b><p class="snote" style="margin:-2px 0 10px;line-height:1.45">${STAT_TXT}</p>
    <button class="btn red" data-statok="1">Согласен</button><button class="btn ghost" data-statok="0">Не отправлять</button>`);return true;}
@@ -39,4 +42,4 @@ function statClick(d){
   return false;}
 /* старт: событие запуска и досылка очереди */
 setTimeout(()=>{if(statOn()){statEv('запуск','');statSend();}else if(!document.querySelector('#acc,#accw,#fmtm,.onb,.flash,.celeb'))statAsk();},6000);
-window.__klappStat={on:statOn,q:()=>STQ.slice(),ev:(t,d)=>statEv(t,d),send:()=>statSend(),ask:()=>statAsk(),url:()=>STAT_URL};
+window.__klappStat={on:statOn,q:()=>STQ.slice(),ev:(t,d)=>statEv(t,d),send:()=>statSend(),ask:()=>statAsk(),url:()=>STAT_URL,pl:()=>statPl(),txt:()=>STAT_TXT};

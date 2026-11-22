@@ -29,7 +29,7 @@ details{margin:24px 0 0}summary{cursor:pointer;color:var(--muted)}
 <div id="keyw" hidden class="warn"><b>Подключите ключ.</b> Это новая версия генератора без ключа внутри. Выберите файл вашего прежнего генератора (KLAPP_generator….html) — ключ возьмётся из него и останется только в этой вкладке.<br><input id="keyf" type="file" accept=".html,text/html" style="margin-top:8px"></div>
 <div class="row"><label><span>Имя и фамилия косметолога *</span><input id="n" autocomplete="off" placeholder="Анна Иванова"></label>
 <label><span>Салон или клиника</span><input id="s" autocomplete="off" placeholder="Клиника «Эстетика»"></label></div>
-<div class="row"><label><span>Срок доступа</span><select id="m"><option value="1">1 месяц</option><option value="3" selected>3 месяца</option><option value="6">6 месяцев</option><option value="12">12 месяцев</option><option value="0">Бессрочно (VIP)</option></select></label>
+<div class="row"><label><span>Срок доступа</span><select id="m"><option value="1">1 месяц</option><option value="3" selected>3 месяца</option><option value="6">6 месяцев</option><option value="12">12 месяцев</option><option value="0">Бессрочно (VIP)</option><option value="t3">Пробный — 3 дня</option><option value="t7">Пробный — 7 дней</option></select></label>
 <label><span>Начало</span><input id="d" type="date"></label></div>
 <div class="row"><label><span>Роль</span><select id="role"><option value="c" selected>Косметолог</option><option value="m">Менеджер</option><option value="t">Тренер</option><option value="p">Партнёр</option><option value="k">Куратор</option><option value="r">Региональный менеджер</option><option value="b">Бренд-менеджер</option></select></label>
 <label><span>Программа лояльности</span><select id="st"><option value="0" selected>Не участвует</option><option value="1">Новичок</option><option value="2">Специалист</option><option value="3">Профессионал</option><option value="4">Эксперт</option></select></label></div>
@@ -91,6 +91,7 @@ const STN=['Новичок','Специалист','Профессионал','�
 const ROLEN={c:'Косметолог',m:'Менеджер',t:'Тренер',p:'Партнёр',k:'Куратор',r:'Региональный менеджер',b:'Бренд-менеджер'};
 const stn=x=>+x>=1?STN[+x-1]:'не участвует';
 const VIP='9999-12-31',until=e=>e===VIP?'бессрочно':'до '+ru(e);
+const addD=(s,n)=>{const [y,mo,da]=s.split('-').map(Number);return iso(new Date(y,mo-1,da+n));};
 const addM=(s,m)=>{const [y,mo,da]=s.split('-').map(Number);const d=new Date(y,mo-1+m,da);if(d.getDate()!==da)d.setDate(0);return iso(d);};
 const rid=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(6));return [...r].map(x=>A[x%A.length]).join('');};
 let LAST=null;
@@ -124,8 +125,8 @@ async function drawCard(c){await cardFonts();const cv=$('card'),x=cv.getContext(
   gg.addColorStop(.3,T.hi+'00');gg.addColorStop(.44,T.hi+'70');gg.addColorStop(.56,T.hi+'00');x.fillStyle=gg;x.fillRect(0,0,W,H);
   const dark=vip;x.fillStyle=T.ink;x.font='600 76px KJost,Arial';LS('6px');x.fillText('KLAPP',82,150);
   x.font='400 31px KMono,monospace';LS('5px');x.globalAlpha=.75;x.fillText('PROFESSIONAL ACCESS',84,206);x.globalAlpha=1;
-  x.textAlign='right';x.fillStyle=vip?'#FF4438':T.ink;x.font='300 218px KJost,Arial';LS('-8px');x.fillText(vip?'∞':String(c.m),W-72,232);
-  x.font='400 31px KMono,monospace';LS('4px');x.fillStyle=T.ink;x.globalAlpha=.8;x.fillText((vip?'без срока':monthsW(c.m)).toUpperCase(),W-78,292);x.globalAlpha=1;x.textAlign='left';LS('0px');
+  x.textAlign='right';x.fillStyle=vip?'#FF4438':T.ink;x.font='300 218px KJost,Arial';LS('-8px');x.fillText(vip?'∞':String(c.dd||c.m),W-72,232);
+  x.font='400 31px KMono,monospace';LS('4px');x.fillStyle=T.ink;x.globalAlpha=.8;x.fillText((vip?'без срока':c.dd?(c.dd<5?'дня · пробный':'дней · пробный'):monthsW(c.m)).toUpperCase(),W-78,292);x.globalAlpha=1;x.textAlign='left';LS('0px');
   const PX=45,PY=H-45-270,PW=W-90,PH=270;
   const snap=document.createElement('canvas');snap.width=W;snap.height=H;snap.getContext('2d').drawImage(cv,0,0);
   x.save();rr(PX,PY,PW,PH,48);x.clip();try{x.filter='blur(26px) saturate(1.3)';}catch(e){}x.drawImage(snap,0,0);x.filter='none';
@@ -157,12 +158,12 @@ function recover(){const t=$('rmsg').value,out=$('rout');const m=t.match(/KP1\.(
   const H=st('kp-hist')||[],had=H.some(y=>y.i===x.i);if(!had){H.push(x);H.sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));st('kp-hist',H);hist();}
   out.innerHTML=`<b class="ok">№ ${esc(x.i)}</b> — ${esc(x.n)}${x.s?' ('+esc(x.s)+')':''}, ${esc((ROLEN[role]||'').toLowerCase())}, ступень: ${esc(stn(x.st))}, выдан ${esc(ru(x.d))}, ${esc(until(x.e))}.<br><small>${had?'Этот код уже есть в журнале.':'Добавлен в журнал — теперь доступна кнопка «Код и сообщение».'}${p.k&&JWK&&p.k!==JWK.kid?' Внимание: код подписан другим ключом.':''}</small>`;}
 async function make(){
-  $('err').textContent='';const n=$('n').value.trim().replace(/\s+/g,' '),s=$('s').value.trim().replace(/\s+/g,' '),d=$('d').value||iso(new Date()),m=+$('m').value;
+  $('err').textContent='';const n=$('n').value.trim().replace(/\s+/g,' '),s=$('s').value.trim().replace(/\s+/g,' '),d=$('d').value||iso(new Date()),mv=$('m').value,tdays=/^t\d+$/.test(mv)?+mv.slice(1):0,m=tdays?-1:+mv;
   if(!n){$('err').textContent='Впишите имя косметолога.';$('n').focus();return;}
   if(!JWK){$('err').textContent='Сначала подключите ключ: выберите файл прежнего генератора вверху страницы.';return;}
   if(!(window.crypto&&crypto.subtle)){$('err').textContent='Этот браузер не умеет подписывать коды. Откройте файл в Google Chrome.';return;}
   const stv=+$('st').value||0, role=$('role').value||'c';
-  const p={v:1,k:JWK.kid,i:rid(),n:n.slice(0,60),s:s.slice(0,60),d,e:m?addM(d,m):VIP,st:stv};if(!m)p.vip=1;if(role!=='c')p.r=role;const trn='tk'.includes(role),ml=$('ml').value.trim();if(trn){p.tr=1;if(/^https:\/\/\S+$/.test(ml))p.ml=ml;else if(ml){$('err').textContent='Ссылка на архив должна начинаться с https://';return;}}
+  const p={v:1,k:JWK.kid,i:rid(),n:n.slice(0,60),s:s.slice(0,60),d,e:tdays?addD(d,tdays):m?addM(d,m):VIP,st:stv};if(!m)p.vip=1;if(tdays)p.pr=1;if(role!=='c')p.r=role;const trn='tk'.includes(role),ml=$('ml').value.trim();if(trn){p.tr=1;if(/^https:\/\/\S+$/.test(ml))p.ml=ml;else if(ml){$('err').textContent='Ссылка на архив должна начинаться с https://';return;}}
   const pl=b64u(new TextEncoder().encode(JSON.stringify(p)));
   const key=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:JWK.x,y:JWK.y,d:JWK.d,ext:true},{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
   const sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,new TextEncoder().encode('KP1.'+pl));
@@ -172,16 +173,17 @@ async function make(){
   const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pub,sig,new TextEncoder().encode('KP1.'+pl));
   if(!ok){$('err').textContent='Самопроверка не прошла — код не отправляйте, напишите Claude.';return;}
   const first=n.split(' ')[0];
-  const msg=buildMsg({n,r:role,st:stv,e:p.e,i:p.i,tr:p.tr,code});
+  let msg=buildMsg({n,r:role,st:stv,e:p.e,i:p.i,tr:p.tr,code});
+  if(tdays)msg+='\n\nЭто пробный доступ на '+tdays+' '+(tdays<5?'дня':'дней')+' — до '+ru(p.e)+'. Чтобы продолжить после, запросите персональный код в приложении: «Запросить код».';
   if(false){let msg0=($('tpl').value||TPL0).replace(/\{имя\}/g,first).replace(/\{ступень\}/g,stn(stv)).replace(/\{роль\}/g,ROLEN[role].toLowerCase()).replace(/\{срок\}/g,until(p.e)).replace(/до \{до\}/g,until(p.e)).replace(/\{до\}/g,ru(p.e)).replace(/\{код\}/g,code).replace(/\{номер\}/g,p.i).replace(/(Ступень в программе развития KLAPP: [^\n]*)/,p.tr?'$1\nВам также открыт раздел «Тренерская» для тренеров KLAPP.':'$1');
   /* 4.22: роль — строкой; «не участвует» — строку ступени убираем */
   if(role!=='c')msg0=msg0.replace(/(открыт [^\n]*\n)/,'$1Роль: '+ROLEN[role].toLowerCase()+' KLAPP.\n');
   if(!stv)msg0=msg0.replace(/Ступень в программе развития KLAPP: [^\n]*\n?/,'');
   }
-  const tsv=[p.i,n,s,ru(d),ru(p.e),'','',stv?STN[stv-1]:'',p.tr?'да':''].join('\t');
-  LAST={msg,code,tsv,card:{n,i:p.i,e:p.e,m}};drawCard(LAST.card);$('cardw').hidden=false;$('msg').value=msg;$('out').style.display='block';
-  $('chk').textContent=`✓ ${p.vip?'VIP-код':'Код'} №${p.i} для «${n}» (${ROLEN[role].toLowerCase()}, ${stn(stv)}) ${until(p.e)} создан и проверен.`;
-  const H=st('kp-hist')||[];H.unshift({i:p.i,n,s,d,e:p.e,st:stv,tr:p.tr?1:0,r:role,code});st('kp-hist',H.slice(0,2000));hist();
+  const tsv=[p.i,n,s,ru(d),ru(p.e),'','',stv?STN[stv-1]:'',p.tr?'да':'',tdays?'пробный':''].join('\t');
+  LAST={msg,code,tsv,card:{n,i:p.i,e:p.e,m:tdays?1:m,dd:tdays}};drawCard(LAST.card);$('cardw').hidden=false;$('msg').value=msg;$('out').style.display='block';
+  $('chk').textContent=`✓ ${p.vip?'VIP-код':tdays?'Пробный код':'Код'} №${p.i} для «${n}» (${ROLEN[role].toLowerCase()}, ${stn(stv)}) ${until(p.e)} создан и проверен.`;
+  const H=st('kp-hist')||[];H.unshift({i:p.i,n,s,d,e:p.e,st:stv,tr:p.tr?1:0,r:role,code,pr:tdays?1:0});st('kp-hist',H.slice(0,2000));hist();
   $('out').scrollIntoView({behavior:'smooth'});}
 async function copy(t,btn){try{await navigator.clipboard.writeText(t);}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
   if(btn){const o=btn.textContent;btn.textContent='Скопировано ✓';setTimeout(()=>btn.textContent=o,1400);}}
@@ -193,7 +195,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.dataset.hm){const x=(st('kp-hist')||[])[+b.dataset.hm];if(x&&x.code)copy(buildMsg(x),b);}
   else if(b.dataset.h){const x=(st('kp-hist')||[])[+b.dataset.h];if(x)copy([x.i,x.n,x.s,ru(x.d),ru(x.e),'','',x.st?STN[x.st-1]:'',x.tr?'да':''].join('\t'),b);}
   else if(b.dataset.hc){const x=(st('kp-hist')||[])[+b.dataset.hc];if(x){const vip=x.e>='9999',[y1,m1]=x.d.split('-').map(Number),[y2,m2]=x.e.split('-').map(Number);
-    const m=vip?0:Math.max(1,(y2-y1)*12+(m2-m1));LAST=Object.assign(LAST||{},{card:{n:x.n,i:x.i,e:x.e,m}});drawCard(LAST.card).then(()=>{$('cardw').hidden=false;$('cardw').scrollIntoView({behavior:'smooth'});});}}
+    const m=vip?0:Math.max(1,(y2-y1)*12+(m2-m1));LAST=Object.assign(LAST||{},{card:{n:x.n,i:x.i,e:x.e,m,dd:x.pr?Math.round((Date.parse(x.e)-Date.parse(x.d))/864e5):0}});drawCard(LAST.card).then(()=>{$('cardw').hidden=false;$('cardw').scrollIntoView({behavior:'smooth'});});}}
   else if(b.id==='csv'){const H=st('kp-hist')||[];const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
     const csv='﻿'+['Номер кода;Имя;Салон;Выдан;Действует до;Ступень;Тренер'].concat(H.map(x=>[x.i,x.n,x.s,ru(x.d),ru(x.e),stn(x.st),x.tr?'да':''].map(q).join(';'))).join('\r\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='KLAPP_Pro_kody.csv';a.click();}
