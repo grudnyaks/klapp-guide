@@ -21,7 +21,9 @@ with sync_playwright() as p:
     t = pg.inner_text('#acc')
     chk('экран запроса: Telegram @gru_s и шаблон', '@gru_s' in t and 'Прошу код доступа' in t, t[:200])
     chk('ссылка Telegram', pg.get_attribute('[data-accreqtg]', 'href') == 'https://t.me/gru_s')
-    chk('без почты, пока она не задана в базе', pg.locator('[data-accreqm]').count() == 0)
+    import json as _j
+    _m = (_j.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data3.json'))).get('req') or {}).get('mail', '')
+    chk('кнопка почты есть, только если адрес задан в базе', pg.locator('[data-accreqm]').count() == (1 if _m else 0))
     pg.click('[data-accreqx]'); pg.wait_for_timeout(300)
     chk('«Назад» возвращает к вводу кода', pg.locator('#acccode').count() == 1)
     # 2. пробный код на 3 дня: всё открыто, плашка на главной
