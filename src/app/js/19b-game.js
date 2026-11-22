@@ -80,16 +80,18 @@ function gmCharges(){
   const ln=collection().filter(c=>c.done).length*3;
   const earned=qd+fc+ln,spent=QZS.gm.spent||0;
   return {qd,fc,ln,earned,spent,left:Math.max(0,earned-spent)};}
+/* 4.75: подарки адвента — каждое открытое окошко даёт один бонус в игре без зарядов */
+function gmGifts(){let n=0;try{n=Object.keys((typeof ADV!=='undefined'&&ADV.done)||{}).length;}catch(e){}return Math.max(0,n-(QZS.gm.gused||0));}
 function gmZap(){const z=document.getElementById('gm-z');if(z)z.textContent=gmCharges().left;}
 function gmBoostSheet(){
   if(GM&&!GM.ended)GM.paused=true;const c=gmCharges(),old=document.querySelector('.gm-sheet');if(old)old.remove();
   const box=document.createElement('div');box.className='gm-sheet gm-bst';
-  box.innerHTML=`<div class="gm-sh"><b>Заряды · ⚡ ${c.left}</b><button class="gm-ic" data-gmshx aria-label="Закрыть">✕</button></div>
-   <div class="gm-bl">${GM_BOOST.filter(b=>b[0]!=='revive').map(([k,t,cost,d])=>`<button class="gm-bo" data-gmboost="${k}" ${c.left<cost?'disabled':''}><span><b>${t}</b><small>${d}</small></span><i>⚡ ${cost}</i></button>`).join('')}
+  box.innerHTML=`<div class="gm-sh"><b>Заряды · ⚡ ${c.left}${gmGifts()?' · 🎁 '+gmGifts():''}</b><button class="gm-ic" data-gmshx aria-label="Закрыть">✕</button></div>
+   <div class="gm-bl">${GM_BOOST.filter(b=>b[0]!=='revive').map(([k,t,cost,d])=>`<button class="gm-bo" data-gmboost="${k}" ${c.left<cost&&!gmGifts()?'disabled':''}><span><b>${t}</b><small>${d}</small></span><i>${gmGifts()?'🎁':'⚡ '+cost}</i></button>`).join('')}
    <p class="gm-bn"><b>Второй шанс</b> за ⚡ 2 появится после проигрыша.</p></div>
    <p class="gm-bh"><b>Как получить заряды</b>Заряды дают за учёбу в Академии, статус и опыт они не тратят.<br>Верный ответ на вопрос дня — ⚡ 1 (у вас ${c.qd}).<br>Каждые 10 выученных карточек — ⚡ 1 (у вас ${c.fc}).<br>Собранная линия в «Наградах» — ⚡ 3 (у вас ${c.ln}).<br>Всего заработано: ${c.earned}, потрачено: ${c.spent}.</p>`;
   document.getElementById('gm').appendChild(box);}
-function gmSpend(cost){const c=gmCharges();if(c.left<cost){toast('Не хватает зарядов — их дают за учёбу в Академии');return false;}QZS.gm.spent=(QZS.gm.spent||0)+cost;qzSave();gmZap();return true;}
+function gmSpend(cost){if(gmGifts()>0){QZS.gm.gused=(QZS.gm.gused||0)+1;qzSave();gmZap();toast('🎁 Подарок из адвент-календаря — заряды не тратятся');return true;}const c=gmCharges();if(c.left<cost){toast('Не хватает зарядов — их дают за учёбу в Академии');return false;}QZS.gm.spent=(QZS.gm.spent||0)+cost;qzSave();gmZap();return true;}
 function gmBoost(k){
   if(!GM)return;const B=GM_BOOST.find(b=>b[0]===k);if(!B)return;
   if(k==='revive'){if(!GM.ended||!gmSpend(B[2]))return;
@@ -268,7 +270,7 @@ function gmGold(){
 function gmEnd(){
   if(!GM||GM.ended)return;GM.ended=true;try{statEv('игра','счёт '+GM.score);}catch(e){}QZS.gm.save=null;qzSave();const rec=GM.score>(QZS.gm.best||0);if(rec){QZS.gm.best=GM.score;qzSave();}
   const m=document.createElement('div');m.className='gm-end';
-  m.innerHTML=`<p class="gm-k">Игра окончена</p><h3>${GM.score}</h3><p>${rec&&GM.score?'Новый рекорд!':'Рекорд: '+(QZS.gm.best||0)}</p><p class="gm-d">Дальше всего: ${esc(gmLine(GM.seen))}</p>${(()=>{const c=gmCharges().left;return GM.revived>=3?'':`<button class="btn" data-gmboost="revive" ${c<2?'disabled':''}>Второй шанс · ⚡ 2</button><p class="gm-sv">${c<2?'Зарядов: '+c+' — их дают за учёбу в Академии':'Зарядов: '+c}</p>`;})()}<button class="btn red" data-gmagain>Ещё раз</button><button class="gm-lnk" data-gmx>Выйти</button>`;
+  m.innerHTML=`<p class="gm-k">Игра окончена</p><h3>${GM.score}</h3><p>${rec&&GM.score?'Новый рекорд!':'Рекорд: '+(QZS.gm.best||0)}</p><p class="gm-d">Дальше всего: ${esc(gmLine(GM.seen))}</p>${(()=>{const c=gmCharges().left;return GM.revived>=3?'':`<button class="btn" data-gmboost="revive" ${c<2&&!gmGifts()?'disabled':''}>Второй шанс · ${gmGifts()?'🎁 подарок':'⚡ 2'}</button><p class="gm-sv">${c<2?'Зарядов: '+c+' — их дают за учёбу в Академии':'Зарядов: '+c}</p>`;})()}<button class="btn red" data-gmagain>Ещё раз</button><button class="gm-lnk" data-gmx>Выйти</button>`;
   document.querySelector('.gm-box').appendChild(m);buzz(30);
 }
 function gmDraw(){
@@ -300,4 +302,4 @@ function gmClick(d){
 }
 /* для проверок */
 window.__klappGame={look:k=>{GM_LOOK=k||'c';GM_T=null;},lock:()=>gmLock(),passLines:()=>{LINES.forEach(L=>QZS.att.push({scope:'line:'+L.id,pct:80,correct:8,total:10,ts:Date.now()}));},open:gmOpen,start:gmStart,raw:()=>GM,state:()=>GM&&{n:GM.bodies.length,score:GM.score,ended:GM.ended,seen:GM.seen,jit:Math.max(0,...GM.bodies.map(b=>Math.hypot(b.x-b.px,b.y-b.py))),tilt:Math.max(0,...GM.bodies.map(b=>Math.abs(Math.atan2(Math.sin(b.a),Math.cos(b.a)))))},
-  fit:gmFitRc,charges:gmCharges,grant:n=>{QZS.gm.spent=(QZS.gm.spent||0)-n;gmZap();},boost:gmBoost,end:()=>gmEnd(),drop:x=>{if(GM){GM.cool=0;GM.aim=x;gmDrop();}},put:(lv,x,y)=>{if(GM)GM.bodies.push({id:++GM.uid,x,y,px:x,py:y,r:GM.R(lv),rc:GM.R(lv),lv,age:2,pop:1,a:0,w:0});}};
+  fit:gmFitRc,charges:gmCharges,gifts:()=>gmGifts(),grant:n=>{QZS.gm.spent=(QZS.gm.spent||0)-n;gmZap();},boost:gmBoost,end:()=>gmEnd(),drop:x=>{if(GM){GM.cool=0;GM.aim=x;gmDrop();}},put:(lv,x,y)=>{if(GM)GM.bodies.push({id:++GM.uid,x,y,px:x,py:y,r:GM.R(lv),rc:GM.R(lv),lv,age:2,pop:1,a:0,w:0});}};
