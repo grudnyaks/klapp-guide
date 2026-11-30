@@ -8,8 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KLAPP Pro">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="theme-color" content="#ffffff">
 <title>KLAPP Pro</title>
 <script>
 /* 4.2: обновление кода по сети — только приложение Android.
@@ -1402,6 +1401,22 @@ body.ovl main{overflow:hidden;touch-action:none}
 /* 4.15.3: крупный шрифт (Настройки «Крупный»/«Очень крупный» или системный масштаб Android) — нижняя панель карточки не вылезает за экран */
 .pbar .pb{flex:0 1 auto;min-width:42px;overflow:hidden}.pbar .pb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root[data-fs="big"] .pbar .pb span{display:none}:root[data-fs="big"] .pbar .pb{padding:0;width:42px;justify-content:center}
+/* --- ПРАВКИ ДЛЯ IPHONE (SAFE AREA) --- */
+:root {
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+body {
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+}
+#main {
+  padding-bottom: calc(80px + var(--safe-bottom)) !important;
+}
+.tabs {
+  padding-bottom: calc(10px + var(--safe-bottom)) !important;
+  background-color: var(--paper) !important; /* Берет цвет из твоей темы */
+  border-top: 1px solid var(--line, rgba(0,0,0,0.1)); /* Добавим тонкую линию, чтобы меню отделялось от контента (если переменной --line нет, будет прозрачная) */
+}
 </style>
 <script>
 (function(){var r=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
