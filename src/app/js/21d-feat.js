@@ -6,7 +6,7 @@ const FEAT_ORDER=['cmp','cal','cards','mysch','story','reel','honors','run','gam
 const FEAT_NAME={cmp:'Сравнение препаратов',cal:'Календарь',cards:'Карточки повторения',mysch:'Своя схема',story:'Сторис',reel:'Рилс',honors:'Награды',run:'Режим процедуры',game:'Игра «Стакан»',themes:'Дизайны оформления'};
 /* по этим словам прячем строки «Что нового» и «Как пользоваться», пока функция закрыта */
 const FEAT_RX={cmp:/сравн/i,cal:/календар|в календарь/i,cards:/карточк[аи] повтор|карточ[еки]+ на сегодня|выученн|«Карточки»/i,mysch:/сво[яюей]+ схем|«Мои»|сделать своей/i,
-  story:/сторис/i,reel:/рилс/i,honors:/наград|медал|кубк|доска почёта/i,run:/режим[а-я]* процедур|таймер/i,game:/игр[аеуы]\b|«Стакан»|заряд/i,themes:/«Иней»|«Вишня»|«Аврора»|«Облако»|«Стекло»|дизайн[ыа]? оформлен|темы оформлен/i};
+  story:/сторис/i,reel:/рилс/i,honors:/наград|медал|кубк|доска почёта/i,run:/режим[а-я]* процедур|таймер/i,game:/игр|«Стакан»|заряд/i,themes:/«Иней»|«Вишня»|«Аврора»|«Облако»|«Стекло»|дизайн[ыа]? оформлен|темы оформлен/i};
 const featStage=()=>{let n=0;try{n=+((D.feat&&D.feat.stage)||0);const q=localStorage.getItem('klapp-featqa');if(q!==null)n=+q;}catch(e){}return n>0?Math.min(n,FEAT_ORDER.length):0;};
 const featCos=()=>{try{const r=accRole();return r==='c'||r==='';}catch(e){return false;}};
 function featOn(k){if(!featCos())return true;const i=FEAT_ORDER.indexOf(k);return i<0||i<featStage();}
