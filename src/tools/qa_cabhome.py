@@ -16,6 +16,8 @@ def start(p, fake=None):
     if fake: pg.add_init_script("(()=>{const T=new Date('%s').getTime(),R=Date,o=R.now();class D extends R{constructor(...a){super(...(a.length?a:[T+(R.now()-o)]));}static now(){return T+(R.now()-o);}};window.Date=D;})()" % fake)
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(URL); pg.wait_for_timeout(800); pg.evaluate(SEED)
+    # Дата курса относительная: блок «Пора пригласить» не должен исчезать с возрастом общего QA-сидера.
+    pg.evaluate("""()=>{const C=JSON.parse(localStorage.getItem('klapp-cab-v1')),c=C.clients.find(x=>x.id==='c2'),d=new Date();d.setDate(d.getDate()-8);c.visits[0].date=d.toISOString().slice(0,10);localStorage.setItem('klapp-cab-v1',JSON.stringify(C));}""")
     pg.evaluate(f"localStorage.setItem('klapp-acc',{json.dumps(ACC)})"); pg.reload(); pg.wait_for_timeout(1400)
     pg.evaluate("()=>document.querySelectorAll('.fmtm,.celeb,#onb').forEach(e=>e.remove())")
     return b, pg, errs
