@@ -8,7 +8,7 @@
   color-scheme: light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
+  /* 4.80: нижний safe-area учитывают сами панели и окна; повтор здесь оставлял пустую полосу под iPhone PWA. */
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){

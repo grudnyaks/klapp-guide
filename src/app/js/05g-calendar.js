@@ -71,11 +71,15 @@ function calIcs(E){const d=E.d.replace(/-/g,''),stamp=new Date().toISOString().r
 function calGoogle(E){const d=E.d.replace(/-/g,''),dates=E.t?`${d}T${E.t.replace(':','')}00/${d}T${String(Math.min(23,+E.t.slice(0,2)+1)).padStart(2,'0')}${E.t.slice(3,5)}00`:`${d}/${addD(E.d,1).replace(/-/g,'')}`;
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(E.title)+'&dates='+dates+(E.desc?'&details='+encodeURIComponent(E.desc):'');}
 let CALE=null;
-/* 4.44: Android — сразу календарь телефона (нужен APK 4.44+); iPhone/браузер — файл .ics открывается «Добавить в Календарь»; иначе — файл через «Поделиться» */
+/* 4.44: Android — сразу календарь телефона (нужен APK 4.44+); 4.80: iPhone/PWA — именованный .ics через системное «Поделиться», запасной путь — скачивание; иначе — общий shareFile */
 async function calPhone(E){const txt=calIcs(E),t0=E.t||'10:00',a=new Date(+E.d.slice(0,4),+E.d.slice(5,7)-1,+E.d.slice(8,10),+t0.slice(0,2),+t0.slice(3,5)),z=new Date(a.getTime()+3600e3);   /* 4.48: местное время по частям — без сдвига пояса, ровно 1 час */
   const cap=await window.__cap;if(cap&&cap.SB&&cap.SB.addEvent){try{const b0=a.getTime(),e0=z.getTime();await cap.SB.addEvent({title:E.title,desc:E.desc||'',begin:String(b0),end:String(e0),allDay:false});return;}catch(e){const m=String(e&&e.message||e);if(m.includes('no-calendar')){toast('На телефоне не найден календарь — попробуйте «Google Календарь»');return;}
       if(/not implemented|UNIMPLEMENTED|not available/i.test(m)){calOld(E,txt);return;}}}
-  if(!cap&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)){const u=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));location.href=u;setTimeout(()=>URL.revokeObjectURL(u),60e3);return;}
+  if(!cap&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)){
+    const name='KLAPP-'+E.d+'.ics',file=new File([txt],name,{type:'text/calendar'});
+    if(navigator.canShare&&navigator.share){try{if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:E.title});return;}}catch(e){if(e&&e.name==='AbortError')return;}}
+    const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60e3);
+    toast('Файл календаря сохранён. Откройте его и нажмите «Добавить в календарь».');return;}
   shareFile('KLAPP-'+E.d+'.ics','text/calendar',btoa(unescape(encodeURIComponent(txt))),E.title);}
 /* старый APK без нативного календаря: подсказать обновиться, но дать и запасные пути */
 function calOld(E,txt){CALE=E;sheet(`<b>Обновите приложение</b><p class="snote" style="margin:-4px 0 8px">Чтобы запись сразу открывалась в календаре телефона, установите свежую версию KLAPP Pro с <b>gru-pro.ru</b> → «Скачать для Android». Данные сохранятся.</p>
@@ -102,4 +106,4 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(d.calicsgo&&CALE){const E=CALE;closeSheet();if(d.calicsgo==='g'){openExt(calGoogle(E));return;}calPhone(E);return;}
 },true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-calhome]');if(!b)return;e.preventDefault();go({tab:'cab',view:'cab',cv:'cal'});});
-window.__klappCal={events:(a,b)=>calEvents(a,b),ics:ref=>{const E=calEv(ref);return E?calIcs(E):''},google:ref=>{const E=calEv(ref);return E?calGoogle(E):''}};
+window.__klappCal={events:(a,b)=>calEvents(a,b),ics:ref=>{const E=calEv(ref);return E?calIcs(E):''},google:ref=>{const E=calEv(ref);return E?calGoogle(E):''},phone:ref=>{const E=calEv(ref);return E?calPhone(E):Promise.resolve();}};
