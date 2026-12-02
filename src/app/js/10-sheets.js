@@ -34,12 +34,12 @@ function docLook(st){
   return {id:'official',panel:0,bg:'#ffffff',acc:'#ff4438',hf:'500 26px Jost',ink:'#111111',grey:'#55554f',mute:'#8a8a85',line:'#e4e4e2',hdr:'red',
     foot:{bg:'#111111',who:'#ff4438',name:'#fff',sub:'#c9c8c2',note:'#a5a49e',ring:'#ff4438',tag:'#6a6a64',slog:'#ff4438',brand:'#8a8a84'}};}
 const sheetRR=(x,X,Y,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h);};
-/* sheet: {kicker,title,sub,sections:[{h,items:[{t,s,tag}]}],foot,neutral} */
+/* sheet: {kicker,title,sub,sections:[{h,items:[{t,s,tag}]}],foot,neutral}; raw — сохранённый свободный текст итогов визита */
 async function drawSheet(sh){
   await fontsReady();
   const sg=proSign(),SO=(typeof sigOpt==='function')?sigOpt():{ph:1,nm:1,ct:1,nk:1,off:0},PHO=(sh.foot&&sg&&sh.foot.indexOf(sg)===0&&!SO.off&&SO.ph)?await proPhotoImg():null;
-  for(const sec of sh.sections) for(const it of sec.items) if(it.ph&&PH[it.ph]&&!it._ph){try{const im=new Image();im.src=PH[it.ph];await im.decode();it._ph=im;}catch(e){}}
-  for(const sec of sh.sections) for(const it of sec.items) if(it.ic&&!it._img){try{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(it.ic.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));await im.decode();it._img=im;}catch(e){}}
+  for(const sec of sh.sections||[]) for(const it of sec.items) if(it.ph&&PH[it.ph]&&!it._ph){try{const im=new Image();im.src=PH[it.ph];await im.decode();it._ph=im;}catch(e){}}
+  for(const sec of sh.sections||[]) for(const it of sec.items) if(it.ic&&!it._img){try{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(it.ic.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));await im.decode();it._img=im;}catch(e){}}
   const DL=docLook(sh.style||docStyle()),LK=DL.panel?1:null,NT=!!sh.neutral,ACC=NT?'#1d1d1b':DL.acc,FC=DL.foot;
   const W=1080,P=LK?96:72,IW=W-2*P; const c=document.createElement('canvas'); const x=c.getContext('2d');
   const ops=[]; let y=0;
@@ -49,7 +49,14 @@ async function drawSheet(sh){
   text(sh.title,DL.id==='cream'?'400 58px Jost':'400 54px "Roboto Mono"',DL.ink,68); if(sh.sub){y+=8;text(sh.sub,'300 32px Jost',DL.grey,44);}
   y+=26;
   if(sh.pair&&sh.pair.length===2){y+=18;const G=16,cw=(IW-G)/2,ch=Math.round(cw*1.33);ops.push({k:'pair',y,cw,ch,G});y+=ch+10;}
-  for(const s of sh.sections){ if(!s.items.length) continue; y+=24; ops.push({k:'line',y}); y+=34; text(DL.id==='cream'&&!NT?s.h:s.h.toUpperCase(),NT?'500 26px Jost':DL.hf,ACC,40); y+=6;
+  if(typeof sh.raw==='string')String(sh.raw).split(/\n/).forEach(line=>{
+    const t=line.trim();if(!t){y+=16;return;}
+    const head=t.length<=100&&/:$/.test(t)&&!/итоги визита/i.test(t)&&!/^[•·\-–—*]/.test(t);
+    if(head){y+=24;ops.push({k:'line',y});y+=34;text(DL.id==='cream'&&!NT?t.slice(0,-1):t.slice(0,-1).toUpperCase(),NT?'500 26px Jost':DL.hf,ACC,40);y+=6;return;}
+    const bullet=/^[•·\-–—*]\s*/.test(t),body=t.replace(/^[•·\-–—*]\s*/,''),ind=bullet?56:0,y0=y;
+    if(bullet)ops.push({k:'dot',y:y0+22});
+    text(body,/итоги визита/i.test(t)?'500 34px Jost':bullet?'300 30px Jost':'300 32px Jost',DL.ink,bullet?40:44,{x:P+ind,w:IW-ind});y+=12;
+  });else for(const s of sh.sections){ if(!s.items.length) continue; y+=24; ops.push({k:'line',y}); y+=34; text(DL.id==='cream'&&!NT?s.h:s.h.toUpperCase(),NT?'500 26px Jost':DL.hf,ACC,40); y+=6;
     s.items.forEach((it,i)=>{if(it.hd){y+=10;text(it.t.toUpperCase(),'500 24px "Roboto Mono"',ACC,34,{x:P,w:IW});y+=10;return;} const y0=y; const ind=it._ph?116:it._img?84:56; ops.push({k:'dot',y:y0+22,n:it.n,img:it._img,ph:it._ph}); text(it.t,it.p?'300 30px Jost':'500 34px Jost',DL.ink,it.p?40:44,{x:P+ind,w:IW-ind}); if(it.s){text(it.s,'300 28px Jost',DL.grey,38,{x:P+ind,w:IW-ind});} if(it.tag){text(it.tag,'400 24px "Roboto Mono"',DL.mute,34,{x:P+ind,w:IW-ind});} if(it._img&&y<y0+70)y=y0+70; if(it._ph&&y<y0+104)y=y0+104; y+=16;});}
   /* 4.8.3: подвал — как у «Моей рекомендации»: чёрная полоса, фото в красном кольце, «Ваш косметолог», имя, контакты, приписка */
   const F=(()=>{const sg=proSign(),f=sh.foot||'',sig=!!(sg&&f.indexOf(sg)===0),note=sig?f.slice(sg.length).replace(/^[.\s]+/,''):f,has=sig&&!SO.off&&(SO.nm||SO.ct||SO.nk||!!PHO);

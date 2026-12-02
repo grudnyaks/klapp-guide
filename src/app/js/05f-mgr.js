@@ -59,6 +59,7 @@ VIEWS.mgr=function(s){setTop('',false);
    ${mbBkCard()}
    ${MB.cos.length?hint('mb1','Как вести базу','После каждого заказа нажмите «Вставить заказ» — приложение само разберёт сообщение из «Моего заказа» и посчитает, сколько '+mbW('dat')+(mbReg()?' осталось до плана квартала.':' осталось до следующей ступени.')):''}
    <div class="mbtop"><button class="btn red sm" data-mbpaste>${I.plus} Вставить заказ</button><button class="btn ghost sm" data-mbnew>${I.plus} ${mbW('add')}</button><button class="btn ghost sm" data-mbrep>Отчёт за месяц</button>${mbRole()==='p'?`<button class="btn ghost sm" data-oopen>Мой заказ${ORD.items.length?' · '+ordCount():''}</button>`:''}${genOk()?`<button class="btn ghost sm" data-genopen>${genNoCert()?'Анонс семинара':'Анонс · сертификат'}</button>`:''}</div>
+   ${mbRole()==='p'?trnDocs():''}
    ${w.length?`<div class="grp">Неделя ${mbWho()} · ${w.length}</div><div class="mbweek">${w.slice(0,8).map(x=>`<button class="row" data-mbc="${esc(x.c.id)}"><span class="tx"><span class="nm">${esc(x.c.n)}</span><span class="sb">${esc(x.t)}</span></span><i class="mbtag mbt-${x.k}">${esc(x.l)}</i></button>`).join('')}</div>`:''}
    ${mbWaitsHTML()}
    <div class="grp">${mbW('Many')} · ${MB.cos.length}</div>

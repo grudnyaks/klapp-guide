@@ -145,7 +145,7 @@ function roleOffer0(r){
   if(r==='t'||r==='k')return card('data-am2="trainer"','Тренерская','Школа тренера, регламенты семинаров и материалы для занятий');
   if(r==='m'||r==='p'||r==='r')return card('data-tab="catalog"','Делитесь и кабинетными препаратами',`В карточке препарата для кабинета — «Поделиться»: фирменная картинка или PDF для ${r==='r'?'ваших дистрибьюторов':'ваших косметологов'}`);
   if(!inProgram())return card('data-am2="path"','Программа лояльности KLAPP','Скидки на заказы, подарки и обучение — посмотрите ступени и условия');
-  const st=stepNow(),nx=STEPS[st.i+1];
+  const st=stepNow(),nx=stepSet()[st.i+1];
   return nx?card('data-am2="path"',`Мой путь: до «${esc(nx.n)}»`,'Обучение, аттестация и оборот — что уже сделано и что осталось'):'';}
 VIEWS.home=function(){
   setTop('',false);

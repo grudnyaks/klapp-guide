@@ -95,14 +95,14 @@ function mgrSign(){const nm=((ACC&&ACC.n)||QZS.name||'').trim()+(ACC&&ACC.s?` ($
   let st='ступень не присвоена';try{const s=stepNow();if(s.set)st=s.n.toLowerCase();}catch(e){}
   if(curSign())return [nm,curSign(),'код доступа №'+ACC.i].filter(Boolean).join(', ');
   return [nm,inProgram()?st:'',roleTitle(),'код доступа №'+ACC.i].filter(Boolean).join(', ');}
-const accTag=()=>ACC&&accMode()==='full'?`${accWho()}${curSign()?' · '+curSign():roleTitle()?' · '+roleTitle():inProgram()&&+ACC.st>=2?' · '+STEPS[+ACC.st-1].n+' KLAPP':''} · код №${ACC.i}`:'';   /* 4.22: подпись по роли */   /* 4.14: ступень программы — с «Специалиста» */
+const accTag=()=>ACC&&accMode()==='full'?`${accWho()}${curSign()?' · '+curSign():roleTitle()?' · '+roleTitle():inProgram()&&+ACC.st>=2?' · '+stepNow().n+' KLAPP':''} · код №${ACC.i}`:'';   /* 4.22: подпись по роли */   /* 4.14: ступень программы — с «Специалиста» */
 /* первый запуск 4.12: тем, кто уже пользовался приложением, — переходный период */
 (function(){if(accGet('klapp-acc-init'))return;const t=todayS();LSset('klapp-acc-init',t);
   let old=false;try{old=!!localStorage.getItem('klapp-onb')||!!localStorage.getItem('klapp-cab-v1')||!!localStorage.getItem('klapp-quiz-v1');}catch(e){}
   if(old&&!ACC){const d=new Date(Date.parse(t)+ACC_GRACE*864e5);LSset('klapp-grace',iso(d));}})();
 /* сохранённый код перепроверяем при каждом запуске (вдруг правили память вручную) */
 /* 4.68: роль, ступень, срок и имя — всегда из самого кода, а не из сохранённой записи: правка памяти браузера (роль «куратор» при коде косметолога) не даёт прав */
-function accFromP(p,c,t){return {c,k:p.k,i:String(p.i),n:p.n||'',s:p.s||'',d:p.d||'',e:p.e,t:t||todayS(),st:+p.st>=1&&+p.st<=4?+p.st:0,tr:+p.tr===1?1:0,ml:typeof p.ml==='string'&&/^https:\/\//.test(p.ml)?p.ml.slice(0,300):'',r:/^[cmtpkrb]$/.test(p.r||'')?p.r:'',np:p.st===0?1:0,pr:+p.pr===1?1:0};}
+function accFromP(p,c,t){return {c,k:p.k,i:String(p.i),n:p.n||'',s:p.s||'',d:p.d||'',e:p.e,t:t||todayS(),st:+p.st>=1&&+p.st<=4?+p.st:0,rg:+p.rg===1?1:0,tr:+p.tr===1?1:0,ml:typeof p.ml==='string'&&/^https:\/\//.test(p.ml)?p.ml.slice(0,300):'',r:/^[cmtpkrb]$/.test(p.r||'')?p.r:'',np:p.st===0?1:0,pr:+p.pr===1?1:0};}
 if(ACC&&ACC.c)accVerify(ACC.c).then(r=>{if(!r.ok&&!r.soft){ACC=null;LSset('klapp-acc',null);render(false);}}).catch(()=>{});
 
 /* ---------- экраны ---------- */
@@ -191,8 +191,8 @@ VIEWS.locked=function(s){const home=!s||s.view==='home';setTop(home?'':'Дост
     <ul class="accl"><li>Кабинет: карты клиентов, визиты, курсы и напоминания</li><li>Подбор ухода и схемы для клиента</li><li>Заказ менеджеру и сравнение</li><li>Протоколы, процедуры и бланки для клиентов</li><li>Академия: тесты, карточки, семинары, награды</li></ul>
     <p class="snote" style="padding:0 20px">Код выдаёт ваш куратор KLAPP. <button class="lnk" data-accterms2>Условия использования</button></p>`;};
 /* блок в настройках */
-function accSettings(){const m=accMode();
-  const row=m==='full'?`<div class="accst"><b>${esc(accWho())||'Код доступа'}${accRole()!=='c'?' · '+esc(ROLES[accRole()].n.toLowerCase()):''}</b><span>${+ACC.st>=1&&+ACC.st<=4?'Ступень «'+esc(STEPS[+ACC.st-1].n)+'» · действует':ACC.pr?'Пробный доступ':'Действует'} ${accUntil(ACC.e)} · код №${esc(ACC.i)}</span></div>${isCurator()?`<p class="vh" style="padding:10px 20px 0">Подпись на бланках и в заказе</p><input id="cursign" class="vsel" style="margin:4px 20px 0;width:calc(100% - 40px)" maxlength="80" placeholder="куратор KLAPP Pro" value="${esc(curSign())}"><p class="snote" style="padding:4px 20px 0">Пусто — будет «куратор KLAPP Pro».</p>`:''}`
+function accSettings(){const m=accMode(),sn=m==='full'?stepNow():null;
+  const row=m==='full'?`<div class="accst"><b>${esc(accWho())||'Код доступа'}${accRole()!=='c'?' · '+esc(ROLES[accRole()].n.toLowerCase()):ACC.rg===1?' · регион':''}</b><span>${sn.set?'Ступень «'+esc(sn.n)+'» · действует':ACC.pr?'Пробный доступ':'Действует'} ${accUntil(ACC.e)} · код №${esc(ACC.i)}</span></div>${isCurator()?`<p class="vh" style="padding:10px 20px 0">Подпись на бланках и в заказе</p><input id="cursign" class="vsel" style="margin:4px 20px 0;width:calc(100% - 40px)" maxlength="80" placeholder="куратор KLAPP Pro" value="${esc(curSign())}"><p class="snote" style="padding:4px 20px 0">Пусто — будет «куратор KLAPP Pro».</p>`:''}`
     :m==='grace'?`<div class="accst"><b>Переходный период</b><span>До ${accDate(accGet('klapp-grace'))} — без кода. Попросите код у куратора KLAPP.</span></div>`
     :`<div class="accst"><b>Пробный режим</b><span>Открыты только линии и карточки препаратов.</span></div>`;
   return `<div class="grp">Доступ</div>${row}<button class="row" data-accgo><span class="tx"><span class="nm">${m==='full'?'Ввести новый код':'Ввести код доступа'}</span><span class="sb">Код выдаёт куратор KLAPP</span></span>${I.go}</button>

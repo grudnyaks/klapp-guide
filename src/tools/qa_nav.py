@@ -43,7 +43,7 @@ with sync_playwright() as p:
      m.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[T(205,640)],bubbles:true}));}""");pg.wait_for_timeout(400)
   chk('свайп вниз закрыл окно',not V()['ov'] and V()['v']=='cclient',V())
   chk('фон не листается под окном (класс ovl снят)',not pg.evaluate("document.body.classList.contains('ovl')"))
-  # 4.82: «Что нового» — постоянные рамки, свежие записи и защита от повторов заголовков.
+  # 4.83: «Что нового» — постоянные рамки, свежие записи и защита от повторов заголовков.
   W=lambda frm=None:pg.evaluate("from=>__klappWhatsNew(from).map(x=>x[0])",frm)
   norm=lambda t:__import__('re').sub(r'[^a-zа-яё0-9]+',' ',t.lower()).strip()
   pg.evaluate("localStorage.setItem('klapp-featqa','10')")
@@ -55,18 +55,18 @@ with sync_playwright() as p:
     for frm in (None,'4.78','4.77','4.74','4.0'):
       ts=W(frm);dup.extend((stage,frm,t) for t in ts if [norm(x) for x in ts].count(norm(t))>1)
   chk('«Что нового»: нет повторов на разных ступенях и после разных версий',not dup,dup[:5])
-  fresh=W('4.81')
-  chk('после 4.81 показываются именно новости 4.82',fresh==['Исправления и доработки','Описания и инструкции — отдельно','iPhone — ровно во всех темах','Ещё больше заботы о вас'],fresh)
+  fresh=W('4.82')
+  chk('после 4.82 показываются именно новости 4.83',fresh==['Исправления и доработки','Итоги визита — можно исправить','Региональная программа развития','Семинары в кабинете партнёра','Ещё больше заботы о вас'],fresh)
   current=W()
-  chk('на ступени 2 видны разделённые протоколы и исправления iPhone','Описания и инструкции — отдельно' in current and 'iPhone — ровно во всех темах' in current and 'Протоколы — подробнее' in current,current)
+  chk('на ступени 2 видны новые итоги визита, регионы и семинары партнёра',all(t in current for t in ['Итоги визита — можно исправить','Региональная программа развития','Семинары в кабинете партнёра']),current)
   chk('закрытая игра не попадает в новости на ступени 2','Адвент-календарь щедрее' not in current,current)
   pg.evaluate("()=>{const s={tab:'home',view:'settings'};history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}");pg.wait_for_timeout(300)
   pg.locator('details.sgd[data-sg="help"] summary').click();pg.locator('[data-wnew]').click();pg.wait_for_timeout(250)
   shown=[x.replace('\xa0',' ') for x in pg.locator('.fmtm .wnl b').all_inner_texts()]
   chk('окно «Что нового» показывает тот же список без дублей',shown==current,(shown,current))
-  pg.locator('.fmtm [data-sheetx]').click();pg.evaluate("localStorage.setItem('klapp-seen-ver','\"4.81\"')");pg.reload();pg.wait_for_timeout(1200)
+  pg.locator('.fmtm [data-sheetx]').click();pg.evaluate("localStorage.setItem('klapp-seen-ver','\"4.82\"')");pg.reload();pg.wait_for_timeout(1200)
   auto=[x.replace('\xa0',' ') for x in pg.locator('.fmtm .wnl b').all_inner_texts()]
-  chk('при обновлении с 4.81 окно открывается автоматически с новостями 4.82',auto==fresh,auto)
+  chk('при обновлении с 4.82 окно открывается автоматически с новостями 4.83',auto==fresh,auto)
   chk('ошибок JS нет',not errs,errs[:2])
   b.close()
 print('ИТОГ:', 'всё чисто' if not bad else 'СБОИ: '+str(len(bad)));sys.exit(1 if bad else 0)

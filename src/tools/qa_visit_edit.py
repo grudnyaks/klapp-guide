@@ -1,0 +1,113 @@
+"""Редактирование итогов визита: сохранение, перезапуск, текст/PNG/PDF, копия, повторное сохранение и сброс.
+Запуск: python3 tools/qa_visit_edit.py file:///…/klapp-guide.html tools/qa_seed.js [папка для картинок]
+Внешняя сеть заблокирована; отправка перехватывается внутри браузера."""
+import sys, json, base64
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+URL, SEED = sys.argv[1], Path(sys.argv[2]).read_text()
+OUT = Path(sys.argv[3]) if len(sys.argv) > 3 else None
+if OUT: OUT.mkdir(parents=True, exist_ok=True)
+ACC = json.dumps({'k':'s1','i':'QA0001','n':'Мария Петрова','s':'Клиника','d':'2026-11-01','e':'9999-12-31','st':2,'r':'c','c':'KP1.x.y','t':'2026-11-01'})
+NAV = "s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
+fails = []
+def ok(cond, name, extra=''):
+    print(('✓ ' if cond else '✗ ') + name + ((' — '+str(extra)) if not cond and extra else ''))
+    if not cond: fails.append(name)
+
+def open_visit(pg, vid='v1'):
+    pg.evaluate(NAV, {'tab':'cab','view':'cclient','id':'c1'})
+    pg.wait_for_timeout(350)
+    pg.click(f'[data-vshare="c1|{vid}"]')
+    pg.wait_for_timeout(450)
+
+def stored_visit(pg, vid='v1'):
+    return pg.evaluate("vid=>{const c=JSON.parse(localStorage.getItem('klapp-cab-v1')).clients.find(x=>x.id==='c1');return c.visits.find(x=>x.id===vid)}", vid)
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    pg = b.new_page(viewport={'width':390,'height':844})
+    pg.route('http*://**', lambda r: r.abort())
+    errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto(URL); pg.wait_for_timeout(800); pg.evaluate(SEED)
+    pg.evaluate(f"localStorage.setItem('klapp-acc',{json.dumps(ACC)});localStorage.setItem('klapp-fs','1.25')")
+    pg.reload(); pg.wait_for_timeout(1400)
+    pg.evaluate("()=>document.querySelectorAll('.fmtm,.celeb,#onb').forEach(e=>e.remove())")
+    pg.add_init_script("""window.__shared=[];
+      Object.defineProperty(navigator,'share',{configurable:true,value:async o=>{const z={text:o.text||'',title:o.title||'',files:[]};
+        for(const f of o.files||[]){const a=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));z.files.push({name:f.name,type:f.type,data:btoa(s)});}
+        window.__shared.push(z);}});
+      Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+      const td=HTMLCanvasElement.prototype.toDataURL;HTMLCanvasElement.prototype.toDataURL=function(type,q){const s=td.call(this,type,q);if(type==='image/png')window.__lastPng=s.split(',')[1];if(type==='image/jpeg'&&q===0.94)window.__lastPdfJpg=s.split(',')[1];return s;};""")
+
+    open_visit(pg)
+    auto = pg.evaluate("async()=>await __klappSheet('visit','c1','v1')")
+    ok('итоги визита' in auto['text'].lower() and len(auto['text'])>100, 'автоматический итог строится')
+    ok(pg.locator('[data-rfpart]').count()==3 and pg.locator('[data-visedit]').count()==1, 'автоматический режим: части и кнопка редактирования')
+    pg.click('[data-visedit]'); pg.wait_for_timeout(250)
+    ok(pg.input_value('#visit-edit')==auto['text'], 'редактор открывает автоматический текст')
+    ok(pg.evaluate("()=>{const r=document.querySelector('.fmtc').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth}"), 'редактор помещается на узком экране с крупным шрифтом')
+    if OUT: pg.screenshot(path=str(OUT/'visit-editor.png'))
+
+    pg.fill('#visit-edit','   '); pg.click('[data-vissave]'); pg.wait_for_timeout(200)
+    ok('result' not in stored_visit(pg) and pg.locator('#visit-edit').count()==1, 'пустой итог не сохраняется')
+    custom='Итоги визита:\n• Кожа спокойная, покраснение уменьшилось.\n\nДомашний уход:\n• Утром — очищение и крем.\n• Вечером — только назначенные средства.\n\nСледующий визит: через 21 день.\nПРОВЕРОЧНАЯ РЕДАКЦИЯ 482.'
+    pg.fill('#visit-edit',custom); pg.click('[data-vissave]'); pg.wait_for_timeout(500)
+    v=stored_visit(pg)
+    ok(v.get('result')==custom and bool(v.get('resultAt')), 'правка и время сохранены в карте клиента')
+    ok(pg.locator('[data-rfpart]').count()==0 and 'сохранённая редакция' in pg.inner_text('#fmtm').lower(), 'после правки переключатели частей заменены пояснением')
+    if OUT: pg.screenshot(path=str(OUT/'visit-edited-send.png'))
+
+    pg.reload(); pg.wait_for_timeout(1400)
+    pg.evaluate("()=>document.querySelectorAll('.fmtm,.celeb,#onb').forEach(e=>e.remove())")
+    open_visit(pg)
+    edited=pg.evaluate("async()=>await __klappSheet('visit','c1','v1')")
+    ok(edited['text']==custom, 'после перезапуска используется сохранённый текст')
+    ok(edited['url']!=auto['url'], 'изображение изменилось после редактирования')
+    ok(pg.locator('[data-visedit]').inner_text()=='Изменить сохранённый текст', 'повторное открытие видит сохранённую редакцию')
+    if OUT:
+        (OUT/'visit-auto.jpg').write_bytes(base64.b64decode(auto['url'].split(',')[1]))
+        (OUT/'visit-edited.jpg').write_bytes(base64.b64decode(edited['url'].split(',')[1]))
+
+    pg.click('[data-fmt="txt"]'); pg.wait_for_timeout(350)
+    shares=pg.evaluate('()=>window.__shared')
+    ok(len(shares)==1 and shares[-1]['text']==custom, '«Текстом» отправляет сохранённую редакцию')
+
+    open_visit(pg); pg.click('[data-fmt="png"]'); pg.wait_for_timeout(600)
+    expected=pg.evaluate("()=>window.__lastPng")
+    shares=pg.evaluate('()=>window.__shared')
+    got=shares[-1]['files'][0] if shares and shares[-1]['files'] else {}
+    ok(got.get('name','').endswith('.png') and got.get('data')==expected, 'PNG побайтово совпадает с сохранённой редакцией')
+
+    open_visit(pg); pg.click('[data-fmt="pdf"]'); pg.wait_for_timeout(700)
+    expected_jpg=pg.evaluate("()=>window.__lastPdfJpg")
+    shares=pg.evaluate('()=>window.__shared')
+    got=shares[-1]['files'][0] if shares and shares[-1]['files'] else {}
+    pdf=base64.b64decode(got.get('data',''))
+    ok(got.get('name','').endswith('.pdf') and pdf.startswith(b'%PDF-1.4') and base64.b64decode(expected_jpg or '') in pdf, 'PDF собран из изображения сохранённой редакции')
+
+    pg.evaluate(NAV,{'tab':'cab','view':'cab'}); pg.wait_for_timeout(350)
+    with pg.expect_download() as dl:
+        pg.locator('[data-cexport]').first.click()
+    download=dl.value
+    backup=json.loads(Path(download.path()).read_text())
+    bv=next(x for c in backup['clients'] if c['id']=='c1' for x in c['visits'] if x['id']=='v1')
+    ok(bv.get('result')==custom and bv.get('resultAt')==v.get('resultAt'), 'резервная копия содержит правку и время сохранения')
+
+    pg.evaluate(NAV,{'tab':'cab','view':'cvisit','cid':'c1','vid':'v1'}); pg.wait_for_timeout(400)
+    pg.click('[data-vstep="3"]'); pg.wait_for_timeout(250)
+    pg.click('.wnav [data-vsave]'); pg.wait_for_timeout(550)
+    ok(stored_visit(pg).get('result')==custom, 'повторное сохранение визита не теряет редакцию')
+
+    open_visit(pg); pg.click('[data-visedit]'); pg.wait_for_timeout(200)
+    ok(pg.input_value('#visit-edit')==custom, 'редактор повторно открывает сохранённый текст')
+    pg.click('[data-visreset]'); pg.wait_for_timeout(500)
+    v=stored_visit(pg)
+    ok('result' not in v and 'resultAt' not in v, 'возврат автоматического текста удаляет сохранённую редакцию')
+    restored=pg.evaluate("async()=>await __klappSheet('visit','c1','v1')")
+    ok(restored['text']==auto['text'] and restored['url']==auto['url'], 'текст и изображение полностью вернулись к автоматическому варианту')
+    ok(pg.locator('[data-rfpart]').count()==3, 'после сброса снова доступны переключатели частей')
+    ok(not errs,'без ошибок JS',errs[:3])
+    b.close()
+print('ИТОГ: всё работает' if not fails else f'ИТОГ: ошибок — {len(fails)}')
+sys.exit(1 if fails else 0)

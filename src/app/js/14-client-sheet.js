@@ -23,19 +23,25 @@ function visitDone(c,v){const q=v.q||{},L=[];
   (v.other||[]).forEach(t=>L.push({t,s:vqLine(q['o:'+t])}));if(v.otherNote)L.push({t:v.otherNote});return L;}
 const NXK={check:'Чек-ап',proc:'Процедура'};
 function visitNext(v){const nx=v.nx;if(!nx)return null;const dt=vNxDate(v.date,nx);const t=[NXK[nx.k]||'Следующий визит',nx.d?'через '+nx.d+' '+(nx.d%10===1&&nx.d%100!==11?'день':nx.d%10>=2&&nx.d%10<=4&&(nx.d%100<10||nx.d%100>=20)?'дня':'дней'):''].filter(Boolean).join(' ');return {t,s:dt?fD(dt):''};}
+/* Своя редакция итога хранится визите: result — единый текст для отправки, PNG и PDF. */
+const visitResult=v=>v&&typeof v.result==='string'&&v.result.trim()?v.result.trim().slice(0,8000):'';
 function visitJob(c,v){
   const pr=v.proto?PROTOS.find(x=>x.id===v.proto):null;
   const nt=visitNeutral(c,v),done=visitDone(c,v),care=careSections(c),hasCare=care.some(s=>s.items.length),nx=visitNext(v);
   const recL=String(v.rec||'').split(/\n+/).map(x=>x.replace(/^[\s•·\-–—*]+/,'').trim()).filter(Boolean),memos=(v.memo||[]).filter(m=>m&&m.x);
   const parts=[['done','Выполнено',done.length]].concat(recL.length?[['rec','Рекомендации',recL.length]]:[]).concat(hasCare?[['care','Домашний уход',care.reduce((n,s)=>n+s.items.length,0)]]:[]).concat(memos.length?[['memo','Памятка',memos.length]]:[]).concat(nx?[['next','Следующий визит',1]]:[]).concat(fullName(c.name)!==firstName(c.name)?[['fam','Фамилия',0]]:[]);
-  const job={doc:1,title:'Итоги визита',file:(nt?'vizit-':'klapp-vizit-')+v.date,short:'Итоги визита',parts,off:{}};
+  const job={doc:1,title:'Итоги визита',file:(nt?'vizit-':'klapp-vizit-')+v.date,short:'Итоги визита',parts,off:{},visit:{c,v}};
+  job.isEdited=()=>!!visitResult(v);
   const on=k=>!job.off[k];
   const careOn=()=>hasCare&&on('care');
   const memoLines=m=>memoItems(m.x).map(i=>i.hd?'\n'+i.t+':':'• '+i.t).join('\n');
-  job.textf=()=>`${firstName(c.name)}, итоги визита ${fD(v.date)}:\n${on('done')&&done.length?'Выполнено:\n'+done.map(i=>'• '+i.t+(i.s?' — '+i.s:'')).join('\n')+'\n':''}${on('rec')&&recL.length?'\nРекомендации:\n'+recL.map(t=>'• '+t).join('\n')+'\n':''}${on('memo')?memos.map(m=>'\nПамятка · '+m.t+':\n'+memoLines(m)+'\n').join(''):''}${on('next')&&nx?'\nСледующий визит: '+nx.t+(nx.s?', '+nx.s:'')+'\n':''}${careOn()?'\n'+shareText(c):''}`;
+  const autoText=()=>`${firstName(c.name)}, итоги визита ${fD(v.date)}:\n${on('done')&&done.length?'Выполнено:\n'+done.map(i=>'• '+i.t+(i.s?' — '+i.s:'')).join('\n')+'\n':''}${on('rec')&&recL.length?'\nРекомендации:\n'+recL.map(t=>'• '+t).join('\n')+'\n':''}${on('memo')?memos.map(m=>'\nПамятка · '+m.t+':\n'+memoLines(m)+'\n').join(''):''}${on('next')&&nx?'\nСледующий визит: '+nx.t+(nx.s?', '+nx.s:'')+'\n':''}${careOn()?'\n'+shareText(c):''}`;
+  job.textf=()=>visitResult(v)||autoText();
   Object.defineProperty(job,'text',{get:job.textf,enumerable:true});
-  job.canvas=()=>drawSheet({neutral:nt,kicker:'Итоги визита · '+fD(v.date),title:on('fam')?fullName(c.name):firstName(c.name),sub:'',sections:[{h:'Выполнено',items:on('done')?done:[]}].concat(on('rec')?[{h:'Рекомендации',items:recL.map(t=>({t,p:1}))}]:[]).concat(careOn()?care.map(s=>({h:'Домашний уход · '+s.h.toLowerCase(),items:s.items})):[]).concat(on('memo')?memos.map(m=>({h:'Памятка · '+m.t,items:memoItems(m.x)})):[]).concat(on('next')&&nx?[{h:'Следующий визит',items:[nx]}]:[]),
-      foot:proFoot(careOn()?'Если появится дискомфорт — напишите мне.':'Сохраните эту памятку и покажите её на следующем визите.')});
+  job.canvas=()=>{const edited=visitResult(v);return drawSheet(edited?{neutral:nt,kicker:'Итоги визита · '+fD(v.date),title:'',sub:'',raw:edited,
+      foot:proFoot('Сохраните эту памятку и покажите её на следующем визите.')}
+    :{neutral:nt,kicker:'Итоги визита · '+fD(v.date),title:on('fam')?fullName(c.name):firstName(c.name),sub:'',sections:[{h:'Выполнено',items:on('done')?done:[]}].concat(on('rec')?[{h:'Рекомендации',items:recL.map(t=>({t,p:1}))}]:[]).concat(careOn()?care.map(s=>({h:'Домашний уход · '+s.h.toLowerCase(),items:s.items})):[]).concat(on('memo')?memos.map(m=>({h:'Памятка · '+m.t,items:memoItems(m.x)})):[]).concat(on('next')&&nx?[{h:'Следующий визит',items:[nx]}]:[]),
+      foot:proFoot(careOn()?'Если появится дискомфорт — напишите мне.':'Сохраните эту памятку и покажите её на следующем визите.')});};
   return job;
 }
 /* для проверок: картинка бланка */
