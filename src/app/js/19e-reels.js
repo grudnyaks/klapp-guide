@@ -47,7 +47,7 @@ async function reelKitModel(id,o,R,p){let img=null;if(PH[id]){try{const im=new I
   const sd=await sigData(),sg=sd.sign||{},cap=t=>{t=String(t||'').toLowerCase().replace(/\s*·\s*/g,' · ').trim();return t.charAt(0).toUpperCase()+t.slice(1);};
   let hook=rlShort(o.hook,90);if(!hook){const d=rlShort(String(p.intro||'').replace(/[:\s]+$/,''),120,1);if(d&&d.length>=18)hook=d;}
   if(!hook)hook=rlShort(p.feature,110,1)||rlShort((p.bullets||[])[0],90,1)||kitLblT(p);
-  const st=(p.steps||[]).filter(x=>x&&x.name).slice(0,5).map(x=>({k:'Шаг',n:x.name,t:cap(x.tags)||rlShort(x.how,90)}));
+  const st=(p.steps||[]).filter(x=>x&&x.name).slice(0,5).map(x=>({k:'Шаг',n:x.name,t:cap(x.tags)||rlShort(x.desc||x.how,90)}));
   const res=(p.bullets||[]).slice(0,3).map(b=>rlShort(b,80)).filter(Boolean);
   const when=[p.time,p.course?'курс '+p.course:'',p.freq].filter(Boolean).join(' · ');
   return {id,kit:1,R:Object.assign({},R,{name:kitLblT(p),line:'Процедурный набор',vol:p._l&&p._l.name||''}),img,tint:storyTint(img),st:o.st||REEL().st,hook,acts:st,how:res.join('. '),howT:'Результат',when,

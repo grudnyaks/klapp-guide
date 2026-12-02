@@ -1,4 +1,4 @@
-"""4.74: карточка набора — блок «Домашний уход после набора»; внизу карточки нет пустого поля под панелью «В заказ».
+"""4.82: у 55 шагов отдельные описание и инструкция; домашний уход и нижняя панель без пустого поля.
 Запуск: python3 tools/qa_kitcard.py URL tools/qa_seed.js"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,6 +24,21 @@ with sync_playwright() as p:
         chk(f'{k}: блок «Домашний уход после набора» с препаратами', n > 0, n)
         g = pg.evaluate(GAP)
         chk(f'{k}: под панелью «В заказ» нет пустого поля', abs(g) <= 2, g)
+    # 4.82: все 55 шагов — описание и исходная протокольная инструкция раздельно, включая узкий экран и крупный текст.
+    allkits = [('kit:' + re.sub(r'^арт\.\s*', '', k['arts'][0]).split(' ')[0], k) for L in _d['lines'] for k in L.get('kits', [])]
+    for zoom, width in [(1, 320), (1.4, 360)]:
+        pg.set_viewport_size({'width': width, 'height': 844}); pg.evaluate("z=>{document.querySelector('main').style.zoom=z}", zoom)
+        for kid, k in allkits:
+            pg.evaluate(NAV, {'tab': 'catalog', 'view': 'item', 'id': kid}); pg.wait_for_timeout(260)
+            got = pg.evaluate("""()=>[...document.querySelectorAll('.step')].map(e=>({d:(e.querySelector('.sdesc')||{}).textContent||'',h:(e.querySelector('.show span')||{}).textContent||''}))""")
+            norm = lambda x: x.replace('\xa0', ' ').replace('\u202f', ' ')
+            exp = [{'d': norm(s['desc']), 'h': norm(s['how'])} for s in k['steps']]
+            got = [{'d': norm(x['d']), 'h': norm(x['h'])} for x in got]
+            chk(f'{kid}: описания и инструкции разделены, zoom={zoom}', got == exp, {'expected': exp[:1], 'got': got[:1]})
+            sw = pg.evaluate("document.documentElement.scrollWidth")
+            chk(f'{kid}: нет горизонтального переполнения, zoom={zoom}', sw <= width, (sw, width))
+            if kid == 'kit:834' and zoom == 1.4: pg.screenshot(path='/tmp/kitcard-834-big.png', full_page=True)
+    pg.evaluate("()=>{document.querySelector('main').style.zoom=1}"); pg.set_viewport_size({'width': 390, 'height': 844})
     pg.evaluate("()=>{const b=[...document.querySelectorAll('[data-item]')];return 1}"); pg.evaluate(NAV, {'tab': 'catalog', 'view': 'item', 'id': 'pro:' + pro0}); pg.wait_for_timeout(500)
     chk('карточка препарата: под панелью нет пустого поля', abs(pg.evaluate(GAP)) <= 2, pg.evaluate(GAP))
     chk('без ошибок JS', not errs, errs)

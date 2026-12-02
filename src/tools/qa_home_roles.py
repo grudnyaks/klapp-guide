@@ -145,13 +145,15 @@ with sync_playwright() as p:
     chk('бренд: кабинет бренд-менеджера, «Смотреть как» — 2 роли', 'Кабинет бренд-менеджера' in pg.inner_text('#main') and pg.locator('.vaw [data-viewas]').count() == 2 and pg.locator('.vaw [data-viewst]').count() == 4)
     # 4.49: спецификация препаратов — кнопка и корректная книга Excel
     chk('бренд: кнопка «Спецификация препаратов»', pg.locator('[data-specx]').count() == 1)
-    b64 = pg.evaluate("""async()=>{const T=__klappSpec.tables();const b=__klappSpec.book();
-      const u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return [btoa(s),T.P.length,T.K.length,T.A.length,T.Ln.length,JSON.stringify(T.P).includes('Цена'),T.S.length,T.S.slice(1).every(r=>r[7]&&r[7].length>=266)&&T.S[1][7].startsWith('Пилинг открывает процедуру')];}""")
+    b64 = pg.evaluate("""async()=>{const T=__klappSpec.tables();const b=__klappSpec.book();const E=[],DD=JSON.parse(document.getElementById('data').textContent);
+      DD.lines.forEach(L=>(L.kits||[]).forEach(k=>{const arts=(k.arts||[]).map(s=>s.replace(/^арт\.\s*/,'')).filter(Boolean).join('; ');(k.steps||[]).forEach((s,i)=>E.push([arts,L.name,k.sub||k.title||'',i+1,s.name||'',s.dose||'',s.tags||'',s.desc||'',s.how||'']));}));
+      const ok=T.S.slice(1).every(r=>r[7]&&r[7].length>=150&&r[8]&&r[8].length>=20&&!/открыва|закрыва|завершает процедур/i.test(r[7]))&&T.S[1][7].startsWith('Комплексный кислотно-энзимный');
+      const u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return [btoa(s),T.P.length,T.K.length,T.A.length,T.Ln.length,JSON.stringify(T.P).includes('Цена'),T.S.length,ok,JSON.stringify(T.S.slice(1))===JSON.stringify(E)];}""")
     import base64 as _b, io as _io, zipfile as _z, re as _r
     _zf = _z.ZipFile(_io.BytesIO(_b.b64decode(b64[0]))); _x1 = _zf.read('xl/worksheets/sheet1.xml').decode(); _x5 = _zf.read('xl/worksheets/sheet5.xml').decode()
     _rows = len(_r.findall(r'<row ', _x1)); _rows5 = len(_r.findall(r'<row ', _x5))
     chk('спецификация: книга открывается, есть все препараты, фильтр, без цен', _zf.testzip() is None and _rows == b64[1] and b64[1] > 140 and b64[2] > 10 and b64[3] > 500 and b64[4] > 20 and '<autoFilter' in _x1 and not b64[5] and 'Артикул' in _x1[:3000], b64[1:])
-    chk('спецификация: 55 полных шагов наборов на отдельном листе', b64[6] == 56 and _rows5 == 56 and b64[7] and 'Как выполнять' in _x5 and '<autoFilter' in _x5, (b64[6], _rows5, b64[7]))
+    chk('спецификация: 55 шагов, отдельные «Описание» и «Как выполнять» совпадают с базой', b64[6] == 56 and _rows5 == 56 and b64[7] and b64[8] and 'Описание' in _x5 and 'Как выполнять' in _x5 and '<autoFilter' in _x5, (b64[6], _rows5, b64[7], b64[8]))
     pg.evaluate("()=>document.querySelectorAll('details.vaw').forEach(d=>d.open=true)"); pg.click('.vaw [data-viewas="c"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(1200)
     pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
     chk('бренд → смотрит как косметолог: «Новый визит» есть, полоса возврата', pg.locator('.qgrid [data-vnew]').count() == 1 and pg.locator('#vabar').count() == 1)

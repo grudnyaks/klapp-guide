@@ -42,7 +42,7 @@
 :root[data-ui] body::before,:root[data-ui] .top,:root[data-ui] .seg,:root[data-ui] .cseg,:root[data-ui] .rail,:root[data-ui] .sbox,:root[data-ui] .pbar,:root[data-ui] .cmpbar{background:var(--glass-hi);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);border-color:var(--glass-line)}
 /* 4.21: лёгкое размытие у второстепенных панелей — меньше нагрузки на слабых телефонах */
 :root[data-ui] .seg,:root[data-ui] .cseg,:root[data-ui] .rail,:root[data-ui] .sbox,:root[data-ui] .pbar,:root[data-ui] .cmpbar{-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}
-:root[data-ui] .tabs{margin:0 12px 8px;padding-bottom:0;border:1px solid var(--glass-line);border-radius:26px;background:var(--glass-hi);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:var(--glass-sh),var(--glass-in)}
+:root[data-ui] .tabs{margin:0 12px calc(8px + env(safe-area-inset-bottom,0px));padding-bottom:0;border:1px solid var(--glass-line);border-radius:26px;background:var(--glass-hi);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:var(--glass-sh),var(--glass-in)}
 :root[data-ui] .tabs button[aria-current="page"] i{border-radius:50%}
 /* строки списков — отдельные стеклянные плашки (без размытия: так быстрее на длинных списках) */
 :root[data-ui] .row,:root[data-ui] .qcard,:root[data-ui] .prow,:root[data-ui] .card{width:calc(100% - 24px);margin:0 12px 8px;border:1px solid var(--glass-line);border-radius:18px;background:var(--glass);box-shadow:var(--glass-in)}
