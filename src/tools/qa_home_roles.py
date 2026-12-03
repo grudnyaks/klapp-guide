@@ -142,7 +142,7 @@ with sync_playwright() as p:
     pg.click('.qgrid [data-genset="ann"]'); pg.wait_for_timeout(600)
     chk('бренд: генератор — только анонс', pg.evaluate("()=>history.state.view") == 'gen' and pg.locator('[data-genk="cert"]').count() == 0)
     pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
-    chk('бренд: кабинет бренд-менеджера, «Смотреть как» — 2 роли', 'Кабинет бренд-менеджера' in pg.inner_text('#main') and pg.locator('.vaw [data-viewas]').count() == 2 and pg.locator('.vaw [data-viewst]').count() == 4)
+    chk('бренд: кабинет бренд-менеджера, «Смотреть как» — себя и 4 варианта', 'Кабинет бренд-менеджера' in pg.inner_text('#main') and pg.locator('.vaw [data-viewas]').count() == 5 and pg.locator('.vaw [data-viewst]').count() == 0)
     # 4.49: спецификация препаратов — кнопка и корректная книга Excel
     chk('бренд: кнопка «Спецификация препаратов»', pg.locator('[data-specx]').count() == 1)
     b64 = pg.evaluate("""async()=>{const T=__klappSpec.tables();const b=__klappSpec.book();const E=[],DD=JSON.parse(document.getElementById('data').textContent);

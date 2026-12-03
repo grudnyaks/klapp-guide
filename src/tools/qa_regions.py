@@ -78,6 +78,7 @@ with sync_playwright() as p:
         pg.click('[data-tab="catalog"]');pg.wait_for_timeout(250);pg.click('[data-open="settings"]');pg.wait_for_timeout(350)
         settings=txt(pg,'.accst')
         chk(f'region st={st}: настройки показывают регион и {name}','регион' in settings.lower() and f'Ступень «{name}»' in settings,settings)
+        chk(f'region st={st}: нет названия доступа «региональный косметолог»','региональный косметолог' not in settings.lower() and 'региональный косметолог' not in state['tag'].lower(),settings+' '+state['tag'])
 
     e=login_code(pg,signed('REGNONE',0))
     nav(pg,'path')
@@ -92,32 +93,67 @@ with sync_playwright() as p:
     state=pg.evaluate("()=>({role:__klappAcc.role(),reg:__klappPath.regional(),steps:__klappPath.activeSteps().length})")
     chk('rg=1 у партнёра не меняет его роль и общий набор ступеней',state=={'role':'p','reg':False,'steps':4},state)
 
-    # 4.84: обе роли-предпросмотра видят общую и региональную программы, не меняя свой код.
+    # 4.85: себя + четыре явных варианта косметолога; предпросмотр не меняет подписанный код.
     for viewer,role_name in [('k','куратор'),('b','бренд-менеджер')]:
         e=login_code(pg,code(i='VIEW'+viewer.upper(),n='Тест '+role_name,r=viewer))
+        real_code=pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-acc')).c")
         pg.click('[data-tab="cab"]');pg.wait_for_timeout(400);clean(pg)
-        chk(f'{role_name}: есть выбор двух программ',e=='' and pg.locator('.vaw [data-viewprog]').count()==2 and pg.locator('.vaw [data-viewst]').count()==4,e)
+        labels=pg.locator('.vaw [data-viewas]').all_text_contents()
+        expected_count=10 if viewer=='k' else 5
+        chk(f'{role_name}: себя и четыре варианта косметолога',e=='' and len(labels)==expected_count and all(x in labels for x in ['Косметолог','Косметолог · регионы','Косметолог · общая программа','Косметолог · региональная программа']),labels)
+        chk(f'{role_name}: ступени появляются только после выбора программы',pg.locator('.vaw [data-viewst]').count()==0)
+
+        # Обычный косметолог вне программы: Москва/общий набор, четыре карточки.
         pg.evaluate("()=>document.querySelectorAll('details.vaw').forEach(d=>d.open=true)")
-        pg.click('.vaw [data-viewprog="1"]');pg.wait_for_timeout(1400);clean(pg)
+        pg.click('.vaw [data-viewas="c"]');pg.wait_for_timeout(1400);clean(pg)
+        state=pg.evaluate("()=>({role:__klappAcc.role(),acc:__klappAcc.get(),reg:__klappPath.regional(),steps:__klappPath.activeSteps().map(x=>x.n),view:JSON.parse(localStorage.getItem('klapp-viewas'))})")
+        chk(f'{role_name}: обычный косметолог вне программы',state['role']=='c' and state['acc']['st']==0 and state['acc']['rg']==0 and state['acc']['np']==1 and not state['reg'] and len(state['steps'])==4 and state['view']['r']=='c',state)
+        nav(pg,'path');chk(f'{role_name}: кабинет обычного косметолога показывает общую программу',pg.locator('main .lyst').count()==4 and 'Новичок' in txt(pg),txt(pg)[:300])
+
+        # Региональный косметолог вне программы: три карточки, без московского «Новичка».
+        pg.click('[data-tab="cab"]');pg.wait_for_timeout(400);clean(pg);pg.evaluate("()=>document.querySelectorAll('details.vaw').forEach(d=>d.open=true)")
+        pg.click('.vaw [data-viewas="cr"]');pg.wait_for_timeout(1400);clean(pg)
+        saved=pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-acc'))")
+        state=pg.evaluate("()=>({role:__klappAcc.role(),acc:__klappAcc.get(),reg:__klappPath.regional(),steps:__klappPath.activeSteps().map(x=>x.n),view:JSON.parse(localStorage.getItem('klapp-viewas'))})")
+        chk(f'{role_name}: косметолог из региона вне программы, настоящий код прежний',saved['r']==viewer and saved['c']==real_code and state['role']=='c' and state['acc']['st']==0 and state['acc']['rg']==1 and state['acc']['np']==1 and state['reg'] and state['view']['r']=='cr',state)
+        nav(pg,'path');chk(f'{role_name}: региональный кабинет вне программы — три ступени',pg.locator('main .lyst').count()==3 and 'Новичок' not in txt(pg) and 'с НДС' in txt(pg),txt(pg)[:350])
+
+        # Общая программа: I–IV, выбранная ступень сохраняется после перезапуска.
+        pg.click('[data-tab="cab"]');pg.wait_for_timeout(400);clean(pg);pg.evaluate("()=>document.querySelectorAll('details.vaw').forEach(d=>d.open=true)")
+        pg.click('.vaw [data-viewas="cp"]');pg.wait_for_timeout(1400);clean(pg)
+        pg.click('[data-tab="cab"]');pg.wait_for_timeout(400);clean(pg)
+        state=pg.evaluate("()=>({acc:__klappAcc.get(),reg:__klappPath.regional(),steps:__klappPath.activeSteps().map(x=>x.n),view:JSON.parse(localStorage.getItem('klapp-viewas'))})")
+        chk(f'{role_name}: общая программа — четыре ступени',not state['reg'] and state['acc']['rg']==0 and state['acc']['st']==2 and state['acc']['np']==0 and state['steps']==['Новичок','Специалист','Профессионал','Эксперт'] and state['view']['r']=='cp' and pg.locator('.vaw [data-viewst]').count()==4,state)
+        for st,name in [(1,'Новичок'),(2,'Специалист'),(3,'Профессионал'),(4,'Эксперт')]:
+            pg.click('#vabar');pg.wait_for_timeout(250);pg.click(f'#fmtm [data-viewst="{st}"]');pg.wait_for_timeout(1400);clean(pg)
+            nav(pg,'path');now=pg.evaluate("()=>__klappPath.now()")
+            chk(f'{role_name}: общая ступень {name} после перезапуска',not now['reg'] and now['n']==name and now['set'],now)
+
+        # Региональная программа: II–IV и нейтральный служебный ярлык предпросмотра.
+        pg.click('[data-tab="cab"]');pg.wait_for_timeout(400);clean(pg);pg.evaluate("()=>document.querySelectorAll('details.vaw').forEach(d=>d.open=true)")
+        pg.click('.vaw [data-viewas="cpr"]');pg.wait_for_timeout(1400);clean(pg)
         pg.click('[data-tab="cab"]');pg.wait_for_timeout(400);clean(pg)
         saved_role=pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-acc')).r")
-        state=pg.evaluate("()=>({role:__klappAcc.role(),acc:__klappAcc.get(),reg:__klappPath.regional(),steps:__klappPath.activeSteps().map(x=>x.n)})")
-        chk(f'{role_name}: региональный предпросмотр не меняет настоящий код',saved_role==viewer and state['role']=='c' and state['acc']['rg']==1 and state['reg'],state)
-        chk(f'{role_name}: региональная программа имеет три ступени',state['steps']==['Специалист','Профессионал','Эксперт'] and pg.locator('.vaw [data-viewst]').count()==3,state)
+        state=pg.evaluate("()=>({role:__klappAcc.role(),acc:__klappAcc.get(),reg:__klappPath.regional(),steps:__klappPath.activeSteps().map(x=>x.n),view:JSON.parse(localStorage.getItem('klapp-viewas'))})")
+        chk(f'{role_name}: региональная программа имеет три ступени',saved_role==viewer and state['role']=='c' and state['acc']['rg']==1 and state['reg'] and state['steps']==['Специалист','Профессионал','Эксперт'] and state['view']['r']=='cpr' and pg.locator('.vaw [data-viewst]').count()==3,state)
         for st,name in [(2,'Специалист'),(3,'Профессионал'),(4,'Эксперт')]:
             if st!=2:
                 pg.click('#vabar');pg.wait_for_timeout(250);pg.click(f'#fmtm [data-viewst="{st}"]');pg.wait_for_timeout(1400);clean(pg)
-            nav(pg,'path');screen=txt(pg)
-            now=pg.evaluate("()=>__klappPath.now()")
+            nav(pg,'path');screen=txt(pg);now=pg.evaluate("()=>__klappPath.now()")
             chk(f'{role_name}: региональная ступень {name} после перезапуска',now['reg'] and now['n']==name and now['set'] and 'Региональная программа KLAPP' in screen and 'Новичок' not in screen,now)
         pg.click('#vabar');pg.wait_for_timeout(250)
         chk(f'{role_name}: ярлык и меню обозначают регион','Регион · IV' in pg.inner_text('#vabar') and 'региональная' in (pg.get_attribute('#vabar','aria-label') or '') and pg.locator('#fmtm [data-viewst]').count()==3)
         if len(sys.argv)>2:
             os.makedirs(sys.argv[2],exist_ok=True);pg.screenshot(path=os.path.join(sys.argv[2],viewer+'-regional-selector.png'),full_page=True)
-        pg.click('#fmtm [data-viewprog="0"]');pg.wait_for_timeout(1400);clean(pg)
-        pg.click('[data-tab="cab"]');pg.wait_for_timeout(400);clean(pg)
-        state=pg.evaluate("()=>({reg:__klappPath.regional(),steps:__klappPath.activeSteps().map(x=>x.n),view:JSON.parse(localStorage.getItem('klapp-viewas'))})")
-        chk(f'{role_name}: возврат к общей программе сохраняет четыре ступени',not state['reg'] and state['steps']==['Новичок','Специалист','Профессионал','Эксперт'] and state['view']['rg']==0 and pg.locator('.vaw [data-viewst]').count()==4,state)
+        pg.click('#fmtm [data-viewas="-"]');pg.wait_for_timeout(1400);clean(pg)
+        returned=pg.evaluate("()=>({saved:JSON.parse(localStorage.getItem('klapp-acc')),role:__klappAcc.role(),view:localStorage.getItem('klapp-viewas')})")
+        chk(f'{role_name}: возврат к себе без смены кода и прав',returned['saved']['r']==viewer and returned['saved']['c']==real_code and returned['role']==viewer and returned['view'] is None and pg.locator('#vabar').count()==0,returned)
+
+    # Запись предпросмотра 4.84 (cp + rg=1) остаётся совместимой и становится cpr.
+    e=login_code(pg,code(i='LEGACYVIEW',n='Старый предпросмотр',r='k'))
+    pg.evaluate("()=>localStorage.setItem('klapp-viewas',JSON.stringify({r:'cp',st:4,rg:1}))");pg.reload();pg.wait_for_timeout(1400);clean(pg)
+    legacy=pg.evaluate("()=>({role:__klappAcc.role(),acc:__klappAcc.get(),now:__klappPath.now(),view:JSON.parse(localStorage.getItem('klapp-viewas'))})")
+    chk('старая запись cp+rg=1 открывает региональную программу IV',legacy['role']=='c' and legacy['acc']['rg']==1 and legacy['now']['n']=='Эксперт' and legacy['now']['set'] and legacy['view']['r']=='cp' and 'Регион · IV' in pg.inner_text('#vabar'),legacy)
 
     chk('ошибок JS нет',not errs,errs[:3])
     b.close()

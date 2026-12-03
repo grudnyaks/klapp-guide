@@ -137,7 +137,7 @@ with sync_playwright() as p:
     chk('партнёр: «Кабинет партнёра»', 'Кабинет партнёра' in pg.inner_text('#main'))
     # куратор: два кабинета
     e = login(pg, 'k', 'Катя Куратор'); pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
-    chk('куратор: «Смотреть как» на все роли и кабинет косметолога', pg.locator('.vaw [data-viewas]').count() == 7 and pg.locator('.vaw [data-viewst]').count() == 4 and pg.evaluate("()=>!document.querySelector('details.vaw').open") and 'Кабинет косметолога' in pg.inner_text('#main'))
+    chk('куратор: «Смотреть как» на все роли и кабинет косметолога', pg.locator('.vaw [data-viewas]').count() == 10 and pg.locator('.vaw [data-viewst]').count() == 0 and pg.evaluate("()=>!document.querySelector('details.vaw').open") and 'Кабинет косметолога' in pg.inner_text('#main'))
     # 4.41: «Смотреть как» — каждая роль, свои базы, полоса возврата
     for r_, title_ in (('m','Кабинет менеджера'),('p','Кабинет партнёра'),('r','Кабинет регионального менеджера'),('b','Кабинет бренд-менеджера'),('t','Кабинет косметолога'),('c','Кабинет косметолога')):
         pg.evaluate("()=>document.querySelectorAll('details.vaw').forEach(d=>d.open=true)"); pg.click(f'.vaw [data-viewas="{r_}"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
@@ -145,12 +145,12 @@ with sync_playwright() as p:
         pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
         chk(f'смотреть как {r_}: «{title_}» и полоса', title_.lower() in T_(pg, '#main') and pg.locator('#vabar').count() == 1, T_(pg,'#main')[:120])
         chk(f'смотреть как {r_}: школа скрыта', pg.locator('[data-tab="skl"],.skl-h').count() == 0)
-    pg.evaluate("()=>document.querySelectorAll('details.vaw').forEach(d=>d.open=true)"); pg.click('.vaw [data-viewst="2"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
+    pg.evaluate("()=>document.querySelectorAll('details.vaw').forEach(d=>d.open=true)"); pg.click('.vaw [data-viewas="cp"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
     pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
     pg.click('[data-tab="cab"]'); pg.wait_for_timeout(400)
     pg.click('#vabar'); pg.wait_for_timeout(400); pg.click('#fmtm [data-viewst="3"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
     pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
-    chk('в программе: ступень III в ярлыке', 'В программе · III' in pg.inner_text('#vabar') and 'ступень III' in (pg.get_attribute('#vabar','aria-label') or ''))
+    chk('в общей программе: ступень III в ярлыке', 'Общая · III' in pg.inner_text('#vabar') and 'ступень III' in (pg.get_attribute('#vabar','aria-label') or ''))
     pg.click('#vabar'); pg.wait_for_timeout(400); pg.click('#fmtm [data-viewas="-"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
     pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
     chk('вернулся к куратору: полосы нет', pg.locator('#vabar').count() == 0 and pg.evaluate("()=>localStorage.getItem('klapp-viewas')") is None)
