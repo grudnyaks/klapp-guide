@@ -121,7 +121,7 @@ VIEWS.brandcab=function(){setTop('Кабинет',false);const n=oosList().lengt
    ${vaSeg()}
    <button class="ocard" data-open="oos"><span class="tx"><b>Нет в наличии · ${n}</b><span>Список по данным склада KLAPP</span></span>${I.go}</button>
    <button class="ocard" data-genset="ann"><span class="tx"><b>Анонс семинара</b><span>Афиша в 8 вариантах — PNG и PDF</span></span>${I.go}</button>
-   <button class="ocard" data-specx><span class="tx"><b>Спецификация препаратов</b><span>Excel: препараты, наборы, полные шаги и активы — с фильтрами, без цен</span></span>${I.go}</button>
+   <button class="ocard" data-specx><span class="tx"><b>Спецификация препаратов</b><span>Excel: препараты, наборы, шаги, активы, аппараты и протоколы — с фильтрами, без цен</span></span>${I.go}</button>
    <button class="ocard" data-tipsty="quote"><span class="tx"><b>Сторис и карточки</b><span>Совет эксперта, факт дня, карточки препаратов из каталога</span></span>${I.go}</button>`;};
 /* ---- карточка косметолога ---- */
 VIEWS.mgrc=function(s){const c=mbCos(s.id);if(!c)return VIEWS.mgr({});setTop(c.n,true);

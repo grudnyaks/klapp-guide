@@ -37,13 +37,15 @@ VIEWS.line=function(s){
   let body='';
   if(cur==='pro'){
     const steps={}; L.pro.forEach(p=>{(steps[p.step]=steps[p.step]||[]).push(p);});
-    body=Object.keys(steps).sort().map(n=>`<div class="grp">${esc(CATNAME(+n))}</div>`+steps[n].map(prow).join('')).join('');
+    const devs=DEVICES.filter(d=>d._l===L);
+    body=(devs.length?`<div class="grp cc-grp">Аппаратные методики</div>`+devs.map(d=>deviceRow(d)).join(''):'')+
+      Object.keys(steps).sort().map(n=>`<div class="grp">${esc(CATNAME(+n))}</div>`+steps[n].map(prow).join('')).join('');
   } else if(cur==='kit'){
     body=L.kits.map(k=>`<button class="prow${SEEN.has(k._id)?' seen':''}" data-item="${esc(k._id)}">${thumb(k._id)}<span class="art">${esc(k.art)}</span><span class="tx"><span class="nm">«${esc(k.sub)}»${k.status==='soon'?' <i class="stm">скоро в архив</i>':''}</span><span class="sb">${esc(k.tags)}</span></span><span class="vol">${esc(k.time)}</span></button>`).join('')+recHomeBtn();
   } else {
     body=L.home.map(prow).join('');
   }
-  return `<section class="lhead">
+  return `<section class="lhead${L.id==='clinicalcare'?' cc-line':''}">
     <p class="kick">${esc(grpName(L.group))}${L.spec?' · '+esc(L.spec):''}</p>
     <h1>${esc(L.name)}</h1>
     ${L.full!==L.name?`<p class="full">${esc(L.full)}</p>`:''}
@@ -84,6 +86,7 @@ function prow(p){
 }
 
 VIEWS.item=function(s){
+  const dev=deviceById[s.id]; if(dev) return deviceView(dev);
   const p=itemById[s.id]; if(!p) return VIEWS.lines();
   if(p._f==='my') return VIEWS.myp({id:p._id});
   if(p._f==='gift') return VIEWS.glow({set:p.art});
@@ -96,7 +99,7 @@ VIEWS.item=function(s){
   const pbar=`<div class="pbar">${ordCtl(p)}<button class="pb ${inC?'on':''}" data-${inC&&CMP.length>=2?'cmpgo':'cmptoggle'}="${esc(p._id)}">⇄ <span>${inC?(CMP.length>=2?'Сравнить · '+CMP.length:'В сравнении'):'Сравнить'}</span></button>${p._f==='home'?`<button class="pb" data-asgo="${esc(p._id)}">${I.cab}<span>Клиенту</span></button><button class="pb ic" data-recsh="${esc(p._id)}" aria-label="Поделиться: моя рекомендация" title="Поделиться">${I.share}<span>Поделиться</span></button>`:p._f==='pro'&&canSharePro()?`<button class="pb ic" data-recsh="${esc(p._id)}" aria-label="Поделиться: моя рекомендация" title="Поделиться">${I.share}<span>Поделиться</span></button>`:''}</div>`;
   const track=p._f==='pro'?`<div class="track"><s class="on"></s><span>Кабинет · ${esc(CATNAME(p.step))}</span></div>`
     :`<div class="track"><s class="on"></s><span>Домашний уход</span></div>`;
-  return `${photo(p._id)}<section class="phead">${track}
+  return `${photo(p._id)}<section class="phead${L.id==='clinicalcare'?' cc-line':''}">${track}
     <p class="lbl">${esc(grpName(L.group))} · <button data-line="${L.id}">${esc(L.name)}</button></p>
     <h1>${nice(p.name)}</h1>
     ${p.en?`<p class="full mono" style="margin:-4px 0 8px;color:var(--muted);font-weight:300">${esc(p.en)}</p>`:''}
@@ -222,11 +225,12 @@ function findItems(q,pred,extra){const M=mkMatch(q);if(M.nq.length<2&&!/^\d/.tes
 const moreNote=(n,shown)=>n>shown?`<p class="snote" style="padding:8px 20px 0">Показаны ${shown} из ${n} — уточните запрос, чтобы сузить список.</p>`:'';
 function results(q){
   const raw=String(q||'').trim(); const nq=norm(raw);
-  if(!nq) return `<div class="shint">Ищите по названию, артикулу, активу, состоянию кожи или имени ${(typeof mbOnly==='function'&&mbOnly())?(mbRole()==='r'?'дистрибьютора':'косметолога'):'клиента'}. Ошибки и неверная раскладка — не страшно.${RSRCH.length?`<p class="sublbl" style="margin-top:12px">Недавние запросы</p>${RSRCH.map(x=>`<button data-q="${esc(x)}">${esc(x)}</button>`).join('')}`:''}<p class="sublbl" style="margin-top:12px">Например</p>${['ниацинамид','купероз','ретинол','C1001','пептиды','сухость'].map(x=>`<button data-q="${x}">${x}</button>`).join('')}</div>`;
+  if(!nq) return `<div class="shint">Ищите по названию, артикулу, активу, состоянию кожи или имени ${(typeof mbOnly==='function'&&mbOnly())?(mbRole()==='r'?'дистрибьютора':'косметолога'):'клиента'}. Ошибки и неверная раскладка — не страшно.${RSRCH.length?`<p class="sublbl" style="margin-top:12px">Недавние запросы</p>${RSRCH.map(x=>`<button data-q="${esc(x)}">${esc(x)}</button>`).join('')}`:''}<p class="sublbl" style="margin-top:12px">Например</p>${['SkinShooter','ниацинамид','купероз','ретинол','C1001','пептиды','сухость'].map(x=>`<button data-q="${x}">${x}</button>`).join('')}</div>`;
   const variants=[nq,norm(swapLayout(raw)),norm(translit(raw))].filter((v,i,a)=>v&&a.indexOf(v)===i);
   const match=mkMatch(raw).match;
   const lines=LINES.filter(L=>match(norm(L.name+' '+L.full+' '+L.task+' '+L.tagline)));
   const items=findItems(raw);
+  const devices=DEVICES.filter(d=>match(d._s));
   const gl=GL.filter(g=>match(norm(g.n))).slice(0,8);
   const cps=COMPS.filter(c=>match(norm(c.n))).slice(0,8);
   const syms=(D.symptoms||[]).filter(sy=>match(norm(sy.n)));
@@ -241,6 +245,7 @@ function results(q){
   if(cls.length) out+=`<div class="grp">Клиенты · ${cls.length}</div>`+cls.map(c=>`<button class="row" data-cl="${c.id}"><span class="tx"><span class="nm">${hl(c.name,q)}</span><span class="sb">${esc([c.phone,c.skin].filter(Boolean).join(' · '))||'карта клиента'}</span></span>${I.go}</button>`).join('');
   if(syms.length) out+=syms.map(sy=>`<div class="grp">Состояние кожи: ${esc(sy.n)}</div>`+sy.r.map(a=>homeByArt[a]).filter(Boolean).slice(0,6).map(irow).join('')).join('');
   if(lines.length) out+=`<div class="grp">Линии</div>`+lines.map(L=>`<button class="row" data-line="${L.id}"><span class="tx"><span class="nm">${hl(L.name,q)}</span><span class="sb">${esc(L.task)}</span></span>${mx(L)}</button>`).join('');
+  if(devices.length) out+=`<div class="grp cc-grp">Аппараты · ${devices.length}</div>`+devices.map(d=>deviceRow(d,q)).join('');
   if(items.length) out+=`<div class="grp">Препараты и наборы · ${items.length}</div>`+items.slice(0,80).map(irow).join('');
   if(gl.length) out+=`<div class="grp">Энциклопедия ингредиентов</div>`+gl.map(g=>`<button class="row" data-g="${g.id}"><span class="tx"><span class="nm">${hl(g.n,q)}</span><span class="sb">${esc(D.gcats[g.c])}</span></span></button>`).join('');
   if(cps.length) out+=`<div class="grp">Компоненты INCI</div>`+cps.map(c=>`<button class="row" data-c="${c.id}"><span class="tx"><span class="nm">${hl(c.n,q)}</span><span class="sb">${esc((D.roles[c.r]||{}).n||'')}</span></span></button>`).join('');

@@ -185,7 +185,7 @@ with sync_playwright() as p:
   chk('«Вспышка» закрывается',pg.locator('.flash').count()==0)
   # 4.26: готовые протоколы и пакетное добавление с учётом наличия
   pg.evaluate("()=>document.querySelectorAll('#fmtm,.flash').forEach(e=>e.remove())")
-  chk('готовых протоколов 18',pg.evaluate("__klappMenu.n()")==18)
+  chk('готовых протоколов 20',pg.evaluate("__klappMenu.n()")==20)
   chk('у каждого протокола есть домашний уход',all(len(pg.evaluate("id=>__klappMenu.home(id)",i))>=3 for i in pg.evaluate("__klappMenu.ids()")))
   chk('все препараты протоколов в базе (кроме набора 1170)',pg.evaluate("__klappMenu.missing()")==['m18:1170'],pg.evaluate("__klappMenu.missing()"))
   r=pg.evaluate("__klappStock.bulk([{id:'home:1703',art:'1703',qty:1}])");pg.wait_for_timeout(300)

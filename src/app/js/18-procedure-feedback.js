@@ -4,7 +4,9 @@ async function wakeOn(){try{if('wakeLock' in navigator&&!WAKE){WAKE=await naviga
 function wakeOff(){try{WAKE&&WAKE.release();}catch(e){}WAKE=null;}
 function runSteps(src,id){
   if(src==='proto'){const p=PROTOS.find(x=>x.id===id);if(!p)return null;return {title:p.name,steps:p.steps.map(st=>{const it=st.type!=='custom'?itemById[st.id]:null;return {tag:st.type==='custom'?'Свой этап':st.type==='my'?_t('Мой препарат'):CATNAME(st.step),name:it?it.name:(st.text||'Свой этап'),sub:it?[brandOf(it),it.art?'арт. '+it.art:''].filter(Boolean).join(' · '):'',how:st.note||(it?it.how:'')||'',min:prMin(st),ph:it&&it._f!=='my'?it._id:null};})};}
-  if(src==='menu'){const m=menuById[id];if(!m)return null;return {title:m.n,steps:m.steps.map(st=>{const it=mArt(st.art);const t=String(st.h).match(/(\d+)\s*(?:[–-]\s*(\d+))?\s*мин/);return {tag:st.l,name:st.n,sub:'арт. '+st.art,how:st.h,min:t?+(t[2]||t[1]):0,ph:it?it._id:null};})};}
+  if(src==='menu'){const m=menuById[id];if(!m)return null;return {title:m.n,steps:m.steps.map(st=>{const it=mArt(st.art);const t=String(st.h).match(/(\d+)\s*(?:[–-]\s*(\d+))?\s*мин/);
+    /* 4.86: явный min важнее первого числа в тексте — у пилинга сначала указана стартовая экспозиция 5–7. */
+    return {tag:st.l,name:st.n,sub:st.art?'арт. '+st.art:'Подготовка',how:st.h,min:Number.isFinite(st.min)?st.min:(t?+(t[2]||t[1]):0),ph:it?it._id:null};})};}
   const k=itemById[id];if(!k||!k.steps)return null;
   return {title:'Набор «'+k.sub+'»',steps:k.steps.map((st,i)=>{const m=String(st.how||'').match(/(\d+)\s*(?:[–-]\s*(\d+))?\s*мин/);return {tag:'Процедурный набор',name:st.name,sub:st.dose||'',how:st.how||'',min:m?+(m[2]||m[1]):0,ph:null};})};}
 VIEWS.run=function(s){const R=runSteps(s.src,s.id);if(!R)return VIEWS.home();

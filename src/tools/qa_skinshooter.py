@@ -1,0 +1,66 @@
+"""4.86: SkinShooter и два протокола электропорации.
+Запуск: python3 tools/qa_skinshooter.py file:///…/klapp-guide.html
+"""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'qa_mgr.py'),encoding='utf-8').read()
+_args=sys.argv[:];exec(_src[:_src.index('with sync_playwright() as p:')]);sys.argv=_args
+NAV="s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
+with sync_playwright() as p:
+  b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});errs=[]
+  pg.on('pageerror',lambda e:errs.append(str(e)))
+  pg.route('http**/*',lambda r:r.abort())
+  e=login(pg,'c','Анна Косметолог');chk('код косметолога принят',not e,e)
+  pg.evaluate("()=>{localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-featqa','10');document.querySelectorAll('.fmtm,#onb,#accw').forEach(e=>e.remove());}")
+  nav=lambda s:(pg.evaluate(NAV,s),pg.wait_for_timeout(450))
+  nav({'tab':'catalog','view':'line','id':'clinicalcare','seg':'pro'})
+  chk('Clinical Care: зелёный акцент и отдельная карточка аппарата',pg.locator('.lhead.cc-line').count()==1 and pg.locator('.devrow[data-item="device:skinshooter"]').count()==1)
+  pg.locator('.devrow[data-item="device:skinshooter"]').click();pg.wait_for_timeout(450)
+  txt=pg.locator('main').inner_text()
+  chk('карточка аппарата: оба обозначения и артикула',all(x in txt for x in ['SkinShooter FX','D7031','HC3 SkinShooter Mesodoctor','HC105']))
+  chk('карточка аппарата: Super E-Poration и четыре зоны',all(x in txt for x in ['Super E-Poration','Лоб','3–4','Щёки и шея','4–6','нижняя челюсть','1–2','Декольте','5–7']))
+  chk('карточка аппарата: ключевые противопоказания',all(x in txt for x in ['Беременность и грудное вскармливание','Кардиостимуляторы','Онкологические заболевания','эпилепсия']))
+  chk('фото аппарата загружено и помещается',pg.evaluate("()=>{const i=document.querySelector('.dph img'),b=i.getBoundingClientRect(),p=i.parentElement.getBoundingClientRect();return i.complete&&i.naturalWidth>0&&b.left>=p.left-1&&b.right<=p.right+1&&b.top>=p.top-1&&b.bottom<=p.bottom+1;}"))
+  chk('аппарат не имеет заказа, сравнения и шеринга препарата',pg.locator('.pbar,[data-ordadd],[data-cmptoggle],[data-recsh]').count()==0)
+  chk('из аппарата ведут ссылки на оба протокола',pg.locator('[data-mview="m19"]').count()==1 and pg.locator('[data-mview="m20"]').count()==1)
+  for q in ['SkinShooter','D7031','HC105']:
+    nav({'tab':'catalog','view':'search','q':q})
+    chk('поиск: '+q,pg.locator('[data-item="device:skinshooter"]').count()==1)
+  nav({'tab':'catalog','view':'menu','id':'m19'});txt=pg.locator('main').inner_text().replace('\xa0',' ')
+  chk('m19: выбор любой из трёх сывороток и без выдуманного общего времени',all(x in txt for x in ['HC305','HC306','HC310','По зонам обработки','Не менее 4 процедур']))
+  chk('m19: противопоказания и рекомендации видны',all(x in txt.lower() for x in ['противопоказания','важно до и после','первые 24 часа','spf 30+']))
+  pg.evaluate("()=>localStorage.setItem('klapp-order-v1',JSON.stringify({items:[],comment:''}))")
+  pg.locator('[data-mord="m19"]').click();pg.wait_for_timeout(500)
+  order=pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-order-v1')).items")
+  chk('m19: в заказе одна сыворотка по умолчанию, аппарата нет',sum(x['art'] in ['HC305','HC306','HC310'] for x in order)==1 and not any(x['art'] in ['D7031','HC105'] or str(x['id']).startswith('device:') for x in order),order)
+  pg.evaluate("()=>document.querySelectorAll('.fmtm').forEach(e=>e.remove())")
+  nav({'tab':'catalog','view':'menu','id':'m20'});txt=pg.locator('main').inner_text()
+  chk('m20: полный люксовый состав и предупреждения',all(x in txt for x in ['Y1003P','A9117P','C3105P','C4014P','A9102','15–20 минут','5–7 минут','Беременность и грудное вскармливание']))
+  names=[x.lower().replace('\xa0',' ') for x in pg.locator('.step h3').all_inner_texts()];pos=[next(i for i,x in enumerate(names) if a.lower() in x) for a in ['пилинг для сияния','Тоник без спирта','Витализирующий концентрат','SkinShooter','Тканевая маска Niacinamide']]
+  chk('m20: пилинг → тоник → Exo|Gen → SkinShooter → маска',pos==sorted(pos),names)
+  pg.evaluate("()=>localStorage.setItem('klapp-order-v1',JSON.stringify({items:[],comment:''}))");pg.locator('[data-mord="m20"]').click();pg.wait_for_timeout(500)
+  order=pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-order-v1')).items")
+  chk('m20: аппарат не попал в пакетный заказ',not any(x['art'] in ['D7031','HC105'] or str(x['id']).startswith('device:') for x in order),order)
+  pg.evaluate("()=>document.querySelectorAll('.fmtm').forEach(e=>e.remove())")
+  nav({'tab':'catalog','view':'run','src':'menu','id':'m20'})
+  for _ in range(2):pg.locator('[data-rgo="1"]').click();pg.wait_for_timeout(250)
+  chk('режим процедуры: пилинг — верхняя экспозиция 10:00',pg.locator('#rtime').inner_text()=='10:00')
+  for _ in range(3):pg.locator('[data-rgo="1"]').click();pg.wait_for_timeout(250)
+  chk('режим процедуры: SkinShooter с фото и без таймера',pg.locator('.rph img').count()==1 and pg.locator('.rtm').count()==0 and 'SkinShooter' in pg.locator('.rn').inner_text())
+  pg.locator('[data-rgo="1"]').click();pg.wait_for_timeout(250)
+  chk('режим процедуры: маска Niacinamide — 20:00',pg.locator('#rtime').inner_text()=='20:00' and 'Niacinamide' in pg.locator('.rn').inner_text())
+  shared=pg.evaluate("()=>__klappMenu.text('m20')")
+  chk('отправка m20 содержит противопоказания и рекомендации',all(x in shared for x in ['Противопоказания','Беременность и грудное вскармливание','Важно до и после','Первые 24 часа']))
+  nav({'tab':'catalog','view':'menu','id':'m20'});pg.locator('[data-mcopy="m20"]').click();pg.wait_for_timeout(500)
+  chk('«Сделать своим»: аппаратный этап становится своим шагом без таймера',pg.evaluate("()=>{const A=JSON.parse(localStorage.getItem('klapp-proto-v1')||'[]'),p=A[A.length-1],s=p&&p.steps[5];return history.state.view==='protov'&&s&&s.type==='custom'&&s.text.includes('SkinShooter')&&!s.min;}"))
+  tabs=pg.evaluate("()=>{const T=__klappSpec.tables();return {d:T.Dev.length,m:T.M.length,skin:JSON.stringify(T.Dev).includes('D7031')&&JSON.stringify(T.Dev).includes('HC105'),m19:JSON.stringify(T.M).includes('Электропорация Clinical Care'),m20:JSON.stringify(T.M).includes('Exo|Gen · люкс-сияние')}}")
+  chk('Excel: листы «Аппараты» и «Протоколы» заполнены',tabs=={'d':2,'m':21,'skin':True,'m19':True,'m20':True},tabs)
+  for theme in ['light','dark']:
+    pg.evaluate("t=>document.documentElement.dataset.theme=t",theme)
+    nav({'tab':'catalog','view':'item','id':'device:skinshooter'})
+    for w in [320,390]:
+      pg.set_viewport_size({'width':w,'height':844});pg.wait_for_timeout(250)
+      chk(f'{theme} {w}px: без горизонтального переполнения',pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('main').scrollWidth<=document.querySelector('main').clientWidth+1"))
+    pg.set_viewport_size({'width':390,'height':844});pg.screenshot(path=f'/tmp/skinshooter-{theme}.png',full_page=True)
+  chk('ошибок JS нет',not errs,errs[:3]);b.close()
+print('ИТОГ:','всё чисто' if not bad else 'СБОИ: '+str(len(bad)));sys.exit(1 if bad else 0)

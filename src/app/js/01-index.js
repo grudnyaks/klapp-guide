@@ -22,6 +22,9 @@ LINES.forEach(L=>{
   L.kits.forEach(k=>{k._f='kit';k._l=L;k.art=(k.arts[0]||'').replace(/^арт\.\s*/,'').split(' ')[0];k._id='kit:'+k.art;ITEMS.push(k);});
 });
 const itemById={}; ITEMS.forEach(i=>itemById[i._id]=i);
+/* 4.86: аппараты — отдельная модель, не препараты и не позиции заказа. */
+const DEVICES=(D.devices||[]).map(d=>Object.assign(d,{_f:'device',_id:'device:'+d.id,_l:byId[d.line],art:(d.arts||[])[0]||'',_s:norm([d.name,d.full,d.line,(d.arts||[]).join(' '),(d.aliases||[]).map(a=>a.name+' '+a.art).join(' '),d.short,d.tech].join(' '))}));
+const deviceById={}; DEVICES.forEach(d=>deviceById[d._id]=d);
 ARCH.forEach(p=>{const L=byId[p._lineId];p._l=L;if(p._arch==='kits'){p._f='kit';p.art=(p.arts[0]||'').replace(/^арт\.\s*/,'').split(' ')[0];p._id='kit:'+p.art;}else{p._f=p._arch;p._id=p._arch+':'+p.art;}itemById[p._id]=p;});
 const GL=D.gloss, gById={}; GL.forEach(g=>{g._key=new Set();g._inci=new Set();g._direct=new Set();g._via={};gById[g.id]=g;});
 const proByArt={}; LINES.forEach(L=>L.pro.forEach(p=>proByArt[p.art]=p));

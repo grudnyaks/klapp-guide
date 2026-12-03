@@ -22,6 +22,7 @@ shell/boot.html
 js/01-index.js
 js/02-storage-icons-router.js
 js/03-views-catalog.js
+js/03b-device.js
 js/03c-pro.js
 js/04-views-saved-brand.js
 js/04c-my-products.js

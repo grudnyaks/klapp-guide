@@ -55,18 +55,18 @@ with sync_playwright() as p:
     for frm in (None,'4.78','4.77','4.74','4.0'):
       ts=W(frm);dup.extend((stage,frm,t) for t in ts if [norm(x) for x in ts].count(norm(t))>1)
   chk('«Что нового»: нет повторов на разных ступенях и после разных версий',not dup,dup[:5])
-  fresh=W('4.84')
-  chk('после 4.84 показываются именно новости 4.85',fresh==['Исправления и доработки','Четыре кабинета косметолога','Ещё больше заботы о вас'],fresh)
+  fresh=W('4.85')
+  chk('после 4.85 показываются именно новости 4.86',fresh==['Исправления и доработки','SkinShooter и электропорация','Два новых протокола','Ещё больше заботы о вас'],fresh)
   current=W()
-  chk('на ступени 2 видны четыре кабинета и свежие новости 4.84–4.83',all(t in current for t in ['Четыре кабинета косметолога','Обе программы — в предпросмотре','Итоги визита — можно исправить','Региональная программа развития']),current)
+  chk('на ступени 2 видны SkinShooter и свежие новости 4.86–4.84',all(t in current for t in ['SkinShooter и электропорация','Два новых протокола','Четыре кабинета косметолога','Обе программы — в предпросмотре']),current)
   chk('закрытая игра не попадает в новости на ступени 2','Адвент-календарь щедрее' not in current,current)
   pg.evaluate("()=>{const s={tab:'home',view:'settings'};history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}");pg.wait_for_timeout(300)
   pg.locator('details.sgd[data-sg="help"] summary').click();pg.locator('[data-wnew]').click();pg.wait_for_timeout(250)
   shown=[x.replace('\xa0',' ') for x in pg.locator('.fmtm .wnl b').all_inner_texts()]
   chk('окно «Что нового» показывает тот же список без дублей',shown==current,(shown,current))
-  pg.locator('.fmtm [data-sheetx]').click();pg.evaluate("localStorage.setItem('klapp-seen-ver','\"4.84\"')");pg.reload();pg.wait_for_timeout(1200)
+  pg.locator('.fmtm [data-sheetx]').click();pg.evaluate("localStorage.setItem('klapp-seen-ver','\"4.85\"')");pg.reload();pg.wait_for_timeout(1200)
   auto=[x.replace('\xa0',' ') for x in pg.locator('.fmtm .wnl b').all_inner_texts()]
-  chk('при обновлении с 4.84 окно открывается автоматически с новостями 4.85',auto==fresh,auto)
+  chk('при обновлении с 4.85 окно открывается автоматически с новостями 4.86',auto==fresh,auto)
   chk('ошибок JS нет',not errs,errs[:2])
   b.close()
 print('ИТОГ:', 'всё чисто' if not bad else 'СБОИ: '+str(len(bad)));sys.exit(1 if bad else 0)

@@ -156,3 +156,23 @@ mark{background:transparent;color:var(--red);font-weight:500}
 /* 4.26: окно «нет на складе» при пакетном добавлении */
 .stkbk{padding:10px 0;border-top:1px solid var(--line)}.stkbh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:4px}.stkbh b{font-weight:500}.stkbh .art{font-family:"Roboto Mono",monospace;font-size:12px;color:var(--muted)}
 .stkp.orm{margin:0 20px 10px}
+/* 4.86: Clinical Care и SkinShooter — глубокий зелёный фирменный акцент. */
+.cc-line .kick,.cc-grp,.devsec h2{color:var(--hl-ink)}
+.cc-line .track s{border-color:var(--hl-ink)}.cc-line .track s.on{background:var(--hl-ink)}
+.cc-line .track span{color:var(--hl-ink)}
+.devrow .art{background:var(--hl);color:var(--hl-ink)}
+.devrow .thumb{background:var(--hl)}
+.dhero{padding:0 20px 20px;border-bottom:1px solid var(--line)}
+.dph{height:clamp(240px,68vw,360px);margin:0 -20px 20px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,var(--paper) 0,var(--hl) 100%);border-bottom:1px solid var(--line)}
+.dph img{display:block;width:100%;height:100%;object-fit:contain;padding:16px}
+.dhero h1{font:400 30px/1.15 "Roboto Mono",monospace;letter-spacing:calc(var(--mono-ls) - .01em);margin:0 0 8px}
+.dhero .dfull{font:300 14px/1.45 "Roboto Mono",monospace;color:var(--muted);letter-spacing:var(--mono-ls);margin:0 0 12px}
+.dbadge{display:inline-flex;margin:12px 0 16px;padding:6px 11px;border-radius:999px;background:var(--hl);color:var(--hl-ink);font:400 13px/1.2 "Roboto Mono",monospace;letter-spacing:var(--mono-ls)}
+.daliases{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.daliases>div{padding:12px;border:1px solid var(--hl-line);border-radius:14px;background:var(--soft)}
+.daliases b,.daliases span,.daliases small{display:block}.daliases b{font-weight:500}.daliases span{margin-top:4px;color:var(--hl-ink);font:400 13px "Roboto Mono",monospace}.daliases small{margin-top:5px;color:var(--muted);font-size:12px}
+.devsec h2{margin-top:0}.devsec p+p{margin-top:8px}
+.dmethod{list-style:none;counter-reset:dm;margin:0;padding:0}.dmethod li{counter-increment:dm;display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.dmethod li::before{content:counter(dm,decimal-leading-zero);flex:none;color:var(--hl-ink);font:400 13px/1.6 "Roboto Mono",monospace}
+.dzones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.dzones>div{padding:11px 12px;background:var(--hl);color:var(--hl-ink);border-radius:12px}.dzones span,.dzones b{display:block}.dzones span{font-size:13px;line-height:1.35}.dzones b{margin-top:5px;font:500 19px "Roboto Mono",monospace}
+.dmenu small{display:block;margin-top:6px;color:var(--muted);font-size:12px}.dwarn{margin-top:16px;padding-bottom:14px;background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+@media(max-width:350px){.dzones{grid-template-columns:1fr}.daliases{grid-template-columns:1fr}.devrow{gap:10px;padding-left:14px;padding-right:14px}.devrow .thumb{width:62px;height:62px}}

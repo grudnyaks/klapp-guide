@@ -131,6 +131,7 @@ jobs:
           python3 tools/qa_brandpdf.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
           python3 tools/qa_block5.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
           python3 tools/qa_kitcard.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
+          python3 tools/qa_skinshooter.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
           python3 tools/qa_advent.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
           # python3 tools/qa_feat.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
           python3 tools/qa_team.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
