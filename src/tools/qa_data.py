@@ -50,7 +50,7 @@ for mid in ('m19','m20'):
     m=next((x for x in menu if x['id']==mid),None)
     if not m or not m.get('contra') or not m.get('notes'):err.append(f'{mid}: нет противопоказаний и рекомендаций')
 m20=next(x for x in menu if x['id']=='m20')
-if [s.get('art') for s in m20['steps'][2:7]]!=['Y1003P','204','A9117P','D7031','C3105P']:err.append('m20: нарушен порядок пилинг → тоник → Exo|Gen → SkinShooter → маска')
+if [s.get('art') for s in m20['steps'][2:7]]!=['Y1003P','204','A9117P','HC105','C3105P']:err.append('m20: нарушен порядок пилинг → тоник → Exo|Gen → SkinShooter → маска')
 if m20['steps'][2].get('min')!=10 or m20['steps'][6].get('min')!=20 or m20['steps'][5].get('min'):err.append('m20: неверные таймеры пилинга, маски или аппарата')
 print(f'проверено: линий {len(d["lines"])}, наборов {sum(len(L["kits"]) for L in d["lines"])}, активов в глоссарии {len(gl)}, аппаратов {len(devices)}, протоколов {len(menu)}')
 for e in err[:40]: print('  ✗',e)

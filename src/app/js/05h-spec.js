@@ -19,9 +19,9 @@ function spxTables(){const P=[['Артикул','Линия','Группа','З�
         spxJ((k.steps||[]).map((s,i)=>(i+1)+'. '+s.name+(s.dose?' ('+s.dose+')':''))),k.intro||'',k.feature||'',k.ideal||'',spxJ(k.bullets),spxSt(k)]);
       (k.steps||[]).forEach((s,i)=>S.push([arts,L.name,k.sub||k.title||'',i+1,s.name||'',s.dose||'',s.tags||'',s.desc||'',s.how||'']));});
     Ln.push([L.name,L.full||'',L.group||'',L.spec||'',L.task||'',L.tagline||'',(L.pro||[]).length,(L.home||[]).length,(L.kits||[]).length]);});
-  /* 4.86: аппараты и готовые протоколы — отдельные листы, не смешиваем с препаратами. */
-  const Dev=[['Аппарат','Все обозначения','Артикулы','Линия','Технология','Как работать','Интенсивность по зонам','Противопоказания','После процедуры','Совместимые препараты']];
-  (D.devices||[]).forEach(d=>Dev.push([d.name,(d.aliases||[]).map(a=>a.name).join('; '),(d.arts||[]).join('; '),(byId[d.line]||{}).name||d.line,d.tech,(d.method||[]).join(' '),(d.zones||[]).map(z=>z.z+': '+z.v).join('; '),(d.contra||[]).join(' '),(d.after||[]).join(' '),(d.products||[]).join('; ')]));
+  /* 4.88: один аппарат = одна товарная строка; протоколы остаются на отдельном листе. */
+  const Dev=[['Аппарат','Описание','Артикул','Линия','Технология','Как работать','Интенсивность по зонам','Противопоказания','После процедуры','Совместимые препараты']];
+  (D.devices||[]).forEach(d=>Dev.push([d.name,d.full||'',(d.arts||[]).join('; '),(byId[d.line]||{}).name||d.line,d.tech,(d.method||[]).join(' '),(d.zones||[]).map(z=>z.z+': '+z.v).join('; '),(d.contra||[]).join(' '),(d.after||[]).join(' '),(d.products||[]).join('; ')]));
   const M=[['Раздел','Протокол','Подзаголовок','Описание','Время','Курс','Частота','Эффекты','Шаги','Противопоказания','Важно до и после','Домашний уход','Источники']];
   (D.menu.items||[]).forEach(m=>M.push([m.sec,m.n,m.sub,m.d,m.time,m.course,m.freq,(m.eff||[]).join('; '),(m.steps||[]).map((s,i)=>(i+1)+'. '+s.n+(s.art?' (арт. '+s.art+')':'')+': '+s.h).join('\n'),(m.contra||[]).join(' '),(m.notes||[]).join(' '),(m.home||[]).map(a=>homeByArt[a]).filter(Boolean).map(x=>x.name+' (арт. '+x.art+')').join('; '),m.src||'']));
   return {P,K,A,Ln,S,Dev,M};}

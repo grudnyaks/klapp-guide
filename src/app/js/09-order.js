@@ -24,20 +24,20 @@ function orderText(){
 }
 VIEWS.order=function(s){
   setTop('Мой заказ',true);stkPurge();
-  const rows=ORD.items.map(x=>{const p=itemById[x.id];return `<div class="orow">${thumb(p._id)}<div class="tx"><span class="art">${esc(x.art)}</span><button class="nm" data-item="${esc(p._id)}">${p._f==='kit'?'Набор «'+esc(p.sub)+'»':nice(p.name)}</button><span class="sb">${esc(p._l.name)}${p._f==='kit'?'':' · '+esc(p.vol||'')}${stkArt(x.art)?` · <i class="stk stk-${stkArt(x.art)}">${stkArt(x.art)==='s'?'скоро':'нет в наличии'}</i> <button class="lnk" data-stkalt="${esc(p._id)}">замена</button>`:''}</span></div>
+  const rows=ORD.items.map(x=>{const p=itemById[x.id];return `<div class="orow">${thumb(p._id)}<div class="tx"><span class="art">${esc(x.art)}</span><button class="nm" data-item="${esc(p._id)}">${p._f==='kit'?'Набор «'+esc(p.sub)+'»':nice(p.name)}</button><span class="sb">${esc(p._l.name)}${p._f==='kit'||p._f==='device'?'':' · '+esc(p.vol||'')}${stkArt(x.art)?` · <i class="stk stk-${stkArt(x.art)}">${stkArt(x.art)==='s'?'скоро':'нет в наличии'}</i> <button class="lnk" data-stkalt="${esc(p._id)}">замена</button>`:''}</span></div>
      <div class="qty"><button data-oq="${esc(x.id)}|${esc(x.art)}|-1" aria-label="Меньше">−</button><b>${x.qty}</b><button data-oq="${esc(x.id)}|${esc(x.art)}|1" aria-label="Больше">+</button></div></div>`;}).join('');
   return `<section class="intro" style="padding-bottom:6px"><h1>Мой заказ</h1><p>Соберите список позиций с количеством и отправьте ${(()=>{try{return accRole()==='p'?'региональному менеджеру':'менеджеру';}catch(e){return 'менеджеру';}})()} — он получит артикулы и количество в одном сообщении.</p></section>
    ${STK_RM.length?`<div class="stkp stk-o orm"><span class="stkt"><b>Убрали из заказа: ${STK_RM.length}</b><span>${STK_RM.map(x=>'арт. '+esc(x.art)).join(', ')} — нет в наличии на складе KLAPP по данным на ${stkDate()}</span></span><button class="btn sm" data-stkrmx>Понятно</button></div>`:''}
    ${ORD.items.length?`<div class="osum"><b>${ordCount()}</b> ${plural(ordCount(),'позиция','позиции','позиций')} · <b>${ordUnits()}</b> шт.</div>${rows}
    <label class="field" style="margin-top:8px"><span>Комментарий к заказу</span><textarea id="o-com" placeholder="Сроки, адрес доставки, пожелания">${esc(ORD.comment||'')}</textarea></label>
    <div class="cbtns" style="padding-top:10px">${mgrOk()?`<button class="btn red" data-osend2>Отправить: ${esc(MGR.n||'менеджеру')} · ${mgrCh()}</button><button class="btn ghost" data-osend>Другим способом</button>`:'<button class="btn red" data-osend>Отправить менеджеру</button>'}<button class="btn ghost" data-oclear>Очистить</button></div>`
-   :'<p class="empty">Заказ пока пуст. Добавляйте позиции кнопкой «＋ В заказ» в карточках препаратов и наборов или найдите их ниже.</p>'}
+   :'<p class="empty">Заказ пока пуст. Добавляйте позиции кнопкой «＋ В заказ» в карточках препаратов, аппаратов и наборов или найдите их ниже.</p>'}
    <div class="grp">Добавить позицию</div>
    <div class="gsearch"><input id="oq" type="search" autocomplete="off" placeholder="Название или артикул" value="${esc(s.oq||'')}" aria-label="Найти позицию"></div><div id="ores">${oResults(s.oq||'')}</div>
    ${mgrOk()?'':'<p class="snote" style="padding:12px 20px 0">Укажите своего менеджера в <button class="lnk" data-open="settings">Настройках</button> — и заказ будет уходить ему в одно касание.</p>'}${QZS.name?'':'<p class="snote" style="padding:8px 20px 0">Чтобы менеджер видел, от кого заказ, укажите имя в <button class="lnk" data-open="settings">Настройках</button>.</p>'}`;
 };
-function oResults(q){const all=findItems(q,null,promoOn()?GIFTS:[]); if(!all.length&&norm(q).trim().length<2) return '';
-  return all.slice(0,40).map(i=>`<div class="orow">${thumb(i._id)}<div class="tx"><span class="nm">${i._f==='kit'?'Набор «'+esc(i.sub)+'»':nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='pro'?'кабинет':i._f==='kit'?'набор':'дом'}</span>${ordCtl(i)}</div></div>`).join('')+moreNote(all.length,40)||'<p class="empty">Ничего не найдено.</p>';}
+function oResults(q){const all=findItems(q,null,(promoOn()?GIFTS:[]).concat(DEVICES)); if(!all.length&&norm(q).trim().length<2) return '';
+  return all.slice(0,40).map(i=>`<div class="orow">${thumb(i._id)}<div class="tx"><span class="nm">${i._f==='kit'?'Набор «'+esc(i.sub)+'»':nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='pro'?'кабинет':i._f==='kit'?'набор':i._f==='device'?'аппарат':'дом'}</span>${ordCtl(i)}</div></div>`).join('')+moreNote(all.length,40)||'<p class="empty">Ничего не найдено.</p>';}
 function orderClick(d,b){
   if(d.stkalt){stkSheet(d.stkalt);return true;}
   if(d.stkwait){stkWait(d.stkwait.split(',').filter(Boolean));return true;}
@@ -56,3 +56,4 @@ function orderInput(e){
 }
 
 window.__klappSearch={find:(q,f)=>findItems(q,f?i=>i._f===f:null).map(i=>i._id),order:q=>oResults(q),home:q=>results(q),cmp:q=>cmpResults(q)};
+window.__klappOrder={text:()=>orderText(),clear:()=>{ORD.items=[];ORD.comment='';ordSave();}};

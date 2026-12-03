@@ -141,7 +141,7 @@ VIEWS.mgrc=function(s){const c=mbCos(s.id);if(!c)return VIEWS.mgr({});setTop(c.n
    ${(c.log||[]).slice(-5).reverse().map(e=>`<div class="mblog"><b>${fD(e.d)}</b> · ${esc({call:'звонок',msg:'сообщение',meet:'встреча',order:'заказ',note:'заметка'}[e.k]||e.k)}${e.t?' — '+esc(e.t):''}</div>`).join('')||'<p class="snote" style="padding:0 20px">Пока не отмечали.</p>'}
    ${W.length?`<div class="grp">Ждёт поступления · ${W.length}</div>`+W.map(w=>{const p=itemById[w.item];return p?`<div class="row"><span class="tx"><span class="nm">${esc(p.art)} · ${esc(p._f==='kit'?'Набор «'+p.sub+'»':p.name)}</span><span class="sb">с ${fD(w.d)}${stkOf(p)?'':' · уже в наличии!'}</span></span><button class="btn ghost sm" data-mbwx="${esc(w.id)}">Убрать</button></div>`:'';}).join(''):''}
    <div class="grp">Заказы · ${L.length}</div>
-   ${L.map(o=>`<div class="mbord"><div class="mbord1"><b>${fD(o.d)}</b><span>${o.sum?mbRub(o.sum):'сумма не указана'}</span></div>${(o.items||[]).length?`<div class="sb">${o.items.map(([a,n])=>{const p=ITEMS.find(x=>x.art===a);return esc(a)+(p?' '+esc(p._f==='kit'?p.sub:p.name):'')+' × '+n;}).join(', ')}</div>`:''}${o.t?`<div class="sb">${esc(o.t)}</div>`:''}<button class="lnk" data-mbodel="${esc(c.id)}|${esc(o.id)}">Удалить</button></div>`).join('')||'<p class="snote" style="padding:0 20px">Заказов пока нет.</p>'}
+   ${L.map(o=>`<div class="mbord"><div class="mbord1"><b>${fD(o.d)}</b><span>${o.sum?mbRub(o.sum):'сумма не указана'}</span></div>${(o.items||[]).length?`<div class="sb">${o.items.map(([a,n])=>{const p=ITEMS.concat(DEVICES).find(x=>x.art===a);return esc(a)+(p?' '+esc(p._f==='kit'?p.sub:p.name):'')+' × '+n;}).join(', ')}</div>`:''}${o.t?`<div class="sb">${esc(o.t)}</div>`:''}<button class="lnk" data-mbodel="${esc(c.id)}|${esc(o.id)}">Удалить</button></div>`).join('')||'<p class="snote" style="padding:0 20px">Заказов пока нет.</p>'}
    ${c.note?`<div class="grp">Заметка</div><p class="snote" style="padding:0 20px;white-space:pre-wrap">${esc(c.note)}</p>`:''}
    <div class="cbtns"><button class="btn ghost sm" data-mbedit="${esc(c.id)}">Изменить данные</button><button class="btn ghost sm" data-mbdel="${esc(c.id)}" style="color:var(--red)">Удалить</button></div>`;};
 /* ---- формы ---- */
@@ -177,7 +177,7 @@ function mbOrdForm(cid,pre){const c=cid?mbCos(cid):null;pre=pre||{};
   const its=(pre.items||[]);
   sheet(`<b>${c?'Заказ · '+esc(c.n):'Новый заказ'}</b>
    ${c?`<input type="hidden" id="mbo-c" value="${esc(c.id)}">`:`<label class="vf"><span>${mbW('One')}</span><select id="mbo-c"><option value="">— выберите —</option>${opts}<option value="+new">+ ${mbW('nw')}${pre.from?' «'+esc(pre.from.n)+'»':''}</option></select></label>`}
-   ${its.length?`<div class="mbits">${its.map(([a,n])=>{const p=ITEMS.find(x=>x.art===a);return `<div><span class="art">${esc(a)}</span> ${p?esc(p._f==='kit'?'Набор «'+p.sub+'»':p.name):'<i>нет в каталоге</i>'} × ${n}</div>`;}).join('')}</div>`:''}
+   ${its.length?`<div class="mbits">${its.map(([a,n])=>{const p=ITEMS.concat(DEVICES).find(x=>x.art===a);return `<div><span class="art">${esc(a)}</span> ${p?esc(p._f==='kit'?'Набор «'+p.sub+'»':p.name):'<i>нет в каталоге</i>'} × ${n}</div>`;}).join('')}</div>`:''}
    <label class="vf"><span>Сумма заказа, ₽</span><input id="mbo-sum" type="number" inputmode="numeric" min="0" step="1" placeholder="Например: 24500"></label>
    <label class="vf"><span>Дата</span><input id="mbo-d" type="date" value="${todayS()}"></label>
    <label class="vf"><span>Комментарий · по желанию</span><input id="mbo-t" maxlength="200" value="${esc(pre.t||'')}"></label>
@@ -198,7 +198,7 @@ function mbOrdSave(){if(!MBO)return;let cid=($('#mbo-c')||{}).value;const sum=+(
   if(before.need>0&&k.need===0&&k.of)toast('Условие '+k.goal+' по обороту выполнено!');else toast('Заказ сохранён');go({tab:'cab',view:'mgrc',id:c.id});}
 /* разбор сообщения «Мой заказ» косметолога */
 function mbParse(txt){const t=String(txt||''),items=[];
-  t.split(/\n/).forEach(l=>{const m=l.match(/арт\.?\s*([A-Za-zА-Яа-я]?\d[\w-]*)/i);if(!m)return;const q=l.match(/(\d+)\s*шт/);items.push([m[1].toUpperCase().replace(/^([А-Я])/,(x)=>({'А':'A','С':'C','Х':'X','У':'Y','В':'B'}[x]||x)),q?+q[1]:1]);});
+  t.split(/\n/).forEach(l=>{const m=l.match(/арт\.?\s*([A-Za-zА-Яа-я]*\d[\w-]*)/i);if(!m)return;const q=l.match(/(\d+)\s*шт/);items.push([m[1].toUpperCase().replace(/^([А-Я])/,(x)=>({'А':'A','С':'C','Х':'X','У':'Y','В':'B'}[x]||x)),q?+q[1]:1]);});
   const fr=t.match(/От:\s*([^\n]+)/i),from=fr?(()=>{const s=fr[1],code=(s.match(/№\s*([\w-]+)/)||[])[1]||'',nm=s.replace(/,?\s*код доступа.*$/i,'').trim(),sal=(nm.match(/\(([^)]+)\)/)||[])[1]||'';return {n:nm.replace(/\s*\([^)]*\)\s*/,' ').trim(),salon:sal,code};})():null;
   const cm=t.match(/Комментарий:\s*([^\n]+)/i);
   let cid='';if(from){const c=MB.cos.find(c=>from.code&&c.code&&c.code.toUpperCase()===from.code.toUpperCase())||MB.cos.find(c=>norm(c.n)===norm(from.n))||MB.cos.find(c=>from.n&&norm(from.n).includes(norm(c.n)));if(c)cid=c.id;}
