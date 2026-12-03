@@ -62,7 +62,12 @@ CP_TXT=json.dumps(CP,ensure_ascii=False,separators=(',',':'))
 _h=hashlib.sha256((CP_TXT+json.dumps(PHH,sort_keys=True)).encode()).hexdigest()
 ST=json.load(open('content_state.json')) if os.path.exists('content_state.json') else {}
 if ST.get('hash')!=_h:
-    now=datetime.datetime.now(); ST={'hash':_h,'cv':now.strftime('%Y%m%d%H%M'),'date':now.strftime('%Y-%m-%d')}
+    now=datetime.datetime.now(); cv=now.strftime('%Y%m%d%H%M')
+    # 4.88: CI и локальный компьютер могут быть в разных часовых поясах.
+    # Номер базы не должен уменьшаться, иначе старый опубликованный контент будет принят за новый.
+    try: cv=str(max(int(cv),int(ST.get('cv',0))+1))
+    except (TypeError,ValueError): pass
+    ST={'hash':_h,'cv':cv,'date':now.strftime('%Y-%m-%d')}
     json.dump(ST,open('content_state.json','w'),ensure_ascii=False,indent=1)
 CV=ST['cv']; CDATE=ST['date']
 tpl=tpl.replace('__CONTENT_URL__',C_URL).replace('__CV__',CV).replace('__CDATE__',CDATE).replace('__PHH__',json.dumps(PHH,separators=(',',':')))
