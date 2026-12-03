@@ -91,6 +91,34 @@ with sync_playwright() as p:
     e=login_code(pg,signed('PARTNRG',2,rg=1,r='p'))
     state=pg.evaluate("()=>({role:__klappAcc.role(),reg:__klappPath.regional(),steps:__klappPath.activeSteps().length})")
     chk('rg=1 у партнёра не меняет его роль и общий набор ступеней',state=={'role':'p','reg':False,'steps':4},state)
+
+    # 4.84: обе роли-предпросмотра видят общую и региональную программы, не меняя свой код.
+    for viewer,role_name in [('k','куратор'),('b','бренд-менеджер')]:
+        e=login_code(pg,code(i='VIEW'+viewer.upper(),n='Тест '+role_name,r=viewer))
+        pg.click('[data-tab="cab"]');pg.wait_for_timeout(400);clean(pg)
+        chk(f'{role_name}: есть выбор двух программ',e=='' and pg.locator('.vaw [data-viewprog]').count()==2 and pg.locator('.vaw [data-viewst]').count()==4,e)
+        pg.evaluate("()=>document.querySelectorAll('details.vaw').forEach(d=>d.open=true)")
+        pg.click('.vaw [data-viewprog="1"]');pg.wait_for_timeout(1400);clean(pg)
+        pg.click('[data-tab="cab"]');pg.wait_for_timeout(400);clean(pg)
+        saved_role=pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-acc')).r")
+        state=pg.evaluate("()=>({role:__klappAcc.role(),acc:__klappAcc.get(),reg:__klappPath.regional(),steps:__klappPath.activeSteps().map(x=>x.n)})")
+        chk(f'{role_name}: региональный предпросмотр не меняет настоящий код',saved_role==viewer and state['role']=='c' and state['acc']['rg']==1 and state['reg'],state)
+        chk(f'{role_name}: региональная программа имеет три ступени',state['steps']==['Специалист','Профессионал','Эксперт'] and pg.locator('.vaw [data-viewst]').count()==3,state)
+        for st,name in [(2,'Специалист'),(3,'Профессионал'),(4,'Эксперт')]:
+            if st!=2:
+                pg.click('#vabar');pg.wait_for_timeout(250);pg.click(f'#fmtm [data-viewst="{st}"]');pg.wait_for_timeout(1400);clean(pg)
+            nav(pg,'path');screen=txt(pg)
+            now=pg.evaluate("()=>__klappPath.now()")
+            chk(f'{role_name}: региональная ступень {name} после перезапуска',now['reg'] and now['n']==name and now['set'] and 'Региональная программа KLAPP' in screen and 'Новичок' not in screen,now)
+        pg.click('#vabar');pg.wait_for_timeout(250)
+        chk(f'{role_name}: ярлык и меню обозначают регион','Регион · IV' in pg.inner_text('#vabar') and 'региональная' in (pg.get_attribute('#vabar','aria-label') or '') and pg.locator('#fmtm [data-viewst]').count()==3)
+        if len(sys.argv)>2:
+            os.makedirs(sys.argv[2],exist_ok=True);pg.screenshot(path=os.path.join(sys.argv[2],viewer+'-regional-selector.png'),full_page=True)
+        pg.click('#fmtm [data-viewprog="0"]');pg.wait_for_timeout(1400);clean(pg)
+        pg.click('[data-tab="cab"]');pg.wait_for_timeout(400);clean(pg)
+        state=pg.evaluate("()=>({reg:__klappPath.regional(),steps:__klappPath.activeSteps().map(x=>x.n),view:JSON.parse(localStorage.getItem('klapp-viewas'))})")
+        chk(f'{role_name}: возврат к общей программе сохраняет четыре ступени',not state['reg'] and state['steps']==['Новичок','Специалист','Профессионал','Эксперт'] and state['view']['rg']==0 and pg.locator('.vaw [data-viewst]').count()==4,state)
+
     chk('ошибок JS нет',not errs,errs[:3])
     b.close()
 print('ИТОГ: всё чисто' if not bad else f'ИТОГ: {len(bad)} ✗')

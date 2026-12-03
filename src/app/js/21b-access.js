@@ -22,26 +22,29 @@ let ACC0=ACC,VIEWAS=null;
 /* 4.42: бренд-менеджер тоже «смотрит как», но только косметолог и косметолог в программе */
 const VIEWAS_B=[['c','Косметолог'],['cp','В программе']];
 const vaList=()=>ACC0&&ACC0.r==='b'?VIEWAS_B:VIEWAS_L;
-(()=>{try{const v=LS('klapp-viewas',null);if(ACC&&(ACC.r==='k'||ACC.r==='b')&&v&&vaList().some(x=>x[0]===v.r)){VIEWAS=v;
-  ACC=Object.assign({},ACC,{r:v.r==='cp'?'c':v.r,st:v.r==='cp'?(+v.st>=1&&+v.st<=4?+v.st:2):v.r==='c'?0:ACC.st,np:v.r==='c'?1:0,tr:v.r==='t'?1:0});}
+(()=>{try{const v=LS('klapp-viewas',null);if(ACC&&(ACC.r==='k'||ACC.r==='b')&&v&&vaList().some(x=>x[0]===v.r)){VIEWAS={r:v.r,st:v.r==='cp'?(+v.st>=1&&+v.st<=4?+v.st:2):0,rg:v.r==='cp'&&+v.rg===1?1:0};if(VIEWAS.rg&&VIEWAS.st<2)VIEWAS.st=2;
+  ACC=Object.assign({},ACC,{r:v.r==='cp'?'c':v.r,st:v.r==='cp'?VIEWAS.st:v.r==='c'?0:ACC.st,rg:VIEWAS.rg,np:v.r==='c'?1:0,tr:v.r==='t'?1:0});}
   else if(v)localStorage.removeItem('klapp-viewas');}catch(e){}})();
 const isCuratorReal=()=>!!(ACC0&&ACC0.r==='k'&&ACC&&ACC.c===ACC0.c);
 const isViewerReal=()=>!!(ACC0&&(ACC0.r==='k'||ACC0.r==='b')&&ACC&&ACC.c===ACC0.c);
-function viewAs(r,st){try{if(!r)localStorage.removeItem('klapp-viewas');else LSset('klapp-viewas',{r,st:st||0});}catch(e){}location.reload();}
-/* 4.48: «Смотреть как» — свёрнутый блок; «косметолог в программе» сразу со ступенями I–IV; то же меню — по нажатию на красный ярлык в шапке */
-const vaOpts=()=>{const cur=VIEWAS?VIEWAS.r:'',st=VIEWAS&&VIEWAS.r==='cp'?(+VIEWAS.st||2):0,L=vaList().filter(x=>x[0]!=='cp');
+function viewAs(r,st,rg){try{if(!r)localStorage.removeItem('klapp-viewas');else LSset('klapp-viewas',{r,st:st||0,rg:r==='cp'&&+rg===1?1:0});}catch(e){}location.reload();}
+/* 4.84: куратор и бренд-менеджер могут смотреть общую и региональную программы; rg живёт только в предпросмотре, код не меняется */
+const vaIsReg=()=>!!(VIEWAS&&VIEWAS.r==='cp'&&VIEWAS.rg===1);
+const vaOpts=()=>{const cur=VIEWAS?VIEWAS.r:'',reg=vaIsReg(),st=VIEWAS&&VIEWAS.r==='cp'?(+VIEWAS.st||2):0,L=vaList().filter(x=>x[0]!=='cp'),stages=reg?[2,3,4]:[1,2,3,4];
   return `<div class="vas" role="group" aria-label="Смотреть как">${[['',ACC0.r==='b'?'Бренд-менеджер':'Куратор'],...L].map(([k,n])=>`<button data-viewas="${k||'-'}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>
-   <div class="vas vast" role="group" aria-label="Косметолог в программе лояльности"><span>В программе:</span>${['I','II','III','IV'].map((n,i)=>`<button data-viewst="${i+1}" aria-pressed="${st===i+1}">${n}</button>`).join('')}</div>`;};
+   <div class="vas vast" role="group" aria-label="Программа косметолога"><span>Программа:</span>${[['0','Общая'],['1','Региональная']].map(([k,n])=>`<button data-viewprog="${k}" aria-pressed="${cur==='cp'&&reg===(k==='1')}">${n}</button>`).join('')}</div>
+   <div class="vas vast" role="group" aria-label="Ступень выбранной программы"><span>Ступень:</span>${stages.map(i=>`<button data-viewst="${i}" aria-pressed="${st===i}">${['I','II','III','IV'][i-1]}</button>`).join('')}</div>`;};
 const vaSeg=()=>{if(!isViewerReal())return '';return `<details class="vaw"><summary class="vak">Смотреть как · <b>${esc(VIEWAS?vaName():(ACC0.r==='b'?'Бренд-менеджер':'Куратор'))}</b></summary>${vaOpts()}</details>`;};
 function vaSheet(){sheet(`<b>Смотреть как</b>${vaOpts()}<button class="cx2" data-sheetx>Закрыть</button>`);}
 /* 4.46: роль «смотрю как» — в шапке вместо «skin care science», ничего не закрывает */
-const vaShort=()=>{if(!VIEWAS)return '';if(VIEWAS.r==='cp')return 'В программе · '+['I','II','III','IV'][(+VIEWAS.st||2)-1];const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';return n.replace('Региональный','Регион. менеджер');};
-const vaName=()=>{if(!VIEWAS)return '';const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';return n+(VIEWAS.r==='cp'?' · ступень '+['I','II','III','IV'][(+VIEWAS.st||2)-1]:'');};
+const vaShort=()=>{if(!VIEWAS)return '';if(VIEWAS.r==='cp')return (vaIsReg()?'Регион':'В программе')+' · '+['I','II','III','IV'][(+VIEWAS.st||2)-1];const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';return n.replace('Региональный','Регион. менеджер');};
+const vaName=()=>{if(!VIEWAS)return '';const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';return n+(VIEWAS.r==='cp'?(vaIsReg()?' · региональная':'')+' · ступень '+['I','II','III','IV'][(+VIEWAS.st||2)-1]:'');};
 function vaBar(){return;if(!VIEWAS||!isViewerReal()||document.getElementById('vabar'))return;const n=(vaList().find(x=>x[0]===VIEWAS.r)||[])[1]||'';const b=document.createElement('button');b.id='vabar';b.dataset.viewas='-';
   b.innerHTML=`Вы смотрите как: <b>${esc(n)}${VIEWAS.r==='cp'?' · ступень '+['I','II','III','IV'][(+VIEWAS.st||2)-1]:''}</b> · вернуться`;document.body.appendChild(b);}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-viewas],[data-viewst],[data-vachip]');if(!b)return;e.stopPropagation();e.preventDefault();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-viewas],[data-viewprog],[data-viewst],[data-vachip]');if(!b)return;e.stopPropagation();e.preventDefault();
   if('vachip' in b.dataset){vaSheet();return;}
-  if(b.dataset.viewst){viewAs('cp',+b.dataset.viewst);return;}const r=b.dataset.viewas;viewAs(r==='-'?'':r,r==='cp'?2:0);},true);
+  if(b.dataset.viewprog){viewAs('cp',2,b.dataset.viewprog);return;}
+  if(b.dataset.viewst){viewAs('cp',+b.dataset.viewst,vaIsReg()?1:0);return;}const r=b.dataset.viewas;viewAs(r==='-'?'':r,r==='cp'?2:0);},true);
 if(document.readyState!=='loading')setTimeout(vaBar,0);else document.addEventListener('DOMContentLoaded',vaBar);
 /* строки из памяти: и в JSON-кавычках, и без (проверки пишут без) */
 const accGet=k=>{try{const v=localStorage.getItem(k);if(v==null)return '';try{const j=JSON.parse(v);return j==null?'':String(j);}catch(e){return v;}}catch(e){return '';}};

@@ -125,6 +125,7 @@ jobs:
           python3 tools/qa_cabhome.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
           python3 tools/qa_mschool.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
           python3 tools/qa_acc_tamper.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
+          python3 tools/qa_regions.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
           python3 tools/qa_contacts.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
           python3 tools/qa_brandpdf.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
           python3 tools/qa_block5.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
