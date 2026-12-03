@@ -29,8 +29,8 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--opt-bg:#232322;--opt-ink:#f2f2f0}}
 :root[data-theme="dark"]{--opt-bg:#232322;--opt-ink:#f2f2f0}
 select option,select optgroup{background-color:var(--opt-bg);color:var(--opt-ink)}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
-body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);
+html{height:100vh;scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;height:100vh;overflow:hidden;background:var(--paper);color:var(--ink);
   font-family:"Jost",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:300;font-size:16px;line-height:1.5;
   -webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
@@ -41,6 +41,7 @@ html,body,main{overscroll-behavior:none}
 button,[role="button"],[data-fcflip],[data-line],[data-qstart],summary,.il{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button *,summary *{pointer-events:none}button [data-g],button [data-item],button [data-line]{pointer-events:auto}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-/* 4.82: единая видимая высота вместо цепочки процентов — без «подбородка» в iPhone PWA. */
+/* 4.87: корень и standalone-PWA используют полный 100vh; в Safari сохраняется динамический 100dvh. */
 .app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:760px;margin:0 auto;padding-top:env(safe-area-inset-top,0px)}
+@media (display-mode:standalone){.app{height:100vh}}
 

@@ -1,6 +1,7 @@
-"""4.82: iPhone home-screen PWA — единая геометрия и safe-area во всех темах; .ics через Web Share или именованное скачивание; Android без регрессии.
+"""4.87: iPhone home-screen PWA — единая геометрия и safe-area во всех темах; .ics через Web Share или именованное скачивание; Android без регрессии.
 python3 tools/qa_iphone_pwa.py file:///.../klapp-guide.html tools/qa_seed.js
-Тест подменяет значения env(safe-area-inset-*) только во временной копии HTML: Linux-браузеры не выдают настоящие отступы iPhone.
+Тест подменяет env(safe-area-inset-*) только во временной копии HTML: Linux-браузеры не выдают настоящие отступы iPhone.
+Standalone-сценарий также моделирует холодный запуск iOS: процентный корень и 100dvh уменьшены на верхний inset. Для исправленной PWA должен работать явный 100vh в display-mode:standalone.
 """
 import sys,os,json,tempfile
 from pathlib import Path
@@ -23,12 +24,17 @@ def chk(n,c,e=''):
   print(('✓ ' if c else '✗ ')+n+('' if c else ' — '+str(e)[:400]))
   if not c: bad.append(n)
 
-def safe_copy(top,bottom):
+def safe_copy(top,bottom,standalone=False):
   if not URL.startswith('file:'): raise SystemExit('Для симуляции safe-area нужен file:// URL собранного HTML')
   src=Path(unquote(urlparse(URL).path));s=src.read_text()
   a="const ACC_KEYS={s1:{x:'";i0=s.index(a);i1=s.index('}}',i0)
   s=s[:i0]+"const ACC_KEYS={s1:{x:'%s',y:'%s'}}"%(b64(PN.x.to_bytes(32,'big')),b64(PN.y.to_bytes(32,'big')))+s[i1+2:]
   s=s.replace('env(safe-area-inset-top,0px)',f'{top}px').replace('env(safe-area-inset-bottom,0px)',f'{bottom}px')
+  if standalone:
+    # Воспроизводим два известных значения холодного iOS PWA. После исправления явный standalone 100vh должен перекрыть уменьшенный 100dvh.
+    s=s.replace('html{height:100%;',f'html{{height:calc(100% - {top}px);',1)
+    s=s.replace('height:100vh;height:100dvh;max-width:760px',f'height:100vh;height:calc(100dvh - {top}px);max-width:760px',1)
+    s=s.replace('@media (display-mode:standalone)','@media all')
   f=tempfile.NamedTemporaryFile('w',suffix='.html',prefix='klapp-ios-',delete=False);f.write(s);f.close();return Path(f.name).as_uri()
 
 def prepare(pg,with_event=False,role=''):
@@ -49,21 +55,21 @@ def prepare(pg,with_event=False,role=''):
     chk(f'доступ роли {role} для проверки кабинета',pg.evaluate("()=>__klappAcc.role()")==role,pg.inner_text('body')[:500])
   pg.evaluate("document.querySelectorAll('.fmtm,#onb,#acc,#accw,#intro').forEach(e=>e.remove())")
 
-def layout(engine,label,w,h,top,bottom,full=False):
+def layout(engine,label,w,h,top,bottom,full=False,standalone=False):
   global URL
-  original=URL;URL=safe_copy(top,bottom)
+  original=URL;URL=safe_copy(top,bottom,standalone)
   try:
     c=engine.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,user_agent=IOS_UA)
     pg=c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));prepare(pg,role='m')
     themes=[(u,t) for u in ('classic','glass','aurora','cloud','frost','cherry') for t in (('light','dark') if full else ('light',))]
-    if not full: themes=[('classic','light'),('cherry','light')]
-    views=('settings','cab') if full else ('settings',)
+    if not full: themes=[('classic','light'),('classic','dark'),('cherry','light'),('cherry','dark')]
+    views=('home','settings','cab') if full else ('home','settings')
     for ui,theme in themes:
       for view in views:
-        pg.evaluate("""({ui,theme,view})=>{window.__klappApplyLook(theme,ui);const s=view==='settings'?{tab:'home',view:'settings'}:{tab:'cab',view:'cab'};history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));document.querySelectorAll('.fmtm,#onb,#acc,#accw,#intro,.toast').forEach(e=>e.remove());}""",{'ui':ui,'theme':theme,'view':view});pg.wait_for_timeout(400)
+        pg.evaluate("""({ui,theme,view})=>{window.__klappApplyLook(theme,ui);const s=view==='home'?{tab:'home',view:'home'}:view==='settings'?{tab:'home',view:'settings'}:{tab:'cab',view:'cab'};history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));document.querySelectorAll('.fmtm,#onb,#acc,#accw,#intro,.toast').forEach(e=>e.remove());}""",{'ui':ui,'theme':theme,'view':view});pg.wait_for_timeout(400)
         d=pg.evaluate("""()=>{const r=e=>{const x=e.getBoundingClientRect(),c=getComputedStyle(e);return {top:x.top,bottom:x.bottom,height:x.height,padTop:parseFloat(c.paddingTop),padBottom:parseFloat(c.paddingBottom),marginBottom:parseFloat(c.marginBottom)}};return {iw:innerWidth,sw:document.documentElement.scrollWidth,ih:innerHeight,root:r(document.documentElement),body:r(document.body),app:r(document.querySelector('.app')),topbar:r(document.querySelector('.top')),main:r(document.querySelector('#main')),tabs:r(document.querySelector('.tabs'))}}""")
         floating=ui!='classic';gap=h-d['tabs']['bottom'];safe_ok=(not floating and d['tabs']['padBottom']==bottom and abs(gap)<=1) or (floating and d['tabs']['padBottom']==0 and abs(d['tabs']['marginBottom']-(bottom+8))<=1 and abs(gap-(bottom+8))<=1)
-        geo_ok=abs(d['body']['top'])<=1 and abs(d['body']['bottom']-h)<=1 and abs(d['app']['top'])<=1 and abs(d['app']['bottom']-h)<=1 and abs(d['app']['padTop']-top)<=1 and abs(d['topbar']['top']-top)<=1 and abs(d['main']['bottom']-d['tabs']['top'])<=1 and d['main']['height']>100
+        geo_ok=abs(d['root']['top'])<=1 and abs(d['root']['bottom']-h)<=1 and abs(d['body']['top'])<=1 and abs(d['body']['bottom']-h)<=1 and abs(d['app']['top'])<=1 and abs(d['app']['bottom']-h)<=1 and abs(d['app']['padTop']-top)<=1 and abs(d['topbar']['top']-top)<=1 and abs(d['main']['bottom']-d['tabs']['top'])<=1 and d['main']['height']>100
         chk(f'{label} · {ui}/{theme} · {view}: экран, панель и единый safe-area',geo_ok and safe_ok and d['root']['padTop']==0 and d['root']['padBottom']==0,d)
         chk(f'{label} · {ui}/{theme} · {view}: нет переполнения',d['sw']<=d['iw'],(d['sw'],d['iw']))
         pg.screenshot(path=f'/tmp/klapp-{label}-{ui}-{theme}-{view}.png')
@@ -102,9 +108,12 @@ def android_test(engine):
 
 with sync_playwright() as p:
   chromium=p.chromium.launch();webkit=p.webkit.launch()
-  layout(chromium,'iPhone-14-Pro',393,852,59,34,True)
-  for label,w,h,top,bottom in [('iPhone-16',393,852,62,34),('iPhone-17-Pro-Max',440,956,62,34)]: layout(chromium,label,w,h,top,bottom)
-  layout(webkit,'WebKit-iPhone-14-Pro',393,852,59,34,True)
+  layout(chromium,'iPhone-14-Pro',393,852,59,34,True,True)
+  layout(webkit,'WebKit-iPhone-14-Pro',393,852,59,34,True,True)
+  models=[('iPhone-15',393,852,59,34),('iPhone-16',393,852,62,34),('iPhone-17',402,874,62,34),('iPhone-17-Pro-Max',440,956,62,34),('iPhone-18-Pro',402,874,62,34),('iPhone-18-Pro-Max',440,956,62,34)]
+  for label,w,h,top,bottom in models:
+    layout(chromium,label,w,h,top,bottom,False,True)
+    layout(webkit,'WebKit-'+label,w,h,top,bottom,False,True)
   share_test(chromium,'Chromium');share_test(webkit,'WebKit')
   fallback_test(webkit);android_test(chromium)
   chromium.close();webkit.close()
