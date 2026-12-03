@@ -1,5 +1,5 @@
 """Проверка нажатий: первая и последняя строка каждого подраздела всех линий.
-Нажатие → адрес «карточка» → карточка реально отрисована (заголовок = название, есть панель действий), без ошибок JS.
+Нажатие → адрес «карточка» → карточка реально отрисована (панель препарата либо hero аппарата), без ошибок JS.
 python3 tools/qa_clicks.py URL   (код выхода 1 при сбоях)"""
 import sys
 import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
@@ -23,7 +23,7 @@ with sync_playwright() as p:
         r=pg.locator('#main .prow').nth(k);want=r.get_attribute('data-item');nm=r.locator('.nm').inner_text().strip()
         e0=len(errs);r.scroll_into_view_if_needed();r.tap();pg.wait_for_timeout(150)
         st=pg.evaluate("history.state")
-        drawn=pg.evaluate("()=>!!document.querySelector('#main .pbar')")
+        drawn=pg.evaluate("want=>!!document.querySelector(want.startsWith('device:')?'#main .dhero':'#main .pbar')",want)
         ttl=pg.evaluate("()=>(document.querySelector('#top .ttl')||{}).textContent||''")
         if st.get('view')=='item' and st.get('id')==want and want and drawn and len(errs)==e0: ok+=1
         else: bad.append((lid,seg,k,want,st.get('view'),'нарисована' if drawn else 'НЕ нарисована',ttl[:30],errs[e0:][:1]))
