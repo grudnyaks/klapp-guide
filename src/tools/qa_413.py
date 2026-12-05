@@ -9,11 +9,14 @@ def chk(n, ok, x=''):
     print(('✓ ' if ok else '✗ ') + n + (f' — {x}' if x and not ok else ''))
     if not ok: bad.append(n)
 NAV = "s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
+READY = "()=>window.__klappMySch&&window.__klappAcc&&window.__klappCabHome&&document.querySelector('#tabs [data-tab]')"
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.add_init_script(path=SEED); pg.goto(U); pg.wait_for_timeout(1500)
-    pg.evaluate("()=>document.querySelectorAll('.fmtm,#onb,#acc').forEach(e=>e.remove())")
+    pg.add_init_script(path=SEED)
+    pg.add_init_script("""(()=>{localStorage.setItem('klapp-stat',JSON.stringify({ok:0}));localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');})()""")
+    pg.goto(U); pg.wait_for_function(READY, timeout=15000)
+    pg.evaluate("()=>document.querySelectorAll('.fmtm,#onb,#acc,#intro').forEach(e=>e.remove())")
     pg.evaluate(NAV, {'tab': 'pick', 'view': 'pick', 'mode': 'schemes', 'sg': 'my'}); pg.wait_for_timeout(400)
     chk('вкладка «Мои» в схемах', pg.locator('[data-sgrp="my"][aria-pressed="true"]').count() == 1)
     pg.click('[data-mysnew]'); pg.wait_for_selector('#mysT')
@@ -67,15 +70,16 @@ with sync_playwright() as p:
     chk('удаление со второго нажатия', len(pg.evaluate("()=>__klappMySch.list()")) == 1)
     # чужие данные в памяти — не ломают и не внедряют код
     pg.evaluate("""()=>localStorage.setItem('klapp-mysch',JSON.stringify([{id:'x"><img src=x onerror=alert(1)>',title:'<img src=x onerror=window.__pwn=1>',r:[{a:'1715',t:'<b>x</b>'}],x:'bad'},{bad:1}]))""")
-    for _ in range(4):   # перезагрузка с чужими данными; ждём именно отрисовки, а не полагаемся на фиксированную паузу
-        pg.reload(); pg.wait_for_timeout(1400); pg.evaluate("()=>document.querySelectorAll('.fmtm,#onb').forEach(e=>e.remove())")
+    for _ in range(4):   # перезагрузка с чужими данными; ждём готовности приложения, а не фиксированную паузу
+        pg.reload(); pg.wait_for_function(READY, timeout=15000)
+        pg.evaluate("()=>document.querySelectorAll('.fmtm,#onb,#intro').forEach(e=>e.remove())")
         pg.evaluate(NAV, {'tab': 'pick', 'view': 'pick', 'mode': 'schemes', 'sg': 'my'})
         try:
-            pg.wait_for_selector('details.scheme summary', timeout=3000)
+            pg.wait_for_selector('details.scheme summary', timeout=10000)
             break
         except PlaywrightTimeoutError:
             pass
-    pg.wait_for_selector('details.scheme summary', timeout=8000)
+    pg.wait_for_selector('details.scheme summary', timeout=15000)
     pg.locator('details.scheme summary').first.click(); pg.wait_for_timeout(300)
     chk('чужая запись: без внедрения кода', not pg.evaluate("()=>window.__pwn") and pg.locator('details.scheme').count() == 1)
     chk('ошибок JS нет', not errs, errs[:3])

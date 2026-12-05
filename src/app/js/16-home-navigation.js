@@ -187,17 +187,20 @@ VIEWS.catalog=function(s){
 };
 /* академия */
 VIEWS.academy=function(s){
-  const am=s.am||'tests';setTimeout(trnCheckHi,0);
+  const requested=s.am||'tests',am=(requested==='honors'||requested==='coll')?'tests':requested;setTimeout(trnCheckHi,0);
   let body;
-  if(am==='crew'&&typeof teamOk==='function'&&teamOk()) body=VIEWS.crew(s); else if(am==='school'&&sklOk()) body=VIEWS.skl(s); else if(am==='trainer'&&isTrainer()) body=VIEWS.trainer(s); else if(am==='tests'||am==='trainer') body=VIEWS.tests(s); else if(am==='path') body=inProgram()?VIEWS.path(s):VIEWS.loyal(s); else if(am==='honors'||am==='coll') body=VIEWS.honors(s)+`<div id="a-coll" style="padding-top:18px">${VIEWS.coll(s)}</div>`;   /* 4.11: коллекция — под наградами */ else if(am==='cards') body=VIEWS.cards(s); else if(am==='coll') body=VIEWS.coll(s); else body=VIEWS.brand(Object.assign({},s,{mode:am,embed:1}));
-  const lvl=(am==='honors'||am==='coll'||(am==='path'&&inProgram()))?levelHTML():'';   /* 4.8.2: статус — только на экране «Награды» */
+  if(am==='crew'&&typeof teamOk==='function'&&teamOk()) body=VIEWS.crew(s); else if(am==='school'&&sklOk()) body=VIEWS.skl(s); else if(am==='trainer'&&isTrainer()) body=VIEWS.trainer(s); else if(am==='tests'||am==='trainer') body=VIEWS.tests(s); else if(am==='path') body=inProgram()?VIEWS.path(s):VIEWS.loyal(s); else if(am==='cards') body=VIEWS.cards(s); else body=VIEWS.brand(Object.assign({},s,{mode:am,embed:1}));
+  const lvl=levelHTML();   /* 4.90: опыт — сверху на всех экранах Академии */
   if(state.tab==='academy') setTop('',false); else setTop('Академия',true);
-  setTimeout(()=>{const sg=document.querySelector('.aseg'),a=sg&&sg.querySelector('[aria-selected="true"]');if(a)sg.scrollLeft=Math.max(0,a.offsetLeft-(sg.clientWidth-a.offsetWidth)/2);},0);
-  const segs=`<div class="seg stk aseg" role="tablist">${[['tests','Тесты'],...(featOn('cards')?[['cards','Карточки']]:[]),...(featOn('honors')?[['honors','Награды']]:[]),['path',inProgram()?'Мой путь':'Программа лояльности'],['edu','Обучение'],['brand','Бренд'],...(isTrainer()?[['trainer','Тренерская']]:[]),...(typeof teamOk==='function'&&teamOk()?[['crew','Команда']]:[]),...(sklOk()?[['school','Школа']]:[]),['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${am===k||(k==='honors'&&am==='coll')||(k==='edu'&&am==='team')}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
-  if(VIEWS.academy._am!==am){if(VIEWS.academy._am!==undefined)QDX=null;VIEWS.academy._am=am;}
+  setTimeout(()=>{document.querySelectorAll('.aseg,.aseg2').forEach(sg=>{const a=sg.querySelector('[aria-selected="true"]');if(a)sg.scrollLeft=Math.max(0,a.offsetLeft-(sg.clientWidth-a.offsetWidth)/2);});},0);
+  const segs=`<div class="seg stk aseg aseg-main" role="tablist" aria-label="Знания">${[['tests','Тесты'],...(featOn('cards')?[['cards','Карточки']]:[])].map(([k,l])=>`<button role="tab" aria-selected="${am===k}" data-am="${k}">${l}</button>`).join('')}</div>`;
+  const sub=[['path',inProgram()?'Мой путь':'Программа лояльности'],['edu','Семинары'],['brand','Бренд'],...(isTrainer()?[['trainer','Тренерская']]:[]),...(typeof teamOk==='function'&&teamOk()?[['crew','Команда']]:[]),...(sklOk()?[['school','Школа']]:[]),['author','✦']];
+  const segs2=`<div class="seg aseg aseg2" role="tablist" aria-label="Разделы Академии">${sub.map(([k,l])=>`<button role="tab" aria-selected="${am===k||(k==='edu'&&am==='team')}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
+  if(VIEWS.academy._am!==requested){if(VIEWS.academy._am!==undefined)QDX=null;VIEWS.academy._am=requested;}
   const qdOpen=!(DQ.days&&DQ.days[todayS()]);
   const qd=((qdOpen&&am!=='path'&&am!=='trainer'&&am!=='crew')||am==='tests')?`<div class="qdwrap">${qdHTML()}</div>`:'';
-  return segs+lvl+qd+body;
+  const awards=am==='tests'&&featOn('honors')?`<div class="ahons">${VIEWS.honors({embed:1})}${(requested==='honors'||requested==='coll')?`<div id="a-coll" style="padding-top:18px">${VIEWS.coll(s)}</div>`:''}</div>`:'';
+  return lvl+segs+segs2+qd+awards+body;
 };
 /* назначить клиенту из карточки */
 function assignSheet(pid){let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm';

@@ -26,10 +26,14 @@ with sync_playwright() as p:
         chk(f'{k}: под панелью «В заказ» нет пустого поля', abs(g) <= 2, g)
     # 4.82: все 55 шагов — описание и исходная протокольная инструкция раздельно, включая узкий экран и крупный текст.
     allkits = [('kit:' + re.sub(r'^арт\.\s*', '', k['arts'][0]).split(' ')[0], k) for L in _d['lines'] for k in L.get('kits', [])]
+    def open_kit(kid, k):
+        # Окно не должно перехватить popstate; ждём DOM именно запрошенного набора, а не паузу.
+        pg.evaluate("""s=>{document.querySelectorAll('.fmtm,.celeb').forEach(e=>e.remove());history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}""", {'tab':'catalog','view':'item','id':kid})
+        pg.wait_for_function("""x=>history.state&&history.state.view==='item'&&history.state.id===x.id&&document.querySelector('.phead h1')&&document.querySelector('.phead h1').textContent.includes(x.title)""", arg={'id':kid,'title':k['title']}, timeout=15000)
     for zoom, width in [(1, 320), (1.4, 360)]:
         pg.set_viewport_size({'width': width, 'height': 844}); pg.evaluate("z=>{document.querySelector('main').style.zoom=z}", zoom)
         for kid, k in allkits:
-            pg.evaluate(NAV, {'tab': 'catalog', 'view': 'item', 'id': kid}); pg.wait_for_timeout(260)
+            open_kit(kid, k)
             got = pg.evaluate("""()=>[...document.querySelectorAll('.step')].map(e=>({d:(e.querySelector('.sdesc')||{}).textContent||'',h:(e.querySelector('.show span')||{}).textContent||''}))""")
             norm = lambda x: x.replace('\xa0', ' ').replace('\u202f', ' ')
             exp = [{'d': norm(s['desc']), 'h': norm(s['how'])} for s in k['steps']]

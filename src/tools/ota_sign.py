@@ -1,10 +1,12 @@
 """Подпись обновления кода для телефонов (4.2). Запускать из корня репозитория ПОСЛЕ assemble.py.
 Секрет OTA_SIGN_KEY (PEM, ECDSA P-256). Кладёт в _out/web/code/: index-<ver>.html и manifest.json.
-Без секрета — предупреждение и выход 0 (сайт и APK выходят как обычно, просто без обновления по сети)."""
+Без REQUIRE_OTA отсутствие секрета остаётся предупреждением для локальной сборки; в выпускном контуре REQUIRE_OTA=1 делает его ошибкой."""
 import os,sys,json,hashlib,base64,re,datetime
 pem=os.environ.get('OTA_SIGN_KEY','').strip()
 if not pem:
-    print('::warning::Секрет OTA_SIGN_KEY не задан — обновление кода по сети НЕ опубликовано (APK и сайт выходят как обычно).');sys.exit(0)
+    if os.environ.get('REQUIRE_OTA')=='1':
+        print('::error::Секрет OTA_SIGN_KEY не задан — подписанный выпуск остановлен.');sys.exit(1)
+    print('::warning::Секрет OTA_SIGN_KEY не задан — обновление кода по сети НЕ опубликовано (локальная сборка без OTA).');sys.exit(0)
 from cryptography.hazmat.primitives import serialization,hashes
 from cryptography.hazmat.primitives.asymmetric import ec,utils
 key=serialization.load_pem_private_key(pem.encode(),None)

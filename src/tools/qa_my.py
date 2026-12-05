@@ -5,6 +5,8 @@ import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__
 from playwright.sync_api import sync_playwright
 U=sys.argv[1];SEED=open(sys.argv[2]).read();UI=sys.argv[3] if len(sys.argv)>3 else 'classic'
 NAV="s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
+READY="()=>window.__klappAcc&&window.__klappCabHome&&document.querySelector('#tabs [data-tab]')"
+DIAG="""()=>({history:history.state,mode:window.__klappAcc?__klappAcc.mode():'нет __klappAcc',main:(document.querySelector('#main')||{}).innerText||'',tabs:(document.querySelector('#tabs')||{}).innerText||'',cabHome:!!window.__klappCabHome,sheet:!!window.__klappSheet,overlays:[...document.querySelectorAll('.fmtm,.celeb,#onb,#acc')].map(e=>e.id||e.className)})"""
 bad=[];ok=[]
 def chk(n,c,e=''):
   (ok if c else bad).append(n+('' if c else ' '+str(e)))
@@ -13,11 +15,14 @@ with sync_playwright() as p:
   b=p.chromium.launch();c=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True);pg=c.new_page();pg.set_default_timeout(8000)
   errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]))
   pg.goto(U);pg.evaluate(SEED)
-  pg.evaluate("u=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10));localStorage.setItem('klapp-ui',JSON.stringify(u));localStorage.setItem('klapp-pro',JSON.stringify({salon:'Студия «Лаванда»',phone:'+7 900 000-00-00',link:''}))}",UI);pg.reload();pg.wait_for_timeout(1000)
+  pg.evaluate("u=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10));localStorage.setItem('klapp-ui',JSON.stringify(u));localStorage.setItem('klapp-pro',JSON.stringify({salon:'Студия «Лаванда»',phone:'+7 900 000-00-00',link:''}))}",UI);pg.reload();pg.wait_for_function(READY,timeout=15000)
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
   # 1. Кабинет → Мои препараты → добавить
-  pg.evaluate(NAV,{'tab':'cab','view':'cab'});pg.wait_for_timeout(200)
-  pg.evaluate("()=>{const d=document.querySelector('.cabmore');if(d)d.open=true;}");pg.wait_for_timeout(100)
+  pg.evaluate(NAV,{'tab':'cab','view':'cab'})
+  try: pg.wait_for_selector('.cabmore [data-mylist]',state='attached',timeout=15000)
+  except Exception:
+    print('ДИАГНОСТИКА кабинета:',json.dumps(pg.evaluate(DIAG),ensure_ascii=False));print('ОШИБКИ JS:',errs);raise
+  pg.locator('.cabmore').evaluate("d=>d.open=true");pg.locator('[data-mylist]').wait_for(state='visible',timeout=15000)
   pg.locator('[data-mylist]').tap();pg.wait_for_timeout(200)
   chk('список «Мои препараты» открылся','Мои препараты' in pg.inner_text('#main'))
   pg.locator('[data-mynew]').first.tap();pg.wait_for_timeout(200)
@@ -102,7 +107,7 @@ with sync_playwright() as p:
   chk('data-item своего → форма',pg.locator('[data-mysave]').count()==1)
   # 8. копия: экспорт содержит my, импорт восстанавливает
   data=pg.evaluate("()=>JSON.stringify({app:'klapp-guide',v:2,clients:[],my:JSON.parse(localStorage.getItem('klapp-my-v1'))})")
-  pg.evaluate("()=>{localStorage.removeItem('klapp-my-v1')}");pg.reload();pg.wait_for_timeout(800)
+  pg.evaluate("()=>{localStorage.removeItem('klapp-my-v1')}");pg.reload();pg.wait_for_function(READY,timeout=15000)
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
   pg.evaluate(NAV,{'tab':'cab','view':'cclient','id':'c1'});pg.wait_for_timeout(200)
   chk('без препаратов карта не падает',len(errs)==0,errs[:2])

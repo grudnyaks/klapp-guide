@@ -72,8 +72,8 @@ VIEWS.brand=function(s){
    <p>Спасибо, что работаете с KLAPP и делаете свою работу хорошо.</p>
    <img class="sign" src="${D.img.sign}" alt="Подпись автора"><p class="who">Сергей Грудняк<br><span>главный тренер KLAPP Skin Care Science Russia</span></p></section>`;
   if(s.embed) return body+(mode==='brand'?'<p class="foot">made in Germany</p>':'');
-  return `<section class="intro"><h1>${mode==='brand'?'О бренде':mode==='edu'||mode==='team'?'Обучение':'&nbsp;'}</h1></section>
-   <div class="seg stk" role="tablist">${[['brand','Бренд'],['edu','Обучение'],['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${mode===k||(k==='edu'&&mode==='team')}" data-bmode="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>${body}
+  return `<section class="intro"><h1>${mode==='brand'?'О бренде':mode==='edu'||mode==='team'?'Семинары':'&nbsp;'}</h1></section>
+   <div class="seg stk" role="tablist">${[['brand','Бренд'],['edu','Семинары'],['author','✦']].map(([k,l])=>`<button role="tab" aria-selected="${mode===k||(k==='edu'&&mode==='team')}" data-bmode="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>${body}
    ${mode==='brand'?'<p class="foot">made in Germany</p>':''}`;
 };
 

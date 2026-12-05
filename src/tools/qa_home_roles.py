@@ -71,6 +71,10 @@ ORDER = """Заказ KLAPP · 14.11.2026
 Итого: 2 позиции, 3 шт.
 Комментарий: к пятнице"""
 def T_(pg, sel): return pg.inner_text(sel).replace('\u00a0',' ').replace('\u202f',' ').lower()
+def show_home(pg):
+    # Закрытие окна и переход выполняем одним шагом; MutationObserver не вернёт историю назад.
+    pg.evaluate("()=>{document.querySelectorAll('.fmtm,.celeb').forEach(e=>e.remove());history.pushState({tab:'home',view:'home'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}")
+    pg.wait_for_selector('.qgrid', timeout=15000)
 def login(pg, r, n):
     fresh(pg, "()=>{localStorage.setItem('klapp-stat',JSON.stringify({ok:0}));localStorage.setItem('klapp-featqa','10')}"); pg.click('[data-accterms]'); pg.wait_for_timeout(400)
     e = enter(pg, code(i='MGR' + r.upper(), n=n, r=r)); pg.evaluate("()=>{['onb','acc','fmtm'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
@@ -85,7 +89,7 @@ with sync_playwright() as p:
                                ('p', 'Пётр Партнёр', ['Мой заказ', 'Анонс семинара', 'Мои косметологи', 'Принять заказ', 'Ждут поступления'], 'Мои косметологи')):
         e = login(pg, r_, nm)
         chk(f'{r_}: код принят', pg.evaluate("()=>__klappAcc.role()") == r_, e)
-        pg.evaluate("()=>{history.pushState({tab:'home',view:'home'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(500)
+        show_home(pg)
         q = pg.inner_text('.qgrid')
         chk(f'{r_}: плитки {", ".join(must)}', all(m in q for m in must), q[:300])
         chk(f'{r_}: нет «Нового визита» и «Пора напомнить клиентам»', pg.locator('[data-vnew]').count() == 0 and 'Пора напомнить клиентам' not in pg.inner_text('#main'))
@@ -98,20 +102,20 @@ with sync_playwright() as p:
         else: chk(f'{r_}: настройки без «Мой менеджер» и салона', pg.locator('#mgr-n').count()==0 and pg.locator('#pro-salon').count()==0 and 'мои контакты для' in m_.lower(), m_[:300])
         pg.evaluate("()=>{history.pushState({tab:'home',view:'help'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(300)
         chk(f'{r_}: свои частые вопросы', ('дистрибьютор' if r_=='r' else 'заказ') in pg.inner_text('#main') and 'Как завести клиента' not in pg.inner_text('#main'))
-        pg.evaluate("()=>{history.pushState({tab:'home',view:'home'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(400)
+        show_home(pg)
         if r_=='p':
             chk('p: плитка «Мой заказ» первая, сертификата нет', q.strip().startswith('Мой заказ') and 'Сертификат' not in q and pg.locator('[data-genset="cert"]').count()==0, q[:200])
             pg.click('.qgrid [data-genset="ann"]'); pg.wait_for_timeout(600)
             chk('p: генератор без сертификата', pg.evaluate("()=>history.state.view") == 'gen' and pg.locator('[data-genk="cert"]').count() == 0)
-            pg.evaluate("()=>history.back()"); pg.wait_for_timeout(500)
+            show_home(pg)
         if r_ in 'rm':
             pg.click('.qgrid [data-genset="cert"]'); pg.wait_for_timeout(600)
             chk(f'{r_}: плитка «Сертификат» открывает генератор на сертификате', pg.evaluate("()=>history.state.view") == 'gen' and pg.locator('[data-genk="cert"][aria-selected="true"]').count() == 1)
-            pg.evaluate("()=>history.back()"); pg.wait_for_timeout(500)
-        pg.click(f'.qgrid [data-tab="cab"]'); pg.wait_for_timeout(500)
+            show_home(pg)
+        pg.click(f'.qgrid [data-tab="cab"]'); pg.wait_for_function("()=>history.state&&history.state.tab==='cab'&&document.querySelector('#main')", timeout=15000)
         chk(f'{r_}: «{base}» ведёт в кабинет', 'Кабинет' in pg.inner_text('#main'))
         # косметолог / дистрибьютор в базе → в поиске и в «Сегодня»
-        pg.evaluate("()=>{history.back();}"); pg.wait_for_timeout(400)
+        show_home(pg)
         pg.evaluate("()=>{const M=__klappMb.get();M.cos.push({id:'x1',n:'Мария Петрова',salon:'Эстетика',city:'Тюмень',phone:'+79001112233',log:[],orders:[]});localStorage.setItem(Object.keys(localStorage).find(k=>k.startsWith('klapp-mb'))||'klapp-mb',JSON.stringify(M));}")
         pg.reload(); pg.wait_for_timeout(1400); pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
         chk(f'{r_}: «Сегодня» — Мария Петрова (пора связаться)', 'Мария Петрова' in pg.inner_text('#main'))
@@ -131,14 +135,14 @@ with sync_playwright() as p:
     pg.click('#onb [data-onbgo="cab"]'); pg.wait_for_timeout(500)
     e = login(pg, 'b', 'Борис Бренд')
     chk('бренд: код принят, роль b', pg.evaluate("()=>__klappAcc.role()") == 'b', e)
-    pg.evaluate("()=>{history.pushState({tab:'home',view:'home'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(500)
+    show_home(pg)
     q = pg.inner_text('.qgrid')
     chk('бренд: плитки по порядку', [x.replace('\u00a0',' ').strip() for x in pg.eval_on_selector_all('.qgrid > *', "els=>els.map(e=>e.querySelector('b').textContent)")][:5] == ['Нет в наличии', 'Анонс семинара', 'Смотреть как косметолог', 'Сторис и карточки', 'Академия'], q[:300])
     chk('бренд: нет визитов и клиентов', pg.locator('[data-vnew]').count() == 0 and 'клиент' not in pg.inner_text('.hsearch'))
     pg.screenshot(path='/tmp/home_b.png')
     pg.click('.qgrid [data-open="oos"]'); pg.wait_for_timeout(500)
     chk('бренд: «Нет в наличии» — список', pg.evaluate("()=>history.state.view") == 'oos' and 'Нет в наличии' in pg.inner_text('#main'))
-    pg.evaluate("()=>history.back()"); pg.wait_for_timeout(400)
+    show_home(pg)
     pg.click('.qgrid [data-genset="ann"]'); pg.wait_for_timeout(600)
     chk('бренд: генератор — только анонс', pg.evaluate("()=>history.state.view") == 'gen' and pg.locator('[data-genk="cert"]').count() == 0)
     pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)

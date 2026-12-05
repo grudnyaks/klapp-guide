@@ -1,16 +1,16 @@
 name: Выпуск
 
-# Запускается сам при каждой загрузке в main. Порядок:
-#   1) «Сборка и проверки» — собирает приложение из src/ и проверяет его. Если проверка красная — дальше ничего не выходит.
-#   2) Сайт для iPhone, затем APK (в Releases репозитория сайта) — в том же задании, после зелёных проверок.
-#   3) «iOS» — только при ручном запуске с галочкой (сборка на Mac дорогая по минутам GitHub).
-# Ручной запуск с галочкой «Взять базу из Google-таблицы» — база берётся из таблицы (адрес — переменная SHEET_URL),
-# проходит те же проверки и, если всё зелёное, сохраняется в репозиторий и уходит на телефоны по сети.
+# Одна сборка → один общий артефакт → четыре параллельные QA-группы → APK → сверка → публикация.
+# Ручная «Генеральная репетиция» выполняет весь контур, но не запускает задание публикации.
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
     inputs:
+      rehearsal:
+        description: 'Генеральная репетиция без публикации'
+        type: boolean
+        default: false
       tablica:
         description: 'Взять базу из Google-таблицы'
         type: boolean
@@ -25,54 +25,46 @@ permissions:
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: true
+  # Не обрывать уже идущий выпуск: сайт и APK публикуются неатомарно.
+  cancel-in-progress: false
 
 jobs:
   build:
-    name: Сборка и проверки
+    name: Данные, сборка и подпись OTA
     runs-on: ubuntu-24.04
     permissions:
-      contents: write   # только чтобы сохранить базу из таблицы обратно в репозиторий
+      contents: write   # только для необязательного сохранения базы из таблицы
     steps:
       - uses: actions/checkout@v4
-
       - name: Проверка структуры репозитория
         run: |
           for f in version.json src/app/order.txt src/assemble.py src/data3.json package.json android/app/build.gradle; do
-            if [ ! -f "$f" ]; then echo "::error::Нет файла $f — проект загружен не в корень репозитория или не полностью. См. INSTRUKCIYA.md"; exit 1; fi
+            if [ ! -f "$f" ]; then echo "::error::Нет файла $f"; exit 1; fi
           done
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
       - name: Номер версии (из version.json)
         run: python3 src/tools/set_version.py .
-
       - name: База из Google-таблицы
         if: github.event_name == 'workflow_dispatch' && inputs.tablica
         working-directory: src
         env:
           SHEET_URL: ${{ vars.SHEET_URL }}
         run: |
-          if [ -z "$SHEET_URL" ]; then
-            echo "::error::Не задан адрес таблицы: Settings → Secrets and variables → Actions → Variables → SHEET_URL"; exit 1
-          fi
+          if [ -z "$SHEET_URL" ]; then echo "::error::Не задан SHEET_URL"; exit 1; fi
           pip install openpyxl==3.1.5
           set -o pipefail
           python3 tools/sheet_base.py import "$SHEET_URL" --write | tee /tmp/tablica.txt || {
             { echo "### База из таблицы: ошибки — база НЕ изменена"; echo '```'; cat /tmp/tablica.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-            echo "::error::В таблице ошибки — подробности в отчёте (Summary) этого запуска"; exit 1; }
-          { echo "### База из таблицы"; echo '```'; cat /tmp/tablica.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-
+            exit 1
+          }
       - name: Проверка базы
         working-directory: src
         run: python3 tools/qa_data.py
-
-      - name: Проверка стилей (конфликты имён между модулями)
+      - name: Проверка стилей
         working-directory: src
         run: python3 tools/qa_css.py
-
       - name: Сборка приложения и сайта
         working-directory: src
         env:
@@ -80,85 +72,26 @@ jobs:
           KLAPP_WWW: ../www
           KLAPP_OUT: ../_out
         run: python3 assemble.py
-
-      - name: Браузер для проверок
-        run: |
-          pip install playwright==1.48.0
-          python3 -m playwright install --with-deps chromium webkit
-
-      - name: Проверка экранов, процедур, тестов, «Моей рекомендации»
-        working-directory: src
-        run: python3 tools/qa_smoke.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-
-      - name: Проверка «назад» и окон
-        working-directory: src
-        run: python3 tools/qa_nav.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
-
-      - name: Проверка тестов (варианты ответов)
-        working-directory: src
-        run: python3 tools/qa_quiz.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
-
-      - name: Проверка 4.11 (согласие, копия, поиск, награды)
-        working-directory: src
-        run: python3 tools/qa_411.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-
-      - name: Проверка «Своей схемы»
-        working-directory: src
-        run: python3 tools/qa_413.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-      - name: Наезды текста (узкий экран, крупный шрифт)
-        working-directory: src
-        run: python3 tools/qa_overlap.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-
-      - name: Проверка доступа по коду (условия, код, пробный режим, срок, стоп-лист)
-        working-directory: src
-        run: |
-          pip install cryptography==43.0.3
-          python3 tools/qa_access.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
-          python3 tools/qa_mgr.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
-          python3 tools/qa_home_roles.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
-          python3 tools/qa_calendar.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-          python3 tools/qa_iphone_pwa.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-          python3 tools/qa_today.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-          python3 tools/qa_memo.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-          python3 tools/qa_reels.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-          python3 tools/qa_lasts.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-          python3 tools/qa_cabhome.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-          python3 tools/qa_mschool.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-          python3 tools/qa_acc_tamper.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
-          python3 tools/qa_generator.py
-          python3 tools/qa_regions.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
-          python3 tools/qa_contacts.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-          python3 tools/qa_brandpdf.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-          python3 tools/qa_block5.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
-          python3 tools/qa_kitcard.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-          python3 tools/qa_skinshooter.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
-          python3 tools/qa_advent.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-          # python3 tools/qa_feat.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-          python3 tools/qa_team.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-
-      - name: Проверка безопасности (внедрение кода)
-        working-directory: src
-        run: python3 tools/qa_sec.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
-
-      - name: Проверка «Моих препаратов» (назначения, протоколы, бланки)
-        working-directory: src
-        run: python3 tools/qa_my.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js glass
-
-      - name: Проверка нажатий в каталоге
-        working-directory: src
-        run: python3 tools/qa_clicks.py "file://$GITHUB_WORKSPACE/_out/klapp-guide.html"
-
-      - name: Проверка оформления (3 дизайна × 2 темы)
-        working-directory: src
-        run: python3 tools/qa_themes.py "$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
-
       - name: Подпись обновления кода для телефонов
         env:
           OTA_SIGN_KEY: ${{ secrets.OTA_SIGN_KEY }}
+          REQUIRE_OTA: '1'
         run: |
           pip install cryptography==43.0.3
           python3 src/tools/ota_sign.py
-
+      - name: Паспорт общего артефакта
+        run: |
+          # Автономный HTML содержит фото в base64, сайт/APK — внешние файлы; оба выходят из одной сборки.
+          sha256sum _out/klapp-guide.html www/index.html > _out/build-sha256.txt
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          v=json.loads(Path('version.json').read_text())
+          m=json.loads(Path('_out/web/code/manifest.json').read_text())
+          assert str(v['name'])==m['ver'], (v,m['ver'])
+          assert str(v.get('apk_min','4.2'))==m['apk_min'], (v,m['apk_min'])
+          Path('_out/build-version.json').write_text(json.dumps({'name':str(v['name']),'code':v['code'],'apk_min':m['apk_min']},ensure_ascii=False))
+          PY
       - name: Сохранить базу из таблицы в репозиторий
         if: github.event_name == 'workflow_dispatch' && inputs.tablica
         run: |
@@ -167,41 +100,173 @@ jobs:
           git add src/data3.json src/edu.json src/content_state.json
           if git diff --cached --quiet; then echo "База не изменилась"; exit 0; fi
           git commit -m "База из таблицы · $(date -u +%Y-%m-%d\ %H:%M) UTC"
-          git push || { echo "::error::Не удалось сохранить базу: в main появились новые изменения. Сделайте Fetch/Pull в GitHub Desktop и запустите ещё раз."; exit 1; }
-
-      # 16.11: без «артефактов» Actions. У приватного репозитория их место считается в ГБ·часах за месяц;
-      # квота кончилась 15.11, и чистка не помогла (накопленное не сбрасывается до нового расчётного месяца).
-      # Поэтому сайт и APK выпускаются прямо из этого задания: сайт — в репозиторий сайта, APK — в его Releases.
-      - name: Сайт для iPhone (публикация в репозиторий сайта)
-        env:
-          TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
-          REPO: ${{ vars.WEB_REPO || 'grudnyaks/klapp-guide_web' }}
-        run: |
-          if [ -z "$TOKEN" ]; then
-            echo "::warning::Ключ WEB_DEPLOY_TOKEN не задан — сайт НЕ обновлён. Инструкция: INSTRUKCIYA.md, «Ключ для сайта»."
-            exit 0
-          fi
-          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" /tmp/web || { echo "::error::Не удалось открыть репозиторий $REPO — проверьте ключ и название репозитория"; exit 1; }
-          rsync -a --checksum --delete --exclude '.git' --exclude '.github' --exclude 'CNAME' --exclude '.nojekyll' --exclude 'README.md' _out/web/ /tmp/web/
-          cd /tmp/web
-          git config user.name "KLAPP Pro — выпуск"
-          git config user.email "actions@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then echo "Сайт уже актуален — изменений нет"; exit 0; fi
-          VER=$(grep -o "v' + '[^']*" sw.js | head -1 | sed "s/v' + '//")
-          git commit -m "Выпуск $VER · ${GITHUB_SHA::7}"
           git push
-          echo "### Сайт обновлён: версия $VER" >> "$GITHUB_STEP_SUMMARY"
+      # Общий артефакт нужен только внутри запуска; retention=1 и cleanup ограничивают расход квоты.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: klapp-build-${{ github.run_id }}
+          path: |
+            _out/
+            www/
+          retention-days: 1
 
+  qa_smoke:
+    name: QA · навигация и основные экраны
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      URL: file://${{ github.workspace }}/_out/klapp-guide.html
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: klapp-build-${{ github.run_id }}
+          path: .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Сверка общего артефакта
+        run: sha256sum -c _out/build-sha256.txt
+      - name: Chromium
+        run: |
+          pip install playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+      - name: Все проверки группы
+        working-directory: src
+        run: |
+          python3 tools/qa_smoke.py "$URL" tools/qa_seed.js
+          python3 tools/qa_nav.py "$URL"
+          python3 tools/qa_411.py "$URL" tools/qa_seed.js
+          python3 tools/qa_413.py "$URL" tools/qa_seed.js
+
+  qa_cabinet:
+    name: QA · кабинет, клиенты и роли
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      URL: file://${{ github.workspace }}/_out/klapp-guide.html
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: klapp-build-${{ github.run_id }}
+          path: .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Сверка общего артефакта
+        run: sha256sum -c _out/build-sha256.txt
+      - name: Chromium
+        run: |
+          pip install playwright==1.62.0 cryptography==43.0.3
+          python3 -m playwright install --with-deps chromium
+      - name: Все проверки группы
+        working-directory: src
+        run: |
+          python3 tools/qa_access.py "$URL"
+          python3 tools/qa_mgr.py "$URL"
+          python3 tools/qa_home_roles.py "$URL"
+          python3 tools/qa_calendar.py "$URL" tools/qa_seed.js
+          python3 tools/qa_today.py "$URL" tools/qa_seed.js
+          python3 tools/qa_memo.py "$URL" tools/qa_seed.js
+          python3 tools/qa_lasts.py "$URL" tools/qa_seed.js
+          python3 tools/qa_cabhome.py "$URL" tools/qa_seed.js
+          python3 tools/qa_acc_tamper.py "$URL"
+          python3 tools/qa_generator.py
+          python3 tools/qa_regions.py "$URL"
+          python3 tools/qa_contacts.py "$URL" tools/qa_seed.js
+          python3 tools/qa_team.py "$URL" tools/qa_seed.js
+
+  qa_academy:
+    name: QA · каталог, обучение и ступени
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      URL: file://${{ github.workspace }}/_out/klapp-guide.html
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: klapp-build-${{ github.run_id }}
+          path: .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Сверка общего артефакта
+        run: sha256sum -c _out/build-sha256.txt
+      - name: Chromium
+        run: |
+          pip install playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+      - name: Все проверки группы
+        working-directory: src
+        run: |
+          python3 tools/qa_quiz.py "$URL"
+          python3 tools/qa_reels.py "$URL" tools/qa_seed.js
+          python3 tools/qa_mschool.py "$URL" tools/qa_seed.js
+          python3 tools/qa_brandpdf.py "$URL" tools/qa_seed.js
+          python3 tools/qa_block5.py "$URL"
+          python3 tools/qa_kitcard.py "$URL" tools/qa_seed.js
+          python3 tools/qa_skinshooter.py "$URL"
+          python3 tools/qa_advent.py "$URL" tools/qa_seed.js
+          python3 tools/qa_cards.py "$URL" tools/qa_seed.js
+          python3 tools/qa_feat.py "$URL" tools/qa_seed.js
+          python3 tools/qa_my.py "$URL" tools/qa_seed.js glass
+          python3 tools/qa_clicks.py "$URL"
+
+  qa_visual:
+    name: QA · визуал, безопасность и WebKit
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      URL: file://${{ github.workspace }}/_out/klapp-guide.html
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: klapp-build-${{ github.run_id }}
+          path: .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Сверка общего артефакта
+        run: sha256sum -c _out/build-sha256.txt
+      - name: Chromium и WebKit
+        run: |
+          pip install playwright==1.62.0
+          python3 -m playwright install --with-deps chromium webkit
+      - name: Все проверки группы
+        working-directory: src
+        run: |
+          python3 tools/qa_overlap.py "$URL" tools/qa_seed.js
+          python3 tools/qa_iphone_pwa.py "$URL" tools/qa_seed.js
+          python3 tools/qa_sec.py "$URL"
+          python3 tools/qa_themes.py "$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
+
+  apk:
+    name: APK и сверка версий
+    needs: [qa_smoke, qa_cabinet, qa_academy, qa_visual]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: klapp-build-${{ github.run_id }}
+          path: .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
-
+      - name: Сверка общего артефакта и версии
+        run: |
+          sha256sum -c _out/build-sha256.txt
+          python3 src/tools/set_version.py . --check
       - name: APK — проверка фото препаратов
         run: |
           need=$(grep -o 'content/ph/[0-9a-f]*\.webp' www/index.html | sort -u)
@@ -211,63 +276,111 @@ jobs:
             if [ ! -f "www/$f" ]; then echo "Нет файла: www/$f"; miss=$((miss+1)); fi
           done
           echo "Фото по списку: $total, не хватает: $miss"
-          if [ "$miss" -gt 0 ]; then echo "::error::Не хватает $miss фото в www/content/ph"; exit 1; fi
-
+          if [ "$miss" -gt 0 ]; then exit 1; fi
       - name: APK — сборка
         run: |
           npm install
           npx cap sync android
           cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: APK — встроен именно проверенный HTML
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          unzip -p "$APK" assets/public/index.html > /tmp/apk-index.html
+          cmp /tmp/apk-index.html www/index.html
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK"
+      - name: Паспорт APK
+        run: |
+          VER=$(python3 -c "import json;print(json.load(open('version.json'))['name'])")
+          mkdir -p apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "apk/KLAPP-Pro-v$VER.apk"
+          cp "apk/KLAPP-Pro-v$VER.apk" apk/KLAPP-Pro.apk
+          sha256sum apk/KLAPP-Pro.apk > apk/apk-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: klapp-apk-${{ github.run_id }}
+          path: apk/
+          retention-days: 1
 
-      - name: APK — по постоянной ссылке (Releases репозитория сайта → KLAPP-Pro.apk)
+  publish:
+    name: Публикация сайта, OTA и APK
+    needs: apk
+    if: ${{ !inputs.rehearsal }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: klapp-build-${{ github.run_id }}
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          name: klapp-apk-${{ github.run_id }}
+          path: apk
+      - name: Обязательные ключи публикации
+        env:
+          TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "::error::WEB_DEPLOY_TOKEN не задан — публикация остановлена"; exit 1; fi
+      - name: Сайт и подписанное OTA
+        env:
+          TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
+          REPO: ${{ vars.WEB_REPO || 'grudnyaks/klapp-guide_web' }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" /tmp/web
+          rsync -a --checksum --delete --exclude '.git' --exclude '.github' --exclude 'CNAME' --exclude '.nojekyll' --exclude 'README.md' _out/web/ /tmp/web/
+          cd /tmp/web
+          git config user.name "KLAPP Pro — выпуск"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Сайт уже актуален"; exit 0; fi
+          VER=$(python3 -c "import json;print(json.load(open('$GITHUB_WORKSPACE/_out/web/code/manifest.json'))['ver'])")
+          git commit -m "Выпуск $VER · ${GITHUB_SHA::7}"
+          git push
+      - name: APK по постоянной ссылке
         env:
           GH_TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
           REPO: ${{ vars.WEB_REPO || 'grudnyaks/klapp-guide_web' }}
         run: |
-          VER=$(grep -m1 versionName android/app/build.gradle | sed -E 's/.*"([^"]+)".*/\1/')
-          mkdir -p apk && cp android/app/build/outputs/apk/debug/app-debug.apk "apk/KLAPP-Pro-v$VER.apk" && cp "apk/KLAPP-Pro-v$VER.apk" apk/KLAPP-Pro.apk
-          if [ -z "$GH_TOKEN" ]; then echo "::warning::Ключ WEB_DEPLOY_TOKEN не задан — APK по ссылке не обновлён."; exit 0; fi
-          gh release delete "v$VER" --repo "$REPO" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "v$VER" apk/KLAPP-Pro.apk "apk/KLAPP-Pro-v$VER.apk" --repo "$REPO" --title "KLAPP Pro $VER" --notes "Установочный файл KLAPP Pro для Android. Полный доступ — по личному коду от менеджера KLAPP." --latest
-          echo "### APK $VER: https://github.com/$REPO/releases/latest/download/KLAPP-Pro.apk" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Готовое приложение для iOS (только при ручном запуске с галочкой iOS)
-        if: github.event_name == 'workflow_dispatch' && inputs.ios
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-build
-          path: |
-            www/
-            pwa/
-            android/app/build.gradle
-            ios/App/App.xcodeproj/project.pbxproj
-          retention-days: 1
+          VER=$(python3 -c "import json;print(json.load(open('version.json'))['name'])")
+          if gh release view "v$VER" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "v$VER" apk/KLAPP-Pro.apk "apk/KLAPP-Pro-v$VER.apk" --repo "$REPO" --clobber
+            gh release edit "v$VER" --repo "$REPO" --latest
+          else
+            gh release create "v$VER" apk/KLAPP-Pro.apk "apk/KLAPP-Pro-v$VER.apk" --repo "$REPO" --title "KLAPP Pro $VER" --notes "Установочный файл KLAPP Pro для Android. Полный доступ — по личному коду от менеджера KLAPP." --latest
+          fi
+      - name: Проверка фактически опубликованных сайта, OTA и APK
+        env:
+          PUBLIC_URL: ${{ vars.PUBLIC_URL || 'https://app.gru-pro.ru' }}
+          REPO: ${{ vars.WEB_REPO || 'grudnyaks/klapp-guide_web' }}
+          GH_TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
+        run: |
+          pip install cryptography==43.0.3
+          python3 src/tools/qa_public_release.py "$PUBLIC_URL" "$REPO"
 
   ios:
     name: iOS
-    needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.ios
+    needs: publish
+    if: ${{ !inputs.rehearsal && inputs.ios }}
     uses: ./.github/workflows/build-ios.yml
     secrets: inherit
 
   cleanup:
-    name: Уборка старых файлов сборки (чтобы не кончалось место на GitHub)
-    needs: [build, ios]
+    name: Уборка временных артефактов
+    needs: [build, qa_smoke, qa_cabinet, qa_academy, qa_visual, apk, publish, ios]
     if: always()
     runs-on: ubuntu-24.04
     permissions:
       actions: write
     steps:
-      - name: Удалить файлы прошлых выпусков
+      - name: Удалить файлы этого и прошлых выпусков
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          RUN: ${{ github.run_id }}
         run: |
           n=0
-          # APK прошлых выпусков удаляем только если в этом запуске новый APK собран и выложен по постоянной ссылке
-          KEEP_APK=0
-          for id in $(gh api "repos/$REPO/actions/artifacts?per_page=100" -q ".artifacts[] | select(.workflow_run.id != $RUN) | select($KEEP_APK == 0 or (.name | startswith(\"KLAPP-Pro-v\") | not)) | .id"); do
+          for id in $(gh api "repos/$REPO/actions/artifacts?per_page=100" -q '.artifacts[] | select(.name | startswith("klapp-build-") or startswith("klapp-apk-") or startswith("app-build")) | .id'); do
             gh api -X DELETE "repos/$REPO/actions/artifacts/$id" >/dev/null && n=$((n+1)) || true
           done
-          echo "Удалено старых файлов сборки: $n (APK для скачивания хранится в Releases репозитория сайта)"
+          echo "Удалено временных файлов сборки: $n"

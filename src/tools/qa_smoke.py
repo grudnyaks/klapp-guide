@@ -130,12 +130,20 @@ with sync_playwright() as p:
   bq=[q.get('err') or q['q'] for q in qs if 'err' in q or _bad(q['q'])]
   chk('карточки: ответы целиком, кавычки на месте',len(cards)>300 and not bc,f'{len(bc)}: {bc[:2]}')
   chk('тесты: вопросы без ошибок',len(qs)>3000 and not bq,f'{len(bq)}: {bq[:2]}')
-  # 4.8: плашка статуса и «Как растёт статус»; в тесте кнопка «Следующий вопрос» видна после ответа
+  # 4.90: опыт сверху, основной переключатель «Тесты | Карточки», доска сразу на экране
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();document.querySelectorAll('.celeb').forEach(e=>e.remove())}")
   e0=len(errs);pg.evaluate(NAV,{'tab':'academy','view':'academy','am':'tests'});pg.wait_for_timeout(300)
-  chk('статус: только на «Наградах»',pg.locator('.st').count()==0)
+  chk('статус: плашка сверху на «Тестах»',pg.locator('.st-wrap .st').count()==1)
+  chk('опыт находится выше основного переключателя',pg.evaluate("()=>{const a=document.querySelector('.st-wrap'),b=document.querySelector('.aseg-main');return !!(a&&b&&(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING));}"))
+  chk('основной переключатель: только «Тесты | Карточки»',pg.locator('.aseg-main [data-am]').count()==2 and pg.locator('.aseg-main [data-am="cards"]').count()==1 and pg.locator('.aseg-main [data-am="honors"]').count()==0)
+  chk('прежнее «Обучение» переименовано в «Семинары»',pg.locator('.aseg2 [data-am="edu"]').inner_text()=='Семинары')
+  chk('доска почёта встроена в основной экран',pg.locator('.ahons .awboard').count()==1 and pg.locator('.ahons .awb-gold').count()==1)
+  chk('описание и поле имени убраны с основного экрана тестов',pg.locator('#qz-name').count()==0 and pg.locator('[data-hopen]').count()==0)
+  order=pg.evaluate("()=>[...document.querySelectorAll('#main .qhero[data-qstart],#main .qcard[data-qstart]')].map(e=>e.dataset.qstart)")
+  chk('порядок: гранд-тест, три больших, затем линии',order[:4]==['global','cat:home','cat:pro','cat:kit'] and all(x.startswith('line:') for x in order[4:]),order[:6])
   pg.evaluate(NAV,{'tab':'academy','view':'academy','am':'honors'});pg.wait_for_timeout(300)
-  chk('статус: плашка на «Наградах»',pg.locator('.st-wrap .st').count()==1)
+  chk('статус: плашка сохранена по старой ссылке «Награды»',pg.locator('.st-wrap .st').count()==1)
+  chk('старая ссылка honors: доска и коллекция работают',pg.locator('.ahons .awboard').count()==1 and pg.locator('#a-coll').count()==1 and pg.locator('.aseg [data-am="tests"]').get_attribute('aria-selected')=='true')
   pg.locator('[data-stinfo]').tap();pg.wait_for_timeout(400)
   chk('статус: карта ступеней (4)',pg.locator('.st-ladder .st-step').count()==4 and len(errs)==e0,str(errs[e0:][:1]))
   # 4.8.2: окно не выше экрана, начало видно, содержимое прокручивается

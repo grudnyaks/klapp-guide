@@ -6,6 +6,8 @@ from playwright.sync_api import sync_playwright
 URL, SEED = sys.argv[1], open(sys.argv[2]).read()
 ACC = json.dumps({'k': 's1', 'i': 'QA0001', 'n': 'Мария Петрова', 's': 'Клиника', 'd': '2026-11-01', 'e': '9999-12-31', 'st': 2, 'r': 'c', 'c': 'KP1.x.y', 't': '2026-11-01'})
 NAV = "s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
+READY = "()=>window.__klappAcc&&window.__klappCabHome&&document.querySelector('#tabs [data-tab]')"
+DIAG = """()=>({history:history.state,mode:window.__klappAcc?__klappAcc.mode():'нет __klappAcc',main:(document.querySelector('#main')||{}).innerText||'',tabs:(document.querySelector('#tabs')||{}).innerText||'',cabHome:!!window.__klappCabHome,overlays:[...document.querySelectorAll('.fmtm,.celeb,#onb,#acc')].map(e=>e.id||e.className)})"""
 fails = []
 def ok(c, m, extra=''):
     print(('✓ ' if c else '✗ ') + m + ('' if c else '  ← ' + str(extra)[:300]))
@@ -18,12 +20,16 @@ def start(p, fake=None):
     pg.goto(URL); pg.wait_for_timeout(800); pg.evaluate(SEED)
     # Дата курса относительная: блок «Пора пригласить» не должен исчезать с возрастом общего QA-сидера.
     pg.evaluate("""()=>{const C=JSON.parse(localStorage.getItem('klapp-cab-v1')),c=C.clients.find(x=>x.id==='c2'),d=new Date();d.setDate(d.getDate()-8);c.visits[0].date=d.toISOString().slice(0,10);localStorage.setItem('klapp-cab-v1',JSON.stringify(C));}""")
-    pg.evaluate(f"localStorage.setItem('klapp-acc',{json.dumps(ACC)})"); pg.reload(); pg.wait_for_timeout(1400)
+    pg.evaluate(f"localStorage.setItem('klapp-acc',{json.dumps(ACC)});localStorage.setItem('klapp-stat',JSON.stringify({{ok:0}}));localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"')"); pg.reload(); pg.wait_for_function(READY, timeout=15000)
     pg.evaluate("()=>document.querySelectorAll('.fmtm,.celeb,#onb').forEach(e=>e.remove())")
     return b, pg, errs
 with sync_playwright() as p:
     b, pg, errs = start(p)
-    pg.evaluate(NAV, {'tab': 'cab', 'view': 'cab'}); pg.wait_for_timeout(600)
+    pg.evaluate(NAV, {'tab': 'cab', 'view': 'cab'})
+    try: pg.wait_for_selector('details.chm-tdy', state='attached', timeout=15000)
+    except Exception:
+        print('ДИАГНОСТИКА кабинета:', json.dumps(pg.evaluate(DIAG), ensure_ascii=False)); print('ОШИБКИ JS:', errs); raise
+    pg.wait_for_timeout(100)
     order = pg.evaluate("""()=>{const m=document.getElementById('main'),q=s=>{const e=m.querySelector(s);return e?[...m.querySelectorAll('*')].indexOf(e):-1};
       return {cl:q('#clist'),qa:q('.cqadd'),td:q('.tdy'),oc:q('.ocard[data-oopen]'),inv:q('.cs-inv'),due:q('.chm-due'),mo:q('.crmm'),more:q('.cabmore'),bk:q('.bkst')}}""")
     seq = [order[k] for k in ('cl', 'qa', 'td', 'oc', 'inv', 'due', 'mo', 'more', 'bk')]
@@ -80,7 +86,11 @@ with sync_playwright() as p:
     ok(len([x for x in pg.evaluate("()=>__klappMemo.ready()") if x.startswith('d:')]) == 7, 'семь памяток при заболеваниях кожи')
     ok(not errs, 'без ошибок JS', errs); b.close()
     b, pg, errs = start(p, '2026-12-02T10:00:00')
-    pg.evaluate(NAV, {'tab': 'cab', 'view': 'cab'}); pg.wait_for_timeout(600)
+    pg.evaluate(NAV, {'tab': 'cab', 'view': 'cab'})
+    try: pg.wait_for_selector('details.chm-tdy', state='attached', timeout=15000)
+    except Exception:
+        print('ДИАГНОСТИКА кабинета:', json.dumps(pg.evaluate(DIAG), ensure_ascii=False)); print('ОШИБКИ JS:', errs); raise
+    pg.wait_for_timeout(100)
     h = pg.inner_text('.crmm').replace('\xa0', ' ')
     ok('Итог ноября' in h and 'декабрь только начался' in h, 'в начале месяца — итог прошлого месяца', h[:200])
     ok('Цель недели' in h, 'цель недели на месте')

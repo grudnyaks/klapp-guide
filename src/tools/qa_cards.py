@@ -1,22 +1,39 @@
+"""Карточки повторения: открытие, переворот, четыре оценки, статистика и справка.
+Запуск: python3 tools/qa_cards.py file:///…/klapp-guide.html tools/qa_seed.js"""
+import os, sys
 import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
 from playwright.sync_api import sync_playwright
+U=sys.argv[1]
+SEED=sys.argv[2] if len(sys.argv)>2 else None
+bad=[]
+def chk(name,ok,extra=''):
+    print(('✓ ' if ok else '✗ ')+name+(f' — {extra}' if extra and not ok else ''))
+    if not ok: bad.append(name)
+NAV="s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
 with sync_playwright() as p:
-    b=p.chromium.launch(); pg=b.new_page(viewport={'width':375,'height':812},is_mobile=True,has_touch=True,device_scale_factor=2)
-    errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.goto('file:///home/claude/klapp-guide-source/out/klapp-guide.html'); pg.evaluate("localStorage.setItem('klapp-ui','\"glass\"')"); pg.reload(); pg.wait_for_timeout(4500)
-    pg.evaluate("""()=>{const b=[...document.querySelectorAll('button,[data-am2]')].find(x=>x.dataset.am2==='tests');if(b)b.click();}"""); pg.wait_for_timeout(600)
-    pg.evaluate("""()=>{const b=[...document.querySelectorAll('[data-am]')].find(x=>x.dataset.am==='cards');b.click();}"""); pg.wait_for_timeout(600)
-    if not pg.query_selector('.fc'):
-        print([ (e.get_attribute('data-am2')) for e in pg.query_selector_all('[data-am2]')][:20])
+    b=p.chromium.launch();pg=b.new_page(viewport={'width':375,'height':812},is_mobile=True,has_touch=True,device_scale_factor=2)
+    pg.set_default_timeout(10000)
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    if SEED: pg.add_init_script(path=SEED)
+    pg.goto(U);pg.evaluate("localStorage.setItem('klapp-ui','\"glass\"')");pg.reload();pg.wait_for_timeout(1800)
+    pg.evaluate("()=>document.querySelectorAll('.fmtm,.celeb,#onb,.hint').forEach(e=>e.remove())")
+    pg.evaluate(NAV,{'tab':'academy','view':'academy','am':'cards'});pg.wait_for_selector('.fc')
+    chk('экран карточек открыт',pg.locator('.fc').count()==1)
     for i in range(4):
-        box=pg.query_selector('.fc').bounding_box()
-        pg.touchscreen.tap(box['x']+box['width']/2,box['y']+box['height']/2); pg.wait_for_timeout(700)
-        flipped=pg.evaluate("document.querySelector('.fc').classList.contains('flip')")
-        pg.wait_for_timeout(500); bt=pg.query_selector(f'[data-fcans="{1 if i<3 else 0}"]').bounding_box(); print('  btn y',round(bt['y']),'tabs',round(pg.query_selector('#tabs').bounding_box()['y']))
-        pg.touchscreen.tap(bt['x']+bt['width']/2,bt['y']+bt['height']/2); pg.wait_for_timeout(300)
-        print(i,'flipped',flipped,'toast:',pg.evaluate("document.getElementById('toast')?.innerText"))
-    print(pg.evaluate("document.querySelector('.fcst').innerText.replace(/\\n/g,' ')"))
-    pg.evaluate("document.querySelector('.fchelp').open=true"); pg.wait_for_timeout(200)
-    pg.screenshot(path='cards.png')
-    print('errors',errs)
+        card=pg.locator('.fc');box=card.bounding_box();chk(f'карточка {i+1} помещается на экране',bool(box),box)
+        card.locator('small').tap();pg.wait_for_timeout(700)
+        flipped=card.evaluate("e=>e.classList.contains('flip')")
+        chk(f'карточка {i+1} переворачивается',flipped)
+        bt=pg.locator(f'[data-fcans="{1 if i<3 else 0}"]');bt.wait_for();bb=bt.bounding_box()
+        tabs=pg.locator('#tabs').bounding_box()
+        chk(f'кнопка ответа {i+1} не перекрыта навигацией',bb['y']+bb['height']<=tabs['y']+1,(bb,tabs))
+        pg.touchscreen.tap(bb['x']+bb['width']/2,bb['y']+bb['height']/2);pg.wait_for_timeout(500)
+    chk('статистика повторений видна',pg.locator('.fcst').count()==1 and bool(pg.locator('.fcst').inner_text().strip()))
+    pg.locator('.fchelp').evaluate('e=>e.open=true');pg.wait_for_timeout(200)
+    chk('справка по карточкам раскрывается',pg.locator('.fchelp').evaluate('e=>e.open'))
+    # Не полагаемся на каталог автора скрипта и не оставляем снимок в src/.
+    out='/tmp/klapp-qa';os.makedirs(out,exist_ok=True);pg.screenshot(path=os.path.join(out,'cards.png'),full_page=True)
+    chk('без ошибок JS',not errs,errs[:3])
     b.close()
+print('ИТОГ:','всё чисто' if not bad else f'ошибок {len(bad)}')
+sys.exit(1 if bad else 0)

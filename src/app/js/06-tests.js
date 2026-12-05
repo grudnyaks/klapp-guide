@@ -194,9 +194,7 @@ VIEWS.tests=function(){
   setTop('',false);
   const card=(sc,sub)=>{const b=best(sc);return `<button class="qcard" data-qstart="${sc}"><span class="tx"><span class="nm">${esc(scopeTitle(sc))}</span><span class="sb">${sub}</span></span>${awardChip(sc)}<span class="qbest${b===null?' none':''}">${b===null?'—':b+'%'}</span></button>`;};
   const hist=QZS.att.slice(-8).reverse();
-  return `<section class="intro"><h1>Тесты</h1><p>Проверьте знание ассортимента: по линии, по категории или по всему каталогу. Вопросы каждый раз новые, результаты сохраняются на устройстве.</p></section>
-  <button class="ocard" data-hopen style="margin-top:4px"><span class="tx"><b>Доска почёта</b><span>${honors().list.length?honors().list.length+' '+plural(honors().list.length,'награда','награды','наград')+' — посмотреть и отправить менеджеру':'Медали, кубки и короны за тесты'}</span></span>${I.go}</button>
-  <label class="field"><span>Ваше имя для отчёта ${qzTo()}</span><input id="qz-name" value="${esc(QZS.name||'')}" autocomplete="name" placeholder="Например, Мария Петрова"></label>
+  return `<section class="intro"><h1>Тесты</h1></section>
   <div class="qhero" data-qstart="global" role="button" tabindex="0"><span class="k">Главный тест</span><b>Весь ассортимент</b><span>${SCOPE_N.global} вопросов на понимание препаратов: составы, эффекты, комплексы, подбор</span><em>${best('global')===null?'Пройти тест →':'Лучший результат: '+best('global')+'% · пройти ещё →'}</em></div>
   <div class="grp">По категориям</div>
   ${card('cat:home',SCOPE_N['cat:home']+' вопросов · активы, эффекты, подбор по состоянию кожи')}${card('cat:pro',SCOPE_N['cat:pro']+' вопросов · активы, эффекты, идеальный клиент')}${card('cat:kit',SCOPE_N['cat:kit']+' вопросов · активы процедур и показания')}

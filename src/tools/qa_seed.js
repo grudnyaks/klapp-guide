@@ -45,5 +45,5 @@ localStorage.setItem('klapp-mgr',JSON.stringify({n:'Анна',ch:'wa',c:'+7 916 
 localStorage.setItem('klapp-pro',JSON.stringify({salon:'Студия «Лаванда»',phone:'+7 916 123-00-11',link:'@lavanda.studio'}));
 })();
 
-// 4.76: автотесты видят все функции косметолога (их открытие «обновлениями» проверяет qa_feat.py)
-try{localStorage.setItem('klapp-featqa','10');}catch(e){}
+// 4.90: автотесты видят все девять ступеней (их открытие проверяет qa_feat.py)
+try{localStorage.setItem('klapp-featqa','9');}catch(e){}
