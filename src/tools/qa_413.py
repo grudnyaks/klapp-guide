@@ -69,7 +69,9 @@ with sync_playwright() as p:
     pg.click('[data-mysdel]'); pg.wait_for_timeout(400)
     chk('удаление со второго нажатия', len(pg.evaluate("()=>__klappMySch.list()")) == 1)
     # чужие данные в памяти — не ломают и не внедряют код
-    pg.evaluate("""()=>localStorage.setItem('klapp-mysch',JSON.stringify([{id:'x"><img src=x onerror=alert(1)>',title:'<img src=x onerror=window.__pwn=1>',r:[{a:'1715',t:'<b>x</b>'}],x:'bad'},{bad:1}]))""")
+    # Подкладываем повреждённую запись до старта приложения: у file:// запись из старого
+    # документа может не успеть зафиксироваться перед reload под параллельной нагрузкой.
+    pg.add_init_script("""(()=>localStorage.setItem('klapp-mysch',JSON.stringify([{id:'x\"><img src=x onerror=alert(1)>',title:'<img src=x onerror=window.__pwn=1>',r:[{a:'1715',t:'<b>x</b>'}],x:'bad'},{bad:1}])))()""")
     for _ in range(4):   # перезагрузка с чужими данными; ждём готовности приложения, а не фиксированную паузу
         pg.reload(); pg.wait_for_function(READY, timeout=15000)
         pg.evaluate("()=>document.querySelectorAll('.fmtm,#onb,#intro').forEach(e=>e.remove())")
