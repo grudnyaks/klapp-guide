@@ -10,6 +10,8 @@ NAV = "s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{s
 N = lambda t: t.replace(' ', ' ')
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844})
+    # События должны остаться в локальной очереди до assertions, без внешней отправки.
+    pg.context.set_offline(True)
     pg.route('http*://**', lambda r: r.abort())
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     login(pg, 'p', 'Пётр Партнёр')
@@ -34,6 +36,7 @@ with sync_playwright() as p:
         pg.evaluate("()=>document.querySelector('[data-qnext]').click()"); pg.wait_for_timeout(250)
     pg.evaluate("()=>document.querySelectorAll('.fmtm,.celeb,#flash').forEach(e=>e.remove())")
     chk('5 из 5', '5 из 5 верно' in N(pg.inner_text('#main')), pg.inner_text('#main')[:200])
+    pg.wait_for_function("()=>JSON.parse(localStorage.getItem('klapp-statq')||'[]').some(e=>e[1]==='обучение'&&String(e[2]).startsWith('Ш · Возражение «дорого» · 100% · сдано'))", timeout=5000)
     ev = pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-statq')||'[]').filter(e=>e[1]==='обучение').map(e=>e[2])")
     chk('событие «Ш · Возражение «дорого» · 100% · сдано»', any(x.startswith('Ш · Возражение «дорого» · 100% · сдано') for x in ev), ev)
     pg.evaluate("()=>document.querySelector('[data-teamback]').click()"); pg.wait_for_timeout(400)
@@ -55,6 +58,7 @@ with sync_playwright() as p:
     pg.click('[data-msseg="mis"]'); pg.wait_for_timeout(300)
     chk('две миссии на неделю', pg.locator('.ms-mis').count() == 2)
     pg.locator('[data-msmis]').first.click(); pg.wait_for_timeout(300)
+    pg.wait_for_function("()=>JSON.parse(localStorage.getItem('klapp-statq')||'[]').some(e=>e[1]==='обучение'&&String(e[2]).startsWith('Миссия · '))", timeout=5000)
     ev = pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-statq')||'[]').filter(e=>e[1]==='обучение').map(e=>e[2])")
     chk('миссия отмечена и ушла в статистику', pg.locator('.ms-mis.ok').count() == 1 and any(x.startswith('Миссия · ') for x in ev), ev)
     login(pg, 'm', 'Ольга Менеджер'); pg.evaluate(NAV, {'tab': 'academy', 'view': 'academy', 'am': 'crew'}); pg.wait_for_timeout(400)
