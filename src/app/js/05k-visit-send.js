@@ -1,14 +1,18 @@
 /* 4.54: запись — клиенту. Сообщение по шаблону (дата, время, адрес салона) + файл .ics: клиент добавит визит в свой календарь.
-   В карте клиента — «Запланировано»: следующий визит и запись из календаря, с кнопками «В мой календарь» и «Отправить клиенту». */
-const VS_TPL0='{имя}, напоминаю о записи: {дата}, {время} — {визит}.\nАдрес: {адрес}.\nЕсли планы изменятся, напишите мне, пожалуйста. До встречи!\n{я}';
-const vsTpl=()=>LS('klapp-vs-tpl',VS_TPL0)||VS_TPL0;
+   В карте клиента — «Запланировано»: следующий визит и запись из календаря, с кнопками «В мой календарь» и «Отправить клиенту».
+   4.92: геометка — маршрут в Яндекс Картах от текущего положения клиента до сохранённого адреса. */
+const VS_TPL54='{имя}, напоминаю о записи: {дата}, {время} — {визит}.\nАдрес: {адрес}.\nЕсли планы изменятся, напишите мне, пожалуйста. До встречи!\n{я}';
+const VS_TPL0='{имя}, напоминаю о записи: {дата}, {время} — {визит}.\nАдрес: {адрес}.\nМаршрут в Яндекс Картах: {геометка}\nЕсли планы изменятся, напишите мне, пожалуйста. До встречи!\n{я}';
+const vsTpl=()=>{const t=LS('klapp-vs-tpl',VS_TPL0);return !t||t===VS_TPL54?VS_TPL0:t;};
 const vsAddr=()=>[(PRO.addr||'').trim(),(PRO.salon||'').trim()].filter(Boolean).join(', ');
+const vsGeo=()=>{const a=(PRO.addr||'').trim();return a?'https://yandex.ru/maps/?rtext=~'+encodeURIComponent(a):'';};
 const vsDay=d=>{const x=pD(d);return x.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});};
 function vsKind(E){return (E.title||'Визит').split(':')[0].toLowerCase();}
 function vsText(E,tpl){const first=String(E.c.name||'').trim().split(/\s+/)[0]||'';
   let m=(tpl||vsTpl()).replace(/\{имя\}/g,first).replace(/\{дата\}/g,vsDay(E.d)).replace(/\{время\}/g,E.t?'в '+E.t:'время уточню')
    .replace(/\{визит\}/g,vsKind(E)).replace(/\{я\}/g,[(QZS.name||'').trim(),(PRO.phone||'').trim()].filter(Boolean).join(', '));
-  const a=vsAddr();m=a?m.replace(/\{адрес\}/g,a):m.replace(/^.*\{адрес\}.*\n?/m,'');
+  const a=vsAddr(),g=vsGeo();m=a?m.replace(/\{адрес\}/g,a):m.replace(/^.*\{адрес\}.*\n?/m,'');
+  m=g?m.replace(/\{геометка\}/g,g):m.replace(/^.*\{геометка\}.*\n?/m,'');
   return m.replace(/\n{3,}/g,'\n\n').trim();}
 /* .ics для клиента: его взгляд — «Визит к косметологу», место — ваш адрес */
 function vsIcs(E){const who=(QZS.name||'').trim(),sal=(PRO.salon||'').trim();
@@ -22,7 +26,7 @@ function vsSheet(ref){const E=calEv(ref);if(!E){toast('Не нашли запи�
    <button class="btn red" data-vssend="ics">Отправить с файлом календаря</button>
    ${d?`<button class="btn" data-vssend="wa">Только текст в WhatsApp</button>`:''}<button class="btn ghost" data-vssend="share">Только текст — другим способом</button>
    <button class="lnk" data-vstpl style="margin:8px auto 0;display:block">Изменить шаблон сообщения</button><button class="cx2" data-sheetx>Отмена</button>`);}
-function vsTplSheet(){sheet(`<b>Шаблон сообщения о записи</b><p class="snote" style="margin:-4px 0 6px">Подставится само: {имя} {дата} {время} {визит} {адрес} {я}. Строка с {адрес} исчезнет, если адрес не указан.</p>
+function vsTplSheet(){sheet(`<b>Шаблон сообщения о записи</b><p class="snote" style="margin:-4px 0 6px">Подставится само: {имя} {дата} {время} {визит} {адрес} {геометка} {я}. Строка с {адрес} исчезнет, если адрес не указан. {геометка} — маршрут в Яндекс Картах; без адреса эта строка тоже исчезнет.</p>
    <textarea id="vstpl" class="crmtxt" rows="8">${esc(vsTpl())}</textarea><button class="btn red" data-vstplsave>Сохранить</button><button class="btn ghost" data-vstpl0>Вернуть исходный</button><button class="cx2" data-sheetx>Отмена</button>`);}
 /* блок «Запланировано» в карте клиента */
 function vsPlanned(c){const t=todayS(),E=calEvents(t,addD(t,370)),L=[];
