@@ -12,7 +12,8 @@ VIEWS=[{'tab':'home','view':'home'},{'tab':'catalog','view':'catalog'},{'tab':'c
  {'tab':'catalog','view':'item','id':'home:1715'},{'tab':'catalog','view':'item','id':'kit:710'},{'tab':'pick','view':'pick'},{'tab':'cab','view':'cab'},
  {'tab':'cab','view':'cclient','id':'c1'},{'tab':'cab','view':'cvisit','cid':'c1','vid':'v1'},{'tab':'cab','view':'order'},{'tab':'academy','view':'academy'},
  {'tab':'academy','view':'academy','am':'cards'},{'tab':'academy','view':'academy','am':'honors'},{'tab':'academy','view':'academy','am':'edu'},
- {'tab':'home','view':'glow'},{'tab':'home','view':'glow','set':'4112'},{'view':'settings'},{'view':'help'},{'view':'search','q':'купероз'},{'view':'search'}]
+ {'tab':'home','view':'glow'},{'tab':'catalog','view':'limited'},{'tab':'catalog','view':'item','id':'gift:4112'},
+ {'tab':'home','view':'glow','set':'4112'},{'view':'settings'},{'view':'help'},{'view':'search','q':'купероз'},{'view':'search'},{'view':'search','q':'лимитированная'}]
 CHK="""()=>{const W=innerWidth,m=document.querySelector('#main');const r={over:Math.max(document.documentElement.scrollWidth,m.scrollWidth)-W};
  r.ghost=[...document.querySelectorAll('body *')].filter(e=>{const s=getComputedStyle(e);return (s.position==='fixed')&&s.pointerEvents!=='none'&&parseFloat(s.opacity)<0.05&&e.getBoundingClientRect().width>20}).map(e=>e.className||e.id).slice(0,3);return r;}"""
 bad=0

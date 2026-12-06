@@ -5,7 +5,7 @@
         sign:{name,salon,phone,link}} */
 async function drawRec(R){
   try{await Promise.all(['300 20px Jost','400 20px Jost','500 20px Jost','600 20px Jost','400 20px "Roboto Mono"','400 40px KGlow','400 40px "Great Vibes"'].map(f=>document.fonts.load(f,'Аа Zz 0,81%')));}catch(e){}
-  const CST=R.kind==='glow'?'classic':(R.style||cardStyle()),PL=CARD_ST[CST]||CARD_ST.classic;   /* 4.25: стиль карточки — Классика / Крем / Ночь */
+  const CST=R.style||cardStyle(),PL=CARD_ST[CST]||CARD_ST.classic;   /* Классика учитывает дизайн приложения; Крем и Ночь — явный выбор перед отправкой */
   const RED='#ff4438',INK=PL.ink,GREY=PL.grey,MUTE=PL.mute,PAPER=PL.paper,PANEL=PL.panel;
   const W=1080,P=72,IW=W-2*P;
   const c=document.createElement('canvas');const x=c.getContext('2d');
@@ -60,6 +60,8 @@ async function drawRec(R){
   }
   /* ---- описание ---- */
   if(R.desc&&!kit&&!R._descIn){text(R.desc,'300 31px Jost',INK,44);y+=40;}
+  if(R.limited&&R.items&&R.items.length){cap('Состав набора');R.items.forEach(it=>{const y0=y;ops.push({k:'sq',x:P,y:y0+19});setF(MONO(24));const vw=it.v?x.measureText(it.v).width+30:0;
+    text(it.t,'400 29px Jost',INK,40,{x:P+34,w:IW-34-vw});if(it.v)ops.push({k:'t',t:it.v,f:MONO(24),c:MUTE,x:W-P,y:y0+40*0.76,al:'right'});y+=10;});y+=30;}
   if(kit&&(R.kit.intro||R.kit.bullets.length)){if(R.kit.intro){text(R.kit.intro.replace(/:\s*$/,''),'300 31px Jost',INK,44);y+=22;}
     R.kit.bullets.forEach(b=>{const y0=y;ops.push({k:'sq',x:P,y:y0+19});text(b,'400 29px Jost',INK,40,{x:P+34,w:IW-34});y+=10;});y+=30;}
   /* ---- что даёт ---- */
@@ -68,6 +70,7 @@ async function drawRec(R){
     y+=28;}
   /* ---- для кого (процедура) ---- */
   if(kit&&R.kit.ideal&&R.kit.ideal.length){cap('Кому подходит');R.kit.ideal.forEach(t=>{ops.push({k:'sq',x:P,y:y+19});text(t,'400 29px Jost',INK,40,{x:P+34,w:IW-34});y+=10;});y+=30;}
+  if(R.limited&&R.ideal&&R.ideal.length){cap('Для кого');R.ideal.forEach(t=>{ops.push({k:'sq',x:P,y:y+19});text(t,'400 29px Jost',INK,40,{x:P+34,w:IW-34});y+=10;});y+=30;}
   /* ---- активы ---- */
   if(R.kind!=='kit'&&R.actives&&R.actives.length){cap('Ключевые активы');R.actives.slice(0,R.kind==='pro'?4:3).forEach(a=>{const y0=y;ops.push({k:'sq',x:P,y:y0+19});
       setF('500 29px Jost');const nw=x.measureText(a.n+'  ').width;

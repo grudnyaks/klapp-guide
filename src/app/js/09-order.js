@@ -36,7 +36,7 @@ VIEWS.order=function(s){
    <div class="gsearch"><input id="oq" type="search" autocomplete="off" placeholder="Название или артикул" value="${esc(s.oq||'')}" aria-label="Найти позицию"></div><div id="ores">${oResults(s.oq||'')}</div>
    ${mgrOk()?'':'<p class="snote" style="padding:12px 20px 0">Укажите своего менеджера в <button class="lnk" data-open="settings">Настройках</button> — и заказ будет уходить ему в одно касание.</p>'}${QZS.name?'':'<p class="snote" style="padding:8px 20px 0">Чтобы менеджер видел, от кого заказ, укажите имя в <button class="lnk" data-open="settings">Настройках</button>.</p>'}`;
 };
-function oResults(q){const all=findItems(q,null,(promoOn()?GIFTS:[]).concat(DEVICES)); if(!all.length&&norm(q).trim().length<2) return '';
+function oResults(q){const all=findItems(q,null,GIFTS.concat(DEVICES)); if(!all.length&&norm(q).trim().length<2) return '';
   return all.slice(0,40).map(i=>`<div class="orow">${thumb(i._id)}<div class="tx"><span class="nm">${i._f==='kit'?'Набор «'+esc(i.sub)+'»':nice(i.name)}</span><span class="sb">${esc(i._l.name)} · ${i._f==='pro'?'кабинет':i._f==='kit'?'набор':i._f==='device'?'аппарат':'дом'}</span>${ordCtl(i)}</div></div>`).join('')+moreNote(all.length,40)||'<p class="empty">Ничего не найдено.</p>';}
 function orderClick(d,b){
   if(d.stkalt){stkSheet(d.stkalt);return true;}

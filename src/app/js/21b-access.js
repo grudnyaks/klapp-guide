@@ -10,7 +10,7 @@ const ACC_KEYS={s1:{x:'dSyrN0JW1la_NBqWsO0VQb_c2GZxaPquZ3ZQHt3u9YQ',y:'mdAf6ZHpO
 const ACC_REV=new Set(((D&&D.revoked)||[]).map(String));
 const ACC_GRACE=30,ACC_WARN=14,ACC_TERMS='1';
 const ACC_RE=/KP1\.([A-Za-z0-9_-]{8,900})\.([A-Za-z0-9_-]{86})/;
-const DEMO_VIEWS=new Set(['catalog','lines','line','item','search','spec','step','settings','help','locked']);   /* 4.15.5: без энциклопедии активов и INCI */
+const DEMO_VIEWS=new Set(['catalog','lines','limited','line','item','search','spec','step','settings','help','locked']);   /* 4.15.5: без энциклопедии активов и INCI */
 const DEMO_KEYS=new Set(['back','cs','cs2','hint','hintbox','item','jump','line','lineh','seg','tab','anch','step','spec','mode','q','scht','thm','uiset','uihue','fsz']);
 let ACC=LS('klapp-acc',null);
 /* 4.68: поля доступа — из самого кода (подпись проверяется ниже, асинхронно) */

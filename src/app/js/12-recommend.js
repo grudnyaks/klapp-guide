@@ -8,12 +8,12 @@ function proPhotoSet(f){if(!f)return;const u=URL.createObjectURL(f);const im=new
 const recName=p=>p._f==='gift'?p._set.name:p._f==='kit'?'Набор «'+p.sub+'»':p.name;
 function recData(id){const p=itemById[id];if(!p)return null;
   if(p._f==='device'&&canSharePro())return {kind:'home',line:p._l.name,name:p.name,vol:'',art:p.art,when:'Профессиональный аппарат',desc:p.short||'',how:(p.method||[]).join(' '),nb:p.note||'',effects:['Super E-Poration','Безыгольная мезотерапия','Электропорация и электроосмос'],actives:[{n:'Super E-Poration',t:p.tech||''}]};
-  if(p._f==='gift'){const st=p._set;return {kind:'glow',line:PROMO.name,coll:PROMO.title,name:st.name,lab:st.lab||'',box:st.box||'',art:st.art,desc:st.desc||'',items:(st.items||[]).map(i=>({t:i.t,v:i.v||''})),how:st.use||'',arg:st.arg||''};}
+  if(p._f==='gift'){const st=p._set;return {kind:'home',limited:true,line:'Лимитированная коллекция',name:st.name,vol:'Подарочный набор',art:st.art,when:'',desc:st.desc||'',items:(st.items||[]).map(i=>({t:i.t,v:i.v||''})),effects:st.arg?[st.arg]:[],ideal:st.ideal||[]};}
   if(p._f==='kit')return {kind:'kit',line:p._l.name,name:p.title,sub:p.sub||'',art:p.art,kit:{time:p.time||'',course:p.course||'',freq:p.freq||'',intro:p.intro||'',bullets:p.bullets||[],ideal:p.ideal||[]}};
   if(p._f==='home')return {kind:'home',line:p._l.name,name:p.name,vol:p.vol||'',art:p.art,when:p.when||'',desc:p.desc||'',how:p.how||'',nb:p.nb||'',effects:p.effects||[],actives:(p.actives||[]).filter(a=>!a.x&&a.n).map(a=>({n:a.n,t:a.t||''}))};
   if(p._f==='pro'&&canSharePro())return {kind:'home',line:p._l.name,name:p.name,vol:p.vol||'',art:p.art,when:'Процедура в кабинете',desc:p.desc||'',how:'',nb:'',effects:p.effects||[],actives:(p.actives||[]).filter(a=>!a.x&&a.n).map(a=>({n:a.n,t:a.t||''}))};   /* 4.22: проф. препараты — менеджер, тренер, партнёр, куратор */
   return null;}
-async function recCanvas(id,o){await fontsReady();if(o&&o.fmt==='story')return storyFromRec(id,o);if(id.startsWith('gift:'))glowFont();const R=recData(id);if(!R)return null;
+async function recCanvas(id,o){await fontsReady();if(o&&o.fmt==='story')return storyFromRec(id,o);const R=recData(id);if(!R)return null;
   if(PH[id]){try{const im=new Image();im.src=PH[id];await im.decode();R.img=im;}catch(e){}}
   {const sd=await sigData();R.sign=sd.sign;R.photo=sd.photo;}R.forName=(o&&o.forName)||'';R.note=(o&&o.note)||'';R.style=(o&&o.style)||'';
   return drawRec(R);}

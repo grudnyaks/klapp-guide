@@ -63,6 +63,13 @@
 .comp{list-style:none;margin:0;padding:0;counter-reset:c}
 .comp li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-weight:400}
 .comp li span{font-family:"Roboto Mono",monospace;font-size:13px;color:var(--muted);white-space:nowrap;letter-spacing:var(--mono-ls)}
+.limited-comp .gref{flex:1;min-width:0;text-align:left;padding:0}
+.limited-comp .grefname{display:block;font-family:inherit;font-size:inherit;color:var(--ink);white-space:normal;letter-spacing:normal}
+.limited-comp button.gref .grefname{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.limited-comp .gref small{display:block;margin-top:3px;font-family:inherit;font-size:12px;line-height:1.4;color:var(--muted);white-space:normal;letter-spacing:normal}
+.limited-comp>li>span{flex:none;margin-top:2px}
+.limited-letter{align-items:flex-start;flex-direction:column;gap:3px}
+.limited-letter b{font-size:18px;line-height:1.25}
 .step{display:grid;grid-template-columns:42px 1fr;gap:0 12px;padding:16px 0;border-bottom:1px solid var(--line)}
 .step .n{font-family:"Roboto Mono",monospace;font-size:30px;line-height:1;color:var(--red);letter-spacing:var(--mono-ls)}
 .step h3{font-family:"Roboto Mono",monospace;font-weight:400;font-size:17px;margin:2px 0 2px;letter-spacing:var(--mono-ls)}

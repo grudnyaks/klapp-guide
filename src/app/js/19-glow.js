@@ -1,10 +1,11 @@
-/* ---------- Let it glow: сезонная коллекция (с 3.7) ----------
-   Данные — D.promo, картинки — D.img.promo. Наборы не входят в ITEMS: их нет в тестах, карточках,
-   коллекции линий, фактах дня и «недавних». В itemById они есть только ради «Моего заказа». */
+/* ---------- Let it glow: сезонная промостраница и постоянная лимитированная коллекция ----------
+   Баннер и промостраница на главной действуют только в даты акции. В каталоге после алфавита,
+   поиске, заказе, избранном и «недавних» наборы остаются постоянно. Их товарные карточки используют
+   обычный интерфейс каталога; в ITEMS наборы не добавляются, чтобы не попадать в тесты и подбор. */
 const PROMO=D.promo||null, PIMG=(D.img&&D.img.promo)||{};
 const promoOn=()=>!!(PROMO&&todayS()>=PROMO.from&&todayS()<=PROMO.until);
 const GIFTS=[];
-if(PROMO){PROMO.sets.forEach(st=>{const id='gift:'+st.art;st._id=id;const it={_id:id,_f:'gift',art:st.art,name:'Набор '+st.name,sub:st.name,vol:'подарочный набор',_l:{id:'promo',name:PROMO.name+' '+PROMO.title.replace(/^.*?(\d{4}.*)$/,'$1')},_set:st};itemById[id]=it;GIFTS.push(it);if(PIMG[st.art]){PH[id]=PIMG[st.art];PH_KEYS.add(id);}});}
+if(PROMO){PROMO.sets.forEach(st=>{const id='gift:'+st.art;st._id=id;const it={_id:id,_f:'gift',art:st.art,name:st.name,sub:st.name,desc:st.desc,vol:'подарочный набор',_l:{id:'limited',name:'Лимитированная коллекция'},_set:st};itemById[id]=it;GIFTS.push(it);if(PIMG[st.art]){PH[id]=PIMG[st.art];PH_KEYS.add(id);}});}
 const gSet=a=>PROMO&&PROMO.sets.find(x=>x.art===a);
 const gUntil=()=>{try{return new Date(PROMO.until+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'});}catch(e){return PROMO.until;}};
 function glowFont(){if(glowFont.done||!PIMG.font_gv)return;const st=document.createElement('style');st.textContent='@font-face{font-family:"KGlow";src:url('+PIMG.font_gv+') format("woff2");font-display:swap}';document.head.appendChild(st);glowFont.done=1;}
@@ -23,32 +24,48 @@ function giftHTML(){const L=GP.m==='task'?PROMO.byTask:PROMO.byCase;const i=Math
    <div class="gchipsx">${L.map((x,j)=>`<button data-gpi="${j}" aria-pressed="${j===i}">${esc(x.t)}</button>`).join('')}</div>
    ${cur.d?`<p class="gnote">${esc(cur.d)}</p>`:''}<div class="glist">${cur.s.map(a=>gSet(a)).filter(Boolean).map(st=>gMini(st,cur.n&&cur.n[st.art])).join('')}</div></div>`;}
 function gRef(r){if(!r)return null;if(r.startsWith('set:'))return {attr:`data-glowset="${r.slice(4)}"`,set:gSet(r.slice(4))};if(r.startsWith('line:'))return {attr:`data-line="${r.slice(5)}"`,line:byId[r.slice(5)]};const p=itemById[r];return p?{attr:`data-item="${esc(r)}"`,p}:null;}
+
+/* Постоянный раздел после последней буквы каталога. Не зависит от promoOn(). */
+function limitedCatalogRows(){
+  if(!PROMO)return '';
+  return `<div class="letter limited-letter" id="L-limited"><b>Лимитированная коллекция</b><em>${GIFTS.length} ${plural(GIFTS.length,'набор','набора','наборов')}</em></div>${GIFTS.map(prow).join('')}`;
+}
+VIEWS.limited=function(){
+  setTop('Лимитированная коллекция',true);
+  return `<section class="intro"><h1>Лимитированная коллекция</h1><p>${GIFTS.length} подарочных наборов. В каждой карточке — описание, состав с переходами к препаратам, эффекты и для кого подходит набор.</p></section>${GIFTS.map(prow).join('')}`;
+};
+function giftComp(x){
+  const R=gRef(x.ref),vol=x.v?`<span>${esc(x.v)}</span>`:'';
+  if(R&&R.p)return `<li><button class="gref" data-item="${esc(R.p._id)}"><span class="grefname">${nice(x.t)}</span><small>Арт. ${esc(R.p.art)} · ${nice(R.p.name)} · ${esc(R.p._l.name)} →</small></button>${vol}</li>`;
+  if(R&&R.line)return `<li><button class="gref" data-line="${esc(R.line.id)}"><span class="grefname">${nice(x.t)}</span><small>Препараты линии ${esc(R.line.name)} →</small></button>${vol}</li>`;
+  return `<li><div class="gref"><span class="grefname">${nice(x.t)}</span></div>${vol}</li>`;
+}
+function giftView(p){
+  const st=p._set;if(!st)return VIEWS.limited();
+  pushRecent(p._id);markSeen(p._id);
+  setTop(st.name,true,`<button class="act star" data-fav="${esc(p._id)}" aria-pressed="${isFav(p._id)}" aria-label="В избранное">${I.star}</button>`);
+  const anch=[['a-top','Описание'],['a-set','Состав'],['a-eff','Эффекты'],['a-ideal','Для кого']];
+  return `${photo(p._id)}<section class="phead">
+    <div class="track"><s class="on"></s><span>Подарочный набор</span></div>
+    <p class="lbl">${esc(grpName())} · <button data-limited>Лимитированная коллекция</button></p>
+    <h1>${nice(st.name)}</h1>
+    <div class="chips"><span class="k">арт. ${esc(st.art)}</span><span>подарочный набор</span></div>
+    <nav class="anch" aria-label="Разделы карточки">${anch.map(([id,l])=>`<button data-anch="${id}">${l}</button>`).join('')}</nav>
+    <p class="lead" id="a-top">${nice(st.desc)}</p>
+  </section>
+  <section class="sec" id="a-set"><h2>Состав набора</h2><ul class="comp limited-comp">${st.items.map(giftComp).join('')}</ul></section>
+  <section class="sec" id="a-eff"><h2>Эффекты</h2><ul class="eff"><li>${nice(st.arg)}</li></ul></section>
+  <section class="sec" id="a-ideal"><h2>Идеальный клиент</h2><ul class="eff">${st.ideal.map(x=>`<li>${nice(x)}</li>`).join('')}</ul></section>
+  <div class="sec"><button class="twin" data-limited><span class="tx"><small>Постоянный раздел каталога</small><span class="mono">Лимитированная коллекция</span></span>${I.go}</button>
+   <button class="errlink" data-errgo="${esc(p._id)}">Нашли неточность в карточке? Сообщите</button></div>
+  <div class="pbar">${ordCtl(p)}<button class="pb ic" data-recsh="${esc(p._id)}" aria-label="Поделиться: моя рекомендация" title="Поделиться">${I.share}<span>Поделиться</span></button></div>`;
+}
+
 VIEWS.glow=function(s){
   if(!PROMO) return VIEWS.home(s);
+  if(s.set){const st=gSet(s.set);return st?giftView(itemById[st._id]):VIEWS.limited();}
   GLOW_ON=true; glowFont();
   const sky='<div class="gsky" aria-hidden="true"></div>';
-  if(s.set){const st=gSet(s.set); if(!st) return VIEWS.glow({});
-    const it=itemById[st._id], G=PROMO.groups.find(g=>g.id===st.g), k=PROMO.sets.indexOf(st), prev=PROMO.sets[k-1], next=PROMO.sets[k+1];
-    setTop(st.name,true);
-    const rows=st.items.map(x=>{const R=gRef(x.ref);
-      if(R&&R.p){const p=R.p, act=(p.actives||[]).filter(a=>!a.x&&a.n).slice(0,3).map(a=>a.n);
-        return `<button class="gitem" ${R.attr}>${thumb(p._id)}<span class="tx"><b>${nice(x.t)}${x.v?` <em>${esc(x.v)}</em>`:''}</b><span class="gsub"><span class="art">${esc(p.art)}</span>${nice(p.name)} · ${esc(p._l.name)}${p.vol&&p.vol!==x.v?` · в каталоге ${esc(p.vol)}`:''}</span>${act.length?`<span class="gact">${act.map(a=>esc(a)).join(' · ')}</span>`:''}<span class="glink">Состав и карточка препарата</span></span>${I.go}</button>`;}
-      if(R&&R.line) return `<button class="gitem" ${R.attr}><span class="gdot"></span><span class="tx"><b>${nice(x.t)}${x.v?` <em>${esc(x.v)}</em>`:''}</b><span class="gsub">Линия ${esc(R.line.name)}</span><span class="glink">Препараты линии</span></span>${I.go}</button>`;
-      return `<div class="gitem"><span class="gdot"></span><span class="tx"><b>${nice(x.t)}${x.v?` <em>${esc(x.v)}</em>`:''}</b></span></div>`;}).join('');
-    const A=gRef(st.addref), K=gRef(st.kit);
-    return `<div class="glowpg gdet" style="--box:${st.box}">${sky}
-     <section class="gdhero"><span class="gsnow">${SNOW}</span><div class="gdimg">${PIMG[st.art]?`<img src="${PIMG[st.art]}" alt="${esc(st.name)}">`:''}</div>
-      <p class="gk">${gNum(st)} · ${esc(G?G.name:'')}</p><span class="glab">${esc(st.lab)}</span><h1>${nice(st.name)}</h1><p class="gart">Арт. ${esc(st.art)}</p><p class="gdesc">${nice(st.desc)}</p>
-      ${promoOn()?ordCtl(it):''}<button class="gshare" data-recsh="gift:${esc(st.art)}">${I.share}<span>Поделиться с клиентом</span></button></section>
-     <div class="gquote">${nice(st.arg)}</div>
-     <section class="gsec"><h3>В наборе</h3>${rows}</section>
-     <section class="gsec"><h3>Применение</h3><p>${nice(st.use)}</p></section>
-     <section class="gsec"><h3>Идеальный клиент</h3><ul>${st.ideal.map(x=>`<li>${nice(x)}</li>`).join('')}</ul></section>
-     <section class="gsec"><h3>Добавьте к покупке</h3><p>${nice(st.add)}</p>${A&&A.set?gMini(A.set):A&&A.p?`<button class="gmini" ${A.attr}>${thumb(A.p._id)}<span class="tx"><b>Набор «${esc(A.p.sub||A.p.name)}»</b><span>${esc(A.p._l.name)} · процедура в кабинете</span></span>${I.go}</button>`:''}</section>
-     ${K&&K.p&&!(A&&A.p&&A.p===K.p)?`<section class="gsec"><h3>Связка с кабинетом</h3><p>Процедура той же линии в кабинете — набор продлит результат дома на все праздники.</p><button class="gmini" ${K.attr}>${thumb(K.p._id)}<span class="tx"><b>Набор «${esc(K.p.sub)}»</b><span>${esc(K.p._l.name)} · процедура в кабинете</span></span>${I.go}</button></section>`:''}
-     <nav class="gpn">${prev?`<button data-glowset="${prev.art}"><small>← Предыдущий</small><b>${nice(prev.name)}</b></button>`:'<span></span>'}${next?`<button data-glowset="${next.art}" style="text-align:right"><small>Следующий →</small><b>${nice(next.name)}</b></button>`:'<span></span>'}</nav>
-     <button class="gall" data-glow>Вся коллекция</button>
-     <p class="gslog">У вашей кожи много талантов. Мы раскроем их.</p></div>`;}
   setTop(PROMO.name,true);
   return `<div class="glowpg">${sky}
    <section class="ghero">${PIMG.hero?`<img class="ghimg" src="${PIMG.hero}" alt="Наборы коллекции Let it glow">`:''}<span class="gsnow">${SNOW}</span>
@@ -65,18 +82,27 @@ VIEWS.glow=function(s){
     <div class="gobj">${PROMO.objections.map(x=>`<details><summary>${nice(x.q)}${I.plus}</summary><p>${nice(x.a)}</p></details>`).join('')}</div></section>
    <p class="gslog">У вашей кожи много талантов. Мы раскроем их.</p></div>`;
 };
-function glowSearch(q){if(!promoOn())return '';const m=mkMatch(q);if(m.nq.length<2)return '';
-  const all=m.match(norm('let it glow рождественская коллекция новогодние подарочные наборы подарок праздник'));
-  const hit=PROMO.sets.filter(st=>m.match(norm(st.name+' '+st.art+' '+st.items.map(x=>x.t).join(' '))));
+function glowSearch(q){if(!PROMO)return '';const m=mkMatch(q);if(m.nq.length<2)return '';
+  const all=m.match(norm('лимитированная коллекция let it glow рождественская коллекция новогодние подарочные наборы подарок праздник'));
+  const hit=PROMO.sets.filter(st=>m.match(norm(st.name+' '+st.art+' '+st.desc+' '+st.arg+' '+st.ideal.join(' ')+' '+st.items.map(x=>x.t).join(' '))));
   if(!all&&!hit.length) return '';
-  return `<p class="sublbl" style="padding:12px 20px 4px">${esc(PROMO.name)} · ${esc(PROMO.title)}</p>${(hit.length?hit:[]).slice(0,6).map(st=>`<button class="row" data-glowset="${st.art}">${thumb(st._id)}<span class="tx"><span class="nm">${nice(st.name)}</span><span class="sb">Арт. ${esc(st.art)} · подарочный набор</span></span>${I.go}</button>`).join('')}${!hit.length||all?`<button class="row" data-glow><span class="tx"><span class="nm">Вся коллекция «${esc(PROMO.name)}»</span><span class="sb">${PROMO.sets.length} подарочных наборов · до ${esc(gUntil())}</span></span>${I.go}</button>`:''}`;}
+  return `<p class="sublbl" style="padding:12px 20px 4px">Лимитированная коллекция</p>${(hit.length?hit:[]).slice(0,6).map(st=>`<button class="row" data-item="${esc(st._id)}">${thumb(st._id)}<span class="tx"><span class="nm">${nice(st.name)}</span><span class="sb">Арт. ${esc(st.art)} · подарочный набор</span></span>${I.go}</button>`).join('')}${!hit.length||all?`<button class="row" data-limited><span class="tx"><span class="nm">Лимитированная коллекция</span><span class="sb">${PROMO.sets.length} подарочных наборов · постоянный раздел каталога</span></span>${I.go}</button>`:''}`;}
 {const _r=results; results=function(q){return glowSearch(q)+_r(q);};}
 function glowClick(d,b){
+  if('limited' in d){go({tab:'catalog',view:'limited'});return true;}
   if('glow' in d){go({tab:state.tab||'home',view:'glow'});return true;}
-  if(d.glowset){go({tab:state.tab||'home',view:'glow',set:d.glowset});return true;}
+  if(d.glowset){go({tab:state.tab||'home',view:'item',id:'gift:'+d.glowset});return true;}
   if(d.gjump){const el=document.getElementById('g-'+d.gjump);if(el){const t=el.getBoundingClientRect().top-main.getBoundingClientRect().top+main.scrollTop-64;main.scrollTo({top:t,behavior:'smooth'});}return true;}
   if(d.gpm){GP={m:d.gpm,i:0};const el=$('#gpick');if(el)el.outerHTML=giftHTML();buzz(6);return true;}
   if(d.gpi!==undefined){GP.i=+d.gpi;const el=$('#gpick');if(el)el.outerHTML=giftHTML();buzz(6);return true;}
   return false;
 }
+
+window.__klappLimited={
+  ids:()=>GIFTS.map(x=>x._id),
+  model:id=>{const p=itemById[id];if(!p||!p._set)return null;const st=p._set;return {name:st.name,items:st.items.length,ideal:st.ideal.length,arg:st.arg};},
+  refs:()=>[...document.querySelectorAll('#a-set [data-item],#a-set [data-line]')].map(b=>b.dataset.item?!!itemById[b.dataset.item]:!!byId[b.dataset.line]),
+  expired:()=>{const old=[PROMO.from,PROMO.until];PROMO.from='2000-01-01';PROMO.until='2000-01-02';const r={off:!promoOn(),banner:glowBanner()==='',catalog:limitedCatalogRows(),search:glowSearch('1349'),order:oResults('1349')};PROMO.from=old[0];PROMO.until=old[1];return r;},
+  dates:(f,u)=>{const old=[PROMO.from,PROMO.until];PROMO.from=f;PROMO.until=u;return old;}
+};
 

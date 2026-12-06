@@ -1,6 +1,7 @@
 """4.43: календарь в кабинете косметолога — переключатель, неделя/месяц, события, запись, .ics, день рождения, время визита.
 python3 tools/qa_calendar.py URL seed.js"""
 import sys,json
+from urllib.parse import urlparse,parse_qs
 import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import qa_nbsp  # noqa
 from playwright.sync_api import sync_playwright
 U=sys.argv[1];SEED=open(sys.argv[2]).read();UI='classic'
@@ -11,7 +12,18 @@ def chk(n,c,e=''):
   if not c: bad.append(n)
 with sync_playwright() as p:
   b=p.chromium.launch();c=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True);pg=c.new_page();pg.set_default_timeout(8000)
-  pg.route('https://clck.ru/--?url=*',lambda r:r.fulfill(status=200,content_type='text/plain',body='https://clck.ru/Test123'))
+  geo_calls=[];short_calls=[];geo_mode={'v':'valid'}
+  wrong={'geometry':{'coordinates':[69.0370645,61.0066916]},'properties':{'city':'Ханты-Мансийск','street':'улица Мира','housenumber':'52'}}
+  right={'geometry':{'coordinates':[65.5272,57.1522]},'properties':{'city':'Тюмень','street':'улица Мира','housenumber':'5'}}
+  def geocode(r):
+    geo_calls.append(r.request.url)
+    features=[wrong,right] if geo_mode['v']=='valid' else [wrong]
+    r.fulfill(status=200,content_type='application/json',body=json.dumps({'features':features},ensure_ascii=False))
+  def shorten(r):
+    short_calls.append(r.request.url)
+    r.fulfill(status=200,content_type='text/plain',body='https://clck.ru/Test123')
+  pg.route('https://photon.komoot.io/api/?q=*',geocode)
+  pg.route('https://clck.ru/--?url=*',shorten)
   errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]))
   pg.goto(U);pg.evaluate(SEED)
   pg.evaluate("u=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10));localStorage.setItem('klapp-ui',JSON.stringify(u));localStorage.setItem('klapp-pro',JSON.stringify({salon:'Студия «Лаванда»',phone:'+7 900 000-00-00',link:''}))}",UI);pg.reload();pg.wait_for_timeout(1000)
@@ -109,13 +121,21 @@ with sync_playwright() as p:
   pg.wait_for_function("()=>document.querySelector('#vstxt')&&document.querySelector('#vstxt').value.includes('https://clck.ru/Test123')")
   t=pg.input_value('#vstxt')
   chk('сообщение клиенту: имя, время, полный адрес и примечание',t.startswith('Мария') and ' в ' in t and 'Тюмень, ул. Мира, 5, при себе необходимо иметь паспорт' in t,t)
-  route=pg.evaluate(r"""()=>{const u=new URL(__klappVS.geoLong());return {protocol:u.protocol,host:u.host,path:u.pathname,to:u.searchParams.get('rtext'),mode:u.searchParams.get('rtt')};}""")
-  chk('геометка: маршрут только по адресу, без примечания и типа транспорта',route=={'protocol':'https:','host':'yandex.ru','path':'/maps/','to':'~Тюмень, ул. Мира, 5','mode':None},route)
-  chk('в приглашении компактная ссылка вместо длинной','Маршрут в Яндекс Картах: https://clck.ru/Test123' in t and 'yandex.ru/maps/' not in t and '{геометка}' not in t,t)
+  route=pg.evaluate(r"""()=>{const u=new URL(__klappVS.geoLong());return {protocol:u.protocol,host:u.host,path:u.pathname,to:u.searchParams.get('rtext'),search:u.searchParams.get('text'),mode:u.searchParams.get('rtt')};}""")
+  chk('геометка: маршрут по проверенным координатам, без примечания и типа транспорта',route=={'protocol':'https:','host':'yandex.ru','path':'/maps/','to':'~57.152200,65.527200','search':None,'mode':None},route)
+  chk('неподходящие город и дом отклонены, выбран следующий точный результат',len(geo_calls)==1 and pg.evaluate("()=>__klappVS.valid('Тюмень, ул. Мира, 5',{city:'Ханты-Мансийск',street:'улица Мира',housenumber:'52'})") is False and pg.evaluate("()=>__klappVS.valid('Тюмень, ул. Мира, 5',{city:'Тюмень',street:'улица Мира',housenumber:'5'})") is True,geo_calls)
+  chk('в приглашении компактная ссылка с честной нейтральной подписью','Яндекс Карты: https://clck.ru/Test123' in t and 'yandex.ru/maps/' not in t and '{геометка}' not in t,t)
   chk('примечание не попало в адрес для геокодера','паспорт' not in pg.evaluate("()=>__klappVS.geoAddr()"))
+  chk('короткая ссылка ведёт именно на координатный маршрут',len(short_calls)==1 and parse_qs(urlparse(short_calls[-1]).query).get('url',[''])[0].startswith('https://yandex.ru/maps/?rtext=~57.152200%2C65.527200'),short_calls)
+  cached_calls=len(geo_calls);cached=pg.evaluate("()=>__klappVS.resolve()")
+  chk('проверенные координаты сохранены и геокодер повторно не вызывается','rtext=~57.152200%2C65.527200' in cached and len(geo_calls)==cached_calls and pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-geo-point')).addr")=='Тюмень, ул. Мира, 5',(cached,geo_calls))
   old_tpl='{имя}, напоминаю о записи: {дата}, {время} — {визит}.\nАдрес: {адрес}.\nЕсли планы изменятся, напишите мне, пожалуйста. До встречи!\n{я}'
   pg.evaluate("t=>localStorage.setItem('klapp-vs-tpl',JSON.stringify(t))",old_tpl)
-  chk('прежний стандартный шаблон получает геометку после обновления','Маршрут в Яндекс Картах:' in pg.evaluate("()=>__klappVS.text('k1|book')"))
+  chk('прежний стандартный шаблон получает геометку после обновления','Яндекс Карты:' in pg.evaluate("()=>__klappVS.text('k1|book')"))
+  old93='{имя}, напоминаю о записи: {дата}, {время} — {визит}.\nАдрес: {адрес}.\nМаршрут в Яндекс Картах: {геометка}\nЕсли планы изменятся, напишите мне, пожалуйста. До встречи!\n{я}'
+  pg.evaluate("t=>localStorage.setItem('klapp-vs-tpl',JSON.stringify(t))",old93)
+  migrated=pg.evaluate("()=>__klappVS.text('k1|book')")
+  chk('стандарт 4.93 заменяется нейтральной подписью без ложного обещания','Яндекс Карты:' in migrated and 'Маршрут в Яндекс Картах' not in migrated,migrated)
   pg.evaluate("()=>localStorage.setItem('klapp-vs-tpl',JSON.stringify('{имя}: {адрес}'))")
   own=pg.evaluate("()=>__klappVS.text('k1|book')")
   chk('собственный шаблон пользователя не перезаписывается',own=='Мария: Тюмень, ул. Мира, 5, при себе необходимо иметь паспорт, Студия Лето',own)
@@ -127,10 +147,29 @@ with sync_playwright() as p:
   pg.evaluate("()=>localStorage.removeItem('klapp-geo-short')")
   pg.unroute('https://clck.ru/--?url=*');pg.route('https://clck.ru/--?url=*',lambda r:r.abort())
   fallback=pg.evaluate("()=>__klappVS.short()")
-  chk('сбой сокращения не мешает отправить обычный маршрут',fallback==pg.evaluate("()=>__klappVS.geoLong()") and 'rtext=~' in fallback,fallback)
+  chk('сбой сокращения не мешает отправить координатный маршрут',fallback==pg.evaluate("()=>__klappVS.geoLong()") and 'rtext=~57.152200%2C65.527200' in fallback,fallback)
   pg.evaluate("()=>{const p=JSON.parse(localStorage.getItem('klapp-pro'));p.map='Тюмень, ул. Садовая, 7';localStorage.setItem('klapp-pro',JSON.stringify(p));}")
   pg.reload();pg.wait_for_timeout(1200)
   chk('отдельный адрес для карты имеет приоритет',pg.evaluate("()=>__klappVS.geoAddr()")=='Тюмень, ул. Садовая, 7')
+  pg.evaluate("()=>{const p=JSON.parse(localStorage.getItem('klapp-pro'));p.map='57.153000, 65.528000';localStorage.setItem('klapp-pro',JSON.stringify(p));}")
+  pg.reload();pg.wait_for_timeout(1200)
+  manual=pg.evaluate("()=>__klappVS.geoLong()")
+  chk('ручные координаты имеют приоритет и работают без геокодера','rtext=~57.153000%2C65.528000' in manual and pg.evaluate("()=>__klappVS.geoAddr()")=='Тюмень, ул. Мира, 5',manual)
+  chk('координаты вне допустимого диапазона отклоняются',pg.evaluate("()=>__klappVS.point('157.1,65.2')") is None and pg.evaluate("()=>__klappVS.point('57.1,265.2')") is None)
+  geo_mode['v']='wrong'
+  pg.evaluate("()=>{const p=JSON.parse(localStorage.getItem('klapp-pro'));p.map='';localStorage.setItem('klapp-pro',JSON.stringify(p));localStorage.removeItem('klapp-geo-point');localStorage.removeItem('klapp-geo-short');}")
+  pg.reload();pg.wait_for_timeout(1200)
+  rejected=pg.evaluate("()=>__klappVS.resolve()")
+  chk('если точный адрес не подтверждён, отправляется поиск, а не чужой маршрут','text=' in rejected and 'rtext=' not in rejected and '%D0%A2%D1%8E%D0%BC%D0%B5%D0%BD%D1%8C' in rejected and pg.evaluate("()=>localStorage.getItem('klapp-geo-point')") is None,rejected)
+  safe_text=pg.evaluate("()=>__klappVS.text('k1|book')")
+  chk('запасной вариант не обещает неподтверждённый маршрут','Яндекс Карты:' in safe_text and 'Маршрут в Яндекс Картах' not in safe_text,safe_text)
+  geo_mode['v']='valid';pg.unroute('https://clck.ru/--?url=*');pg.route('https://clck.ru/--?url=*',shorten)
+  pg.evaluate("u=>{localStorage.setItem('klapp-geo-short',JSON.stringify({src:u,url:'https://clck.ru/Old999'}));}",rejected)
+  pg.reload();pg.wait_for_timeout(1200);pg.evaluate(NAV,{'tab':'cab','view':'cclient','id':'k1'});pg.wait_for_timeout(400)
+  pg.locator('#main [data-vsopen]').first.click()
+  pg.wait_for_function("()=>document.querySelector('#vstxt')&&document.querySelector('#vstxt').value.includes('https://clck.ru/Test123')")
+  chk('сохранённый поиск автоматически заменяется точным маршрутом при восстановлении геокодера','rtext=~57.152200%2C65.527200' in pg.evaluate("()=>__klappVS.geoLong()") and 'Old999' not in pg.input_value('#vstxt'),pg.input_value('#vstxt'))
+  pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
   # без адреса приглашение остаётся рабочим, а строки адреса и геометки не оставляют пустых ссылок
   pg.evaluate("()=>{localStorage.setItem('klapp-pro',JSON.stringify({salon:'',phone:'+7 900 555-00-11',link:'',addr:''}));localStorage.removeItem('klapp-vs-tpl');}")
   pg.reload();pg.wait_for_timeout(1200)

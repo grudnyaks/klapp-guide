@@ -1,21 +1,46 @@
 /* 4.54: запись — клиенту. Сообщение по шаблону (дата, время, адрес салона) + файл .ics: клиент добавит визит в свой календарь.
    В карте клиента — «Запланировано»: следующий визит и запись из календаря, с кнопками «В мой календарь» и «Отправить клиенту».
-   4.92: геометка — маршрут в Яндекс Картах от текущего положения клиента до сохранённого адреса.
-   4.93: примечания не попадают в геокодер; отдельный адрес для карты; короткая ссылка Яндекса с длинным запасным вариантом. */
+   4.94: маршрут строится только по координатам. Ручная точка имеет приоритет; автоматическая принимается лишь при совпадении
+   города, улицы и дома. Если точный адрес не подтверждён, отправляется поиск в Яндекс Картах, а не маршрут в случайную точку. */
 const VS_TPL54='{имя}, напоминаю о записи: {дата}, {время} — {визит}.\nАдрес: {адрес}.\nЕсли планы изменятся, напишите мне, пожалуйста. До встречи!\n{я}';
-const VS_TPL0='{имя}, напоминаю о записи: {дата}, {время} — {визит}.\nАдрес: {адрес}.\nМаршрут в Яндекс Картах: {геометка}\nЕсли планы изменятся, напишите мне, пожалуйста. До встречи!\n{я}';
-const vsTpl=()=>{const t=LS('klapp-vs-tpl',VS_TPL0);return !t||t===VS_TPL54?VS_TPL0:t;};
+const VS_TPL93='{имя}, напоминаю о записи: {дата}, {время} — {визит}.\nАдрес: {адрес}.\nМаршрут в Яндекс Картах: {геометка}\nЕсли планы изменятся, напишите мне, пожалуйста. До встречи!\n{я}';
+const VS_TPL0='{имя}, напоминаю о записи: {дата}, {время} — {визит}.\nАдрес: {адрес}.\nЯндекс Карты: {геометка}\nЕсли планы изменятся, напишите мне, пожалуйста. До встречи!\n{я}';
+const vsTpl=()=>{const t=LS('klapp-vs-tpl',VS_TPL0);return !t||t===VS_TPL54||t===VS_TPL93?VS_TPL0:t;};
 const vsAddr=()=>[(PRO.addr||'').trim(),(PRO.salon||'').trim()].filter(Boolean).join(', ');
+function vsGeoPoint(s){const m=String(s||'').trim().match(/^(-?\d{1,3}(?:\.\d+)?)\s*[,;]\s*(-?\d{1,3}(?:\.\d+)?)$/),lat=m?+m[1]:NaN,lon=m?+m[2]:NaN;
+  return m&&isFinite(lat)&&isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null;}
 /* В карту — только адрес. Примечания для клиента остаются в сообщении и .ics, но не ломают геокодирование. */
-const vsGeoAddr=()=>{const a=(PRO.addr||'').trim();if(!a)return '';const own=(PRO.map||'').trim();if(own)return own;
+const vsGeoAddr=()=>{const a=(PRO.addr||'').trim(),own=(PRO.map||'').trim();if(own&&!vsGeoPoint(own))return own;if(!a)return '';
   const rx=/(?:\r?\n|;|\.\s+|,\s*)(?=при\s+себе(?![а-яё])|с\s+собой(?![а-яё])|паспорт(?![а-яё])|вход(?![а-яё])|домофон(?![а-яё])|подъезд(?![а-яё])|этаж(?![а-яё])|кабинет(?![а-яё])|офис(?![а-яё])|звонить(?![а-яё])|позвонить(?![а-яё])|написать(?![а-яё]))/i,m=rx.exec(a);
   return (m?a.slice(0,m.index):a).trim().replace(/[.,;\s]+$/,'');};
-const vsGeoLong=()=>{const a=vsGeoAddr();return a?'https://yandex.ru/maps/?rtext=~'+encodeURIComponent(a):'';};
+const vsCoordUrl=p=>'https://yandex.ru/maps/?rtext=~'+encodeURIComponent(p.lat.toFixed(6)+','+p.lon.toFixed(6));
+const vsSearchUrl=a=>'https://yandex.ru/maps/?text='+encodeURIComponent(a);
+function vsPointCache(addr){try{const c=LS('klapp-geo-point',null),p=c&&c.addr===addr?vsGeoPoint(c.lat+','+c.lon):null;return p||null;}catch(e){return null;}}
+const vsGeoLong=()=>{const manual=vsGeoPoint(PRO.map);if(manual)return vsCoordUrl(manual);const a=vsGeoAddr();if(!a)return '';const p=vsPointCache(a);return p?vsCoordUrl(p):vsSearchUrl(a);};
 const VS_SHORT_RX=/^https:\/\/clck\.ru\/[A-Za-z0-9_-]{2,40}$/;
 function vsGeoCache(long){try{const c=LS('klapp-geo-short',null);return c&&c.src===long&&VS_SHORT_RX.test(c.url||'')?c.url:'';}catch(e){return '';}}
 const vsGeo=()=>{const long=vsGeoLong();return long?vsGeoCache(long)||long:'';};
+const vsGeoNorm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[«»„“”"']/g,' ').replace(/[^a-zа-я0-9]+/gi,' ').trim().replace(/\s+/g,' ');
+const vsGeoStreet=s=>vsGeoNorm(s).replace(/(^| )(улица|ул|проспект|пр т|пр|переулок|пер|шоссе|ш|набережная|наб|бульвар|б р|площадь|пл|тракт|тупик|аллея|дорога|микрорайон|мкр)(?= |$)/g,' ').replace(/\s+/g,' ').trim();
+function vsGeoKeys(addr){const parts=String(addr||'').split(',').map(x=>x.trim()).filter(x=>x&&!/^(?:россия|рф|российская федерация)$/i.test(x)),rx=/(?:^|\s)(?:ул\.?|улица|проспект|пр-т|пр\.?|переулок|пер\.?|шоссе|ш\.?|набережная|наб\.?|бульвар|б-р|площадь|пл\.?|тракт|тупик|аллея|дорога|микрорайон|мкр\.?)(?:\s|$)/i;
+  const si=parts.findIndex(x=>rx.test(x));if(si<1||!parts[si+1])return null;
+  const before=parts.slice(0,si).filter(x=>!/область|край|республика|округ|район/i.test(x)),city=(before[before.length-1]||'').replace(/^(?:г|город|посёлок|поселок|пос|село|деревня|д)\.?\s+/i,''),street=vsGeoStreet(parts[si]);
+  const hp=parts.slice(si+1).find(x=>/\d/.test(x))||'',m=vsGeoNorm(hp).match(/\d+[a-zа-я]?(?:\s*(?:корпус|корп|к|строение|стр|с)\s*\d+[a-zа-я]?)?/i),house=m?m[0].replace(/\s+/g,'').replace(/корпус|корп/g,'к').replace(/строение|стр/g,'с'):'';
+  return city&&street&&house?{city:vsGeoNorm(city),street,house}:null;}
+function vsGeoValid(addr,p){const q=vsGeoKeys(addr);if(!q||!p)return false;const city=[p.city,p.town,p.village,p.hamlet].map(vsGeoNorm).find(x=>x===q.city),street=vsGeoStreet(p.street),hm=vsGeoNorm(p.housenumber).match(/\d+[a-zа-я]?(?:\s*(?:корпус|корп|к|строение|стр|с)\s*\d+[a-zа-я]?)?/i),house=hm?hm[0].replace(/\s+/g,'').replace(/корпус|корп/g,'к').replace(/строение|стр/g,'с'):'';
+  return !!city&&street===q.street&&house===q.house;}
+async function vsGeocode(addr){let timer=null,ctrl=null;try{
+  if(typeof AbortController==='function'){ctrl=new AbortController();timer=setTimeout(()=>ctrl.abort(),6500);}
+  const r=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(addr)+'&limit=10',{signal:ctrl?ctrl.signal:undefined});if(!r.ok)return null;
+  const j=await r.json(),F=Array.isArray(j.features)?j.features:[];for(const f of F){const c=f&&f.geometry&&f.geometry.coordinates,p=c?vsGeoPoint(c[1]+','+c[0]):null;if(p&&vsGeoValid(addr,f.properties))return p;}return null;
+}catch(e){return null;}finally{if(timer)clearTimeout(timer);}}
+let VS_GEO=null;
+async function vsResolveGeo(){const initial=vsGeoLong();if(!initial||initial.includes('rtext='))return initial;const addr=vsGeoAddr();if(!addr)return initial;
+  if(VS_GEO&&VS_GEO.addr===addr)return VS_GEO.p;
+  const p=(async()=>{const point=await vsGeocode(addr);if(point){LSset('klapp-geo-point',{addr,lat:point.lat,lon:point.lon});return vsCoordUrl(point);}return vsSearchUrl(addr);})();
+  VS_GEO={addr,p};try{return await p;}finally{if(VS_GEO&&VS_GEO.p===p)VS_GEO=null;}}
 let VS_SHORT=null;
-async function vsShortGeo(){const long=vsGeoLong();if(!long)return '';const cached=vsGeoCache(long);if(cached)return cached;
+async function vsShortGeo(){const long=await vsResolveGeo();if(!long)return '';const cached=vsGeoCache(long);if(cached)return cached;
   if(VS_SHORT&&VS_SHORT.src===long)return VS_SHORT.p;
   const p=(async()=>{let timer=null,ctrl=null;try{
     if(typeof AbortController==='function'){ctrl=new AbortController();timer=setTimeout(()=>ctrl.abort(),6500);}
@@ -38,13 +63,13 @@ function vsIcs(E){const who=(QZS.name||'').trim(),sal=(PRO.salon||'').trim();
   const a=vsAddr();return a?t.replace('\r\nSUMMARY:','\r\nLOCATION:'+icsEsc(a)+'\r\nSUMMARY:'):t;}
 let VSE=null;
 function vsSheet(ref){const E=calEv(ref);if(!E){toast('Не нашли запись');return;}VSE=E;const d=crmDigits(E.c.phone);
-  sheet(`<b>Отправить запись клиенту</b><p class="snote" style="margin:-4px 0 6px">${esc(E.c.name)} · ${esc(fD(E.d))}${E.t?' в '+esc(E.t):''}. Текст можно поправить.${vsAddr()?'':' <b>Ваш адрес не указан</b> — впишите в Настройках → «Профиль и контакты».'}</p>
+  sheet(`<b>Отправить запись клиенту</b><p class="snote" style="margin:-4px 0 6px">${esc(E.c.name)} · ${esc(fD(E.d))}${E.t?' в '+esc(E.t):''}. Текст можно поправить.${vsAddr()||vsGeoPoint(PRO.map)?'':' <b>Ваш адрес не указан</b> — впишите в Настройках → «Профиль и контакты».'}</p>
    <textarea id="vstxt" class="crmtxt" rows="7">${esc(vsText(E))}</textarea>
    <button class="btn red" data-vssend="ics">Отправить с файлом календаря</button>
    ${d?`<button class="btn" data-vssend="wa">Только текст в WhatsApp</button>`:''}<button class="btn ghost" data-vssend="share">Только текст — другим способом</button>
    <button class="lnk" data-vstpl style="margin:8px auto 0;display:block">Изменить шаблон сообщения</button><button class="cx2" data-sheetx>Отмена</button>`);
-  const long=vsGeoLong();if(long&&!vsGeoCache(long))vsShortGeo().then(u=>{const ta=$('#vstxt');if(ta&&VSE===E&&u!==long)ta.value=ta.value.split(long).join(u);});}
-function vsTplSheet(){sheet(`<b>Шаблон сообщения о записи</b><p class="snote" style="margin:-4px 0 6px">Подставится само: {имя} {дата} {время} {визит} {адрес} {геометка} {я}. Строка с {адрес} исчезнет, если адрес не указан. {геометка} — короткая ссылка на маршрут в Яндекс Картах; без интернета останется обычная длинная. Без адреса эта строка тоже исчезнет.</p>
+  const long=vsGeoLong(),old=long?vsGeoCache(long):'';if(long)vsShortGeo().then(u=>{const ta=$('#vstxt');if(!ta||VSE!==E)return;let v=ta.value;if(old&&u!==old)v=v.split(old).join(u);if(u!==long)v=v.split(long).join(u);ta.value=v;});}
+function vsTplSheet(){sheet(`<b>Шаблон сообщения о записи</b><p class="snote" style="margin:-4px 0 6px">Подставится само: {имя} {дата} {время} {визит} {адрес} {геометка} {я}. Строка с {адрес} исчезнет, если адрес не указан. {геометка} — короткая ссылка на Яндекс Карты. Для подтверждённых координат откроется маршрут от текущего положения; если точный адрес не удалось проверить — поиск адреса. Без интернета останется обычная длинная ссылка, без адреса и координат строка исчезнет.</p>
    <textarea id="vstpl" class="crmtxt" rows="8">${esc(vsTpl())}</textarea><button class="btn red" data-vstplsave>Сохранить</button><button class="btn ghost" data-vstpl0>Вернуть исходный</button><button class="cx2" data-sheetx>Отмена</button>`);}
 /* блок «Запланировано» в карте клиента */
 function vsPlanned(c){const t=todayS(),E=calEvents(t,addD(t,370)),L=[];
@@ -67,4 +92,4 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     if(d.vssend==='wa'){closeSheet();openExt('https://wa.me/'+crmDigits(E.c.phone)+'?text='+encodeURIComponent(txt));return;}
     closeSheet();if(navigator.share){navigator.share({text:txt}).catch(()=>{});}else{try{navigator.clipboard.writeText(txt);toast('Текст скопирован');}catch(_){}}return;}
 },true);
-window.__klappVS={text:(ref,tpl)=>{const E=calEv(ref);return E?vsText(E,tpl):'';},ics:ref=>{const E=calEv(ref);return E?vsIcs(E):'';},geoLong:vsGeoLong,geoAddr:vsGeoAddr,short:vsShortGeo};
+window.__klappVS={text:(ref,tpl)=>{const E=calEv(ref);return E?vsText(E,tpl):'';},ics:ref=>{const E=calEv(ref);return E?vsIcs(E):'';},geoLong:vsGeoLong,geoAddr:vsGeoAddr,short:vsShortGeo,resolve:vsResolveGeo,point:vsGeoPoint,valid:vsGeoValid};

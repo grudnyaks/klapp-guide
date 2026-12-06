@@ -13,6 +13,7 @@ VIEWS.lines=function(){
   <nav class="rail" aria-label="Алфавит">${keys.map(c=>`<button data-jump="${c}">${c}</button>`).join('')}</nav>
   <div class="alpha">${keys.map(c=>`<div class="letter" id="L-${c}"><b>${c}</b><em>${letters[c].length} ${plural(letters[c].length,'линия','линии','линий')}</em></div>`+
     letters[c].map(L=>{const ids=[...L.pro,...L.home,...L.kits].map(i=>i._id),n=ids.filter(id=>SEEN.has(id)).length,pr=n/(ids.length||1);return `<button class="row${n?' lp':''}${n&&n===ids.length?' lpf':''}" data-line="${L.id}"${n?` style="--p:${pr.toFixed(3)}" aria-label="${esc(L.name)}: просмотрено ${n} из ${ids.length}"`:''}><span class="tx"><span class="nm">${esc(L.name)}</span><span class="sb">${esc(L.task)}</span></span>${mx(L)}</button>`;}).join('')).join('')}</div>
+  ${typeof limitedCatalogRows==='function'?limitedCatalogRows():''}
   <p class="foot">данные по материалам KLAPP 2026</p>`;
 };
 // 4.63: «на сколько хватит» — дом: cm (доза × раз в день), кабинет: por (доза на процедуру)
@@ -89,7 +90,7 @@ VIEWS.item=function(s){
   const dev=deviceById[s.id]; if(dev) return deviceView(dev);
   const p=itemById[s.id]; if(!p) return VIEWS.lines();
   if(p._f==='my') return VIEWS.myp({id:p._id});
-  if(p._f==='gift') return VIEWS.glow({set:p.art});
+  if(p._f==='gift') return giftView(p);
   if(p._f==='kit') return kitView(p);
   const L=p._l;
   setTop(p.name,true,`<button class="act star" data-fav="${esc(p._id)}" aria-pressed="${isFav(p._id)}" aria-label="В избранное">${I.star}</button>`);
