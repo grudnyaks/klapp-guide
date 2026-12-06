@@ -60,9 +60,9 @@ function vsText(E,tpl){const first=String(E.c.name||'').trim().split(/\s+/)[0]||
   m=g?m.replace(/\{геометка\}/g,g):m.replace(/^.*\{геометка\}.*\n?/m,'');
   return m.replace(/\n{3,}/g,'\n\n').trim();}
 /* .ics для клиента: его взгляд — «Визит к косметологу», место — ваш адрес */
-function vsIcs(E){const who=(QZS.name||'').trim(),sal=(PRO.salon||'').trim(),remote=vsRemote(E);
+function vsIcs(E){const who=(QZS.name||'').trim(),sal=(PRO.salon||'').trim(),remote=vsRemote(E),g=remote?'':vsGeo(),point=remote?null:(vsGeoPoint(PRO.map)||vsPointCache(vsGeoAddr()));
   const t=calIcs({c:E.c,d:E.d,t:E.t,title:(vsKind(E)==='визит'?'Визит к косметологу':vsKind(E)[0].toUpperCase()+vsKind(E).slice(1))+(sal?' · '+sal:who?' · '+who:''),
-    desc:[remote?'Формат: дистанционно':'',who?'Косметолог: '+who:'',PRO.phone?'Телефон: '+PRO.phone:''].filter(Boolean).join('\n')});
+    desc:[remote?'Формат: дистанционно':'',who?'Косметолог: '+who:'',PRO.phone?'Телефон: '+PRO.phone:'',g?(point?'Маршрут в Яндекс Карты: ':'Яндекс Карты: ')+g:''].filter(Boolean).join('\n'),url:g,geo:point});
   const a=remote?'':vsAddr();return a?t.replace('\r\nSUMMARY:','\r\nLOCATION:'+icsEsc(a)+'\r\nSUMMARY:'):t;}
 let VSE=null;
 function vsSheet(ref){const E=calEv(ref);if(!E){toast('Не нашли запись');return;}VSE=E;const d=crmDigits(E.c.phone),remote=vsRemote(E);
