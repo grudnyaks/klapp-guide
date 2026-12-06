@@ -20,7 +20,7 @@ let CAB={clients:[],nids:[]};
 const SAFE_ID=/^[\w:.-]{1,64}$/;
 function safeRec(x,pre){if(!x||typeof x!=='object')return null;if(!SAFE_ID.test(String(x.id||'')))x.id=pre+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   ['name','phone','note','skin','goal','year'].forEach(k=>{if(x[k]!=null&&typeof x[k]!=='string'&&typeof x[k]!=='number')delete x[k];});return x;}
-function safeCab(o){o.clients=(o.clients||[]).map(c=>safeRec(c,'c')).filter(Boolean);o.clients.forEach(c=>{['plans','visits'].forEach(k=>{if(!Array.isArray(c[k]))c[k]=[];c[k]=c[k].filter(x=>x&&typeof x==='object');c[k].forEach(x=>{if(x.id!=null&&!SAFE_ID.test(String(x.id)))x.id='x'+Math.random().toString(36).slice(2,9);if(x.item!=null&&!SAFE_ID.test(String(x.item)))x.item='';});});});return o;}
+function safeCab(o){o.clients=(o.clients||[]).map(c=>safeRec(c,'c')).filter(Boolean);o.clients.forEach(c=>{['plans','visits','checkups'].forEach(k=>{if(!Array.isArray(c[k]))c[k]=[];c[k]=c[k].filter(x=>x&&typeof x==='object');c[k].forEach(x=>{if(x.id!=null&&!SAFE_ID.test(String(x.id)))x.id='x'+Math.random().toString(36).slice(2,9);if(x.item!=null&&!SAFE_ID.test(String(x.item)))x.item='';});});});return o;}
 try{const raw=localStorage.getItem(CAB_KEY); if(raw){const o=JSON.parse(raw); if(o&&Array.isArray(o.clients)) CAB=safeCab(o);}}catch(e){}
 CAB.nids=CAB.nids||[];
 CAB.clients.forEach(c=>(c.plans||[]).forEach(pl=>{const p=itemById[pl.item];if(p&&p.cm&&p.cm.fpd<0.5&&Math.abs(pl.fpd-1)<.01&&!pl.fpdEdited)pl.fpd=p.cm.fpd;}));
@@ -235,10 +235,30 @@ function cliSendSheet(c){const lv=(c.visits||[]).slice().sort((x,y)=>x.date<y.da
    ${ph?row(`data-cphsend="${c.id}"`,'До и после','два снимка рядом'):''}
    <button class="cx2" data-sheetx>Отмена</button>`);}
 let VDRAFT=null;
+/* 4.97: незавершённый визит переживает перезапуск. Храним один активный черновик отдельно от сохранённых визитов;
+   подробный и быстрый сценарии различаются флагом quick, поэтому один не подменяет другой при восстановлении. */
+const VDRAFT_KEY='klapp-visit-draft-v1';
+const VDRAFT_FIELDS=['date','sym','proc','note','proto','kit','other','otherNote','anam','stl','diag','hc','hn','q','nx','rec','memo','pq','step','quick','anamFrom','waitProto'];
+let VDRAFT_T=0;
+function vDraftClear(){clearTimeout(VDRAFT_T);try{localStorage.removeItem(VDRAFT_KEY);}catch(e){}}
+function vDraftSave(){clearTimeout(VDRAFT_T);if(!VDRAFT||!VDRAFT.cid)return;try{localStorage.setItem(VDRAFT_KEY,JSON.stringify({v:1,cid:VDRAFT.cid,vid:VDRAFT.vid||'',quick:!!VDRAFT.quick,savedAt:Date.now(),data:VDRAFT}));}catch(e){}}
+function vDraftTouch(){if(!VDRAFT)return;clearTimeout(VDRAFT_T);VDRAFT_T=setTimeout(vDraftSave,100);}
+function vDraftRead(cid,vid,quick,base){try{const o=JSON.parse(localStorage.getItem(VDRAFT_KEY)||'null');if(!o||o.v!==1||o.cid!==cid||(o.vid||'')!==(vid||'')||!!o.quick!==!!quick||!o.data||typeof o.data!=='object'||Array.isArray(o.data))return null;
+    const d=Object.assign({},base);VDRAFT_FIELDS.forEach(k=>{if(Object.prototype.hasOwnProperty.call(o.data,k))d[k]=o.data[k];});
+    ['sym','proc','other','memo'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=base[k]||[];});
+    ['anam','stl','diag','q','nx'].forEach(k=>{if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]=base[k]||{};});
+    ['date','note','proto','kit','otherNote','hc','hn','rec','pq','anamFrom'].forEach(k=>{if(typeof d[k]!=='string')d[k]=base[k]||'';});
+    d.cid=cid;d.vid=vid||'';d.quick=quick?1:0;d.step=[1,2,3].includes(+d.step)?+d.step:1;d.pq='';d.waitProto=0;d._restored=1;return d;
+  }catch(e){return null;}}
+function vDraftEvent(e){if(!VDRAFT||(state.view!=='cvisit'&&state.view!=='cquick'))return;const t=e.target;if(t&&t.closest&&(t.closest('#main')||t.closest('#fmtm')))vDraftTouch();}
+['input','change','click'].forEach(k=>document.addEventListener(k,vDraftEvent));
+window.addEventListener('pagehide',vDraftSave);
 VIEWS.cvisit=function(s){
   const c=cById(s.cid); if(!c) return VIEWS.cab({});
-  if(!VDRAFT||VDRAFT.cid!==c.id||VDRAFT.vid!==(s.vid||'')){const v=s.vid?(c.visits||[]).find(x=>x.id===s.vid):null;VDRAFT={cid:c.id,vid:s.vid||'',date:v?v.date:todayS(),sym:v?[...(v.sym||[])]:[],proc:v?[...(v.proc||[])]:[],note:v?v.note||'':'',proto:v?v.proto||'':'',kit:v?v.kit||'':'',other:v?[...(v.other||[])]:[],otherNote:v?v.otherNote||'':'',anam:Object.assign({},v&&v.anam||{}),stl:Object.assign({},v&&v.stl||{}),diag:Object.assign({},v&&v.diag||{}),hc:v?v.hc||'':'',hn:v?v.hn||'':'',q:JSON.parse(JSON.stringify(v&&v.q||{})),nx:Object.assign({},v&&v.nx||{}),rec:v?v.rec||'':'',memo:JSON.parse(JSON.stringify(v&&v.memo||[])),pq:'',step:1};
-    if(!v){const pv=(c.visits||[]).slice().sort((x,y)=>x.date<y.date?1:-1)[0];if(pv&&pv.anam&&Object.values(pv.anam).some(x=>x&&String(x).trim())){VDRAFT.anam=Object.assign({},pv.anam);VDRAFT.anamFrom=pv.date;}}}
+  if(!VDRAFT||VDRAFT.cid!==c.id||VDRAFT.vid!==(s.vid||'')){const v=s.vid?(c.visits||[]).find(x=>x.id===s.vid):null,base={cid:c.id,vid:s.vid||'',date:v?v.date:todayS(),sym:v?[...(v.sym||[])]:[],proc:v?[...(v.proc||[])]:[],note:v?v.note||'':'',proto:v?v.proto||'':'',kit:v?v.kit||'':'',other:v?[...(v.other||[])]:[],otherNote:v?v.otherNote||'':'',anam:Object.assign({},v&&v.anam||{}),stl:Object.assign({},v&&v.stl||{}),diag:Object.assign({},v&&v.diag||{}),hc:v?v.hc||'':'',hn:v?v.hn||'':'',q:JSON.parse(JSON.stringify(v&&v.q||{})),nx:Object.assign({},v&&v.nx||{}),rec:v?v.rec||'':'',memo:JSON.parse(JSON.stringify(v&&v.memo||[])),pq:'',step:1,quick:0};
+    if(!v){const pv=(c.visits||[]).slice().sort((x,y)=>x.date<y.date?1:-1)[0];if(pv&&pv.anam&&Object.values(pv.anam).some(x=>x&&String(x).trim())){base.anam=Object.assign({},pv.anam);base.anamFrom=pv.date;}}
+    VDRAFT=(!s.vid||v)?vDraftRead(c.id,s.vid||'',0,base)||base:base;}
+  if(VDRAFT._restored){delete VDRAFT._restored;setTimeout(()=>toast('Черновик визита восстановлен'),0);}
   const d=VDRAFT, st=d.step||1;if(st===3)vAutoNext(d);
   setTop(c.name+' · визит',true);
   const steps=['Состояние кожи','Процедура','Домашний уход'];
@@ -262,8 +282,8 @@ VIEWS.cvisit=function(s){
   const nav=st<3?`<div class="wnav">${st>1?`<button class="btn ghost" data-vstep="${st-1}">Назад</button>`:''}<button class="btn red" data-vstep="${st+1}">Далее</button></div>`
     :`<div class="wnav"><button class="btn ghost" data-vstep="2">Назад</button><button class="btn red" data-vsave="${c.id}">Сохранить</button></div><div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-vsave="${c.id}" data-vsend="1">Сохранить и отправить итоги клиенту</button></div>`;
   const hcB=st===3?vHcBlock(d,c)+vNextBlock(d)+vRecBlock(d)+memoBlock(d):'';
-  return `<section class="intro" style="padding-bottom:4px"><h1>${s.vid?'Визит':'Новый визит'}</h1></section>${ind}${body}${hcB}${nav}
-   ${s.vid?`<div class="cbtns" style="padding-top:18px"><button class="btn ghost sm danger" data-vdel="${c.id}|${s.vid}">Удалить визит</button></div>`:''}`;
+  return `<section class="intro" style="padding-bottom:4px"><h1>${s.vid?'Визит':'Новый визит'}</h1><p>Незавершённые данные сохраняются на этом устройстве и восстановятся после перезапуска.</p></section>${ind}${body}${hcB}${nav}
+   <div class="cbtns" style="padding-top:18px"><button class="btn ghost sm" data-vdraftdel>${s.vid?'Отменить изменения':'Удалить черновик'}</button>${s.vid?`<button class="btn ghost sm danger" data-vdel="${c.id}|${s.vid}">Удалить визит</button>`:''}</div>`;
 };
 const OTHER_PROC=['Ботулинотерапия','Биоревитализация','Мезотерапия','Контурная пластика','Плазмотерапия','Срединный пилинг','Микронидлинг','Электропорация','Аппаратная косметология','Массаж лица'];
 const STL=[['fit','Фототип (Фицпатрик)',['I','II','III','IV','V','VI']],['type','Тип кожи',['Нормальная','Сухая','Комбинированная','Жирная']],['hyd','Увлажнённость',['Норма','Снижена','Выраженное обезвоживание']],['seb','Себум',['Снижен','Норма','Повышен']],['tur','Тургор и эластичность',['Сохранены','Снижены умеренно','Снижены выраженно']],['por','Поры',['Не расширены','Расширены в Т-зоне','Расширены']],['rel','Рельеф',['Ровный','Неровный','Шелушение']],['col','Цвет и тон',['Ровный','Тусклый','Пигментация','Эритема']],['ves','Сосуды',['Не видны','Единичные телеангиэктазии','Сосудистая сетка']],['les','Высыпания',['Нет','Комедоны','Единичные воспаления','Множественные воспаления']],['wr','Морщины',['Нет','Мимические','Статические']],['ed','Отёчность',['Нет','Утром','Постоянная']]];
@@ -414,7 +434,9 @@ function cabClick(d,b){
     cabSave();
     if(isNew){history.replaceState(Object.assign({},state),'');go({tab:'cab',view:'cclient',id:c.id},true);} else history.back();
     return true;}
-  if(d.cdel){const c=cById(d.cdel); if(c){const i=CAB.clients.indexOf(c);CAB.clients.splice(i,1);cabSave();go({tab:'cab',view:'cab'},true);undoToast('Карта '+nameCase(c.name,'gen')+' удалена',()=>{CAB.clients.splice(i,0,c);cabSave();render(false);});} return true;}
+  if(d.cdel){const c=cById(d.cdel); if(c){const i=CAB.clients.indexOf(c);CAB.clients.splice(i,1);if(VDRAFT&&VDRAFT.cid===c.id){VDRAFT=null;vDraftClear();}cabSave();go({tab:'cab',view:'cab'},true);undoToast('Карта '+nameCase(c.name,'gen')+' удалена',()=>{CAB.clients.splice(i,0,c);cabSave();render(false);});} return true;}
+  if('vdraftdel' in d&&VDRAFT){sheet(`<b>${VDRAFT.vid?'Отменить изменения':'Удалить черновик'}?</b><p class="snote" style="margin:-4px 0 10px">${VDRAFT.vid?'Сохранённый визит останется без изменений.':'Незавершённые данные будут удалены с этого устройства.'}</p><button class="btn red" data-vdraftdelok>${VDRAFT.vid?'Отменить изменения':'Удалить черновик'}</button><button class="cx2" data-sheetx>Оставить</button>`);return true;}
+  if('vdraftdelok' in d&&VDRAFT){VDRAFT=null;vDraftClear();closeSheet();toast('Черновик удалён');history.back();return true;}
   if(d.vnew){VDRAFT=null;closeSheet();go({tab:'cab',view:'cvisit',cid:d.vnew},state.view==='vpick');return true;}
   if(d.vopen){const [cid,vid]=d.vopen.split('|');VDRAFT=null;go({tab:'cab',view:'cvisit',cid,vid});return true;}
   if(d.psym){const i=PSYM.indexOf(d.psym);if(i>=0)PSYM.splice(i,1);else PSYM.push(d.psym);b.setAttribute('aria-pressed',i<0);buzz(6);$('#psres').innerHTML=psymRes();return true;}
@@ -447,8 +469,8 @@ function cabClick(d,b){
     if(prev&&visitResult(prev)){v.result=prev.result;v.resultAt=prev.resultAt||'';}
     try{if(v.hc||v.hn==='n')statEv('уход',v.hn==='n'?'не назначен':v.hc==='y'?'приобретён':v.hc==='l'?'приобретёт позже':'не приобретён');if(sklOk()){sklAct('visit');if(v.hc)sklAct('hc');}}catch(e){}
     const i=c.visits.findIndex(x=>x.id===v.id); if(i>=0) c.visits[i]=v; else c.visits.push(v);
-    VDRAFT=null; cabSave(); buzz(20); toast('Визит сохранён'); history.back(); if(d.vsend){setTimeout(()=>askFormat(visitJob(c,v)),250);} return true;}
-  if(d.vdel){const [cid,vid]=d.vdel.split('|'); const c=cById(cid); if(c){const i=c.visits.findIndex(x=>x.id===vid);const v=c.visits[i];c.visits.splice(i,1);VDRAFT=null;cabSave();history.back();undoToast('Визит удалён',()=>{c.visits.splice(i,0,v);cabSave();render(false);});} return true;}
+    VDRAFT=null; vDraftClear(); cabSave(); buzz(20); toast('Визит сохранён'); history.back(); if(d.vsend){setTimeout(()=>askFormat(visitJob(c,v)),250);} return true;}
+  if(d.vdel){const [cid,vid]=d.vdel.split('|'); const c=cById(cid); if(c){const i=c.visits.findIndex(x=>x.id===vid);const v=c.visits[i];c.visits.splice(i,1);if(VDRAFT&&VDRAFT.cid===cid&&VDRAFT.vid===vid)vDraftClear();VDRAFT=null;cabSave();history.back();undoToast('Визит удалён',()=>{c.visits.splice(i,0,v);cabSave();render(false);});} return true;}
   if(d.pnew){go({tab:'cab',view:'cplan',cid:d.pnew});return true;}
   if(d.pick){const [cid,item]=d.pick.split('|'); go({tab:'cab',view:'cplan',cid,item},true); return true;}
   if(d.pedit){const [cid,pid]=d.pedit.split('|'); go({tab:'cab',view:'cplan',cid,pid}); return true;}

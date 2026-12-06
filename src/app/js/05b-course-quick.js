@@ -52,13 +52,14 @@ function cardSummary(c){
 VIEWS.cquick=function(s){
   const c=cById(s.cid);if(!c)return VIEWS.cab({});
   const lv=(c.visits||[]).slice().sort((a,b)=>a.date<b.date?1:-1)[0];if(!lv){VDRAFT=null;return VIEWS.cvisit({cid:c.id});}
-  if(!VDRAFT||VDRAFT.cid!==c.id||VDRAFT.vid!==''||!VDRAFT.quick)VDRAFT={cid:c.id,vid:'',date:todayS(),sym:[...(lv.sym||[])],proc:[...(lv.proc||[])],note:'',proto:lv.proto||'',kit:lv.kit||'',other:[...(lv.other||[])],otherNote:lv.otherNote||'',anam:Object.assign({},lv.anam||{}),stl:Object.assign({},lv.stl||{}),diag:{},pq:'',step:1,quick:1};
+  if(!VDRAFT||VDRAFT.cid!==c.id||VDRAFT.vid!==''||!VDRAFT.quick){const base={cid:c.id,vid:'',date:todayS(),sym:[...(lv.sym||[])],proc:[...(lv.proc||[])],note:'',proto:lv.proto||'',kit:lv.kit||'',other:[...(lv.other||[])],otherNote:lv.otherNote||'',anam:Object.assign({},lv.anam||{}),stl:Object.assign({},lv.stl||{}),diag:{},pq:'',step:1,quick:1};VDRAFT=vDraftRead(c.id,'',1,base)||base;}
+  if(VDRAFT._restored){delete VDRAFT._restored;setTimeout(()=>toast('Черновик быстрого визита восстановлен'),0);}
   const d=VDRAFT;setTop(c.name+' · повторный визит',true);
   const kt=d.kit&&itemById[d.kit],kc=kt&&kitCourse(kt),co=clientCourse(c);
   const nth=kt&&co&&co.k===kt&&co.state!=='done'&&co.state!=='lapsed'?co.next:kt?1:0;
   const prods=(d.proc||[]).map(id=>itemById[id]).filter(Boolean);
   const syms=(d.sym||[]).map(x=>symById[x]?symById[x].n:'').filter(Boolean);
-  return `<section class="intro" style="padding-bottom:4px"><h1>Повторный визит</h1><p>Всё заполнено как в прошлый раз (${fD(lv.date)}). Измените только то, что поменялось, и сохраните.</p></section>
+  return `<section class="intro" style="padding-bottom:4px"><h1>Повторный визит</h1><p>Всё заполнено как в прошлый раз (${fD(lv.date)}). Измените только то, что поменялось, и сохраните. Черновик восстановится после перезапуска.</p></section>
   <label class="field cq-date"><span>Дата визита</span><input type="date" id="v-date" value="${esc(d.date)}"></label>
   <div class="cq-blk"><div class="cq-h"><b>Процедура</b><button class="lnk" data-vqedit="2">Изменить</button></div>
     <p>${esc(visitWhat(Object.assign({},d,{sym:[],note:''})))}</p>
@@ -68,7 +69,7 @@ VIEWS.cquick=function(s){
     ${syms.length?`<div class="cq-chips">${syms.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'<p class="cs-sub">не отмечено</p>'}</div>
   <label class="field"><span>Заметка к визиту</span><textarea id="v-note" placeholder="Реакция кожи, что изменилось, что учесть в следующий раз">${esc(d.note)}</textarea></label>
   <div class="cbtns" style="padding-top:12px"><button class="btn red" data-vsave="${c.id}">Сохранить визит</button></div>
-  <div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-vsave="${c.id}" data-vsend="1">Сохранить и отправить итоги клиенту</button><button class="btn ghost sm" data-vqedit="1">Заполнить подробно</button></div>`;};
+  <div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-vsave="${c.id}" data-vsend="1">Сохранить и отправить итоги клиенту</button><button class="btn ghost sm" data-vqedit="1">Заполнить подробно</button><button class="btn ghost sm" data-vdraftdel>Удалить черновик</button></div>`;};
 function quickClick(d){
   if(d.vrepeat){VDRAFT=null;try{closeSheet();}catch(e){const m=document.getElementById('fmtm');if(m)m.remove();}go({tab:'cab',view:'cquick',cid:d.vrepeat});return true;}
   if(d.vask){const c=cById(d.vask),lv=c&&(c.visits||[]).slice().sort((a,b)=>a.date<b.date?1:-1)[0];if(!lv){VDRAFT=null;go({tab:'cab',view:'cvisit',cid:d.vask});return true;}

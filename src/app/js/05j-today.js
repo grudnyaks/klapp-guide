@@ -3,7 +3,7 @@
 /* «Давно не были»: последний визит дольше обычного интервала ×1,5 (не меньше 35 дней), без будущей записи, не писали 30 дней */
 function tdyLapsed(){const t=todayS(),out=[];
   CAB.clients.forEach(c=>{const vs=(c.visits||[]).map(v=>v.date).filter(Boolean).sort();if(!vs.length)return;
-    if(c.book&&c.book.dt&&c.book.dt>=t)return;
+    if(c.book&&c.book.dt&&!c.book.done&&!c.book.cancel&&c.book.dt>=t)return;
     const last=vs[vs.length-1],gaps=[];for(let i=1;i<vs.length;i++)gaps.push(dDiff(vs[i-1],vs[i]));
     gaps.sort((a,b)=>a-b);const med=gaps.length?gaps[Math.floor(gaps.length/2)]:30,lim=Math.max(35,Math.round(med*1.5)),days=dDiff(last,t);
     if(days<lim||days>365)return;if(crmLast(c,'back',null,30))return;
@@ -15,7 +15,7 @@ function tdyHTML(){if(!CAB.clients.length)return '';const t=todayS();let E=[];tr
   if(!vis.length&&!bd.length&&!lap.length)return `<div class="tdy"><div class="tdyh"><b>Сегодня</b><span>${esc(fD(t))}</span></div><p class="snote" style="margin:0">Записей и дел нет — можно пригласить клиенток или заняться заказом.</p><button class="btn ghost sm" data-calhome>Открыть календарь</button></div>`;
   const row=(c,sub,btn)=>`<div class="tdyr"><button class="tx" data-cl="${esc(c.id)}"><span class="nm">${esc(c.name)}</span><span class="sb">${esc(sub)}</span></button>${btn}</div>`;
   return `<div class="tdy"><div class="tdyh"><b>Сегодня</b><span>${esc(fD(t))}</span></div>
-   ${vis.length?`<p class="tdyg">Визиты · ${vis.length}</p>`+vis.map(e=>row(e.c,(e.t?e.t+' · ':'')+e.sub,e.act==='ics'?`<button class="btn ghost sm" data-calics="${esc(e.ref)}">В календарь</button>`:`<button class="btn ghost sm" data-vshare="${esc(e.ref)}">Итоги</button>`)).join(''):''}
+   ${vis.length?`<p class="tdyg">Визиты · ${vis.length}</p>`+vis.map(e=>row(e.c,(e.t?e.t+' · ':'')+e.sub,e.act==='ics'?`<button class="btn ghost sm" data-calmanage="${esc(e.ref)}">${e.k==='c'?'Чек-ап':'Запись'}</button>`:`<button class="btn ghost sm" data-vshare="${esc(e.ref)}">Итоги</button>`)).join(''):''}
    ${bd.length?`<p class="tdyg">День рождения</p>`+bd.map(e=>row(e.c,'Поздравить',`<button class="btn ghost sm" data-crmmsg="${esc(e.ref)}">Поздравить</button>`)).join(''):''}
    ${lap.length?`<p class="tdyg">Давно не были · ${lap.length}</p>`+lap.slice(0,5).map(x=>row(x.c,'Последний визит '+fD(x.last)+' · '+x.days+' '+plural(x.days,'день','дня','дней'),`<button class="btn ghost sm" data-crmmsg="${esc(x.c.id)}|back|">Пригласить</button>`)).join('')+(lap.length>5?`<p class="snote" style="margin:4px 0 0">И ещё ${lap.length-5} — в списке клиентов.</p>`:''):''}
    <button class="btn ghost sm" data-calhome>Весь календарь</button></div>`;}
