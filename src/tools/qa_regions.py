@@ -5,6 +5,11 @@ import sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'qa_mgr.py')).read()
 exec(src[:src.index('with sync_playwright() as p:')])
+# Production остаётся со скрытой лояльностью; региональную механику проверяем
+# только во временной QA-копии, не меняя исходный артефакт.
+assert 'const LOYALTY_UI=false;' in h, 'production-сборка должна скрывать программу лояльности'
+h = h.replace('const LOYALTY_UI=false;', 'const LOYALTY_UI=true;', 1)
+open(tmp, 'w', encoding='utf-8').write(h)
 from playwright.sync_api import sync_playwright
 
 NAV="s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
@@ -69,7 +74,7 @@ with sync_playwright() as p:
             shared=pg.evaluate('()=>window.__shared')
             report=shared[-1]['text'] if shared else ''
             chk('отчёт: региональная программа, Специалист и цель Профессионал','Отчёт по региональной программе KLAPP' in report and 'Текущая ступень: Специалист' in report and 'Цель: Профессионал' in report and 'Аттестация на «Профессионал»: 90%' in report,report)
-        pg.click('[data-stinfo]');pg.wait_for_timeout(300)
+        nav(pg,'tests');pg.click('[data-stinfo]');pg.wait_for_timeout(300)
         ladder=txt(pg,'#fmtm')
         chk(f'region st={st}: карта развития содержит ровно три ступени',pg.locator('#fmtm .st-ladder .st-step').count()==3 and 'Новичок' not in ladder and 'Три ступени' in ladder,ladder[:350])
         if len(sys.argv)>2 and st==2:

@@ -28,7 +28,8 @@ def probe(pg):
     nav(pg, {'tab': 'catalog', 'view': 'item', 'id': 'kit:834'}); r['run'] = pg.evaluate(VIS, '[data-runk]')
     nav(pg, {'tab': 'cab', 'view': 'cab'}); r['cal'] = pg.evaluate(VIS, '[data-calv="cal"]')
     nav(pg, {'tab': 'home', 'view': 'home'}); r['calhome'] = pg.evaluate(VIS, '[data-calhome]'); r['story_fact'] = pg.evaluate(VIS, '[data-tipsty]')
-    nav(pg, {'tab': 'academy', 'view': 'academy'}); r['cards'] = pg.evaluate(VIS, '.aseg [data-am="cards"]'); r['honors'] = pg.locator('.ahons .awboard').count() == 1
+    nav(pg, {'tab': 'academy', 'view': 'academy'}); r['cards'] = pg.evaluate(VIS, '.learnsw [data-am="cards"]')
+    nav(pg, {'tab': 'academy', 'view': 'academy', 'am': 'honors'}); r['honors'] = pg.locator('.ahons .awboard').count() == 1
     r['game'] = pg.evaluate("()=>__klappFeat.on('game')")
     nav(pg, {'tab': 'pick', 'view': 'pick', 'mode': 'schemes'}); r['mysch'] = pg.evaluate(VIS, '[data-sgrp="my"]')
     nav(pg, {'tab': 'catalog', 'view': 'item', 'id': 'home:1825'}); pg.evaluate("()=>{const b=document.querySelector('[data-recsh]');if(b)b.click();}"); pg.wait_for_timeout(500)
@@ -64,7 +65,7 @@ with sync_playwright() as p:
         nav(pg, {'tab':'academy','view':'academy','am':am})
         chk(f'ступень 3: старая ссылка {am} ведёт к доске и коллекции', pg.locator('.ahons .awboard').count() == 1 and pg.locator('#a-coll').count() == 1 and pg.locator('.aseg [data-am="tests"]').get_attribute('aria-selected') == 'true')
     nav(pg, {'tab':'academy','view':'academy','am':'cards'})
-    chk('ступень 3: старая ссылка cards открывает карточки', pg.locator('.fc').count() == 1 and pg.locator('.aseg [data-am="cards"]').get_attribute('aria-selected') == 'true')
+    chk('ступень 3: старая ссылка cards открывает карточки', pg.locator('.fc').count() == 1 and pg.locator('.learnsw [data-am="cards"]').get_attribute('aria-selected') == 'true')
     nav(pg, {'tab':'academy','view':'honors'})
     chk('ступень 3: прямой старый экран honors сохранён', pg.locator('.awboard').count() == 1)
 
@@ -77,7 +78,9 @@ with sync_playwright() as p:
         flags = pg.evaluate("()=>['cmp','cal','cards','honors','mysch','story','reel','run','game','themes'].map(k=>__klappFeat.on(k))")
         chk(f'роль {role}: косметологические ступени не скрывают функции', all(flags), flags)
         nav(pg, {'tab':'academy','view':'academy','am':'tests'})
-        chk(f'роль {role}: карточки и награды доступны', pg.locator('.aseg [data-am="cards"]').count() == 1 and pg.locator('.ahons .awboard').count() == 1)
+        cards_ok = pg.locator('.learnsw [data-am="cards"]').count() == 1
+        nav(pg, {'tab':'academy','view':'academy','am':'honors'})
+        chk(f'роль {role}: карточки и награды доступны', cards_ok and pg.locator('.ahons .awboard').count() == 1)
         if role == 't': chk('тренер: раздел «Тренерская» сохранён', pg.locator('[data-am="trainer"]').count() == 1)
         if role == 'm':
             nav(pg, {'tab': 'catalog', 'view': 'item', 'id': 'home:1825'})

@@ -35,6 +35,10 @@ assert 'REV001' in h
 import re as _re
 h, _nst = _re.subn(r'"stats":\{"url":"[^"]*"\}', '"stats":{"url":"https://script.google.com/macros/s/QA/exec"}', h, count=1)
 assert _nst == 1
+# В рабочей сборке лояльность скрыта. Включаем её только во временной копии,
+# чтобы продолжить проверять подписанные ступени, подписи и внутреннюю механику.
+assert 'const LOYALTY_UI=false;' in h, 'production-сборка должна скрывать программу лояльности'
+h = h.replace('const LOYALTY_UI=false;', 'const LOYALTY_UI=true;', 1)
 tmp = os.path.join(tempfile.mkdtemp(), 'acc.html'); open(tmp, 'w', encoding='utf-8').write(h)
 T = 'file://' + tmp
 
@@ -184,7 +188,9 @@ with sync_playwright() as p:
     pg.evaluate("s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}", {'tab': 'academy', 'view': 'academy', 'am': 'path'}); pg.wait_for_timeout(500)
     tx = pg.inner_text('main').replace('\u00a0', ' ').replace('\u202f', ' ')
     chk('«Мой путь»: цель «Профессионал», порог 170 000, без остатка оборота (4.15.5)', 'чтобы стать «профессионал»' in tx.lower() and '170 000 ₽' in tx and '62 000' not in tx and pg.locator('.altbar').count() == 0, tx[:300])
-    chk('плашка статуса — «Специалист»', 'Специалист' in pg.inner_text('.st'))
+    pg.evaluate("s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}", {'tab': 'academy', 'view': 'academy', 'am': 'tests'}); pg.wait_for_timeout(500)
+    chk('плашка статуса в «Обучении» — «Специалист»', 'Специалист' in pg.inner_text('.st'))
+    pg.evaluate("s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}", {'tab': 'academy', 'view': 'academy', 'am': 'path'}); pg.wait_for_timeout(500)
     # 4.15.6: подпись в заказе и отчётах менеджеру — имя, салон, ступень, код
     sg = pg.evaluate("()=>__klappAcc.sign()"); ot = pg.evaluate("()=>__klappAcc.order()")
     chk('подпись менеджеру: «…, специалист, код доступа №ST2X01»', sg.endswith(', специалист, код доступа №ST2X01') and sg.startswith('Иванова Анна'), sg)
@@ -228,6 +234,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>document.querySelectorAll('.celeb').forEach(e=>e.remove())")
     pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'path'}); pg.wait_for_timeout(800)
     chk('праздник не повторяется', pg.locator('.celeb').count() == 0)
+    pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'honors'}); pg.wait_for_timeout(500)
     pg.click('.st'); pg.wait_for_timeout(500)
     stx = pg.inner_text('.fmtc')
     chk('карта: Мастер получен, следующий — секретный', 'Мастер KLAPP' in stx and 'Секретный статус' in stx and 'Амбассадор' not in stx, stx[-300:])
