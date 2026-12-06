@@ -14,6 +14,7 @@ def ok(m, c, extra=''):
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844})
     PDF = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'klapp-o-brende.pdf'), 'rb').read()
+    pg.route('http*://**', lambda r: r.abort())   # внешняя статистика из теста не отправляется
     pg.route('**/docs/klapp-o-brende.pdf', lambda r: r.fulfill(status=200, body=PDF, content_type='application/pdf'))
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     login(pg, 'c', 'Анна Косметолог'); pg.evaluate(SEED)
@@ -28,7 +29,7 @@ with sync_playwright() as p:
     sh = pg.evaluate("()=>window.__SH")
     ok('PDF ушёл в «Поделиться»', bool(sh) and sh['n'].endswith('.pdf') and sh['len'] > 100000, sh)
     ev = pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-statq')||'[]').filter(e=>e[1]==='pdf бренда').map(e=>e[2])")
-    ok('событие в статистике', 'отправка' in ev, ev)
+    ok('отправка PDF не входит в техническую статистику', not ev, ev)
     ok('без ошибок JS', not errs, errs)
     b.close()
 print('ИТОГ:', 'всё хорошо' if not fails else 'ошибок: %d' % len(fails)); sys.exit(1 if fails else 0)

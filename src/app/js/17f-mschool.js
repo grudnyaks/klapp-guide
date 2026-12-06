@@ -202,11 +202,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(d.msgo){const l=MS_L.find(x=>x.id===d.msgo);if(l&&l.go)go(l.go);return;}
   if(d.mssit){const [i,j]=d.mssit.split('|').map(Number);if(MS.s[i]==null){MS.s[i]=j;msSave();}const y=main.scrollTop;render(false);main.scrollTop=y;return;}
   if('mssitr' in d){MS.s={};msSave();render(false);return;}
-  if(d.msmis){const [k,t]=d.msmis.split('|');if(MS.m[k])delete MS.m[k];else{MS.m[k]=1;teamEv('Миссия · '+t);}msSave();const y=main.scrollTop;render(false);main.scrollTop=y;return;}
+  if(d.msmis){const [k]=d.msmis.split('|');if(MS.m[k])delete MS.m[k];else MS.m[k]=1;msSave();const y=main.scrollTop;render(false);main.scrollTop=y;return;}
 },true);
-/* тест урока → лучший % и событие «обучение» для листа «Команда» */
+/* Тест урока сохраняет лучший процент только локально. */
 {const _s=statEv;statEv=function(t,d){_s(t,d);try{if(t!=='тест'||!teamOk())return;const m=/^Школа · (.*) · (\d+)%$/.exec(String(d||''));if(!m)return;const l=MS_L.find(x=>x.t===m[1]);if(!l)return;
-  const pc=+m[2];TEAM.q[l.id]=Math.max(TEAM.q[l.id]||0,pc);teamSave();_s('обучение',`Ш · ${l.t} · ${pc}% · ${pc>=TEAM_PASS?'сдано':'не сдано'}`);}catch(e){}};}
+  const pc=+m[2];TEAM.q[l.id]=Math.max(TEAM.q[l.id]||0,pc);teamSave();}catch(e){}};}
 /* «Школа менеджера» — четвёртым блоком в «Команде», открыта сразу (пилот) */
 {const _c=VIEWS.crew;VIEWS.crew=function(s){const h=_c.apply(this,arguments);const n=MS_L.filter(l=>msPassed(l.id)).length;
   const blk=teamTrack(4,'ms','Школа менеджера',`уроки ${n} из ${MS_L.length} · скрипты, ситуации, диалоги, миссии`,msHTML(s),!!s.ms);

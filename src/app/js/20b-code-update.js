@@ -16,8 +16,9 @@ function otaBanner(ver){if(document.getElementById('nvb'))return;const b=documen
   b.querySelector('.nvbgo').onclick=otaSwitchNow;b.querySelector('.nvbx').onclick=()=>b.remove();document.body.appendChild(b);}
 function otaSwitchNow(){try{sessionStorage.removeItem('klapp-ota-on');sessionStorage.removeItem('klapp-ota-skip');}catch(e){}
   if(window.Capacitor&&window.Capacitor.nativePromise)window.Capacitor.nativePromise('WebView','setServerAssetPath',{path:'public'}).catch(()=>location.reload());else location.reload();}
-/* 4.70: диагностика — сбои обновления и запуск скачанной версии уходят в статистику (раз в сутки на версию и причину) */
-function otaReport(kind,ver,why){try{const k='klapp-ota-rep',R=JSON.parse(localStorage.getItem(k)||'{}'),id=kind+'|'+ver+'|'+why,d=todayS();if(R[id]===d)return;R[id]=d;localStorage.setItem(k,JSON.stringify(R));statEv('обновление',kind+' '+ver+' · '+why);}catch(e){}}
+/* Техническая диагностика OTA: раз в сутки на версию и причину, только фиксированные коды без текста ошибки. */
+function otaStatWhy(why){const s=String(why||'');if(s==='ok')return'ok';if(s.includes('подпись'))return'signature';if(/(^|: )wait$/.test(s)||s==='wait')return'download';if(/manifest/i.test(s))return'manifest';if(/fetch|network|failed/i.test(s))return'network';if(s.includes('нет доступа к файлам'))return'storage';if(s.includes('путь'))return'path';if(s.includes('закрылось'))return'crash';if(s.includes('запуск'))return'startup';return'other';}
+function otaReport(kind,ver,why){try{const k='klapp-ota-rep',R=JSON.parse(localStorage.getItem(k)||'{}'),id=kind+'|'+ver+'|'+why,d=todayS();if(R[id]===d)return;R[id]=d;localStorage.setItem(k,JSON.stringify(R));statEv('обновление',{kind,ver:String(ver||'unknown'),why:otaStatWhy(why)});}catch(e){}}
 async function codeCheck(manual){
   if(!window.androidBridge||OTA_BUSY)return;const root=otaRoot();if(!root){if(manual)toast('Адрес обновлений не настроен');return;}
   if(!manual&&Date.now()-(+LS('klapp-code-check',0))<5*60*1000)return;   /* 4.28: было раз в 6 часов */

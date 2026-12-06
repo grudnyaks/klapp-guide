@@ -1,4 +1,4 @@
-"""4.56: «Обучение команды» — менеджер видит раздел «Команда», уроки, итоговый тест трека 1 (порог 80%), событие «обучение» для таблицы куратора.
+"""«Обучение команды»: треки, итоговый тест и локальный результат без отправки обучения в техническую статистику.
 Запуск: python3 tools/qa_team.py file:///…/klapp-guide.html tools/qa_seed.js"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 NAV = "s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844})
-    # Полностью офлайн: statSend не сможет удалить событие из очереди после успешной отправки.
+    # Полностью офлайн: ни техническая статистика, ни другие внешние запросы не уходят из теста.
     pg.context.set_offline(True)
     pg.route('http*://**', lambda r: r.abort())   # в таблицу Сергея из тестов ничего не уходит
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
@@ -37,9 +37,10 @@ with sync_playwright() as p:
     chk('результат 7 из 8 (88%)', '7 из 8 верно' in pg.inner_text('#main').replace('\u00a0',' '), pg.inner_text('#main')[:200])
     pg.evaluate("()=>document.querySelector('[data-teamback]').click()"); pg.wait_for_timeout(400)
     chk('«К трекам» возвращает к трекам', pg.locator('details.tmt').count() == 4)
-    pg.wait_for_function("()=>JSON.parse(localStorage.getItem('klapp-statq')||'[]').some(e=>e[1]==='обучение'&&String(e[2]).startsWith('Т1 · Адаптация · 88% · сдано'))", timeout=5000)
+    chk('результат 88% сохранён локально', pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-team')).q.t1") == 88)
     ev = pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-statq')||'[]').filter(e=>e[1]==='обучение').map(e=>e[2])")
-    chk('событие «обучение» для таблицы', any(x.startswith('Т1 · Адаптация · 88% · сдано') for x in ev), ev)
+    chk('обучение не отправляется в техническую статистику', not ev, ev)
+    chk('интерфейс не обещает автоматический отчёт куратору', 'Итоги видит куратор' not in pg.inner_text('#main') and 'Включите статистику' not in pg.inner_text('#main'))
     pg.evaluate(NAV, {'tab': 'academy', 'view': 'academy', 'am': 'crew'}); pg.wait_for_timeout(400)
     chk('после «Адаптации» трек 2 открыт', pg.locator('.tmb .qcard[disabled]').count() == 0)
     login(pg, 'c', 'Анна Косметолог'); pg.evaluate(NAV, {'tab': 'academy', 'view': 'academy'}); pg.wait_for_timeout(400)

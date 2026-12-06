@@ -265,17 +265,22 @@ with sync_playwright() as p:
     pg.evaluate(nav, {'tab': 'home', 'view': 'home'}); pg.wait_for_timeout(600)
     chk('главная: подсказка по роли', pg.locator('.ocard.ro').count() == 1)
     chk('склонение имени', pg.evaluate("()=>__klappName('Анна Смирнова','gen')+'|'+__klappName('Игорь Петров','dat')") == 'Анны Смирновой|Игорю Петрову')
-    # 4.27: статистика — только с согласия, без данных клиентов
+    # 4.93: только техническая статистика, строгий allowlist и никаких идентификаторов
     STB=[]
     pg.route('https://script.google.com/**', lambda r, q: (STB.append(q.post_data or ''), r.fulfill(status=200, body='ok')))
     pg.evaluate("()=>document.querySelectorAll('#onb,#acc,#fmtm,.celeb,.flash').forEach(e=>e.remove())")
     pg.evaluate("()=>localStorage.removeItem('klapp-stat')")
     chk('статистика без согласия выключена', pg.evaluate("()=>__klappStat.on()") is False)
     chk('вопрос о согласии показывается', pg.evaluate("()=>__klappStat.ask()") is True and pg.locator('[data-statok="1"]').count() == 1)
-    pg.click('[data-statok="1"]'); pg.wait_for_timeout(400)
-    pg.evaluate("()=>{__klappStat.ev('тест','проверка · 90%');__klappStat.send();}"); pg.wait_for_timeout(800)
+    pg.click('[data-statok="1"]'); pg.wait_for_timeout(800); STB.clear()
+    pg.evaluate("()=>{__klappStat.ev('тест','проверка · 90%');__klappStat.ev('заказ','5 поз. · секрет');__klappStat.ev('сбой','Иванова Анна · +7 900');__klappStat.ev('сбой','contacts.pick');__klappStat.ev('обновление',{kind:'ошибка',ver:'4.93',why:'network'});__klappStat.ev('обновление',{kind:'ошибка',ver:'4.93',why:'произвольный текст'});__klappStat.send();}"); pg.wait_for_timeout(1000)
     body = ''.join(STB)
-    chk('статистика ушла: код, событие, ключ', 'acPajbwgcvXmZCHisNbkYxtV' in body and 'проверка' in body and '"i":"' in body, body[:200])
+    payloads = [json.loads(x) for x in STB if x]
+    chk('технические события ушли', 'contacts.pick' in body and 'ошибка|4.93|network' in body, body[:300])
+    chk('рабочие события и произвольный текст отброшены', all(x not in body for x in ['проверка','5 поз.','секрет','Иванова','+7 900','произвольный текст']), body[:300])
+    chk('в пакете нет пользователя и метки устройства', payloads and all(set(x)=={'k','v','pl','ev'} for x in payloads) and all(x not in body for x in ['"u"','kpdev','Менеджер Тест','Салон «Тест»']), body[:300])
+    chk('все отправленные типы технические', payloads and all(e[1] in {'запуск','сессия','обновление','сбой'} for x in payloads for e in x['ev']))
+    chk('текст согласия описывает только технические данные', 'только техническую статистику' in pg.evaluate("()=>__klappStat.txt()") and 'служебная отметка устройства' not in pg.evaluate("()=>__klappStat.txt()"))
     chk('очередь после отправки пуста', pg.evaluate("()=>__klappStat.q().length") == 0)
     pg.evaluate(nav, {'tab': 'settings', 'view': 'settings'}); pg.wait_for_timeout(600)
     pg.click('[data-statset="0"]'); pg.wait_for_timeout(300)

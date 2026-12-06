@@ -1,11 +1,28 @@
 /* 4.54: запись — клиенту. Сообщение по шаблону (дата, время, адрес салона) + файл .ics: клиент добавит визит в свой календарь.
    В карте клиента — «Запланировано»: следующий визит и запись из календаря, с кнопками «В мой календарь» и «Отправить клиенту».
-   4.92: геометка — маршрут в Яндекс Картах от текущего положения клиента до сохранённого адреса. */
+   4.92: геометка — маршрут в Яндекс Картах от текущего положения клиента до сохранённого адреса.
+   4.93: примечания не попадают в геокодер; отдельный адрес для карты; короткая ссылка Яндекса с длинным запасным вариантом. */
 const VS_TPL54='{имя}, напоминаю о записи: {дата}, {время} — {визит}.\nАдрес: {адрес}.\nЕсли планы изменятся, напишите мне, пожалуйста. До встречи!\n{я}';
 const VS_TPL0='{имя}, напоминаю о записи: {дата}, {время} — {визит}.\nАдрес: {адрес}.\nМаршрут в Яндекс Картах: {геометка}\nЕсли планы изменятся, напишите мне, пожалуйста. До встречи!\n{я}';
 const vsTpl=()=>{const t=LS('klapp-vs-tpl',VS_TPL0);return !t||t===VS_TPL54?VS_TPL0:t;};
 const vsAddr=()=>[(PRO.addr||'').trim(),(PRO.salon||'').trim()].filter(Boolean).join(', ');
-const vsGeo=()=>{const a=(PRO.addr||'').trim();return a?'https://yandex.ru/maps/?rtext=~'+encodeURIComponent(a):'';};
+/* В карту — только адрес. Примечания для клиента остаются в сообщении и .ics, но не ломают геокодирование. */
+const vsGeoAddr=()=>{const a=(PRO.addr||'').trim();if(!a)return '';const own=(PRO.map||'').trim();if(own)return own;
+  const rx=/(?:\r?\n|;|\.\s+|,\s*)(?=при\s+себе(?![а-яё])|с\s+собой(?![а-яё])|паспорт(?![а-яё])|вход(?![а-яё])|домофон(?![а-яё])|подъезд(?![а-яё])|этаж(?![а-яё])|кабинет(?![а-яё])|офис(?![а-яё])|звонить(?![а-яё])|позвонить(?![а-яё])|написать(?![а-яё]))/i,m=rx.exec(a);
+  return (m?a.slice(0,m.index):a).trim().replace(/[.,;\s]+$/,'');};
+const vsGeoLong=()=>{const a=vsGeoAddr();return a?'https://yandex.ru/maps/?rtext=~'+encodeURIComponent(a):'';};
+const VS_SHORT_RX=/^https:\/\/clck\.ru\/[A-Za-z0-9_-]{2,40}$/;
+function vsGeoCache(long){try{const c=LS('klapp-geo-short',null);return c&&c.src===long&&VS_SHORT_RX.test(c.url||'')?c.url:'';}catch(e){return '';}}
+const vsGeo=()=>{const long=vsGeoLong();return long?vsGeoCache(long)||long:'';};
+let VS_SHORT=null;
+async function vsShortGeo(){const long=vsGeoLong();if(!long)return '';const cached=vsGeoCache(long);if(cached)return cached;
+  if(VS_SHORT&&VS_SHORT.src===long)return VS_SHORT.p;
+  const p=(async()=>{let timer=null,ctrl=null;try{
+    if(typeof AbortController==='function'){ctrl=new AbortController();timer=setTimeout(()=>ctrl.abort(),6500);}
+    const r=await fetch('https://clck.ru/--?url='+encodeURIComponent(long),{signal:ctrl?ctrl.signal:undefined}),u=(await r.text()).trim();
+    if(r.ok&&VS_SHORT_RX.test(u)){LSset('klapp-geo-short',{src:long,url:u});return u;}
+  }catch(e){}finally{if(timer)clearTimeout(timer);}return long;})();
+  VS_SHORT={src:long,p};try{return await p;}finally{if(VS_SHORT&&VS_SHORT.p===p)VS_SHORT=null;}}
 const vsDay=d=>{const x=pD(d);return x.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});};
 function vsKind(E){return (E.title||'Визит').split(':')[0].toLowerCase();}
 function vsText(E,tpl){const first=String(E.c.name||'').trim().split(/\s+/)[0]||'';
@@ -25,8 +42,9 @@ function vsSheet(ref){const E=calEv(ref);if(!E){toast('Не нашли запи�
    <textarea id="vstxt" class="crmtxt" rows="7">${esc(vsText(E))}</textarea>
    <button class="btn red" data-vssend="ics">Отправить с файлом календаря</button>
    ${d?`<button class="btn" data-vssend="wa">Только текст в WhatsApp</button>`:''}<button class="btn ghost" data-vssend="share">Только текст — другим способом</button>
-   <button class="lnk" data-vstpl style="margin:8px auto 0;display:block">Изменить шаблон сообщения</button><button class="cx2" data-sheetx>Отмена</button>`);}
-function vsTplSheet(){sheet(`<b>Шаблон сообщения о записи</b><p class="snote" style="margin:-4px 0 6px">Подставится само: {имя} {дата} {время} {визит} {адрес} {геометка} {я}. Строка с {адрес} исчезнет, если адрес не указан. {геометка} — маршрут в Яндекс Картах; без адреса эта строка тоже исчезнет.</p>
+   <button class="lnk" data-vstpl style="margin:8px auto 0;display:block">Изменить шаблон сообщения</button><button class="cx2" data-sheetx>Отмена</button>`);
+  const long=vsGeoLong();if(long&&!vsGeoCache(long))vsShortGeo().then(u=>{const ta=$('#vstxt');if(ta&&VSE===E&&u!==long)ta.value=ta.value.split(long).join(u);});}
+function vsTplSheet(){sheet(`<b>Шаблон сообщения о записи</b><p class="snote" style="margin:-4px 0 6px">Подставится само: {имя} {дата} {время} {визит} {адрес} {геометка} {я}. Строка с {адрес} исчезнет, если адрес не указан. {геометка} — короткая ссылка на маршрут в Яндекс Картах; без интернета останется обычная длинная. Без адреса эта строка тоже исчезнет.</p>
    <textarea id="vstpl" class="crmtxt" rows="8">${esc(vsTpl())}</textarea><button class="btn red" data-vstplsave>Сохранить</button><button class="btn ghost" data-vstpl0>Вернуть исходный</button><button class="cx2" data-sheetx>Отмена</button>`);}
 /* блок «Запланировано» в карте клиента */
 function vsPlanned(c){const t=todayS(),E=calEvents(t,addD(t,370)),L=[];
@@ -49,4 +67,4 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     if(d.vssend==='wa'){closeSheet();openExt('https://wa.me/'+crmDigits(E.c.phone)+'?text='+encodeURIComponent(txt));return;}
     closeSheet();if(navigator.share){navigator.share({text:txt}).catch(()=>{});}else{try{navigator.clipboard.writeText(txt);toast('Текст скопирован');}catch(_){}}return;}
 },true);
-window.__klappVS={text:(ref,tpl)=>{const E=calEv(ref);return E?vsText(E,tpl):'';},ics:ref=>{const E=calEv(ref);return E?vsIcs(E):'';}};
+window.__klappVS={text:(ref,tpl)=>{const E=calEv(ref);return E?vsText(E,tpl):'';},ics:ref=>{const E=calEv(ref);return E?vsIcs(E):'';},geoLong:vsGeoLong,geoAddr:vsGeoAddr,short:vsShortGeo};

@@ -46,11 +46,11 @@ async function tdyPick(){const cap=await window.__cap;
   if(cap&&cap.CT&&ctOk){try{const p=await cap.CT.checkPermissions();if(!p||p.contacts!=='granted'){const r=await cap.CT.requestPermissions();if(!r||r.contacts!=='granted'){toast('Разрешите доступ к контактам в настройках телефона');return null;}}}catch(e){}
     const cv=x=>{const nm=(x&&x.name)||{};return {name:(nm.display||[nm.given,nm.family].filter(Boolean).join(' ')||'').trim(),phone:(((x&&x.phones||[])[0]||{}).number||'').trim()};};
     try{const r=await cap.CT.pickContact({projection:{name:true,phones:true}});const x=r&&r.contact;if(!x)return null;return cv(x);}
-    catch(e){const m=String(e&&e.message||e);if(/cancel|отмен/i.test(m))return null;try{statEv('контакты','выбор: '+m.slice(0,100));}catch(_){}
+    catch(e){const m=String(e&&e.message||e);if(/cancel|отмен/i.test(m))return null;try{statEv('сбой','contacts.pick');}catch(_){}
       /* 4.70: системное окно выбора не открылось — свой список с поиском */
       try{const r=await cap.CT.getContacts({projection:{name:true,phones:true}});const L=((r&&r.contacts)||[]).map(cv).filter(x=>x.name||x.phone).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
         if(!L.length){toast('В контактах телефона пусто');return null;}return await tdyList(L);}
-      catch(e2){const m2=String(e2&&e2.message||e2);try{statEv('контакты','список: '+m2.slice(0,100));}catch(_){}toast(/Missing the following permissions/i.test(m2)?'Для контактов нужна новая версия приложения: скачайте KLAPP Pro заново с gru-pro.ru и установите поверх — данные сохранятся':'Контакты не открылись: '+m2.slice(0,80));return null;}}}
+      catch(e2){const m2=String(e2&&e2.message||e2);try{statEv('сбой','contacts.list');}catch(_){}toast(/Missing the following permissions/i.test(m2)?'Для контактов нужна новая версия приложения: скачайте KLAPP Pro заново с gru-pro.ru и установите поверх — данные сохранятся':'Контакты не открылись: '+m2.slice(0,80));return null;}}}
   if(navigator.contacts&&navigator.contacts.select){const L=await navigator.contacts.select(['name','tel'],{multiple:false});const x=L&&L[0];if(!x)return null;return {name:((x.name||[])[0]||'').trim(),phone:((x.tel||[])[0]||'').trim()};}
   toast('На этом телефоне выбор контакта недоступен — впишите имя и телефон');return null;}
 function tdyList(L){return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;ovlThen(()=>res(v));};   /* окно закрывается вместе со своей записью в истории — потом переход к клиенту */
@@ -64,7 +64,7 @@ function tdyList(L){return new Promise(res=>{let done=false;const fin=v=>{if(don
 async function tdyFromContacts(){try{const x=await tdyPick();if(!x)return;
   const name=x.name,phone=x.phone;if(!name&&!phone)return;
   const c={id:uid(),created:todayS(),visits:[],plans:[],name:name||phone,phone,year:'',skin:'',note:''};CAB.clients.push(c);cabSave();statEv('клиент','из контактов');
-  go({tab:'cab',view:'cclient',id:c.id});toast('Клиент добавлен из контактов');}catch(e){const m=String(e&&e.message||e);try{statEv('контакты','сбой: '+m.slice(0,100));}catch(_){}toast('Не удалось открыть контакты: '+m.slice(0,80));}}
+  go({tab:'cab',view:'cclient',id:c.id});toast('Клиент добавлен из контактов');}catch(e){const m=String(e&&e.message||e);try{statEv('сбой','contacts.open');}catch(_){}toast('Не удалось открыть контакты: '+m.slice(0,80));}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tdyord],[data-cqcont]');if(!b)return;e.preventDefault();
   if('cqcont' in b.dataset){tdyFromContacts();return;}
   const [id,art]=b.dataset.tdyord.split('|');if(stkArt(art)){stkSheet(id);return;}

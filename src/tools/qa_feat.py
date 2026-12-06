@@ -10,7 +10,7 @@ VIS = "sel=>[...document.querySelectorAll(sel)].some(e=>e.offsetParent!==null||g
 READY = "()=>window.__klappFeat&&document.querySelector('#tabs [data-tab]')"
 ALL = ['cmp','cal','calhome','cards','honors','mysch','story_fact','story','reel','run','game','themes','share']
 BASE = ['cmp','cal','calhome']
-FUTURE = ['mysch','story_fact','story','reel','run','game','themes']
+FUTURE = ['themes','game','story_fact','story','reel','run','mysch']
 
 def clean(pg):
     pg.evaluate("()=>document.querySelectorAll('.fmtm,.celeb,#onb,.hint,#acc,#accw').forEach(e=>e.remove())")
@@ -45,7 +45,10 @@ with sync_playwright() as p:
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     login(pg, 'c', 'Анна Косметолог'); pg.evaluate(SEED)
     chk('в данных выпуска установлена ступень 3', json.load(open(os.path.join(os.path.dirname(__file__),'..','data3.json')))['feat']['stage'] == 3)
-    chk('очередь содержит девять ступеней без отдельной honors', pg.evaluate("()=>__klappFeat.order") == ['cmp','cal','cards','mysch','story','reel','run','game','themes'])
+    chk('очередь содержит девять ступеней без отдельной honors', pg.evaluate("()=>__klappFeat.order") == ['cmp','cal','cards','themes','game','story','reel','run','mysch'])
+    seq = pg.evaluate("()=>[4,5,6,7,8,9].map(n=>{localStorage.setItem('klapp-featqa',String(n));return ['themes','game','story','reel','run','mysch'].filter(k=>__klappFeat.on(k));})")
+    expected = [['themes'],['themes','game'],['themes','game','story'],['themes','game','story','reel'],['themes','game','story','reel','run'],['themes','game','story','reel','run','mysch']]
+    chk('будущий порядок: дизайны → игра → сторис → рилс → процедура → своя схема', seq == expected, seq)
     stage(pg, 0); r0 = probe(pg); print('c stage0', r0)
     for k in ALL:
         chk(f'косметолог, ступень 0: скрыто {k}' if k != 'share' else 'ступень 0: обычная карточка «Поделиться» работает', r0[k] if k == 'share' else not r0[k])

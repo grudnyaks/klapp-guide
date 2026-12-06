@@ -1,8 +1,8 @@
 /* 4.56: «Обучение команды» (решение 18.11) — для менеджеров (до 10 человек), куратор видит раздел для проверки.
    Три трека: 1 «Адаптация» (2 недели: уроки + итоговый тест), 2 «Продукт в глубину» (три больших теста приложения),
    3 «Продажи и сервис» (уроки + итоговый тест); раз в месяц — аттестация (главный тест). Засчитано — от 80%.
-   Итоги уходят куратору через статистику: событие «обучение» → лист «Команда» в таблице статистики (формулы, без сервера).
-   Хранение — LS klapp-team {start, les:{id:1}, q:{t1,t3}} (лучшие %), тесты трека 2 и аттестация — в QZS.att, как обычные тесты. */
+   С 4.93 итоги не входят в техническую статистику и не отправляются куратору автоматически.
+   Хранение — только локально: LS klapp-team {start, les:{id:1}, q:{t1,t3}} (лучшие %), тесты трека 2 и аттестация — в QZS.att. */
 const TEAM_PASS=80;
 let TEAM=LS('klapp-team',{start:'',les:{},q:{}});if(!TEAM||typeof TEAM!=='object')TEAM={start:'',les:{},q:{}};TEAM.les=TEAM.les||{};TEAM.q=TEAM.q||{};
 const teamSave=()=>LSset('klapp-team',TEAM);
@@ -44,7 +44,6 @@ function teamTrack(n,t,title,sub,body,open){const done=teamPassed(t);
 function teamLessons(t){return TEAM_L[t].map(l=>`<div class="tml"><div class="tx"><b>${l.t}</b><p>${l.d}</p></div><div class="tmlb">${l.go?`<button class="btn ghost sm" data-teamgo="${t}|${l.id}">${l.b}</button>`:''}<button class="btn ${TEAM.les[l.id]?'ghost':'red'} sm" data-teamles="${l.id}">${TEAM.les[l.id]?'Изучено ✓':'Изучил(а)'}</button></div></div>`).join('');}
 VIEWS.crew=function(s){if(!TEAM.start){TEAM.start=todayS();teamSave();}
   const p1=teamPassed('t1'),dl=addD(TEAM.start,14),left=dDiff(todayS(),dl);
-  const warn=statOn()?'':`<div class="tmw"><b>Включите статистику</b><span>Без неё итоги тестов не увидит куратор. Данные клиентов не передаются.</span><button class="btn red sm" data-statset="1">Разрешить отправку</button></div>`;
   const q=(t)=>{const b=TEAM.q[t];return `<button class="btn ${b!=null&&b>=TEAM_PASS?'ghost':'red'}" data-qstart="team:${t}">${b==null?'Итоговый тест':'Итоговый тест · лучший '+b+'%'}</button>`;};
   const t1=teamTrack(1,'t1','Адаптация · 2 недели',p1?'пройден':`уроки ${teamLesDone('t1')} из 4 · ${left>=0?'осталось '+left+' '+plural(left,'день','дня','дней'):'срок прошёл'}`,teamLessons('t1')+q('t1'),!p1);
   const t2b=T2S.map(([sc,n])=>{const b=teamBest(sc);return `<button class="qcard" data-qstart="${sc}"${p1?'':' disabled'}><span class="tx"><span class="nm">${n}</span><span class="sb">большой тест · засчитано от ${TEAM_PASS}%</span></span><span class="qbest${b===null?' none':''}">${b===null?'—':b+'%'}</span></button>`;}).join('');
@@ -52,28 +51,26 @@ VIEWS.crew=function(s){if(!TEAM.start){TEAM.start=todayS();teamSave();}
   const t3=teamTrack(3,'t3','Продажи и сервис',p1?`уроки ${teamLesDone('t3')} из 4`:'откроется после «Адаптации»',p1?teamLessons('t3')+q('t3'):'<p class="snote" style="padding:0 4px">Сначала пройдите «Адаптацию».</p>',p1&&teamPassed('t2')&&!teamPassed('t3'));
   const mb=teamMonthBest(),mn=new Date().toLocaleDateString('ru-RU',{month:'long'});
   const att=`<div class="tma"><div class="tx"><b>Аттестация · ${mn}</b><small>главный тест по ассортименту · ${mb==null?'ещё не пройдена':mb>=TEAM_PASS?'сдана, '+mb+'%':'лучший '+mb+'% — нужно '+TEAM_PASS+'%'}</small></div><button class="btn ${mb!=null&&mb>=TEAM_PASS?'ghost':'red'} sm" data-qstart="global">${mb==null?'Пройти':'Ещё раз'}</button></div>`;
-  return `<section class="intro"><p class="kick" style="color:var(--red)">Для команды KLAPP</p><h1>Обучение команды</h1><p>Три трека по порядку и аттестация раз в месяц. Тест засчитан от ${TEAM_PASS}%. Итоги видит куратор.</p></section>${warn}${t1}${t2}${t3}${att}`;};
+  return `<section class="intro"><p class="kick" style="color:var(--red)">Для команды KLAPP</p><h1>Обучение команды</h1><p>Три трека по порядку и аттестация раз в месяц. Тест засчитан от ${TEAM_PASS}%. Результаты сохраняются на этом устройстве.</p></section>${t1}${t2}${t3}${att}`;};
 /* итоговый тест трека: все вопросы на одном экране, варианты перемешаны */
 let TEAMQ=null;
 VIEWS.crewq=function(s){const t=s.t==='t3'?'t3':'t1';setTop(t==='t1'?'Адаптация · итоговый тест':'Продажи и сервис · итоговый тест',true);
   if(!TEAMQ||TEAMQ.t!==t||s.fresh){TEAMQ={t,qs:TEAM_Q[t].map(([q,o,c])=>{const ord=o.map((_,i)=>i).sort(()=>Math.random()-.5);return {q,o:ord.map(i=>o[i]),c:ord.indexOf(c)};}),a:{},done:false};}
   const Q=TEAMQ,sc=Q.done?Math.round(100*Q.qs.filter((x,i)=>Q.a[i]===x.c).length/Q.qs.length):null;
-  return `<section class="intro"><h1>${Q.done?sc+'%':'Итоговый тест'}</h1><p>${Q.done?(sc>=TEAM_PASS?'Засчитано — итог уйдёт куратору.':'Нужно '+TEAM_PASS+'% — посмотрите ошибки и пройдите ещё раз.'):Q.qs.length+' вопросов. Засчитано от '+TEAM_PASS+'%.'}</p></section>
+  return `<section class="intro"><h1>${Q.done?sc+'%':'Итоговый тест'}</h1><p>${Q.done?(sc>=TEAM_PASS?'Засчитано — результат сохранён на этом устройстве.':'Нужно '+TEAM_PASS+'% — посмотрите ошибки и пройдите ещё раз.'):Q.qs.length+' вопросов. Засчитано от '+TEAM_PASS+'%.'}</p></section>
    ${Q.qs.map((x,i)=>`<div class="tmq"><p><b>${i+1}.</b> ${esc(x.q)}</p>${x.o.map((o,j)=>{const cls=Q.done?(j===x.c?' ok':Q.a[i]===j?' no':''):(Q.a[i]===j?' on':'');return `<button class="tmo${cls}" data-teama="${i}|${j}"${Q.done?' disabled':''}>${esc(o)}</button>`;}).join('')}</div>`).join('')}
    <div class="cbtns" style="padding:12px 20px 24px">${Q.done?`<button class="btn red" data-teamq="${t}">Пройти ещё раз</button><button class="btn ghost" data-teamback>К трекам</button>`:`<button class="btn red" data-teamfin>Проверить</button>`}</div>`;};
-function teamEv(d){try{statEv('обучение',d);statSend();}catch(e){}}
-/* тесты трека 2 и аттестация — из обычных тестов приложения: дублируем итог событием «обучение» */
-{const _s=statEv;statEv=function(t,d){_s(t,d);try{if(t!=='тест'||!teamOk())return;const m=/^(.*) · (\d+)%$/.exec(String(d||''));if(!m)return;const pc=+m[2],ok=pc>=TEAM_PASS?'сдано':'не сдано';
-  const T=T2S.find(([,n])=>n===m[1]);if(T)_s('обучение',`Т2 · ${T[1]} · ${pc}% · ${ok}`);
-  else if(m[1]==='Адаптация · итоговый тест'||m[1]==='Продажи и сервис · итоговый тест'){const t=m[1][0]==='А'?'t1':'t3';TEAM.q[t]=Math.max(TEAM.q[t]||0,pc);teamSave();_s('обучение',`${t==='t1'?'Т1 · Адаптация':'Т3 · Продажи и сервис'} · ${pc}% · ${ok}`);}else if(m[1]==='Глобальный тест по ассортименту')_s('обучение',`Аттестация · ${todayS().slice(0,7)} · ${pc}% · ${ok}`);}catch(e){}};}
+/* Итоговые тесты треков сохраняют лучший процент локально; событие обучения наружу не создаётся. */
+{const _s=statEv;statEv=function(t,d){_s(t,d);try{if(t!=='тест'||!teamOk())return;const m=/^(.*) · (\d+)%$/.exec(String(d||''));if(!m)return;const pc=+m[2];
+  if(m[1]==='Адаптация · итоговый тест'||m[1]==='Продажи и сервис · итоговый тест'){const t=m[1][0]==='А'?'t1':'t3';TEAM.q[t]=Math.max(TEAM.q[t]||0,pc);teamSave();}}catch(e){}};}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-teamles],[data-teamgo],[data-teamq],[data-teama],[data-teamfin],[data-teamback]');if(!b)return;e.preventDefault();const d=b.dataset;
   if('teamback' in d){TEAMQ=null;go({tab:'academy',view:'academy',am:'crew'});return;}   /* 4.58: «К трекам» не срабатывала */
-  if(d.teamles){TEAM.les[d.teamles]=TEAM.les[d.teamles]?0:1;teamSave();if(TEAM.les[d.teamles])teamEv('урок · '+d.teamles);render(false);return;}
+  if(d.teamles){TEAM.les[d.teamles]=TEAM.les[d.teamles]?0:1;teamSave();render(false);return;}
   if(d.teamgo){const [t,id]=d.teamgo.split('|'),l=TEAM_L[t].find(x=>x.id===id);if(l&&l.go)go(l.go);return;}
   if(d.teamq){const b2=document.createElement('button');b2.dataset.qstart='team:'+d.teamq;document.body.appendChild(b2);b2.click();b2.remove();return;}   /* 4.62: старая кнопка → общий движок тестов */
   if(d.teama&&TEAMQ&&!TEAMQ.done){const [i,j]=d.teama.split('|').map(Number);TEAMQ.a[i]=j;const y=main.scrollTop;render(false);main.scrollTop=y;return;}
   if('teamfin' in d&&TEAMQ){const n=TEAMQ.qs.length;if(Object.keys(TEAMQ.a).length<n){toast('Ответьте на все вопросы');return;}
     TEAMQ.done=true;const sc=Math.round(100*TEAMQ.qs.filter((x,i)=>TEAMQ.a[i]===x.c).length/n),t=TEAMQ.t;TEAM.q[t]=Math.max(TEAM.q[t]||0,sc);teamSave();
-    teamEv(`${t==='t1'?'Т1 · Адаптация':'Т3 · Продажи и сервис'} · ${sc}% · ${sc>=TEAM_PASS?'сдано':'не сдано'}`);render(false);main.scrollTop=0;return;}
+    render(false);main.scrollTop=0;return;}
 },true);
 window.__klappTeam={ok:teamOk,passed:teamPassed,q:TEAM_Q,set:(o)=>{Object.assign(TEAM,o);teamSave();}};

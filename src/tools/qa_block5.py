@@ -1,4 +1,4 @@
-"""4.73: пробный код (pr), «Запросить код», мягкая метка устройства.
+"""Пробный код (pr), «Запросить код», только техническая статистика без метки устройства.
 Запуск: python3 tools/qa_block5.py URL"""
 import sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -13,6 +13,7 @@ def pcode(days, i='PRB001', n='Мария Пробная', pr=1):
 def clean(pg): pg.evaluate("()=>{['onb','acc','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844})
+    pg.route('http*://**', lambda r: r.abort())   # статистика и внешние ссылки наружу не уходят
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     # 1. экран кода: кнопка «Запросить код» → Telegram, назад
     fresh(pg, "()=>localStorage.setItem('klapp-stat',JSON.stringify({ok:1}))"); pg.click('[data-accterms]'); pg.wait_for_timeout(400)
@@ -36,12 +37,15 @@ with sync_playwright() as p:
     pg.click('.accbn [data-accreq]'); pg.wait_for_timeout(300)
     chk('из плашки открывается запрос кода', '@gru_s' in pg.inner_text('#acc'))
     pg.click('[data-accreqx]'); pg.wait_for_timeout(400)
-    # 3. метка устройства в статистике
+    # 3. техническая статистика: прежняя очередь и метка стираются, рабочие события не принимаются
+    pg.evaluate("()=>{localStorage.setItem('kpdev','AB12C');localStorage.setItem('klapp-stat-schema','1');localStorage.setItem('klapp-statq',JSON.stringify([['2026-12-06T00:00:00.000Z','тест','Имя · 100%'],['2026-12-06T00:00:01.000Z','заказ','5 поз.']]));}")
+    pg.reload(); pg.wait_for_timeout(1400)
     pl = pg.evaluate("()=>__klappStat.pl()")
-    dv = pg.evaluate("()=>localStorage.getItem('kpdev')")
-    chk('метка: 5 знаков в конце «устройства»', bool(dv) and len(dv) == 5 and pl.endswith(' · ' + dv), pl)
-    chk('метка не меняется', pg.evaluate("()=>__klappStat.pl()") == pl)
-    chk('строка о метке в тексте о статистике', 'служебная отметка устройства' in pg.evaluate("()=>__klappStat.txt()"))
+    chk('платформа без метки устройства', ' · ' not in pl and pg.evaluate("()=>localStorage.getItem('kpdev')") is None, pl)
+    chk('старая очередь с рабочими событиями очищена', pg.evaluate("()=>__klappStat.q().length") == 0 and pg.evaluate("()=>localStorage.getItem('klapp-stat-schema')") == '2')
+    pg.evaluate("()=>{__klappStat.ev('тест','Секрет · 100%');__klappStat.ev('сессия',42);__klappStat.ev('сбой','произвольный текст');}")
+    chk('принята только длительность сессии', pg.evaluate("()=>__klappStat.q().filter(e=>e[1]!=='запуск').map(e=>[e[1],e[2]])") == [['сессия','42']])
+    chk('текст согласия без прежней метки', 'только техническую статистику' in pg.evaluate("()=>__klappStat.txt()") and 'служебная отметка устройства' not in pg.evaluate("()=>__klappStat.txt()"))
     # 4. последний день и конец пробного
     fresh(pg, "()=>localStorage.setItem('klapp-stat',JSON.stringify({ok:1}))"); pg.click('[data-accterms]'); pg.wait_for_timeout(400)
     enter(pg, pcode(0, i='PRB002')); clean(pg); pg.click('[data-tab="home"]'); pg.wait_for_timeout(500)
