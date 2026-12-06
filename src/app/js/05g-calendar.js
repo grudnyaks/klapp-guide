@@ -54,6 +54,7 @@ function calBookSheet(){const B=CALB,L=CAB.clients.slice().sort((a,b)=>a.name.lo
   sheet(`<b>Записать клиента</b>
    <label class="field"><span>Клиент</span><select id="cbk-c"><option value="">— выберите —</option>${L.map(c=>`<option value="${esc(c.id)}"${c.id===B.cid?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
    <div class="fsz stsg" role="group" style="margin:6px 0">${[['proc','процедура'],['check','чек-ап']].map(([k,l])=>`<button data-cbkk="${k}" aria-pressed="${B.k===k}">${l}</button>`).join('')}</div>
+   ${B.k==='check'?'<p class="snote" style="margin:0 0 8px">Дистанционно: адрес и геометка в сообщение клиенту не добавляются.</p>':''}
    <div class="row2"><label class="field"><span>Дата</span><input id="cbk-d" type="date" value="${esc(B.d)}" min="${todayS()}"></label><label class="field"><span>Время</span><input id="cbk-t" type="time" value="${esc(B.t)}"></label></div>
    <label class="field"><span>Комментарий</span><input id="cbk-n" maxlength="80" placeholder="Например: пилинг, 2-я из 4" value="${esc(B.note)}"></label>
    <button class="btn red" data-cbksave>Записать</button><button class="cx2" data-sheetx>Отмена</button>`);}
@@ -62,7 +63,7 @@ function calBookRead(){const v=id=>{const e=document.getElementById(id);return e
 function calEv(ref){const [cid,w]=ref.split('|'),c=cById(cid);if(!c)return null;let k,d,t,note;
   if(w==='book'&&c.book){({k,dt:d,t,note}=c.book);}else{const vs=(c.visits||[]).slice().sort((a,b)=>a.date<b.date?-1:1),v=vs[vs.length-1];if(!v||!v.nx)return null;k=v.nx.k;d=vNxDate(v.date,v.nx);t=v.nx.t||'';note=v.nx.note||'';}
   if(!/^\d{4}-\d\d-\d\d$/.test(d||''))return null;if(!/^\d\d:\d\d$/.test(t||''))t='10:00';   /* 4.48: без времени — час выбранного дня, 10:00–11:00 */
-  return {c,d,t,title:(NXK[k]||'Визит')+': '+c.name,desc:[note,c.phone?'Телефон: '+c.phone:''].filter(Boolean).join('\n')};}
+  return {c,d,t,k,title:(NXK[k]||'Визит')+': '+c.name,desc:[k==='check'?'Формат: дистанционно':'',note,c.phone?'Телефон: '+c.phone:''].filter(Boolean).join('\n')};}
 const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);
 function calIcs(E){const d=E.d.replace(/-/g,''),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   const st=E.t?`DTSTART:${d}T${E.t.replace(':','')}00\r\nDTEND:${d}T${String(Math.min(23,+E.t.slice(0,2)+1)).padStart(2,'0')}${E.t.slice(3,5)}00`:`DTSTART;VALUE=DATE:${d}\r\nDTEND;VALUE=DATE:${addD(E.d,1).replace(/-/g,'')}`;

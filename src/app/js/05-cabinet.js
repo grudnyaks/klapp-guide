@@ -129,11 +129,12 @@ function clientRows(list,dueBy){
   return list.map(c=>{const a=age(c.year);const act=(c.plans||[]).filter(p=>p.status==='active').length;const lv=(c.visits||[]).slice().sort((a,b)=>a.date<b.date?1:-1)[0];
     return `<button class="row" data-cl="${c.id}"><span class="tx"><span class="nm">${esc(c.name)}${dueBy[c.id]?`<span class="cl-due">${dueBy[c.id]}</span>`:''}</span><span class="sb">${[a?a+' '+plural(a,'год','года','лет'):'',c.skin?esc(c.skin):'',act?act+' '+plural(act,'назначение','назначения','назначений'):'',lv?'визит '+fD(lv.date):''].filter(Boolean).join(' · ')||'Карта без записей'}</span></span>${I.go}</button>`;}).join('');
 }
+function planNotes(pl){return `${pl.label?`<div class="why">${esc(pl.label)}</div>`:''}${pl.how?`<div class="sb" style="padding:6px 0 0;white-space:pre-line">${esc(pl.how)}</div>`:''}`;}
 function planRow(c,pl,k,withClient){
   k=k||planCalc(pl); if(!k) return myPlanRow(c,pl,withClient);
   const left=k.left>0?'≈ '+k.left+' '+plural(k.left,'день','дня','дней'):k.left===0?'сегодня':'закончилось';
   return `<div class="plan"><div class="hd">${anyThumb(k.p)}<span class="art">${esc(k.p.art)}</span><span class="tx"><button class="nm" style="text-align:left" data-item="${esc(k.p._id)}">${nice(k.p.name)}</button><div class="sb">${withClient?`<b style="color:var(--ink);font-weight:500">${esc(c.name)}</b> · `:''}${esc(k.p._l.name)} · ${esc(freqName(pl.fpd))}${pl.rebuy?' · повторных покупок: '+pl.rebuy:''}</div></span></div>
-   <div class="bar"><i class="${k.due?'due':''}" style="width:${Math.round(k.used*100)}%"></i></div>
+   ${planNotes(pl)}<div class="bar"><i class="${k.due?'due':''}" style="width:${Math.round(k.used*100)}%"></i></div>
    <div class="meta"><span>с ${fD(pl.start)} · хватит на ${k.days} ${plural(k.days,'день','дня','дней')}</span><b class="${k.due?'due':''}">${left}</b></div>
    ${crmPlanNote(c,pl)}<div class="acts2"><button class="btn sm ${k.due?'red':''}" data-rebuy="${c.id}|${pl.id}">${I.check} Докупил</button>${crmPlanBtns(c,pl,k)}<button class="btn ghost sm" data-pedit="${c.id}|${pl.id}">Изменить</button>${k.p._f==='my'?'':`<button class="btn ghost sm" data-oq="${esc(k.p._id)}|${esc(k.p.art.split(' ')[0])}|1">＋ В заказ</button>`}${withClient?`<button class="btn ghost sm" data-cl="${c.id}">Карта клиента</button>`:''}</div></div>`;
 }
@@ -142,7 +143,7 @@ VIEWS.csearch=function(s){setTop('Поиск в кабинете',true);
 function csResults(q){const M=mkMatch(q); if(!M.nq) return `<div class="hint">Ищите клиента по имени, телефону или заметкам, по назначенному препарату или по названию авторского протокола. Ошибки и неверная раскладка — не страшно.</div>`;
   const tel=String(q).replace(/\D/g,'');
   const cl=CAB.clients.filter(c=>M.match(norm(c.name+' '+(c.note||'')))||(tel.length>=3&&String(c.phone||'').replace(/\D/g,'').includes(tel)));
-  const byP=CAB.clients.filter(c=>!cl.includes(c)&&(c.plans||[]).some(pl=>{const p=itemById[pl.item];return p&&M.match(norm(p.name+' '+p.art+' '+p._l.name));}));
+  const byP=CAB.clients.filter(c=>!cl.includes(c)&&(c.plans||[]).some(pl=>{const p=itemById[pl.item];return p&&M.match(norm(p.name+' '+p.art+' '+p._l.name+' '+(pl.label||'')+' '+(pl.how||'')));}));
   const pr=PROTOS.filter(p=>M.match(norm(p.name+' '+(p.goal||''))));
   const it=ITEMS.filter(i=>M.match(i._s)).slice(0,10);
   const crow=(c,why)=>`<button class="row" data-cl="${c.id}"><span class="tx"><span class="nm">${hl(c.name,q)}</span><span class="sb">${why||esc([c.phone,c.skin].filter(Boolean).join(' · '))||'карта клиента'}</span></span>${I.go}</button>`;
@@ -157,7 +158,7 @@ function csResults(q){const M=mkMatch(q); if(!M.nq) return `<div class="hint">И
 /* 4.10: свой препарат без объёма — расход не считается, но назначение видно и редактируется */
 function myPlanRow(c,pl,withClient){const p=itemById[pl.item];if(!p||p._f!=='my')return '';
   return `<div class="plan"><div class="hd">${anyThumb(p)}<span class="art">${esc(p.art)}</span><span class="tx"><button class="nm" style="text-align:left" data-item="${esc(p._id)}">${esc(p.name)}</button><div class="sb">${withClient?`<b style="color:var(--ink);font-weight:500">${esc(c.name)}</b> · `:''}${esc(p._l.name)} · ${esc(freqName(pl.fpd))}</div></span></div>
-   <div class="meta"><span>${_t('с {0}',fD(pl.start))} · ${_t('объём не указан — расход не считается')}</span></div>
+   ${planNotes(pl)}<div class="meta"><span>${_t('с {0}',fD(pl.start))} · ${_t('объём не указан — расход не считается')}</span></div>
    <div class="acts2"><button class="btn ghost sm" data-pedit="${c.id}|${pl.id}">Изменить</button>${withClient?`<button class="btn ghost sm" data-cl="${c.id}">Карта клиента</button>`:''}</div></div>`;}
 VIEWS.cclient=function(s){
   const c=cById(s.id); if(!c) return VIEWS.cab({});
@@ -215,12 +216,16 @@ document.addEventListener('change',e=>{const a=e.target.dataset&&e.target.datase
 const vHn=(d,c)=>d.hn||((c&&(c.plans||[]).some(p=>p.start===d.date))?'y':'');
 function vHcBlock(d,c){const hn=vHn(d,c);const seg=(a,L,cur)=>`<div class="fsz stsg" role="group">${L.map(([k,l])=>`<button data-${a}="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
   return `<div class="vhc" id="vhcw">${sklOk()?sklVisitHint(c):''}<div class="vhr"><span>Домашний уход назначен</span>${seg('vhn',[['y','да'],['n','нет']],hn)}</div>${hn==='y'?`<div class="vhr"><span>Приобретён</span>${seg('vhb',[['y','да'],['l','позже'],['n','нет']],d.hc)}</div>`:''}${!d.hn&&hn==='y'?'<p class="snote" style="margin:0">«Назначен» отмечен сам: сегодня добавлены средства.</p>':''}</div>`;}
-/* 4.41: следующий визит — вместо заметок в карточке клиента */
+/* 4.41: следующий визит — вместо заметок в карточке клиента; 4.95: автоматический дистанционный чек-ап */
 const vNxDate=(d,nx)=>nx.dt||(nx.d?iso(new Date(new Date(d+'T12:00:00').getTime()+nx.d*864e5)):'');
-function vNextBlock(d){const nx=d.nx||{};return `<div class="vhc" id="vnxw"><div class="vhr"><span>Следующий визит</span><div class="fsz stsg" role="group">${[['check','чек-ап'],['proc','процедура']].map(([k,l])=>`<button data-vnk="${k}" aria-pressed="${nx.k===k}">${l}</button>`).join('')}</div></div>
-  <div class="vhr"><span>Через, дней</span><div class="fsz stsg" role="group">${[7,14,21,30].map(n=>`<button data-vnd="${n}" aria-pressed="${nx.d===n}">${n}</button>`).join('')}</div></div>
-  <div class="row2"><label class="field" style="padding:4px 0 0"><span>или дата</span><input type="date" data-vnx="dt" value="${esc(nx.dt||'')}"></label><label class="field" style="padding:4px 0 0"><span>время</span><input type="time" data-vnx="t" value="${esc(nx.t||'')}"></label></div></div>`;}
-document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.vnx==='dt'&&VDRAFT){VDRAFT.nx.dt=e.target.value;if(e.target.value)VDRAFT.nx.d=0;}if(e.target.dataset&&e.target.dataset.vnx==='t'&&VDRAFT){VDRAFT.nx.t=e.target.value;}});
+function vProcDays(d){const other=(d.other||[]).join(' ')+' '+String(d.otherNote||'');if(/ботулин/i.test(other))return 14;
+  return d.kit||d.proto||(d.proc||[]).length||(d.other||[]).length||String(d.otherNote||'').trim()?2:0;}
+function vAutoNext(d){if(!d)return null;const nx=d.nx||{};if(!nx.auto&&(nx.k||nx.d||nx.dt)){d.nx=nx;return nx;}const days=vProcDays(d);
+  d.nx=days?Object.assign({},nx,{k:'check',d:days,dt:'',auto:1}):Object.assign({},nx,{k:'',d:0,dt:'',auto:0});return d.nx;}
+function vNextBlock(d){const nx=d.nx||{},note=nx.auto?`Автоматически: через ${nx.d} ${nx.d===14?'дней после ботулинотерапии':'дня после процедуры'}. Срок можно изменить.`:nx.k==='check'?'Дистанционный чек-ап: адрес и геометка в сообщение клиенту не добавляются.':'';return `<div class="vhc" id="vnxw"><div class="vhr"><span>Следующий визит</span><div class="fsz stsg" role="group">${[['check','чек-ап'],['proc','процедура']].map(([k,l])=>`<button data-vnk="${k}" aria-pressed="${nx.k===k}">${l}</button>`).join('')}</div></div>
+  <div class="vhr"><span>Через, дней</span><div class="fsz stsg" role="group">${[2,7,14,21,30].map(n=>`<button data-vnd="${n}" aria-pressed="${nx.d===n}">${n}</button>`).join('')}</div></div>
+  ${note?`<p class="snote" style="margin:0">${esc(note)}</p>`:''}<div class="row2"><label class="field" style="padding:4px 0 0"><span>или дата</span><input type="date" data-vnx="dt" value="${esc(nx.dt||'')}"></label><label class="field" style="padding:4px 0 0"><span>время</span><input type="time" data-vnx="t" value="${esc(nx.t||'')}"></label></div></div>`;}
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.vnx==='dt'&&VDRAFT){VDRAFT.nx=VDRAFT.nx||{};VDRAFT.nx.dt=e.target.value;VDRAFT.nx.auto=0;if(e.target.value)VDRAFT.nx.d=0;}if(e.target.dataset&&e.target.dataset.vnx==='t'&&VDRAFT){VDRAFT.nx=VDRAFT.nx||{};VDRAFT.nx.t=e.target.value;}});
 /* 4.41: одна кнопка «Клиенту» — что отправить: итоги визита, домашний уход, до и после */
 function cliSendSheet(c){const lv=(c.visits||[]).slice().sort((x,y)=>x.date<y.date?1:-1)[0],act=(c.plans||[]).some(p=>p.status==='active'),ph=typeof cphPair==='function'&&cphPair(c);
   const row=(attr,t,sb)=>`<button class="row" ${attr}><span class="tx"><span class="nm">${t}</span><span class="sb">${sb}</span></span>${I.go}</button>`;
@@ -234,7 +239,7 @@ VIEWS.cvisit=function(s){
   const c=cById(s.cid); if(!c) return VIEWS.cab({});
   if(!VDRAFT||VDRAFT.cid!==c.id||VDRAFT.vid!==(s.vid||'')){const v=s.vid?(c.visits||[]).find(x=>x.id===s.vid):null;VDRAFT={cid:c.id,vid:s.vid||'',date:v?v.date:todayS(),sym:v?[...(v.sym||[])]:[],proc:v?[...(v.proc||[])]:[],note:v?v.note||'':'',proto:v?v.proto||'':'',kit:v?v.kit||'':'',other:v?[...(v.other||[])]:[],otherNote:v?v.otherNote||'':'',anam:Object.assign({},v&&v.anam||{}),stl:Object.assign({},v&&v.stl||{}),diag:Object.assign({},v&&v.diag||{}),hc:v?v.hc||'':'',hn:v?v.hn||'':'',q:JSON.parse(JSON.stringify(v&&v.q||{})),nx:Object.assign({},v&&v.nx||{}),rec:v?v.rec||'':'',memo:JSON.parse(JSON.stringify(v&&v.memo||[])),pq:'',step:1};
     if(!v){const pv=(c.visits||[]).slice().sort((x,y)=>x.date<y.date?1:-1)[0];if(pv&&pv.anam&&Object.values(pv.anam).some(x=>x&&String(x).trim())){VDRAFT.anam=Object.assign({},pv.anam);VDRAFT.anamFrom=pv.date;}}}
-  const d=VDRAFT, st=d.step||1;
+  const d=VDRAFT, st=d.step||1;if(st===3)vAutoNext(d);
   setTop(c.name+' · визит',true);
   const steps=['Состояние кожи','Процедура','Домашний уход'];
   const ind=`<div class="wiz">${steps.map((t,i)=>`<button data-vstep="${i+1}" class="${st===i+1?'on':st>i+1?'done':''}"><i>${st>i+1?'✓':i+1}</i><span>${t}</span></button>`).join('')}</div>`;
@@ -252,7 +257,8 @@ VIEWS.cvisit=function(s){
    <div class="vsec vdone"><p class="vh">Выполнено — так увидит клиент</p><div id="vdone">${vDoneHTML(d)}</div></div>
    <label class="field vnote" style="margin-top:4px"><span>Заметки для себя · клиент их не увидит</span><textarea id="v-note" rows="8" placeholder="Реакция кожи, пожелания клиента, что учесть в следующий раз">${esc(d.note)}</textarea></label>`;
   else body=`<div class="grp">Рекомендации по состоянию кожи</div><div id="recs">${recsHTML(c)}</div>
-   <div class="grp">Найти препарат</div><div class="gsearch"><input id="pq" type="search" autocomplete="off" placeholder="Название или артикул" value="${esc(d.pq)}" aria-label="Поиск препарата"></div><div id="pres">${pickHTML(c,d.pq)}</div>`;
+   <div class="grp">Найти препарат</div><div class="gsearch"><input id="pq" type="search" autocomplete="off" placeholder="Название или артикул" value="${esc(d.pq)}" aria-label="Поиск препарата"></div><div id="pres">${pickHTML(c,d.pq)}</div>
+   <div class="cbtns" style="padding-top:10px"><button class="btn ghost sm" data-ccnew="${c.id}">${I.plus} Средство не из каталога</button></div><p class="snote" style="padding:0 20px">Можно указать своё название, бренд, подпись к рекомендации и способ применения.</p>`;
   const nav=st<3?`<div class="wnav">${st>1?`<button class="btn ghost" data-vstep="${st-1}">Назад</button>`:''}<button class="btn red" data-vstep="${st+1}">Далее</button></div>`
     :`<div class="wnav"><button class="btn ghost" data-vstep="2">Назад</button><button class="btn red" data-vsave="${c.id}">Сохранить</button></div><div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-vsave="${c.id}" data-vsend="1">Сохранить и отправить итоги клиенту</button></div>`;
   const hcB=st===3?vHcBlock(d,c)+vNextBlock(d)+vRecBlock(d)+memoBlock(d):'';
@@ -284,6 +290,15 @@ function recRow(c,p,why){const on=inPlan(c,p._id);
 function pickHTML(c,q){q=norm(q||'').trim(); if(q.length<2) return '';
   const r=myFind(q,'home').concat(findItems(q,p=>p._f==='home')).slice(0,30);
   return r.length?r.map(p=>recRow(c,p,'')).join(''):'<p class="empty">Ничего не найдено.</p>';}
+function ccSheet(cid){const c=cById(cid);if(!c)return;
+  sheet(`<b>Средство не из каталога</b><p class="snote" style="margin:-4px 0 8px">Добавьте другое средство сразу в назначения ${esc(nameCase(c.name,'gen'))}. В общий каталог, тесты и заказ оно не попадёт.</p>
+   <label class="field"><span>Название *</span><input id="cc-name" maxlength="160" autocomplete="off" placeholder="Например: восстанавливающий крем"></label>
+   <label class="field"><span>Бренд</span><input id="cc-brand" maxlength="120" autocomplete="off" placeholder="Необязательно"></label>
+   <label class="field"><span>Подпись к рекомендации · клиент увидит</span><input id="cc-label" maxlength="160" placeholder="Например: для восстановления после процедуры"></label>
+   <label class="field"><span>Как применять</span><textarea id="cc-how" rows="4" placeholder="Количество, техника и зона нанесения"></textarea></label>
+   <label class="field"><span>Частота</span><select id="cc-fpd">${FREQS.map(([f,n])=>`<option value="${f}" ${f===1?'selected':''}>${n}</option>`).join('')}</select></label>
+   <button class="btn red" data-ccsave="${esc(cid)}">Добавить в назначения</button><button class="cx2" data-sheetx>Отмена</button>`);
+  setTimeout(()=>{const el=$('#cc-name');if(el)el.focus();},0);}
 function procHTML(){const k=VDRAFT.kit&&itemById[VDRAFT.kit];return (k?`<button data-kitdel>${esc(k.art)} · набор «${esc(k.sub)}» ✕</button>`:'')+VDRAFT.proc.map(id=>{const p=itemById[id];return p?`<button data-procdel="${esc(id)}">${esc(p.art)} · ${esc(p._f==='kit'?'набор «'+p.sub+'»':p.name)} ✕</button>`:'';}).join('');}
 VIEWS.cplan=function(s){
   const c=cById(s.cid); if(!c) return VIEWS.cab({});
@@ -306,6 +321,8 @@ VIEWS.cplan=function(s){
   <label class="field"><span>Частота</span><select id="p-fpd">${FREQS.map(([f,n])=>`<option value="${f}" ${Math.abs(f-draft.fpd)<0.01?'selected':''}>${n}</option>`).join('')}${FREQS.some(q=>Math.abs(q[0]-draft.fpd)<0.01)?'':`<option value="${draft.fpd}" selected>${esc(freqName(draft.fpd))}</option>`}</select></label>
   </details>
   <div class="calc" id="pcalc">${calcHTML(k,p)}</div>
+  <label class="field"><span>Подпись к рекомендации · клиент увидит</span><input id="p-label" maxlength="160" value="${esc(draft.label||'')}" placeholder="Например: для восстановления после процедуры"></label>
+  <label class="field"><span>Как применять · свой текст, по желанию</span><textarea id="p-how" rows="3" placeholder="Если пусто — подставится инструкция из карточки средства">${esc(draft.how||'')}</textarea></label>
   <div class="cbtns" style="padding-top:14px"><button class="btn red" data-psave="${c.id}|${pl?pl.id:''}|${esc(draft.item)}">Сохранить</button>${pl?`<button class="btn ghost" data-pdone="${c.id}|${pl.id}">Завершить</button><button class="btn ghost" data-pdel="${c.id}|${pl.id}" style="border-color:var(--red);color:var(--red)">Удалить</button>`:''}</div>
   <p class="snote" style="padding:12px 20px 0">Нормы расхода: крем — 0,5 мл (лицо и шея), крем для век — 0,2 мл, сыворотка — 0,5 мл (лицо и шея) или 1 мл (с декольте), маска — 4 мл (ночная несмываемая — 1 мл), кислотный пилинг — 1 мл, энзимный — 4 мл, ампулы — 1 шт. за раз. Для очищения, тоника, SPF и средств для тела заданы ориентировочные значения — уточните при необходимости.</p>`;
 };
@@ -320,11 +337,13 @@ function readPlanForm(base){
   const dv=n(($('#p-dose')||{}).value); if(dv>0) pl.dose=dv;
   const pk=parseInt(($('#p-packs')||{}).value,10); pl.packs=pk>0?pk:1;
   const fv=n(($('#p-fpd')||{}).value); if(fv>0){ if(Math.abs(fv-pl.fpd)>.001) pl.fpdEdited=1; pl.fpd=fv; }
+  pl.label=String(($('#p-label')||{}).value||'').trim().slice(0,160);
+  pl.how=String(($('#p-how')||{}).value||'').trim();
   return pl;
 }
 function shareText(c){
   const act=(c.plans||[]).filter(x=>x.status==='active').map(x=>({pl:x,p:itemById[x.item]})).filter(x=>x.p);
-  const lines=act.map(x=>{const meta=[brandOf(x.p),x.p.art?'арт. '+x.p.art:''].filter(Boolean).join(', ');return `• ${x.p.name}${meta?' ('+meta+')':''} — ${freqName(x.pl.fpd).toLowerCase()}${x.p.when&&!/курс/i.test(x.p.when)?' ('+x.p.when.toLowerCase()+')':''}${x.p._f==='my'&&x.p.how?'\n  '+x.p.how:''}`;});
+  const lines=act.map(x=>{const meta=[brandOf(x.p),x.p.art?'арт. '+x.p.art:''].filter(Boolean).join(', '),how=String(x.pl.how||(x.p._f==='my'?x.p.how:'')||'').trim();return `• ${x.p.name}${meta?' ('+meta+')':''} — ${freqName(x.pl.fpd).toLowerCase()}${x.p.when&&!/курс/i.test(x.p.when)?' ('+x.p.when.toLowerCase()+')':''}${x.pl.label?'\n  '+x.pl.label:''}${how?'\n  '+how:''}`;});
   const neutral=act.some(x=>x.p._f==='my');
   return `${firstName(c.name)}, ${neutral?_t('ваш домашний уход:'):'ваш домашний уход KLAPP:'}\n\n${lines.join('\n')}\n\nЕсли появится дискомфорт или вопросы — напишите мне.${proSign()?'\n'+proSign():''}`;
 }
@@ -402,14 +421,19 @@ function cabClick(d,b){
   if(d.oproc&&VDRAFT){const i=VDRAFT.other.indexOf(d.oproc);if(i>=0)VDRAFT.other.splice(i,1);else VDRAFT.other.push(d.oproc);b.setAttribute('aria-pressed',i<0);buzz(6);vDoneRef();return true;}
   if(d.vhn&&VDRAFT){VDRAFT.hn=VDRAFT.hn===d.vhn?'':d.vhn;if(vHn(VDRAFT,cById(VDRAFT.cid))!=='y')VDRAFT.hc='';const w=$('#vhcw');if(w)w.outerHTML=vHcBlock(VDRAFT,cById(VDRAFT.cid));return true;}
   if(d.vhb&&VDRAFT){VDRAFT.hc=VDRAFT.hc===d.vhb?'':d.vhb;document.querySelectorAll('[data-vhb]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.vhb===VDRAFT.hc));return true;}
-  if(d.vnk&&VDRAFT){VDRAFT.nx.k=VDRAFT.nx.k===d.vnk?'':d.vnk;const w=$('#vnxw');if(w)w.outerHTML=vNextBlock(VDRAFT);return true;}
-  if(d.vnd&&VDRAFT){VDRAFT.nx.d=VDRAFT.nx.d===+d.vnd?0:+d.vnd;VDRAFT.nx.dt='';const w=$('#vnxw');if(w)w.outerHTML=vNextBlock(VDRAFT);return true;}
+  if(d.vnk&&VDRAFT){VDRAFT.nx=VDRAFT.nx||{};VDRAFT.nx.k=VDRAFT.nx.k===d.vnk?'':d.vnk;VDRAFT.nx.auto=0;const w=$('#vnxw');if(w)w.outerHTML=vNextBlock(VDRAFT);return true;}
+  if(d.vnd&&VDRAFT){VDRAFT.nx=VDRAFT.nx||{};VDRAFT.nx.d=VDRAFT.nx.d===+d.vnd?0:+d.vnd;VDRAFT.nx.dt='';VDRAFT.nx.auto=0;const w=$('#vnxw');if(w)w.outerHTML=vNextBlock(VDRAFT);return true;}
   if('vproto' in d&&VDRAFT){VDRAFT.waitProto=1;PD=null;go({tab:'cab',view:'proto'});return true;}
   if(d.vstep&&VDRAFT){VDRAFT.step=+d.vstep;render(true);return true;}
   if(d.stl&&VDRAFT){const i=d.stl.indexOf('|'),k=d.stl.slice(0,i),v=d.stl.slice(i+1),on=VDRAFT.stl[k]===v; VDRAFT.stl[k]=on?'':v; buzz(6);
     b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',!on&&x===b));
     const sm=b.closest('details').querySelector('summary'), n=Object.values(VDRAFT.stl).filter(v=>v&&String(v).trim()).length; sm.firstChild.nodeValue='Status localis'+(n?' · '+n:''); return true;}
   if(d.sym){const x=d.sym, i=VDRAFT.sym.indexOf(x); if(i>=0) VDRAFT.sym.splice(i,1); else VDRAFT.sym.push(x); b.setAttribute('aria-pressed',i<0); buzz(6); const rc=$('#recs'); if(rc) rc.innerHTML=recsHTML(cById(VDRAFT.cid)); return true;}
+  if(d.ccnew){ccSheet(d.ccnew);return true;}
+  if(d.ccsave){const c=cById(d.ccsave);if(!c)return true;const name=String(($('#cc-name')||{}).value||'').trim();if(!name){toast('Укажите название средства');const el=$('#cc-name');if(el)el.focus();return true;}
+    const brand=String(($('#cc-brand')||{}).value||'').trim(),label=String(($('#cc-label')||{}).value||'').trim().slice(0,160),how=String(($('#cc-how')||{}).value||'').trim(),fpd=parseFloat(($('#cc-fpd')||{}).value)||1;
+    const rec={id:'my:'+uid(),name:name.slice(0,160),brand:brand.slice(0,120),art:'',qty:'',unit:'мл',use:'home',min:'',cat:'',when:'',dose:'',fpd,how,note:'',created:todayS(),updated:todayS()};MY.push(rec);mySave();
+    const start=VDRAFT&&VDRAFT.cid===c.id?VDRAFT.date||todayS():todayS(),pl=Object.assign(defaultPlan(rec.id,start),{label,how,fpd});c.plans=c.plans||[];c.plans.push(pl);cabSave();closeSheet();buzz(20);render(false);toast('Средство добавлено в назначения');return true;}
   if(d.assign){const [cid,item]=d.assign.split('|'); const c=cById(cid); if(!c) return true;
     if(inPlan(c,item)){go({tab:'cab',view:'cplan',cid,pid:c.plans.find(p=>p.item===item&&p.status==='active').id});return true;}
     c.plans=c.plans||[]; c.plans.push(defaultPlan(item, VDRAFT&&VDRAFT.cid===cid?($('#v-date')||{}).value||todayS():todayS())); cabSave();
@@ -417,7 +441,7 @@ function cabClick(d,b){
   if('kitdel' in d&&VDRAFT){VDRAFT.kit='';$('#procs').innerHTML=procHTML();vDoneRef();return true;}
   if(d.procadd){const it=itemById[d.procadd];if(it&&it._f==='kit'&&(!VDRAFT.kit||VDRAFT.kit===d.procadd)){VDRAFT.kit=d.procadd;}else if(!VDRAFT.proc.includes(d.procadd)&&VDRAFT.kit!==d.procadd) VDRAFT.proc.push(d.procadd);const kd=document.querySelector('details.vkits');if(kd)kd.open=false; $('#procs').innerHTML=procHTML(); vDoneRef(); $('#prres').innerHTML=''; const q=$('#prq'); if(q) q.value=''; return true;}
   if(d.procdel){VDRAFT.proc=VDRAFT.proc.filter(x=>x!==d.procdel); $('#procs').innerHTML=procHTML(); vDoneRef(); return true;}
-  if(d.vsave){const c=cById(d.vsave); if(!c) return true; c.visits=c.visits||[];
+  if(d.vsave){const c=cById(d.vsave); if(!c) return true; c.visits=c.visits||[];VDRAFT.q=VDRAFT.q||{};VDRAFT.memo=VDRAFT.memo||[];VDRAFT.nx=VDRAFT.nx||{};vAutoNext(VDRAFT);
     const prev=VDRAFT.vid?c.visits.find(x=>x.id===VDRAFT.vid):null;
     const v={id:VDRAFT.vid||uid(),date:VDRAFT.date||todayS(),sym:[...VDRAFT.sym],proc:[...VDRAFT.proc],note:(VDRAFT.note||'').trim(),proto:VDRAFT.proto||'',kit:VDRAFT.kit||'',other:[...VDRAFT.other],otherNote:(VDRAFT.otherNote||'').trim(),anam:VDRAFT.anam,stl:VDRAFT.stl,diag:VDRAFT.diag,hn:vHn(VDRAFT,c),hc:vHn(VDRAFT,c)==='y'?VDRAFT.hc||'':'',q:vQClean(VDRAFT),nx:VDRAFT.nx&&(VDRAFT.nx.k||VDRAFT.nx.d||VDRAFT.nx.dt)?Object.assign({},VDRAFT.nx):null,rec:(VDRAFT.rec||'').trim(),memo:(VDRAFT.memo||[]).filter(m=>m&&m.x)};
     if(prev&&visitResult(prev)){v.result=prev.result;v.resultAt=prev.resultAt||'';}

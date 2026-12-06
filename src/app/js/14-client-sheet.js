@@ -2,7 +2,7 @@
 function careSections(c){
   const act=(c.plans||[]).filter(x=>x.status==='active').map(x=>({pl:x,p:itemById[x.item]})).filter(x=>x.p);
   const G={both:[],am:[],pm:[],day:[],per:[]};
-  act.forEach(({pl,p})=>{const w=((p.__ru&&p.__ru.when)||p.when||'').toLowerCase(),my=p._f==='my';const it={ph:my?null:p._id,t:[p.name,brandOf(p)].filter(Boolean).join(' · '),s:my?cut(p.how||'',260):(homeHow(p)||cut(firstSent(p.desc||''),140))+(p.org&&p.org.notes?' '+p.org.notes.join('. ')+'.':''),tag:[p.art?'арт. '+p.art:'',pl.fpd<0.9?freqName(pl.fpd).toLowerCase():''].filter(Boolean).join(' · ')};
+  act.forEach(({pl,p})=>{const w=((p.__ru&&p.__ru.when)||p.when||'').toLowerCase(),my=p._f==='my',own=String(pl.how||'').trim(),base=my?cut(p.how||'',260):(homeHow(p)||cut(firstSent(p.desc||''),140))+(p.org&&p.org.notes?' '+p.org.notes.join('. ')+'.':'');const it={ph:my?null:p._id,t:[p.name,brandOf(p)].filter(Boolean).join(' · '),s:[String(pl.label||'').trim(),own?cut(own,600):base].filter(Boolean).join(' — '),tag:[p.art?'арт. '+p.art:'',pl.fpd<0.9?freqName(pl.fpd).toLowerCase():''].filter(Boolean).join(' · ')};
     if(pl.fpd<0.9) G.per.push(it); else if(pl.fpd>=1.9||(/утро/.test(w)&&/вечер/.test(w))) G.both.push(it); else if(/утро/.test(w)) G.am.push(it); else if(/вечер/.test(w)) G.pm.push(it); else G.day.push(it);});
   return [{h:'Утром и вечером',items:G.both},{h:'Утром',items:G.am},{h:'Вечером',items:G.pm},{h:'Ежедневно',items:G.day},{h:'Курсами и по графику',items:G.per}];
 }
@@ -21,7 +21,7 @@ function visitDone(c,v){const q=v.q||{},L=[];
   const pr=v.proto?PROTOS.find(x=>x.id===v.proto):null;if(pr)L.push({t:'Процедура «'+pr.name+'»',s:vqLine(q.proto)});
   (v.proc||[]).forEach(id=>{const it=itemById[id];if(it)L.push({ph:it._f!=='my'?id:null,t:it._f==='kit'?'Процедурный набор «'+it.sub+'»':it.name,s:[brandOf(it),vqLine(q['p:'+id])].filter(Boolean).join(' · ')});});
   (v.other||[]).forEach(t=>L.push({t,s:vqLine(q['o:'+t])}));if(v.otherNote)L.push({t:v.otherNote});return L;}
-const NXK={check:'Чек-ап',proc:'Процедура'};
+const NXK={check:'Дистанционный чек-ап',proc:'Процедура'};
 function visitNext(v){const nx=v.nx;if(!nx)return null;const dt=vNxDate(v.date,nx);const t=[NXK[nx.k]||'Следующий визит',nx.d?'через '+nx.d+' '+(nx.d%10===1&&nx.d%100!==11?'день':nx.d%10>=2&&nx.d%10<=4&&(nx.d%100<10||nx.d%100>=20)?'дня':'дней'):''].filter(Boolean).join(' ');return {t,s:dt?fD(dt):''};}
 /* Своя редакция итога хранится визите: result — единый текст для отправки, PNG и PDF. */
 const visitResult=v=>v&&typeof v.result==='string'&&v.result.trim()?v.result.trim().slice(0,8000):'';

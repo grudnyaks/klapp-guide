@@ -28,11 +28,11 @@ function xlBook(sheets){const n=sheets.length;
 /* данные: три таблицы */
 function cliTables(){const ru=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'.'+m[2]+'.'+m[1]:(s||'');},nm=id=>{const p=itemById[id];return p?(p._f==='kit'?'Набор «'+p.sub+'»':p.name+' ('+p._l.name+')'):'';};
   const symN=ids=>(ids||[]).map(id=>{const x=(D.symptoms||[]).find(s=>s.id===id);return x?x.n:'';}).filter(Boolean).join(', ');
-  const C=[['Имя','Телефон','Год рождения','Тип кожи','Заметки','Согласие на обработку данных','Дата согласия','Визитов','Последний визит','Активные назначения']],V=[['Клиент','Дата','Состояние кожи','Процедура','Препараты','Другое','Заметка']],P=[['Клиент','Средство','Артикул','Начало','Статус','Закончится примерно']];
+  const C=[['Имя','Телефон','Год рождения','Тип кожи','Заметки','Согласие на обработку данных','Дата согласия','Визитов','Последний визит','Активные назначения']],V=[['Клиент','Дата','Состояние кожи','Процедура','Препараты','Другое','Заметка']],P=[['Клиент','Средство','Артикул','Начало','Статус','Закончится примерно','Подпись','Как применять']];
   CAB.clients.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru')).forEach(c=>{const vs=(c.visits||[]).slice().sort((a,b)=>a.date<b.date?-1:1),act=(c.plans||[]).filter(p=>p.status==='active');
     C.push([c.name||'',c.phone||'',c.year?+c.year||c.year:'',c.skin||'',c.note||'',c.consent?'да':'нет',ru(c.consentDate),vs.length,vs.length?ru(vs[vs.length-1].date):'',act.map(p=>nm(p.item)).filter(Boolean).join('; ')]);
     vs.forEach(v=>{const pr=v.proto?PROTOS.find(x=>x.id===v.proto):null;V.push([c.name,ru(v.date),symN(v.sym),pr?pr.name:v.kit?nm(v.kit):'',(v.proc||[]).map(nm).filter(Boolean).join('; '),v.other||'',v.note||'']);});
-    (c.plans||[]).forEach(pl=>{const p=itemById[pl.item],k=planCalc(pl);P.push([c.name,nm(pl.item),p?p.art:'',ru(pl.start),pl.status==='active'?'активно':'завершено',k?ru(k.end):'']);});});
+    (c.plans||[]).forEach(pl=>{const p=itemById[pl.item],k=planCalc(pl);P.push([c.name,nm(pl.item),p?p.art:'',ru(pl.start),pl.status==='active'?'активно':'завершено',k?ru(k.end):'',pl.label||'',pl.how||'']);});});
   return {C,V,P};}
 function cliCsv(rows){return '﻿'+rows.map(r=>r.map(v=>{const s=String(v==null?'':v);return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(';')).join('\r\n');}
 async function cliSave(blob,name,mime){const cap=await window.__cap;
@@ -46,9 +46,9 @@ function cliExportAsk(){if(!CAB.clients.length){toast('Клиентов пока
    <p class="snote" style="margin:8px 0 0">В файле персональные данные клиентов — не пересылайте его в общие чаты. Чтобы перенести клиентов на другой телефон, используйте «Сохранить копию».</p><button class="cx2" data-sheetx>Отмена</button>`);}
 async function cliExport(fmt){const fm=document.getElementById('fmtm');if(fm)fm.remove();const T=cliTables(),d=todayS();
   if(fmt==='csv')return cliSave(new Blob([cliCsv(T.C)],{type:'text/csv;charset=utf-8'}),'klapp-klienty-'+d+'.csv','text/csv');
-  return cliSave(xlBook([{name:'Клиенты',rows:T.C,w:[26,18,12,16,40,14,14,9,14,50]},{name:'Визиты',rows:T.V,w:[26,12,36,34,50,24,40]},{name:'Назначения',rows:T.P,w:[26,44,10,12,12,18]}]),'klapp-klienty-'+d+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');}
+  return cliSave(xlBook([{name:'Клиенты',rows:T.C,w:[26,18,12,16,40,14,14,9,14,50]},{name:'Визиты',rows:T.V,w:[26,12,36,34,50,24,40]},{name:'Назначения',rows:T.P,w:[26,44,10,12,12,18,40,60]}]),'klapp-klienty-'+d+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');}
 function cliExpClick(d){if('cliexpask' in d){cliExportAsk();return true;}if(d.cliexp){cliExport(d.cliexp);return true;}return false;}
-window.__klappCliExp={tables:()=>cliTables(),xlsx:async()=>{const T=cliTables();const b=xlBook([{name:'Клиенты',rows:T.C,w:[20,20,10,10,20,10,10,8,10,20]},{name:'Визиты',rows:T.V,w:[20,10,20,20,20,20,20]},{name:'Назначения',rows:T.P,w:[20,20,10,10,10,10]}]);const u8=new Uint8Array(await b.arrayBuffer());let s='';u8.forEach(x=>s+=String.fromCharCode(x));return btoa(s);},csv:()=>cliCsv(cliTables().C)};
+window.__klappCliExp={tables:()=>cliTables(),xlsx:async()=>{const T=cliTables();const b=xlBook([{name:'Клиенты',rows:T.C,w:[20,20,10,10,20,10,10,8,10,20]},{name:'Визиты',rows:T.V,w:[20,10,20,20,20,20,20]},{name:'Назначения',rows:T.P,w:[20,20,10,10,10,10,30,40]}]);const u8=new Uint8Array(await b.arrayBuffer());let s='';u8.forEach(x=>s+=String.fromCharCode(x));return btoa(s);},csv:()=>cliCsv(cliTables().C)};
 /* 4.27: согласие одной галочкой прямо в карте клиента */
 document.addEventListener('change',e=>{const el=e.target;if(!el||!el.matches||!el.matches('[data-cconsent]'))return;const c=cById(el.dataset.cconsent);if(!c)return;
   c.consent=!!el.checked;if(c.consent){if(!c.consentDate)c.consentDate=todayS();}else delete c.consentDate;cabSave();render(false);toast(c.consent?'Согласие отмечено':'Отметка согласия снята');});

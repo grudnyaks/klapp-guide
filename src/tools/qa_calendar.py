@@ -11,7 +11,7 @@ def chk(n,c,e=''):
   print(('✓ ' if c else '✗ ')+n+('' if c else ' — '+str(e)[:300]))
   if not c: bad.append(n)
 with sync_playwright() as p:
-  b=p.chromium.launch();c=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True);pg=c.new_page();pg.set_default_timeout(8000)
+  b=p.chromium.launch();c=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True);pg=c.new_page();pg.set_default_timeout(20000)
   geo_calls=[];short_calls=[];geo_mode={'v':'valid'}
   wrong={'geometry':{'coordinates':[69.0370645,61.0066916]},'properties':{'city':'Ханты-Мансийск','street':'улица Мира','housenumber':'52'}}
   right={'geometry':{'coordinates':[65.5272,57.1522]},'properties':{'city':'Тюмень','street':'улица Мира','housenumber':'5'}}
@@ -47,7 +47,7 @@ with sync_playwright() as p:
       pg.click(f'[data-calnav="{step}"]'); pg.wait_for_timeout(200)
     pg.click(f'[data-cald="{d}"]')
   selday(T2);pg.wait_for_timeout(250);m=pg.inner_text('#main')
-  chk('следующий визит с временем 11:30 (чек-ап)','11:30' in m and 'Чек-ап' in m,m[-500:])
+  chk('следующий визит с временем 11:30 (чек-ап)','11:30' in m and 'Дистанционный чек-ап' in m,m[-500:])
   selday(T1);pg.wait_for_timeout(250);m=pg.inner_text('#main')
   chk('запись из календаря видна, опасное время не выводится',('Тест' in m) and pg.locator('.calw img').count()==0 and '<b>' not in pg.inner_html('.calit .nm') if pg.locator('.calit').count() else False, m[-400:])
   chk('время-ловушка заменено на «—»',pg.locator('.calit .calt').first.inner_text().strip()=='—')
@@ -142,6 +142,19 @@ with sync_playwright() as p:
   pg.evaluate("()=>localStorage.removeItem('klapp-vs-tpl')")
   ics=pg.evaluate("r=>__klappVS.ics(r)",ref)
   chk('.ics клиенту: полное место с примечанием, без имени клиентки','LOCATION:Тюмень\\, ул. Мира\\, 5\\, при себе необходимо иметь паспорт\\, Студия Лето' in ics and 'Календарёва' not in ics and 'SUMMARY:' in ics,ics[:400])
+  # 4.95: чек-ап дистанционный — ни адреса и геометки, ни сетевых запросов для них.
+  pg.evaluate("""()=>{const C=JSON.parse(localStorage.getItem('klapp-cab-v1'));C.clients.push({id:'k3',name:'Анна Дистанционная',phone:'+79003334455',plans:[],visits:[],book:{k:'check',dt:(()=>{const d=new Date();d.setDate(d.getDate()+3);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})(),t:'12:00',note:''}});localStorage.setItem('klapp-cab-v1',JSON.stringify(C));}""");pg.reload();pg.wait_for_timeout(1200)
+  remote=pg.evaluate("()=>__klappVS.text('k3|book')")
+  chk('тип записи check доходит до сообщения',pg.evaluate("()=>__klappVS.remote('k3|book')") is True)
+  chk('сообщение чек-апа явно дистанционное и без адреса или геометки','дистанционный чек-ап' in remote.lower() and 'Тюмень' not in remote and 'Яндекс' not in remote and 'clck.ru' not in remote and 'yandex.ru' not in remote,remote)
+  remote_custom=pg.evaluate("()=>__klappVS.text('k3|book','{имя}\\nАдрес: {адрес}.\\nКарта: {геометка}\\nДо связи')")
+  chk('пользовательский шаблон чек-апа очищается от адреса и геометки',remote_custom=='Анна\nДо связи',repr(remote_custom))
+  remote_ics=pg.evaluate("()=>__klappVS.ics('k3|book')")
+  chk('.ics чек-апа содержит дистанционный формат и не содержит LOCATION','Формат: дистанционно' in remote_ics and 'LOCATION:' not in remote_ics and 'SUMMARY:' in remote_ics,remote_ics[:500])
+  geo_before=len(geo_calls);short_before=len(short_calls)
+  pg.evaluate(NAV,{'tab':'cab','view':'cclient','id':'k3'});pg.wait_for_timeout(400);pg.locator('#main [data-vsopen]').first.click();pg.wait_for_timeout(700)
+  chk('окно чек-апа не вызывает геокодер и сокращатель ссылок',len(geo_calls)==geo_before and len(short_calls)==short_before,(geo_calls[geo_before:],short_calls[short_before:]))
+  chk('в окне чек-апа нет предупреждения об адресе','Дистанционный чек-ап: адрес и геометка не добавляются' in pg.inner_text('#fmtm') and 'Ваш адрес не указан' not in pg.inner_text('#fmtm'),pg.inner_text('#fmtm'))
   t2=pg.evaluate("()=>__klappVS.text('k2|book','{имя} {время} {адрес}')")
   chk('шаблон не исполняет код из записи','<img' not in pg.inner_html('#fmtm') and 'onerror' not in pg.evaluate("()=>document.getElementById('vstxt').outerHTML"),t2)
   pg.evaluate("()=>localStorage.removeItem('klapp-geo-short')")

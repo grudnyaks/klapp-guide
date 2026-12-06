@@ -5,7 +5,10 @@
 const VS_TPL54='{имя}, напоминаю о записи: {дата}, {время} — {визит}.\nАдрес: {адрес}.\nЕсли планы изменятся, напишите мне, пожалуйста. До встречи!\n{я}';
 const VS_TPL93='{имя}, напоминаю о записи: {дата}, {время} — {визит}.\nАдрес: {адрес}.\nМаршрут в Яндекс Картах: {геометка}\nЕсли планы изменятся, напишите мне, пожалуйста. До встречи!\n{я}';
 const VS_TPL0='{имя}, напоминаю о записи: {дата}, {время} — {визит}.\nАдрес: {адрес}.\nЯндекс Карты: {геометка}\nЕсли планы изменятся, напишите мне, пожалуйста. До встречи!\n{я}';
+const VS_TPL_CHECK='{имя}, напоминаю: {дата}, {время} — дистанционный чек-ап.\nЕсли планы изменятся, напишите мне, пожалуйста. До связи!\n{я}';
 const vsTpl=()=>{const t=LS('klapp-vs-tpl',VS_TPL0);return !t||t===VS_TPL54||t===VS_TPL93?VS_TPL0:t;};
+const vsTplCheck=()=>LS('klapp-vs-check-tpl',VS_TPL_CHECK)||VS_TPL_CHECK;
+const vsRemote=E=>!!E&&E.k==='check';
 const vsAddr=()=>[(PRO.addr||'').trim(),(PRO.salon||'').trim()].filter(Boolean).join(', ');
 function vsGeoPoint(s){const m=String(s||'').trim().match(/^(-?\d{1,3}(?:\.\d+)?)\s*[,;]\s*(-?\d{1,3}(?:\.\d+)?)$/),lat=m?+m[1]:NaN,lon=m?+m[2]:NaN;
   return m&&isFinite(lat)&&isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null;}
@@ -50,27 +53,27 @@ async function vsShortGeo(){const long=await vsResolveGeo();if(!long)return '';c
   VS_SHORT={src:long,p};try{return await p;}finally{if(VS_SHORT&&VS_SHORT.p===p)VS_SHORT=null;}}
 const vsDay=d=>{const x=pD(d);return x.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});};
 function vsKind(E){return (E.title||'Визит').split(':')[0].toLowerCase();}
-function vsText(E,tpl){const first=String(E.c.name||'').trim().split(/\s+/)[0]||'';
-  let m=(tpl||vsTpl()).replace(/\{имя\}/g,first).replace(/\{дата\}/g,vsDay(E.d)).replace(/\{время\}/g,E.t?'в '+E.t:'время уточню')
+function vsText(E,tpl){const first=String(E.c.name||'').trim().split(/\s+/)[0]||'',remote=vsRemote(E);
+  let m=(tpl||(remote?vsTplCheck():vsTpl())).replace(/\{имя\}/g,first).replace(/\{дата\}/g,vsDay(E.d)).replace(/\{время\}/g,E.t?'в '+E.t:'время уточню')
    .replace(/\{визит\}/g,vsKind(E)).replace(/\{я\}/g,[(QZS.name||'').trim(),(PRO.phone||'').trim()].filter(Boolean).join(', '));
-  const a=vsAddr(),g=vsGeo();m=a?m.replace(/\{адрес\}/g,a):m.replace(/^.*\{адрес\}.*\n?/m,'');
+  const a=remote?'':vsAddr(),g=remote?'':vsGeo();m=a?m.replace(/\{адрес\}/g,a):m.replace(/^.*\{адрес\}.*\n?/m,'');
   m=g?m.replace(/\{геометка\}/g,g):m.replace(/^.*\{геометка\}.*\n?/m,'');
   return m.replace(/\n{3,}/g,'\n\n').trim();}
 /* .ics для клиента: его взгляд — «Визит к косметологу», место — ваш адрес */
-function vsIcs(E){const who=(QZS.name||'').trim(),sal=(PRO.salon||'').trim();
+function vsIcs(E){const who=(QZS.name||'').trim(),sal=(PRO.salon||'').trim(),remote=vsRemote(E);
   const t=calIcs({c:E.c,d:E.d,t:E.t,title:(vsKind(E)==='визит'?'Визит к косметологу':vsKind(E)[0].toUpperCase()+vsKind(E).slice(1))+(sal?' · '+sal:who?' · '+who:''),
-    desc:[who?'Косметолог: '+who:'',PRO.phone?'Телефон: '+PRO.phone:''].filter(Boolean).join('\n')});
-  const a=vsAddr();return a?t.replace('\r\nSUMMARY:','\r\nLOCATION:'+icsEsc(a)+'\r\nSUMMARY:'):t;}
+    desc:[remote?'Формат: дистанционно':'',who?'Косметолог: '+who:'',PRO.phone?'Телефон: '+PRO.phone:''].filter(Boolean).join('\n')});
+  const a=remote?'':vsAddr();return a?t.replace('\r\nSUMMARY:','\r\nLOCATION:'+icsEsc(a)+'\r\nSUMMARY:'):t;}
 let VSE=null;
-function vsSheet(ref){const E=calEv(ref);if(!E){toast('Не нашли запись');return;}VSE=E;const d=crmDigits(E.c.phone);
-  sheet(`<b>Отправить запись клиенту</b><p class="snote" style="margin:-4px 0 6px">${esc(E.c.name)} · ${esc(fD(E.d))}${E.t?' в '+esc(E.t):''}. Текст можно поправить.${vsAddr()||vsGeoPoint(PRO.map)?'':' <b>Ваш адрес не указан</b> — впишите в Настройках → «Профиль и контакты».'}</p>
+function vsSheet(ref){const E=calEv(ref);if(!E){toast('Не нашли запись');return;}VSE=E;const d=crmDigits(E.c.phone),remote=vsRemote(E);
+  sheet(`<b>Отправить запись клиенту</b><p class="snote" style="margin:-4px 0 6px">${esc(E.c.name)} · ${esc(fD(E.d))}${E.t?' в '+esc(E.t):''}. Текст можно поправить.${remote?' Дистанционный чек-ап: адрес и геометка не добавляются.':vsAddr()||vsGeoPoint(PRO.map)?'':' <b>Ваш адрес не указан</b> — впишите в Настройках → «Профиль и контакты».'}</p>
    <textarea id="vstxt" class="crmtxt" rows="7">${esc(vsText(E))}</textarea>
    <button class="btn red" data-vssend="ics">Отправить с файлом календаря</button>
    ${d?`<button class="btn" data-vssend="wa">Только текст в WhatsApp</button>`:''}<button class="btn ghost" data-vssend="share">Только текст — другим способом</button>
    <button class="lnk" data-vstpl style="margin:8px auto 0;display:block">Изменить шаблон сообщения</button><button class="cx2" data-sheetx>Отмена</button>`);
-  const long=vsGeoLong(),old=long?vsGeoCache(long):'';if(long)vsShortGeo().then(u=>{const ta=$('#vstxt');if(!ta||VSE!==E)return;let v=ta.value;if(old&&u!==old)v=v.split(old).join(u);if(u!==long)v=v.split(long).join(u);ta.value=v;});}
-function vsTplSheet(){sheet(`<b>Шаблон сообщения о записи</b><p class="snote" style="margin:-4px 0 6px">Подставится само: {имя} {дата} {время} {визит} {адрес} {геометка} {я}. Строка с {адрес} исчезнет, если адрес не указан. {геометка} — короткая ссылка на Яндекс Карты. Для подтверждённых координат откроется маршрут от текущего положения; если точный адрес не удалось проверить — поиск адреса. Без интернета останется обычная длинная ссылка, без адреса и координат строка исчезнет.</p>
-   <textarea id="vstpl" class="crmtxt" rows="8">${esc(vsTpl())}</textarea><button class="btn red" data-vstplsave>Сохранить</button><button class="btn ghost" data-vstpl0>Вернуть исходный</button><button class="cx2" data-sheetx>Отмена</button>`);}
+  if(remote)return;const long=vsGeoLong(),old=long?vsGeoCache(long):'';if(long)vsShortGeo().then(u=>{const ta=$('#vstxt');if(!ta||VSE!==E)return;let v=ta.value;if(old&&u!==old)v=v.split(old).join(u);if(u!==long)v=v.split(long).join(u);ta.value=v;});}
+function vsTplSheet(){const remote=vsRemote(VSE);sheet(`<b>Шаблон сообщения о записи</b><p class="snote" style="margin:-4px 0 6px">Подставится само: {имя} {дата} {время} {визит} {адрес} {геометка} {я}. ${remote?'Это шаблон дистанционного чек-апа: строки с {адрес} и {геометка} всегда удаляются, а в файл календаря добавляется отметка «Формат: дистанционно» без места.':'Строка с {адрес} исчезнет, если адрес не указан. {геометка} — короткая ссылка на Яндекс Карты. Для подтверждённых координат откроется маршрут от текущего положения; если точный адрес не удалось проверить — поиск адреса. Без интернета останется обычная длинная ссылка, без адреса и координат строка исчезнет.'}</p>
+   <textarea id="vstpl" class="crmtxt" rows="8">${esc(remote?vsTplCheck():vsTpl())}</textarea><button class="btn red" data-vstplsave>Сохранить</button><button class="btn ghost" data-vstpl0>Вернуть исходный</button><button class="cx2" data-sheetx>Отмена</button>`);}
 /* блок «Запланировано» в карте клиента */
 function vsPlanned(c){const t=todayS(),E=calEvents(t,addD(t,370)),L=[];
   Object.keys(E).sort().forEach(d=>E[d].forEach(e=>{if(e.c===c&&e.act==='ics')L.push(Object.assign({d},e));}));
@@ -84,12 +87,12 @@ VIEWS.cclient=(_v=>function(s){const h=_v.apply(this,arguments);const c=cById(s.
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vsopen],[data-vssend],[data-vstpl],[data-vstplsave],[data-vstpl0]');if(!b)return;e.preventDefault();const d=b.dataset;
   if(d.vsopen){vsSheet(d.vsopen);return;}
   if('vstpl' in d){vsTplSheet();return;}
-  if('vstplsave' in d){const v=($('#vstpl')||{}).value||'';LSset('klapp-vs-tpl',v.trim()||VS_TPL0);toast('Шаблон сохранён');closeSheet();return;}
-  if('vstpl0' in d){LSset('klapp-vs-tpl',VS_TPL0);toast('Вернули исходный шаблон');closeSheet();return;}
+  if('vstplsave' in d){const v=($('#vstpl')||{}).value||'',remote=vsRemote(VSE);LSset(remote?'klapp-vs-check-tpl':'klapp-vs-tpl',v.trim()||(remote?VS_TPL_CHECK:VS_TPL0));toast('Шаблон сохранён');closeSheet();return;}
+  if('vstpl0' in d){const remote=vsRemote(VSE);LSset(remote?'klapp-vs-check-tpl':'klapp-vs-tpl',remote?VS_TPL_CHECK:VS_TPL0);toast('Вернули исходный шаблон');closeSheet();return;}
   if(d.vssend&&VSE){const E=VSE,txt=(($('#vstxt')||{}).value||vsText(E)).trim();statEv('клиенту','запись · '+d.vssend);
     try{crmLog(E.c,{k:'book',ref:E.d});cabSave();}catch(_){}
     if(d.vssend==='ics'){closeSheet();shareFile('Запись-'+E.d+'.ics','text/calendar',btoa(unescape(encodeURIComponent(vsIcs(E)))),txt);return;}
     if(d.vssend==='wa'){closeSheet();openExt('https://wa.me/'+crmDigits(E.c.phone)+'?text='+encodeURIComponent(txt));return;}
     closeSheet();if(navigator.share){navigator.share({text:txt}).catch(()=>{});}else{try{navigator.clipboard.writeText(txt);toast('Текст скопирован');}catch(_){}}return;}
 },true);
-window.__klappVS={text:(ref,tpl)=>{const E=calEv(ref);return E?vsText(E,tpl):'';},ics:ref=>{const E=calEv(ref);return E?vsIcs(E):'';},geoLong:vsGeoLong,geoAddr:vsGeoAddr,short:vsShortGeo,resolve:vsResolveGeo,point:vsGeoPoint,valid:vsGeoValid};
+window.__klappVS={text:(ref,tpl)=>{const E=calEv(ref);return E?vsText(E,tpl):'';},ics:ref=>{const E=calEv(ref);return E?vsIcs(E):'';},geoLong:vsGeoLong,geoAddr:vsGeoAddr,short:vsShortGeo,resolve:vsResolveGeo,point:vsGeoPoint,valid:vsGeoValid,remote:ref=>{const E=calEv(ref);return vsRemote(E);}};
