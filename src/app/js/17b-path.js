@@ -61,8 +61,8 @@ function stInfo(){const s=stepNow(),x=xpInfo();
    <div class="st-ladder">${XP_GRADES.map((g,i)=>`<div class="st-step ${i===x.gi?'cur':i<x.gi?'done':''}"><span class="st-sw st-l${Math.min(3,i)}"></span><span class="st-sn"><b>${esc(g.n)}</b><small>${g.xp?'от '+g.xp+' XP':'старт'}</small></span>${i===x.gi?'<em>вы здесь</em>':i<x.gi?'<em class="ok">✓</em>':''}</div>`).join('')}</div>
    <p class="wnk" style="margin-top:14px">Статусы знаний</p>
    <div class="st-hid">${XP_TIERS.map((t,i)=>{const got=x.xp>=t.xp,show=got||i<=x.ti+1;return show?`<div class="st-step ${got?'done':''}"><span class="st-sw st-x${i}"></span><span class="st-sn"><b>${got?esc(t.n):'Секретный статус'}</b><small>${got?'получен':'откроется на '+t.xp+' XP · у вас '+x.xp}</small></span>${got?'<em class="ok">★</em>':'<em>?</em>'}</div>`:'';}).join('')}</div>
-   <p class="st-note">Опыт (XP) начисляется за тесты, вопрос дня, карточки, коллекцию линий и советы. Он показывает ваши знания в приложении и не зависит от программы лояльности KLAPP — в ней ступень присваивает куратор.</p>
-   <button class="btn red" data-pthgo>Программа лояльности</button><button class="btn ghost" data-sheetx>Закрыть</button>`);return;}
+   <p class="st-note">Опыт (XP) начисляется за тесты, вопрос дня, карточки, коллекцию линий и советы. Он показывает ваши знания и прогресс в приложении.</p>
+   ${LOYALTY_UI?'<button class="btn red" data-pthgo>Программа лояльности</button>':''}<button class="btn ghost" data-sheetx>Закрыть</button>`);return;}
   sheet(`<p class="wnk">${s.reg?'Региональная программа KLAPP':'Программа развития KLAPP'}</p><b class="wnt">${s.reg?'Три ступени — от специалиста до эксперта':'Четыре ступени — от новичка до эксперта'}</b>
    <div class="st-ladder">${stepSet().map((l,i)=>`<div class="st-step ${i===s.i?'cur':i<s.i?'done':''}"><span class="st-sw st-l${l.css}"></span><span class="st-sn"><b>${esc(l.n)}</b><small>${l.m} · оборот от ${rub(l.turn)} в квартал${s.reg?' с НДС':''}</small></span>${i===s.i?'<em>вы здесь</em>':i<s.i?'<em class="ok">✓</em>':''}</div>`).join('')}</div>
    <p class="wnk" style="margin-top:14px">Статусы знаний</p>

@@ -68,8 +68,8 @@ function stGem(li){const u='stg'+li;const C=[['#ffffff','#efe8de','#cfc4b6'],['#
 function collection(){return LINES.map(L=>{const ids=[...L.pro,...L.home,...L.kits].map(i=>i._id);const seen=ids.filter(id=>SEEN.has(id)).length;const b=best('line:'+L.id);const passed=b!==null&&b>=75;
   const p=Math.round(((ids.length?seen/ids.length:1)*0.5+(passed?0.5:0))*100);return {L,ids:ids.length,seen,b,passed,p,done:p>=100};});}
 function ring(p,sz){const r=(sz-6)/2,C=2*Math.PI*r;return `<svg class="ring2" viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${p>=100?'#1f9d55':'var(--red)'}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg>`;}
-VIEWS.coll=function(){const C=collection();const done=C.filter(c=>c.done).length;
-  return `<section class="intro" style="padding-bottom:6px"><h1>Коллекция линий</h1><p>Линия собрана, когда вы открыли все её препараты и наборы и прошли тест по линии на 75% и выше. Собрано: <b>${done} из ${C.length}</b>.</p></section>
+VIEWS.coll=function(s){s=s||{};const C=collection();const done=C.filter(c=>c.done).length;
+  return `${s.embed?`<div class="grp">Коллекция линий · ${done} из ${C.length}</div>`:`<section class="intro" style="padding-bottom:6px"><h1>Коллекция линий</h1><p>Линия собрана, когда вы открыли все её препараты и наборы и прошли тест по линии на 75% и выше. Собрано: <b>${done} из ${C.length}</b>.</p></section>`}
   <div class="collg">${C.map(c=>`<button class="colc ${c.done?'done':''}" data-line="${c.L.id}"><span class="cr">${ring(c.p,54)}<b>${c.p}%</b></span><span class="cn">${esc(c.L.name)}</span><small>${c.seen}/${c.ids} карточек · тест ${c.b===null?'—':c.b+'%'}</small></button>`).join('')}</div>`;};
 /* --- карточки с интервальным повторением --- */
 let FC=LS('klapp-fc',{box:{},next:{},reviews:0,newDay:{}});
@@ -84,11 +84,11 @@ window.__klappCards=()=>fcDeck().map(c=>({id:c.id,k:c.k,f:c.f,b:c.b}));   /* д�
 function fcQueue(){const t=todayS();const due=fcDeck().filter(c=>FC.next[c.id]&&FC.next[c.id]<=t);
   const newToday=FC.newDay[t]||0;const fresh=fcDeck().filter(c=>!FC.next[c.id]).slice(0,Math.max(0,10-newToday));return due.concat(fresh);}
 let FCS=null;
-VIEWS.cards=function(){const q=fcQueue();const learned=Object.keys(FC.box).filter(k=>FC.box[k]>=3).length, inwork=Object.keys(FC.box).filter(k=>FC.box[k]>0&&FC.box[k]<3).length;
+VIEWS.cards=function(s){s=s||{};const q=fcQueue();const learned=Object.keys(FC.box).filter(k=>FC.box[k]>=3).length, inwork=Object.keys(FC.box).filter(k=>FC.box[k]>0&&FC.box[k]<3).length;
   if(!FCS||FCS.date!==todayS()) FCS={date:todayS(),i:0,flip:false,q:q.map(c=>c.id)};
   const deck=fcDeck(), byId={}; deck.forEach(c=>byId[c.id]=c);
   const cur=FCS.q.slice(FCS.i).map(id=>byId[id]).find(Boolean);
-  const head=`<section class="intro" style="padding-bottom:6px"><h1>Карточки</h1><p>Интервальное повторение: приложение само решает, что показать сегодня, а что — через несколько дней. Каждый день — до 10 новых карточек и все, которые пора повторить.</p></section>
+  const head=`${s.embed?'':`<section class="intro" style="padding-bottom:6px"><h1>Карточки</h1><p>Интервальное повторение: приложение само решает, что показать сегодня, а что — через несколько дней. Каждый день — до 10 новых карточек и все, которые пора повторить.</p></section>`}
    <div class="fcst"><span><b>${Math.max(0,FCS.q.length-FCS.i)}</b> на сегодня</span><span><b>${inwork}</b> в изучении</span><span><b>${learned}</b> выучено</span><span><b>${deck.length}</b> всего</span></div>`;
   const help=`<details class="qdl fchelp"><summary>Когда карточка считается выученной${I.plus}</summary><p class="snote" style="padding:0 20px 12px">Просмотреть карточку мало — после ответа нажмите «Помню» или «Не помню». Карточка становится <b>выученной</b>, когда вы <b>трижды подряд</b> вспомнили её: сегодня, на следующий день и ещё через 3 дня. До этого она числится «в изучении» и возвращается на повтор сама. «Не помню» отправляет карточку на повтор завтра и начинает отсчёт заново. Выученные карточки тоже возвращаются — через 7, 14 и 30 дней, чтобы знание закрепилось.</p></details>`;
   if(!cur) return head+`<p class="empty">На сегодня всё — возвращайтесь завтра. Новые карточки и повторения появятся сами.</p>`+help;

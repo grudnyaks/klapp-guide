@@ -82,7 +82,7 @@ const accWho=()=>ACC?[ACC.n,ACC.s].filter(Boolean).join(', '):'';
    в кодах до 4.22 ступень была всегда, поэтому их владельцы — в программе). */
 const ROLES={c:{n:'Косметолог',t:''},m:{n:'Менеджер',t:'менеджер KLAPP'},t:{n:'Тренер',t:'тренер KLAPP'},p:{n:'Партнёр',t:'партнёр KLAPP'},k:{n:'Куратор',t:'куратор KLAPP Pro'},r:{n:'Региональный менеджер',t:'региональный менеджер KLAPP'},b:{n:'Бренд-менеджер',t:'бренд-менеджер KLAPP'}};
 function accRole(){try{if(!(ACC&&accMode()==='full'))return '';const r=ACC.r||(+ACC.tr===1?'t':'c');return ROLES[r]?r:'c';}catch(e){return '';}}
-const inProgram=()=>{const r=accRole();return !!r&&(+ACC.st>=1&&+ACC.st<=4||+ACC.np!==1);};   /* np=1 — код выдан явно «не участвует»; старые коды без ступени — в программе, «не присвоена» */
+const inProgram=()=>{const r=accRole();return LOYALTY_UI&&!!r&&(+ACC.st>=1&&+ACC.st<=4||+ACC.np!==1);};   /* np=1 — код выдан явно «не участвует»; старые коды без ступени — в программе, «не присвоена» */
 const canSharePro=()=>'mtpkrb'.includes(accRole()||'x');
 const isBrand=()=>accRole()==='b';
 const signWho=()=>({m:'менеджер',r:'менеджер',p:'партнёр',t:'тренер',b:'бренд-менеджер'})[accRole()]||'косметолог';   /* 4.30: подпись на карточках и сторис по роли */

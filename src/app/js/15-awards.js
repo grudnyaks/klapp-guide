@@ -57,12 +57,16 @@ function awardChip(sc){const b=best(sc);const aw=awardOf(sc,b);return aw?`<span 
 VIEWS.honors=function(s){
   s=s||{};if(!s.embed)setTop('Доска почёта',true);{const hg=hidCheck();if(hg.length)setTimeout(()=>flash(hg.map(k=>({hid:k}))),500);}
   const h=honors(); const sc=['global','cat:home','cat:pro','cat:kit'].concat(LINES.map(L=>'line:'+L.id));
-  const tone=h.best.global===100?'diamond':h.list.some(x=>x.rank==='gold'||x.rank==='diamond')?'gold':'gray';
+  const attempted=sc.filter(k=>h.best[k]!==undefined),passed=sc.filter(k=>(h.best[k]||0)>=75),perfect=sc.every(k=>h.best[k]===100);
+  const coverage=Math.round(attempted.length/sc.length*100),quality=Math.round(attempted.reduce((n,k)=>n+h.best[k],0)/sc.length),score=Math.round(coverage*.45+quality*.55);
+  const tone=!attempted.length?'gray':perfect?'diamond':score>=85?'gold':score>=55?'silver':'bronze';
+  const material={gray:'Серый старт',bronze:'Бронза',silver:'Серебро',gold:'Переливающееся золото',diamond:'Бриллиант'}[tone];
+  const foot=perfect?'Все тесты пройдены на 100% — доска сияет бриллиантом.':!attempted.length?'Пройдите первый тест — материал доски начнёт меняться.':`Пройдено на 75% и выше: ${passed.length} из ${sc.length}. До бриллианта — все тесты на 100%.`;
   const tile=s=>{const aw=awardOf(s,h.best[s]);const kind=s==='global'?'crown':s.startsWith('cat:')?'cup':'medal';
     return `<button class="awt ${aw?'':'lock'}" data-qstart="${s}">${awSVG(kind,aw?aw.rank:'lock',52)}<span>${esc(s.startsWith('line:')?byId[s.slice(5)].name:scopeTitle(s).replace('Глобальный тест по ассортименту','Весь ассортимент'))}</span><small>${h.best[s]!==undefined?h.best[s]+'%':'—'}</small></button>`;};
   const sum=[['crown','diamond'],['crown','gold'],['crown','silver'],['crown','bronze'],['cup','gold'],['cup','silver'],['cup','bronze'],['medal','gold'],['medal','silver'],['medal','bronze']].filter(([k,r])=>h.cnt[k+':'+r]).map(([k,r])=>`<span class="aws">${awSVG(k,r,30)}<b>${h.cnt[k+':'+r]}</b></span>`).join('');
-  return `<div class="awboard awb-${tone}">${s.embed?'':`<section class="intro"><h1>Доска почёта</h1><p>Медали за тесты по линиям, кубки за категории и корона за большой тест по всему ассортименту. Бронза — от 75%, серебро — от 85%, золото — от 95%, бриллиантовая корона — 100% в большом тесте.</p></section>`}
-   ${s.embed?`<div class="awbhead"><span>Доска почёта</span><small>${h.list.length} ${plural(h.list.length,'награда','награды','наград')}</small></div>`:''}
+  return `<div class="awboard">${s.embed?'':`<section class="intro"><h1>Доска почёта</h1><p>Медали за тесты по линиям, кубки за категории и корона за большой тест по всему ассортименту. Бронза — от 75%, серебро — от 85%, золото — от 95%, бриллиантовая корона — 100% в большом тесте.</p></section>`}
+   <div class="awhero awb-${tone}" data-aw-tone="${tone}" data-aw-coverage="${coverage}" data-aw-quality="${quality}"><div class="awbhead"><span>Доска почёта</span><small>${material}</small></div><div class="awbstat"><span><b>${score}%</b> прогресс доски</span><strong>${h.list.length} ${plural(h.list.length,'награда','награды','наград')}</strong></div><div class="awbtrack" role="progressbar" aria-label="Прогресс доски почёта" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}"><i style="width:${score}%"></i></div><div class="awbfoot"><span>Попытки: ${attempted.length} из ${sc.length} · средний результат ${quality}%</span><small>${foot}</small></div><i class="awbshine" aria-hidden="true"></i></div>
    ${sum?`<div class="awsum">${sum}</div>`:'<p class="empty">Наград пока нет — пройдите любой тест, чтобы открыть первую.</p>'}
    <div class="cbtns" style="padding-top:8px"><button class="btn red" data-hsend>Отправить ${qzTo()}</button></div>
    <div class="grp">Большой тест</div><div class="awg">${tile('global')}</div>

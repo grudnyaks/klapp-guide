@@ -144,7 +144,8 @@ function roleOffer0(r){
   const card=(attr,b,t)=>`<button class="ocard ro" ${attr}><span class="tx"><b>${b}</b><span>${t}</span></span>${I.go}</button>`;
   if(r==='t'||r==='k')return card('data-am2="trainer"','Тренерская','Школа тренера, регламенты семинаров и материалы для занятий');
   if(r==='m'||r==='p'||r==='r')return card('data-tab="catalog"','Делитесь и кабинетными препаратами',`В карточке препарата для кабинета — «Поделиться»: фирменная картинка или PDF для ${r==='r'?'ваших дистрибьюторов':'ваших косметологов'}`);
-  if(!inProgram())return card('data-am2="path"','Программа лояльности KLAPP','Скидки на заказы, подарки и обучение — посмотрите ступени и условия');
+  if(LOYALTY_UI&&!inProgram())return card('data-am2="path"','Программа лояльности KLAPP','Скидки на заказы, подарки и обучение — посмотрите ступени и условия');
+  if(!LOYALTY_UI)return '';
   const st=stepNow(),nx=stepSet()[st.i+1];
   return nx?card('data-am2="path"',`Мой путь: до «${esc(nx.n)}»`,'Обучение, аттестация и оборот — что уже сделано и что осталось'):'';}
 VIEWS.home=function(){
@@ -187,20 +188,28 @@ VIEWS.catalog=function(s){
 };
 /* академия */
 VIEWS.academy=function(s){
-  const requested=s.am||'tests',am=(requested==='honors'||requested==='coll')?'tests':requested;setTimeout(trnCheckHi,0);
+  s=s||{};const requested=s.am||'tests',am=(!LOYALTY_UI&&requested==='path')?'tests':requested;setTimeout(trnCheckHi,0);
+  const learning=['tests','cards','honors','coll'].includes(am);
   let body;
-  if(am==='crew'&&typeof teamOk==='function'&&teamOk()) body=VIEWS.crew(s); else if(am==='school'&&sklOk()) body=VIEWS.skl(s); else if(am==='trainer'&&isTrainer()) body=VIEWS.trainer(s); else if(am==='tests'||am==='trainer') body=VIEWS.tests(s); else if(am==='path') body=inProgram()?VIEWS.path(s):VIEWS.loyal(s); else if(am==='cards') body=VIEWS.cards(s); else body=VIEWS.brand(Object.assign({},s,{mode:am,embed:1}));
-  const lvl=levelHTML();   /* 4.90: опыт — сверху на всех экранах Академии */
+  if(am==='crew'&&typeof teamOk==='function'&&teamOk()) body=VIEWS.crew(s);
+  else if(am==='school'&&sklOk()) body=VIEWS.skl(s);
+  else if(am==='trainer'&&isTrainer()) body=VIEWS.trainer(s);
+  else if(am==='cards') body=VIEWS.cards(Object.assign({},s,{embed:1}));
+  else if(am==='honors'||am==='coll') body=`<div class="ahons">${VIEWS.honors({embed:1})}<div id="a-coll" class="ahcoll">${VIEWS.coll(Object.assign({},s,{embed:1}))}</div></div>`;
+  else if(am==='path'&&LOYALTY_UI) body=inProgram()?VIEWS.path(s):VIEWS.loyal(s);
+  else if(am==='edu'||am==='brand'||am==='author'||am==='team') body=VIEWS.brand(Object.assign({},s,{mode:am,embed:1}));
+  else body=VIEWS.tests(s);
   if(state.tab==='academy') setTop('',false); else setTop('Академия',true);
-  setTimeout(()=>{document.querySelectorAll('.aseg,.aseg2').forEach(sg=>{const a=sg.querySelector('[aria-selected="true"]');if(a)sg.scrollLeft=Math.max(0,a.offsetLeft-(sg.clientWidth-a.offsetWidth)/2);});},0);
-  const segs=`<div class="seg stk aseg aseg-main" role="tablist" aria-label="Знания">${[['tests','Тесты'],...(featOn('cards')?[['cards','Карточки']]:[])].map(([k,l])=>`<button role="tab" aria-selected="${am===k}" data-am="${k}">${l}</button>`).join('')}</div>`;
-  const sub=[['path',inProgram()?'Мой путь':'Программа лояльности'],['edu','Семинары'],['brand','Бренд'],...(isTrainer()?[['trainer','Тренерская']]:[]),...(typeof teamOk==='function'&&teamOk()?[['crew','Команда']]:[]),...(sklOk()?[['school','Школа']]:[]),['author','✦']];
-  const segs2=`<div class="seg aseg aseg2" role="tablist" aria-label="Разделы Академии">${sub.map(([k,l])=>`<button role="tab" aria-selected="${am===k||(k==='edu'&&am==='team')}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
+  setTimeout(()=>{document.querySelectorAll('.aseg').forEach(sg=>{const a=sg.querySelector('[aria-selected="true"]');if(a)sg.scrollLeft=Math.max(0,a.offsetLeft-(sg.clientWidth-a.offsetWidth)/2);});},0);
+  const main=[['tests','Обучение'],['edu','Семинары'],['brand','О бренде'],...(LOYALTY_UI?[['path',inProgram()?'Мой путь':'Программа лояльности']]:[]),...(isTrainer()?[['trainer','Тренерская']]:[]),...(typeof teamOk==='function'&&teamOk()?[['crew','Команда']]:[]),...(sklOk()?[['school','Школа']]:[]),['author','✦']];
+  const segs=`<div class="seg stk aseg aseg-main" role="tablist" aria-label="Разделы Академии">${main.map(([k,l])=>`<button role="tab" aria-selected="${k==='tests'?learning:(am===k||(k==='edu'&&am==='team'))}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
   if(VIEWS.academy._am!==requested){if(VIEWS.academy._am!==undefined)QDX=null;VIEWS.academy._am=requested;}
-  const qdOpen=!(DQ.days&&DQ.days[todayS()]);
-  const qd=((qdOpen&&am!=='path'&&am!=='trainer'&&am!=='crew')||am==='tests')?`<div class="qdwrap">${qdHTML()}</div>`:'';
-  const awards=am==='tests'&&featOn('honors')?`<div class="ahons">${VIEWS.honors({embed:1})}${(requested==='honors'||requested==='coll')?`<div id="a-coll" style="padding-top:18px">${VIEWS.coll(s)}</div>`:''}</div>`:'';
-  return lvl+segs+segs2+qd+awards+body;
+  if(!learning)return segs+body;
+  const learn=[['tests','Тесты'],...(featOn('cards')?[['cards','Карточки']]:[]),...(featOn('honors')?[['honors','Награды']]:[])];
+  const sw=`<div class="calsw learnsw" role="tablist" aria-label="Обучение">${learn.map(([k,l])=>`<button role="tab" aria-selected="${am===k||(k==='honors'&&am==='coll')}" data-am="${k}">${l}</button>`).join('')}</div>`;
+  const first=hint('learning','Обучение','Здесь собраны тесты, карточки повторения и награды. Начните с теста по линии — медаль открывается от 75%, засчитывается лучший результат. В карточках «Помню» откладывает повтор, «Не помню» возвращает карточку скорее. Награды и коллекция линий растут вместе с вашими результатами.');
+  const qd=am==='tests'?`<div class="qdwrap">${qdHTML()}</div>`:'';
+  return segs+first+levelHTML()+sw+body+qd;
 };
 /* назначить клиенту из карточки */
 function assignSheet(pid){let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm';

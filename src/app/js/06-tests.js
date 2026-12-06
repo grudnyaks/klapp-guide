@@ -193,14 +193,9 @@ function qzReveal(){requestAnimationFrame(()=>{const b=document.querySelector('[
 VIEWS.tests=function(){
   setTop('',false);
   const card=(sc,sub)=>{const b=best(sc);return `<button class="qcard" data-qstart="${sc}"><span class="tx"><span class="nm">${esc(scopeTitle(sc))}</span><span class="sb">${sub}</span></span>${awardChip(sc)}<span class="qbest${b===null?' none':''}">${b===null?'—':b+'%'}</span></button>`;};
-  const hist=QZS.att.slice(-8).reverse();
-  return `<section class="intro"><h1>Тесты</h1></section>
-  <div class="qhero" data-qstart="global" role="button" tabindex="0"><span class="k">Главный тест</span><b>Весь ассортимент</b><span>${SCOPE_N.global} вопросов на понимание препаратов: составы, эффекты, комплексы, подбор</span><em>${best('global')===null?'Пройти тест →':'Лучший результат: '+best('global')+'% · пройти ещё →'}</em></div>
-  <div class="grp">По категориям</div>
-  ${card('cat:home',SCOPE_N['cat:home']+' вопросов · активы, эффекты, подбор по состоянию кожи')}${card('cat:pro',SCOPE_N['cat:pro']+' вопросов · активы, эффекты, идеальный клиент')}${card('cat:kit',SCOPE_N['cat:kit']+' вопросов · активы процедур и показания')}
-  <div class="grp">По линиям</div>
-  ${LINES.map(L=>card('line:'+L.id,esc(L.task))).join('')}
-  ${hist.length?`<div class="grp">Последние попытки</div>`+hist.map(a=>`<button class="row" data-qres="${a.id}"><span class="tx"><span class="nm">${esc(a.title)}</span><span class="sb">${new Date(a.date).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} · ${a.correct} из ${a.total}</span></span><span class="qbest">${a.pct}%</span></button>`).join(''):''}`;
+  return `<div class="qhero" data-qstart="global" role="button" tabindex="0"><span class="k">Главный тест</span><b>Весь ассортимент</b><span>${SCOPE_N.global} вопросов на понимание препаратов: составы, эффекты, комплексы, подбор</span><em>${best('global')===null?'Пройти тест →':'Лучший результат: '+best('global')+'% · пройти ещё →'}</em></div>
+  <details class="qdl qfold"><summary><span class="qfold-t"><b>Большие тесты по ассортименту</b><small>Домашний уход, профуход и процедурные наборы</small></span>${I.plus}</summary><div class="qfold-b">${card('cat:home',SCOPE_N['cat:home']+' вопросов · активы, эффекты, подбор по состоянию кожи')}${card('cat:pro',SCOPE_N['cat:pro']+' вопросов · активы, эффекты, идеальный клиент')}${card('cat:kit',SCOPE_N['cat:kit']+' вопросов · активы процедур и показания')}</div></details>
+  <details class="qdl qfold"><summary><span class="qfold-t"><b>Тесты по линиям</b><small>${LINES.length} линий · по 10 вопросов</small></span>${I.plus}</summary><div class="qfold-b">${LINES.map(L=>card('line:'+L.id,esc(L.task))).join('')}</div></details>`;
 };
 VIEWS.quiz=function(){
   if(!QZ) return VIEWS.tests();
@@ -283,7 +278,6 @@ async function resultImage(a){
 }
 async function sendResult(id){
   const a=QZS.att.find(x=>x.id===id); if(!a) return;
-  if(!QZS.name){const n=prompt('Как вас подписать в отчёте?',''); if(n&&n.trim()){QZS.name=n.trim();qzSave();}}
   const m=Math.floor(a.sec/60), s=a.sec%60;
   const text=`KLAPP Pro — результат теста\n${mgrSign()?mgrSign()+'\n':''}${a.title}: ${a.pct}% (${a.correct} из ${a.total})\n${grade(a.pct)} · ${new Date(a.date).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} · время ${m?m+' мин ':''}${s} с${a.wrong.length?'\nОшибки: '+a.wrong.length:''}`;
   const dk=Object.keys(a.disp||{}).sort((x,y)=>x-y);

@@ -19,6 +19,7 @@
 .qdl{border-top:1px solid var(--line);margin-top:8px}
 .qdl summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;cursor:pointer;font-weight:400}
 .qdl summary::-webkit-details-marker{display:none}.qdl summary svg{width:18px;height:18px;transition:transform .2s}.qdl[open] summary svg{transform:rotate(45deg)}
+.qfold{margin:12px 20px 0;border:1px solid var(--line);background:var(--paper);overflow:hidden}.qfold summary{gap:14px;padding:16px}.qfold-t{flex:1;min-width:0}.qfold-t b{display:block;font-family:"Roboto Mono",monospace;font-weight:400;font-size:16px;line-height:1.35;letter-spacing:var(--mono-ls)}.qfold-t small{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.35}.qfold-b{border-top:1px solid var(--line)}.qfold-b .qcard:last-child{border-bottom:0}
 .qd{padding:12px 20px;border-top:1px solid var(--line);font-size:14px}
 .qd.on{background:var(--soft);border-left:4px solid var(--red)}
 .qd p{margin:0 0 6px;font-family:"Roboto Mono",monospace;font-size:14px;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;letter-spacing:var(--mono-ls)}.qd .n{color:var(--muted)}
