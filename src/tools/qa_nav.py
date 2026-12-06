@@ -57,7 +57,7 @@ with sync_playwright() as p:
   chk('«Что нового»: нет повторов на разных ступенях и после разных версий',not dup,dup[:5])
   pg.evaluate("localStorage.setItem('klapp-featqa','9')")
   allnew=W('4.89')
-  chk('после 4.89 на ступени 9 показываются обе новости 4.90',allnew==['Исправления и доработки','Новая «Академия»','Тесты и награды','Ещё больше заботы о вас'],allnew)
+  chk('после 4.89 на ступени 9 показываются обе новости 4.91',allnew==['Исправления и доработки','Новая «Академия»','Тесты и награды','Ещё больше заботы о вас'],allnew)
   pg.evaluate("localStorage.setItem('klapp-featqa','2')")
   fresh=W('4.89')
   chk('после 4.89 на ступени 2 скрыты карточки, но видна новая Академия',fresh==['Исправления и доработки','Новая «Академия»','Ещё больше заботы о вас'],fresh)
@@ -71,7 +71,7 @@ with sync_playwright() as p:
   chk('окно «Что нового» показывает тот же список без дублей',shown==current,(shown,current))
   pg.locator('.fmtm [data-sheetx]').click();pg.evaluate("localStorage.setItem('klapp-seen-ver','\"4.89\"')");pg.reload();pg.wait_for_timeout(1200)
   auto=[x.replace('\xa0',' ') for x in pg.locator('.fmtm .wnl b').all_inner_texts()]
-  chk('при обновлении с 4.89 окно открывается автоматически с доступными новостями 4.90',auto==fresh,auto)
+  chk('при обновлении с 4.89 окно открывается автоматически с доступными новостями 4.91',auto==fresh,auto)
   chk('ошибок JS нет',not errs,errs[:2])
   b.close()
 print('ИТОГ:', 'всё чисто' if not bad else 'СБОИ: '+str(len(bad)));sys.exit(1 if bad else 0)
