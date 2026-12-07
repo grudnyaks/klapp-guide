@@ -167,13 +167,14 @@ MEMO_READY.push(...MEMO_DERM);
 const memoAll=()=>MEMO_READY.concat(MEMO);
 const memoItems=x=>String(x||'').split(/\n+/).map(l=>l.replace(/^[\s•·\-–—*]+/,'').trim()).filter(Boolean).map(t=>/^[^.:]{3,40}:$/.test(t)?{t:t.slice(0,-1),hd:1}:{t,p:1});
 const memoOn=(d,id)=>(d.memo||[]).some(m=>m.id===id);
-function vRecBlock(d){return `<div class="vhc"><label class="field" style="padding:0"><span>Рекомендации клиенту · войдут в итоги визита</span><textarea id="v-rec" rows="4" placeholder="Своими словами, каждая с новой строки: например, «Пить больше воды», «Наносить SPF перед выходом»">${esc(d.rec||'')}</textarea></label></div>`;}
-function memoBlock(d){const L=memoAll(),extra=(d.memo||[]).filter(m=>!L.some(z=>z.id===m.id));
-  return `<div class="vhc" id="vmemow"><div class="vhr"><span>Памятка клиенту</span><button class="btn ghost sm" data-memolist>Мои памятки</button></div>
-   ${(()=>{const ch=a=>a.map(m=>`<button data-memo="${esc(m.id)}" aria-pressed="${memoOn(d,m.id)}">${esc(m.t)}</button>`).join('');const pr=L.concat(extra).filter(m=>m.g!=='derm'),dm=L.filter(m=>m.g==='derm');
-     return `<div class="syms" style="padding:0" role="group" aria-label="Памятки">${ch(pr)}</div>${dm.length?`<p class="mm-g">При заболеваниях кожи</p><div class="syms" style="padding:0" role="group" aria-label="Памятки при заболеваниях кожи">${ch(dm)}</div>${dm.filter(m=>memoOn(d,m.id)&&m.n).map(m=>`<p class="mm-n"><b>Для вас · ${esc(m.t)}.</b> ${esc(m.n)}</p>`).join('')}`:''}`;})()}
-   <p class="snote" style="margin:0">Выбранные памятки войдут в итоги визита. Готовые можно поправить под себя: «Мои памятки» → «Изменить».</p></div>`;}
-function memoRef(){const w=document.getElementById('vmemow');if(w&&VDRAFT)w.outerHTML=memoBlock(VDRAFT);}
+function vRecBlock(d){const n=String(d.rec||'').split(/\n+/).filter(x=>x.trim()).length,body=`<label class="field" style="padding:0"><span>Свой текст · войдёт в итоги визита</span><textarea id="v-rec" rows="4" placeholder="Своими словами, каждая рекомендация с новой строки: например, «Наносить SPF перед выходом»">${esc(d.rec||'')}</textarea></label>`;return vDropHTML('vrecw','Рекомендации клиенту',[n?n+' '+plural(n,'строка','строки','строк'):''],body,'Добавить свой текст','vhc vdrop-card');}
+function memoBlock(d){const L=memoAll(),extra=(d.memo||[]).filter(m=>!L.some(z=>z.id===m.id)),sel=(d.memo||[]).map(m=>m.id),pr=L.concat(extra).filter(m=>m.g!=='derm'),dm=L.filter(m=>m.g==='derm');
+  const body=`<div class="vd-tools"><button class="btn ghost sm" data-memolist>Мои памятки</button></div>
+   <p class="vd-sub">После процедур</p>${vOptList('memo',pr.map(m=>[m.id,m.t]),sel,'Памятки после процедур')}
+   ${dm.length?`<p class="vd-sub">При заболеваниях кожи</p>${vOptList('memo',dm.map(m=>[m.id,m.t]),sel,'Памятки при заболеваниях кожи')}${dm.filter(m=>memoOn(d,m.id)&&m.n).map(m=>`<p class="mm-n"><b>Для вас · ${esc(m.t)}.</b> ${esc(m.n)}</p>`).join('')}`:''}
+   <p class="snote" style="margin:0">Выбранные памятки войдут в итоги визита. Готовые можно поправить под себя: «Мои памятки» → «Изменить».</p>`;
+  return vDropHTML('vmemow','Памятки клиенту',(d.memo||[]).map(m=>m.t),body,'Не выбраны','vhc vdrop-card');}
+function memoRef(){if(VDRAFT)vBlockRef('vmemow',memoBlock(VDRAFT));}
 /* список своих и готовых памяток */
 function memoListSheet(){const row=(m,own)=>`<div class="mmr"><span class="tx"><b>${esc(m.t)}</b><small>${esc(memoItems(m.x).length)} ${plural(memoItems(m.x).length,'пункт','пункта','пунктов')}${own?' · моя':' · готовая'}</small></span><button class="btn ghost sm" data-memoed="${esc(m.id)}">${own?'Изменить':'Изменить копию'}</button></div>`;
   sheet(`<b>Мои памятки</b><p class="snote" style="margin:-4px 0 6px">Готовые памятки — образец; «Изменить копию» сохранит вашу версию. Свои памятки входят в резервную копию.</p>
@@ -198,7 +199,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(d.vzt!=null){const l=vzList(VZK),i=l.indexOf(d.vzt);if(i>=0)l.splice(i,1);else l.push(d.vzt);vzSet(VZK,l);b.setAttribute('aria-pressed',i<0);return;}
   if(d.memo&&VDRAFT){VDRAFT.memo=VDRAFT.memo||[];const i=VDRAFT.memo.findIndex(m=>m.id===d.memo);
     if(i>=0)VDRAFT.memo.splice(i,1);else{const m=memoAll().find(z=>z.id===d.memo);if(m)VDRAFT.memo.push({id:m.id,t:m.t,x:m.x});}
-    b.setAttribute('aria-pressed',i<0);if(/^d:/.test(d.memo))memoRef();return;}
+    b.setAttribute('aria-pressed',i<0);if(/^d:/.test(d.memo))memoRef();else vDropSync(b,VDRAFT.memo.map(m=>m.t),'Не выбраны');return;}
   if('memolist' in d){memoListSheet();return;}
   if(d.memoed){memoEditSheet(d.memoed==='new'?'':d.memoed);return;}
   if('memosave' in d){const t=(($('#mmt')||{}).value||'').trim(),x=(($('#mmx')||{}).value||'').trim();if(!t||!x){toast('Впишите название и хотя бы один пункт');return;}
@@ -209,5 +210,5 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     memoSave();toast('Памятка сохранена');memoListSheet();memoRef();return;}
   if(d.memodel){const i=MEMO.findIndex(m=>m.id===d.memodel);if(i>=0){MEMO.splice(i,1);memoSave();}if(VDRAFT)VDRAFT.memo=(VDRAFT.memo||[]).filter(m=>m.id!==d.memodel);toast('Памятка удалена');memoListSheet();memoRef();return;}
 },true);
-document.addEventListener('input',e=>{if(e.target.id==='v-rec'&&VDRAFT)VDRAFT.rec=e.target.value;});
+document.addEventListener('input',e=>{if(e.target.id==='v-rec'&&VDRAFT){VDRAFT.rec=e.target.value;const n=VDRAFT.rec.split(/\n+/).filter(x=>x.trim()).length,s=document.querySelector('#vrecw summary .vd-s');if(s)s.textContent=vSelText([n?n+' '+plural(n,'строка','строки','строк'):''],'Добавить свой текст');}});
 window.__klappMemo={ready:()=>MEMO_READY.map(m=>m.id),own:()=>MEMO,draft:()=>VDRAFT&&{rec:VDRAFT.rec,memo:VDRAFT.memo,q:VDRAFT.q}};

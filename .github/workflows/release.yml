@@ -166,6 +166,7 @@ jobs:
         run: |
           python3 tools/qa_access.py "$URL"
           python3 tools/qa_mgr.py "$URL"
+          python3 tools/qa_school_studio.py "$URL"
           python3 tools/qa_home_roles.py "$URL"
           python3 tools/qa_acc_tamper.py "$URL"
           python3 tools/qa_generator.py

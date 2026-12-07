@@ -29,6 +29,9 @@ def start(p, fake=None, app_url=URL, access=ACC):
     pg.evaluate("()=>document.querySelectorAll('.fmtm,.celeb,#onb').forEach(e=>e.remove())")
     return b, pg, errs
 
+def reveal(pg, selector):
+    pg.locator(selector).evaluate("d=>d.open=true")
+
 # Закрытый блок куратора проверяем с настоящей подписью временным тестовым ключом, не меняя рабочий код.
 def curator_fixture():
     assert URL.startswith('file://'), 'Для проверки куратора нужен file:// URL собранного приложения'
@@ -105,7 +108,7 @@ with sync_playwright() as p:
     ok(pg.evaluate("()=>__klappCabHome.draft().kit")=='', 'набор снимается крестиком')
     ok(len([x for x in pg.evaluate("()=>__klappMemo.ready()") if x.startswith('d:')]) == 7, 'семь памяток при заболеваниях кожи')
     # 4.95: своё средство прямо из визита, индивидуальные подпись и инструкция, автоматический чек-ап.
-    pg.click('[data-vstep="3"]'); pg.wait_for_timeout(300)
+    pg.click('[data-vstep="3"]'); pg.wait_for_timeout(300); reveal(pg,'#vnxw')
     ok(pg.get_attribute('[data-vnd="2"]','aria-pressed')=='true' and 'Автоматически: через 2 дня' in pg.inner_text('#vnxw').replace('\xa0',' '), 'после обычной процедуры автоматически выбран чек-ап через 2 дня',pg.inner_text('#vnxw'))
     pg.click('[data-ccnew]'); pg.wait_for_timeout(200); pg.click('[data-ccsave]'); pg.wait_for_timeout(150)
     ok(pg.locator('#cc-name').count()==1, 'своё средство: название обязательно')
@@ -123,19 +126,19 @@ with sync_playwright() as p:
     ok(saved['url'].startswith('data:image/jpeg') and len(saved['url'])>1000, 'PNG/JPEG-бланк итогов визита формируется',saved['url'][:80])
     def botox_open():
         pg.evaluate(NAV, {'tab':'cab','view':'cvisit','cid':'c1'}); pg.wait_for_timeout(300)
-        pg.click('[data-vstep="2"]'); pg.wait_for_timeout(200); pg.click('[data-oproc="Ботулинотерапия"]'); pg.wait_for_timeout(150); pg.click('[data-vstep="3"]'); pg.wait_for_timeout(250)
+        pg.click('[data-vstep="2"]'); pg.wait_for_timeout(200); reveal(pg,'.vsec > .vdrop'); pg.click('[data-oproc="Ботулинотерапия"]'); pg.wait_for_timeout(150); pg.click('[data-vstep="3"]'); pg.wait_for_timeout(250); reveal(pg,'#vnxw')
     botox_open()
     ok(pg.get_attribute('[data-vnd="14"]','aria-pressed')=='true' and 'ботулинотерапии' in pg.inner_text('#vnxw'), 'после ботулинотерапии автоматически выбраны 14 дней',pg.inner_text('#vnxw'))
-    pg.click('[data-vstep="2"]'); pg.wait_for_timeout(150); pg.click('[data-oproc="Ботулинотерапия"]'); pg.click('[data-oproc="Биоревитализация"]'); pg.click('[data-vstep="3"]'); pg.wait_for_timeout(250)
+    pg.click('[data-vstep="2"]'); pg.wait_for_timeout(150); reveal(pg,'.vsec > .vdrop'); pg.click('[data-oproc="Ботулинотерапия"]'); pg.click('[data-oproc="Биоревитализация"]'); pg.click('[data-vstep="3"]'); pg.wait_for_timeout(250)
     ok(pg.get_attribute('[data-vnd="2"]','aria-pressed')=='true', 'автоматический срок пересчитывается при смене процедуры')
-    pg.click('[data-vstep="2"]'); pg.wait_for_timeout(150); pg.click('[data-oproc="Биоревитализация"]'); pg.click('[data-oproc="Ботулинотерапия"]'); pg.click('[data-vstep="3"]'); pg.wait_for_timeout(200); pg.locator('[data-vsave]:not([data-vsend])').click(); pg.wait_for_timeout(350)
+    pg.click('[data-vstep="2"]'); pg.wait_for_timeout(150); reveal(pg,'.vsec > .vdrop'); pg.click('[data-oproc="Биоревитализация"]'); pg.click('[data-oproc="Ботулинотерапия"]'); pg.click('[data-vstep="3"]'); pg.wait_for_timeout(200); pg.locator('[data-vsave]:not([data-vsend])').click(); pg.wait_for_timeout(350)
     ok(pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-cab-v1')).clients.find(x=>x.id==='c1').visits.at(-1).nx.d")==14, 'автоматические 14 дней сохраняются')
-    botox_open(); pg.click('[data-vnd="21"]'); pg.wait_for_timeout(150); pg.click('[data-vstep="2"]'); pg.wait_for_timeout(150); pg.click('[data-oproc="Биоревитализация"]'); pg.click('[data-vstep="3"]'); pg.wait_for_timeout(250)
+    botox_open(); pg.click('[data-vnd="21"]'); pg.wait_for_timeout(150); pg.click('[data-vstep="2"]'); pg.wait_for_timeout(150); reveal(pg,'.vsec > .vdrop'); pg.click('[data-oproc="Биоревитализация"]'); pg.click('[data-vstep="3"]'); pg.wait_for_timeout(250); reveal(pg,'#vnxw')
     ok(pg.get_attribute('[data-vnd="21"]','aria-pressed')=='true' and 'Автоматически:' not in pg.inner_text('#vnxw'), 'ручной срок не перезаписывается при смене процедур',pg.inner_text('#vnxw'))
     pg.locator('[data-vsave]:not([data-vsend])').click(); pg.wait_for_timeout(350)
     manual=pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-cab-v1')).clients.find(x=>x.id==='c1').visits.at(-1).nx")
     ok(manual['d']==21 and manual['auto']==0, 'ручной следующий визит сохранён без флага автоматики',manual)
-    pg.evaluate(NAV, {'tab':'cab','view':'cvisit','cid':'c1'}); pg.wait_for_timeout(250); pg.click('[data-vstep="2"]'); pg.wait_for_timeout(150); pg.click('[data-vstep="3"]'); pg.wait_for_timeout(250)
+    pg.evaluate(NAV, {'tab':'cab','view':'cvisit','cid':'c1'}); pg.wait_for_timeout(250); pg.click('[data-vstep="2"]'); pg.wait_for_timeout(150); pg.click('[data-vstep="3"]'); pg.wait_for_timeout(250); reveal(pg,'#vnxw')
     ok(pg.get_attribute('[data-vnd="2"]','aria-pressed')=='false' and pg.get_attribute('[data-vnd="14"]','aria-pressed')=='false' and 'Автоматически:' not in pg.inner_text('#vnxw'), 'без выполненной процедуры автоматический срок не создаётся')
     # 4.97: подробный черновик переживает перезапуск и осознанно удаляется без нового визита.
     pg.click('[data-vstep="2"]');pg.wait_for_timeout(150);pg.fill('#v-note','Подробный черновик QA');pg.wait_for_timeout(250)

@@ -70,8 +70,10 @@ with sync_playwright() as p:
   pv=[i for i in ids if i];pg.select_option('[data-pprod="0"]',ids[1]);pg.wait_for_timeout(150)
   chk('время экспозиции подставилось',pg.input_value('[data-pf="min"][data-pj="0"]')=='7')
   pg.select_option('[data-pprod="1"]',index=1);pg.wait_for_timeout(150)
-  # новый препарат прямо из шага
-  pg.locator('[data-padd]').tap();pg.wait_for_timeout(150);pg.select_option('[data-pcat="2"]','-1');pg.wait_for_timeout(150);pg.select_option('[data-pprod="2"]','__new');pg.wait_for_timeout(250)
+  # новый препарат прямо из обычного шага, без предварительной смены его типа
+  pg.locator('[data-padd]').tap();pg.wait_for_timeout(150)
+  chk('«Свой препарат» есть в списке обычного шага',pg.locator('[data-pprod="2"] option[value="__new"]').count()==1)
+  pg.select_option('[data-pprod="2"]','__new');pg.wait_for_timeout(250)
   pg.fill('[data-mf="name"]','Mask Y');pg.fill('[data-mf="min"]','20');pg.locator('[data-mysave]').tap();pg.wait_for_timeout(300)
   chk('из шага → назад в протокол с выбранным препаратом',pg.locator('#pr-name').count()==1 and pg.input_value('#pr-name')=='Комби-уход' and pg.input_value('[data-pf="min"][data-pj="2"]')=='20',pg.inner_text('#main')[:200])
   pg.locator('[data-psave2]').tap();pg.wait_for_timeout(300)

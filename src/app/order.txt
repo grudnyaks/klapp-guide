@@ -17,6 +17,7 @@ css/15-designs.css
 css/16-status.css
 css/17-mgr.css
 css/18-school.css
+css/18b-school-studio.css
 css/19-calendar.css
 shell/boot.html
 js/01-index.js
@@ -65,6 +66,7 @@ js/19-glow.js
 js/19b-game.js
 js/19c-gen.js
 js/19d-school.js
+js/19d-school-studio.js
 js/19e-reels.js
 js/20-content-update.js
 js/20b-code-update.js
