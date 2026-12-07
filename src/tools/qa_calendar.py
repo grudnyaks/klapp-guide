@@ -160,6 +160,7 @@ with sync_playwright() as p:
     if nx.count(): nx.click();pg.wait_for_timeout(250)
   chk('в визите есть поле времени следующего визита',pg.locator('[data-vnx="t"]').count()==1)
   if pg.locator('[data-vnx="t"]').count():
+    pg.locator('#vnxw > summary').click()
     pg.locator('[data-vnx="t"]').fill('09:15');pg.locator('[data-vnx="t"]').dispatch_event('change')
     pg.click('[data-vnk="check"]');pg.wait_for_timeout(200)
     chk('время сохраняется в черновике визита',pg.input_value('[data-vnx="t"]')=='09:15')
