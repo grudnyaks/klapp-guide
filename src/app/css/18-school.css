@@ -48,7 +48,7 @@
 .skl-type{margin:0 0 10px;padding:16px 18px;border-radius:18px;background:var(--sp)}.skl-type>b{font-weight:400;font-size:21px;color:var(--sg)}
 .skl-type dl{margin:8px 0 0}.skl-type dt{margin-top:8px;font-family:'Roboto Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--sm)}.skl-type dd{margin:3px 0 0;font-size:14.5px;line-height:1.4}
 .skl-hc{margin:6px 20px 0;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card)}.skl-hc>span{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
-.skl-pt{padding:0 20px}
+.skl-pt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 20px;max-width:100%;box-sizing:border-box}.skl-pt button{min-width:0;width:100%;padding:8px 4px;font-size:12px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
 /* 4.38 */
 .skl-lv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.skl-lv button{padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:var(--sp);color:var(--st);font:inherit;text-align:left}
 .skl-lv button b{display:block;font-weight:500;font-size:15px}.skl-lv button small{display:block;font-size:11.5px;color:var(--sm);margin-top:3px;line-height:1.3}.skl-lv button[aria-pressed="true"]{border-color:var(--sg);background:rgba(207,174,107,.14)}

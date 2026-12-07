@@ -20,7 +20,7 @@ let CAB={clients:[],nids:[]};
 const SAFE_ID=/^[\w:.-]{1,64}$/;
 function safeRec(x,pre){if(!x||typeof x!=='object')return null;if(!SAFE_ID.test(String(x.id||'')))x.id=pre+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   ['name','phone','note','skin','goal','year'].forEach(k=>{if(x[k]!=null&&typeof x[k]!=='string'&&typeof x[k]!=='number')delete x[k];});return x;}
-function safeCab(o){o.clients=(o.clients||[]).map(c=>safeRec(c,'c')).filter(Boolean);o.clients.forEach(c=>{['plans','visits','checkups'].forEach(k=>{if(!Array.isArray(c[k]))c[k]=[];c[k]=c[k].filter(x=>x&&typeof x==='object');c[k].forEach(x=>{if(x.id!=null&&!SAFE_ID.test(String(x.id)))x.id='x'+Math.random().toString(36).slice(2,9);if(x.item!=null&&!SAFE_ID.test(String(x.item)))x.item='';});});});return o;}
+function safeCab(o){o.clients=(o.clients||[]).map(c=>safeRec(c,'c')).filter(Boolean);o.clients.forEach(c=>{['plans','visits','checkups','events'].forEach(k=>{if(!Array.isArray(c[k]))c[k]=[];c[k]=c[k].filter(x=>x&&typeof x==='object');c[k].forEach(x=>{if(x.id!=null&&!SAFE_ID.test(String(x.id)))x.id='x'+Math.random().toString(36).slice(2,9);if(x.item!=null&&!SAFE_ID.test(String(x.item)))x.item='';if(x.group!=null&&!SAFE_ID.test(String(x.group)))x.group='';});});});return o;}
 try{const raw=localStorage.getItem(CAB_KEY); if(raw){const o=JSON.parse(raw); if(o&&Array.isArray(o.clients)) CAB=safeCab(o);}}catch(e){}
 CAB.nids=CAB.nids||[];
 CAB.clients.forEach(c=>(c.plans||[]).forEach(pl=>{const p=itemById[pl.item];if(p&&p.cm&&p.cm.fpd<0.5&&Math.abs(pl.fpd-1)<.01&&!pl.fpdEdited)pl.fpd=p.cm.fpd;}));
@@ -136,7 +136,7 @@ function planRow(c,pl,k,withClient){
   return `<div class="plan"><div class="hd">${anyThumb(k.p)}<span class="art">${esc(k.p.art)}</span><span class="tx"><button class="nm" style="text-align:left" data-item="${esc(k.p._id)}">${nice(k.p.name)}</button><div class="sb">${withClient?`<b style="color:var(--ink);font-weight:500">${esc(c.name)}</b> · `:''}${esc(k.p._l.name)} · ${esc(freqName(pl.fpd))}${pl.rebuy?' · повторных покупок: '+pl.rebuy:''}</div></span></div>
    ${planNotes(pl)}<div class="bar"><i class="${k.due?'due':''}" style="width:${Math.round(k.used*100)}%"></i></div>
    <div class="meta"><span>с ${fD(pl.start)} · хватит на ${k.days} ${plural(k.days,'день','дня','дней')}</span><b class="${k.due?'due':''}">${left}</b></div>
-   ${crmPlanNote(c,pl)}<div class="acts2"><button class="btn sm ${k.due?'red':''}" data-rebuy="${c.id}|${pl.id}">${I.check} Докупил</button>${crmPlanBtns(c,pl,k)}<button class="btn ghost sm" data-pedit="${c.id}|${pl.id}">Изменить</button>${k.p._f==='my'?'':`<button class="btn ghost sm" data-oq="${esc(k.p._id)}|${esc(k.p.art.split(' ')[0])}|1">＋ В заказ</button>`}${withClient?`<button class="btn ghost sm" data-cl="${c.id}">Карта клиента</button>`:''}</div></div>`;
+   ${crmPlanNote(c,pl)}<div class="acts2"><button class="btn sm ${k.due?'red':''}" data-rebuy="${c.id}|${pl.id}">${I.check} Повторная покупка</button>${crmPlanBtns(c,pl,k)}<button class="btn ghost sm" data-pedit="${c.id}|${pl.id}">Изменить</button>${k.p._f==='my'?'':`<button class="btn ghost sm" data-oq="${esc(k.p._id)}|${esc(k.p.art.split(' ')[0])}|1">＋ В заказ</button>`}${withClient?`<button class="btn ghost sm" data-cl="${c.id}">Карта клиента</button>`:''}</div></div>`;
 }
 VIEWS.csearch=function(s){setTop('Поиск в кабинете',true);
   return `<div class="sbox"><input id="csq" type="search" inputmode="search" autocomplete="off" placeholder="Клиент, телефон, препарат или протокол" value="${esc(s.q||'')}" aria-label="Поиск в кабинете"></div><div id="csres">${csResults(s.q||'')}</div>`;};
@@ -194,7 +194,7 @@ VIEWS.cedit=function(s){
   <div class="field"><div class="row2"><label><span style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Год рождения</span><input id="f-year" inputmode="numeric" maxlength="4" value="${esc(v.year||'')}"></label><label><span style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">День рождения</span><input id="f-bd" inputmode="numeric" maxlength="5" placeholder="ДД.ММ" value="${esc(v.bd?v.bd.slice(3,5)+'.'+v.bd.slice(0,2):'')}"></label>
    <label style="grid-column:1/-1"><span style="display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Тип кожи</span><select id="f-skin"><option value="">—</option>${SKIN.map(x=>`<option ${v.skin===x?'selected':''}>${x}</option>`).join('')}</select></label></div></div>
   <label class="field"><span>Заметки (аллергии, противопоказания, предпочтения)</span><textarea id="f-note">${esc(v.note||'')}</textarea></label>
-  <label class="check"><input type="checkbox" id="f-consent" ${v.consent?'checked':''}><span>Клиент дал согласие на обработку персональных данных</span></label>
+  <label class="check"><input type="checkbox" id="f-consent" ${v.consent?'checked':''}><span>Согласие на обработку персональных данных получено</span></label>
   <div class="cbtns" style="padding-top:12px"><button class="btn red" data-csave="${c?c.id:''}">Сохранить</button></div>`;
 };
 /* визит: черновик в памяти, чтобы отметки не терялись при перерисовке */

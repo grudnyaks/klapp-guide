@@ -13,8 +13,9 @@ function calEvents(from,to){const E={},add=(d,e)=>{if(d&&d>=from&&d<=to)(E[d]=E[
     vs.forEach((v,i)=>{
       if(v.date>=from&&v.date<=to){const dn=(typeof visitDone==='function'?visitDone(c,v):[]).map(x=>x.t).slice(0,2).join(', ');
         add(v.date,{k:'v',done:1,t:'',c,sub:dn||'Визит',act:'vshare',ref:c.id+'|'+v.id});}
-      if(v.nx&&i===vs.length-1&&!v.nx.done&&!v.nx.cancel){const d=vNxDate(v.date,v.nx);if(d&&d>v.date&&!(c.book&&c.book.dt))add(d,{k:v.nx.k==='check'?'c':'v',t:calT(v.nx.t),c,sub:(NXK[v.nx.k]||'Следующий визит')+(v.nx.note?' · '+v.nx.note:''),act:'ics',ref:c.id+'|nx'});}});
+      if(v.nx&&i===vs.length-1&&!v.nx.done&&!v.nx.cancel){const d=vNxDate(v.date,v.nx);if(d&&d>v.date)add(d,{k:v.nx.k==='check'?'c':'v',t:calT(v.nx.t),c,sub:(NXK[v.nx.k]||'Следующий визит')+(v.nx.note?' · '+v.nx.note:''),act:'ics',ref:c.id+'|nx'});}});
     if(c.book&&c.book.dt&&!c.book.done&&!c.book.cancel&&!calSup(c,c.book.dt))add(c.book.dt,{k:c.book.k==='check'?'c':'v',t:calT(c.book.t),c,sub:(NXK[c.book.k]||'Запись')+(c.book.note?' · '+c.book.note:''),act:'ics',ref:c.id+'|book'});
+    (c.events||[]).forEach(b=>{if(b.dt&&!b.done&&!b.cancel&&!calSup(c,b.dt))add(b.dt,{k:b.k==='check'?'c':'v',t:calT(b.t),c,sub:(b.group?'Курс · '+b.seq+'/'+b.total:NXK[b.k]||'Запись')+(b.note?' · '+b.note:''),act:'ics',ref:c.id+'|event|'+b.id});});
     (c.plans||[]).forEach(pl=>{if(pl.status!=='active')return;const k=planCalc(pl);if(!k)return;add(k.end<t?t:k.end,{k:'w',t:'',c,sub:(k.end<t?'Закончился ':'Заканчивается ')+'«'+k.p.name+'»',act:'crm',ref:c.id+'|remind|'+pl.id});});
     try{const co=clientCourse(c);if(co&&co.state!=='done'&&co.state!=='lapsed')add(co.from<t&&co.state!=='wait'?t:co.from,{k:'w',t:'',c,sub:'Пора на '+co.next+'-ю процедуру курса',act:'crm',ref:c.id+'|invite|'+co.k._id});}catch(e){}
     if(/^\d\d-\d\d$/.test(c.bd||'')){for(let y=+from.slice(0,4);y<=+to.slice(0,4);y++)add(y+'-'+c.bd,{k:'bd',t:'',c,sub:'День рождения — поздравить',act:'crm',ref:c.id+'|bd|'});}});
@@ -46,28 +47,43 @@ function calWrap(s,head,grid,E,sel,from,to,mode){const t=todayS(),L=E[sel]||[];
    <div class="callg">${Object.entries(CAL_K).map(([k,l])=>`<span><i class="ck-${k}"></i>${l}</span>`).join('')}</div>
    ${sel!==t?`<div class="cbtns" style="padding:2px 0 0"><button class="btn ghost sm" data-cald="${t}">Сегодня</button></div>`:''}
    ${day}
-   ${CAB.clients.length?`<div class="cbtns" style="padding-top:10px"><button class="btn red" data-calbook="${sel>=t?sel:t}">+ Записать на ${esc(fD(sel>=t?sel:t))}</button></div>`:`<p class="snote">Добавьте первого клиента — и календарь заполнится сам из визитов и назначений.</p>`}</div>`;}
+   ${CAB.clients.length?`<div class="cbtns" style="padding-top:10px"><button class="btn red" data-calbook="${sel>=t?sel:t}">+ Записать на ${esc(fD(sel>=t?sel:t))}</button><button class="btn ghost" data-calcourse="${sel>=t?sel:t}">Записать на курс</button></div>`:`<p class="snote">Добавьте первого клиента — и календарь заполнится сам из визитов и назначений.</p>`}</div>`;}
 /* запись из календаря — тот же «следующий визит», только без нового визита */
 let CALB=null;
 function calBook(d,cid){CALB={ref:'',d,cid:cid||'',k:'proc',t:'',note:''};calBookSheet();}
-function calSource(ref){const [cid,w]=String(ref||'').split('|'),c=cById(cid);if(!c||(w!=='book'&&w!=='nx'))return null;if(w==='book')return c.book?{c,w,src:c.book,v:null}:null;
+function calSource(ref){const [cid,w,id]=String(ref||'').split('|'),c=cById(cid);if(!c||(w!=='book'&&w!=='nx'&&w!=='event'))return null;if(w==='book')return c.book?{c,w,src:c.book,v:null}:null;
+  if(w==='event'){const src=(c.events||[]).find(x=>x.id===id);return src?{c,w,src,v:null}:null;}
   const vs=(c.visits||[]).slice().sort((a,b)=>a.date<b.date?-1:1),v=vs[vs.length-1];return v&&v.nx?{c,w,src:v.nx,v}:null;}
 function calBookSheet(){const B=CALB,L=CAB.clients.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru'));
-  sheet(`<b>${B.ref?'Перенести запись':'Записать клиента'}</b>
+  sheet(`<b>${B.course?'Изменить событие курса':B.ref?'Перенести запись':'Записать клиента'}</b>
    <label class="field"><span>Клиент</span><select id="cbk-c"${B.ref?' disabled':''}><option value="">— выберите —</option>${L.map(c=>`<option value="${esc(c.id)}"${c.id===B.cid?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
    <div class="fsz stsg" role="group" style="margin:6px 0">${[['proc','процедура'],['check','чек-ап']].map(([k,l])=>`<button data-cbkk="${k}" aria-pressed="${B.k===k}">${l}</button>`).join('')}</div>
    ${B.k==='check'?'<p class="snote" style="margin:0 0 8px">Дистанционно: адрес и геометка в сообщение клиенту не добавляются.</p>':''}
    <div class="row2"><label class="field"><span>Дата</span><input id="cbk-d" type="date" value="${esc(B.d)}" min="${todayS()}"></label><label class="field"><span>Время</span><input id="cbk-t" type="time" value="${esc(B.t)}"></label></div>
    <label class="field"><span>Комментарий</span><input id="cbk-n" maxlength="80" placeholder="Например: пилинг, 2-я из 4" value="${esc(B.note)}"></label>
-   <button class="btn red" data-cbksave>${B.ref?'Сохранить новую дату':'Записать'}</button><button class="cx2" data-sheetx>Отмена</button>`);}
+   ${B.course?'<p class="snote" style="margin:0 0 8px">Изменится только это событие, остальные даты курса останутся прежними.</p>':''}<button class="btn red" data-cbksave>${B.course?'Сохранить изменения':B.ref?'Сохранить новую дату':'Записать'}</button><button class="cx2" data-sheetx>Отмена</button>`);}
 function calBookRead(){const v=id=>{const e=document.getElementById(id);return e?e.value:'';};if(!CALB)return;CALB.cid=v('cbk-c')||CALB.cid;CALB.d=v('cbk-d')||CALB.d;CALB.t=v('cbk-t');CALB.note=v('cbk-n').trim();}
-function calMove(ref){const S=calSource(ref),E=calEv(ref);if(!S||!E){toast('Не нашли запись');return;}CALB={ref,d:E.d,cid:S.c.id,k:S.src.k==='check'?'check':'proc',t:S.src.t||'',note:S.src.note||''};calBookSheet();}
+/* Несколько событий одного курса хранятся раздельно: дату, время и комментарий меняем только у выбранного. */
+let CALC=null;
+function calCourse(d,cid){CALC={d:/^\d{4}-\d\d-\d\d$/.test(d||'')?d:todayS(),cid:cid||'',n:4,gap:14,t:'10:00',note:''};calCourseSheet();}
+function calCourseRead(){if(!CALC)return;const v=id=>{const e=document.getElementById(id);return e?e.value:'';};CALC.cid=v('cbc-c')||CALC.cid;CALC.d=v('cbc-d');CALC.t=v('cbc-t');CALC.n=+v('cbc-n');CALC.gap=+v('cbc-i');CALC.note=v('cbc-note').trim();}
+function calCoursePreview(){calCourseRead();const e=document.getElementById('cbc-preview');if(!e||!CALC)return;const ok=/^\d{4}-\d\d-\d\d$/.test(CALC.d)&&Number.isInteger(CALC.n)&&CALC.n>=2&&CALC.n<=30&&Number.isInteger(CALC.gap)&&CALC.gap>=1&&CALC.gap<=180;e.textContent=ok?`${CALC.n} ${plural(CALC.n,'процедура','процедуры','процедур')}: с ${fD(CALC.d)} по ${fD(addD(CALC.d,(CALC.n-1)*CALC.gap)).replace(/\.$/,'')}. Каждое событие можно изменить отдельно.`:'Укажите дату, от 2 до 30 процедур и интервал от 1 до 180 дней.';}
+function calCourseSheet(){const C=CALC,L=CAB.clients.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  sheet(`<b>Записать на курс</b><p class="snote" style="margin:-4px 0 10px">Приложение создаст отдельную запись для каждой процедуры. Потом любую дату можно перенести или отменить отдельно.</p>
+   <label class="field"><span>Клиент</span><select id="cbc-c"><option value="">— выберите —</option>${L.map(c=>`<option value="${esc(c.id)}"${c.id===C.cid?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+   <div class="row2"><label class="field"><span>Первый визит</span><input id="cbc-d" type="date" value="${esc(C.d)}" min="${todayS()}"></label><label class="field"><span>Время</span><input id="cbc-t" type="time" value="${esc(C.t)}"></label></div>
+   <div class="row2"><label class="field"><span>Процедур</span><input id="cbc-n" type="number" inputmode="numeric" min="2" max="30" step="1" value="${C.n}"></label><label class="field"><span>Интервал, дней</span><input id="cbc-i" type="number" inputmode="numeric" min="1" max="180" step="1" value="${C.gap}"></label></div>
+   <label class="field"><span>Название или комментарий</span><input id="cbc-note" maxlength="80" placeholder="Например: курс пилингов" value="${esc(C.note)}"></label>
+   <p class="snote" id="cbc-preview" style="margin:0 0 10px"></p><button class="btn red" data-cbcsave>Записать курс</button><button class="cx2" data-sheetx>Отмена</button>`);calCoursePreview();}
+function calCourseSave(){calCourseRead();const C=CALC,c=C&&cById(C.cid);if(!c){toast('Выберите клиента');return;}if(!/^\d{4}-\d\d-\d\d$/.test(C.d)){toast('Укажите дату первого визита');return;}if(!Number.isInteger(C.n)||C.n<2||C.n>30){toast('Укажите от 2 до 30 процедур');return;}if(!Number.isInteger(C.gap)||C.gap<1||C.gap>180){toast('Интервал — от 1 до 180 дней');return;}
+  const group=uid();c.events=(c.events||[]).concat(Array.from({length:C.n},(_,i)=>({id:uid(),group,seq:i+1,total:C.n,k:'proc',dt:addD(C.d,i*C.gap),t:C.t,note:C.note})));cabSave();closeSheet();toast('Курс записан: '+C.n+' '+plural(C.n,'процедура','процедуры','процедур'));calGo(Object.assign({},state,{cd:C.d}));CALC=null;}
+function calMove(ref){const S=calSource(ref),E=calEv(ref);if(!S||!E){toast('Не нашли запись');return;}CALB={ref,d:E.d,cid:S.c.id,k:S.src.k==='check'?'check':'proc',t:S.src.t||'',note:S.src.note||'',course:!!S.src.group};calBookSheet();}
 function calManage(ref){const E=calEv(ref);if(!E){toast('Не нашли запись');return;}
-  sheet(`<b>${E.k==='check'?'Чек-ап':'Запись'} · ${esc(E.c.name)}</b><p class="snote" style="margin:-4px 0 10px">${esc(fD(E.d))}${E.t?' · '+esc(E.t):''}. ${E.k==='check'?'Дистанционно, без адреса и геометки.':'Можно отправить приглашение, изменить дату или отменить запись.'}</p>
+  sheet(`<b>${E.course?'Курс · '+E.course.seq+'/'+E.course.total:E.k==='check'?'Чек-ап':'Запись'} · ${esc(E.c.name)}</b><p class="snote" style="margin:-4px 0 10px">${esc(fD(E.d))}${E.t?' · '+esc(E.t):''}. ${E.k==='check'?'Дистанционно, без адреса и геометки.':'Можно отправить приглашение, изменить дату или отменить запись.'}${E.course?' Изменения затронут только это событие.':''}</p>
    ${E.k==='check'?`<button class="btn red" data-calcheck="${esc(ref)}">Завершить чек-ап</button>`:''}
-   <button class="btn ${E.k==='check'?'':'red'}" data-vsopen="${esc(ref)}">Отправить клиенту</button><button class="btn ghost" data-calics="${esc(ref)}">В мой календарь</button><button class="btn ghost" data-calmove="${esc(ref)}">Перенести</button><button class="btn ghost" data-calcancel="${esc(ref)}" style="border-color:var(--red);color:var(--red)">Отменить запись</button><button class="cx2" data-sheetx>Закрыть</button>`);}
-function calCancel(ref){const E=calEv(ref);if(!E){toast('Не нашли запись');return;}sheet(`<b>Отменить запись?</b><p class="snote" style="margin:-4px 0 10px">${esc(E.c.name)} · ${esc(fD(E.d))}${E.t?' в '+esc(E.t):''}. Запись исчезнет из активных дел, её можно будет сразу восстановить.</p><button class="btn red" data-calcancelok="${esc(ref)}">Отменить запись</button><button class="cx2" data-sheetx>Оставить</button>`);}
-function calCancelDo(ref){const S=calSource(ref);if(!S||S.src.done||S.src.cancel)return;const old=JSON.parse(JSON.stringify(S.src));S.src.cancel=1;S.src.cancelAt=todayS();cabSave();closeSheet();toast('Запись отменена');render(false);undoToast('Запись отменена',()=>{if(S.w==='book')S.c.book=old;else if(S.v)S.v.nx=old;cabSave();render(false);});}
+   <button class="btn ${E.k==='check'?'':'red'}" data-vsopen="${esc(ref)}">Отправить клиенту</button><button class="btn ghost" data-calics="${esc(ref)}">В мой календарь</button><button class="btn ghost" data-calmove="${esc(ref)}">${E.course?'Изменить событие':'Перенести'}</button><button class="btn ghost" data-calcancel="${esc(ref)}" style="border-color:var(--red);color:var(--red)">Отменить запись</button><button class="cx2" data-sheetx>Закрыть</button>`);}
+function calCancel(ref){const E=calEv(ref);if(!E){toast('Не нашли запись');return;}sheet(`<b>Отменить запись?</b><p class="snote" style="margin:-4px 0 10px">${esc(E.c.name)} · ${esc(fD(E.d))}${E.t?' в '+esc(E.t):''}. Запись исчезнет из активных дел, её можно будет сразу восстановить.${E.course?' Остальные события курса сохранятся.':''}</p><button class="btn red" data-calcancelok="${esc(ref)}">Отменить запись</button><button class="cx2" data-sheetx>Оставить</button>`);}
+function calCancelDo(ref){const S=calSource(ref);if(!S||S.src.done||S.src.cancel)return;const old=JSON.parse(JSON.stringify(S.src));S.src.cancel=1;S.src.cancelAt=todayS();cabSave();closeSheet();toast('Запись отменена');render(false);undoToast('Запись отменена',()=>{if(S.w==='book')S.c.book=old;else if(S.w==='event'){const i=(S.c.events||[]).indexOf(S.src);if(i>=0)S.c.events[i]=old;}else if(S.v)S.v.nx=old;cabSave();render(false);});}
 /* 4.97: короткий результат дистанционного чек-апа — отдельная история, не полноценный визит. */
 const CHECK_R={contact:'Связались',followup:'Нужно уточнить',visit:'Предложен визит'};
 let CALCHK=null;
@@ -84,9 +100,10 @@ function checkupHistory(c){const L=(c.checkups||[]).slice().sort((a,b)=>(a.done|
 {const _v=VIEWS.cclient;VIEWS.cclient=function(s){const h=_v.apply(this,arguments),c=cById(s.id);if(!c)return h;const k='<div class="grp">Визиты · ',i=h.indexOf(k);return i<0?h:h.slice(0,i)+checkupHistory(c)+h.slice(i);};}
 /* «В календарь телефона»: .ics с двумя напоминаниями или Google Календарь */
 function calEv(ref){const S=calSource(ref);if(!S||S.src.done||S.src.cancel)return null;const c=S.c;let k,d,t,note;
-  if(S.w==='book'){({k,dt:d,t,note}=S.src);}else{k=S.src.k;d=vNxDate(S.v.date,S.src);t=S.src.t||'';note=S.src.note||'';}
+  if(S.w==='book'||S.w==='event'){({k,dt:d,t,note}=S.src);}else{k=S.src.k;d=vNxDate(S.v.date,S.src);t=S.src.t||'';note=S.src.note||'';}
   if(!/^\d{4}-\d\d-\d\d$/.test(d||''))return null;if(!/^\d\d:\d\d$/.test(t||''))t='10:00';   /* 4.48: без времени — час выбранного дня, 10:00–11:00 */
-  return {c,d,t,k,title:(NXK[k]||'Визит')+': '+c.name,desc:[k==='check'?'Формат: дистанционно':'',note,c.phone?'Телефон: '+c.phone:''].filter(Boolean).join('\n')};}
+  const course=S.src.group?{seq:S.src.seq,total:S.src.total}:null;
+  return {c,d,t,k,course,title:(NXK[k]||'Визит')+(course?' '+course.seq+'/'+course.total:'')+': '+c.name,desc:[k==='check'?'Формат: дистанционно':'',course?'Событие курса: '+course.seq+' из '+course.total:'',note,c.phone?'Телефон: '+c.phone:''].filter(Boolean).join('\n')};}
 const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);
 function calIcs(E){const d=E.d.replace(/-/g,''),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   const st=E.t?`DTSTART:${d}T${E.t.replace(':','')}00\r\nDTEND:${d}T${String(Math.min(23,+E.t.slice(0,2)+1)).padStart(2,'0')}${E.t.slice(3,5)}00`:`DTSTART;VALUE=DATE:${d}\r\nDTEND;VALUE=DATE:${addD(E.d,1).replace(/-/g,'')}`;
@@ -115,7 +132,7 @@ function calIcsAsk(ref){const E=calEv(ref);if(!E){toast('Не нашли зап�
    <button class="btn red" data-calicsgo="file">Календарь телефона</button><button class="btn" data-calicsgo="g">Google Календарь</button><button class="cx2" data-sheetx>Отмена</button>`);}
 VIEWS.cab=(_cab=>function(s){if(!calOk()||s.cv!=='cal'){const h=_cab.apply(this,arguments);return calOk()?calSeg(s)+h:h;}
   setTop('',false);return (typeof isViewerReal==='function'&&isViewerReal()?vaSeg():'')+calSeg(s)+calHTML(s);})(VIEWS.cab);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-calv],[data-cald],[data-calnav],[data-calm],[data-calbook],[data-cbkk],[data-cbksave],[data-calmanage],[data-calmove],[data-calcancel],[data-calcancelok],[data-calcheck],[data-chkr],[data-ccksave],[data-calics],[data-calicsgo],[data-calupd],[data-calicsfile]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-calv],[data-cald],[data-calnav],[data-calm],[data-calbook],[data-calcourse],[data-cbkk],[data-cbksave],[data-cbcsave],[data-calmanage],[data-calmove],[data-calcancel],[data-calcancelok],[data-calcheck],[data-chkr],[data-ccksave],[data-calics],[data-calicsgo],[data-calupd],[data-calicsfile]');if(!b)return;const d=b.dataset;
   if(d.calv!==undefined){calGo(Object.assign({},state,{cv:d.calv||undefined,cd:undefined}));return;}
   if(d.cald){calGo(Object.assign({},state,{cd:d.cald}));return;}
   if(d.calm){const y=main.scrollTop;LSset('klapp-calm',d.calm);render(false);main.scrollTop=y;return;}
@@ -128,15 +145,18 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(d.chkr&&CALCHK){calCheckRead();CALCHK.r=CHECK_R[d.chkr]?d.chkr:'contact';calCheckSheet();return;}
   if('ccksave' in d){calCheckSave();return;}
   if(d.calbook){if(/^\d{4}-\d\d-\d\d$/.test(d.calbook))calBook(d.calbook);else calBook(todayS(),d.calbook);return;}
+  if(d.calcourse){if(/^\d{4}-\d\d-\d\d$/.test(d.calcourse))calCourse(d.calcourse);else calCourse(todayS(),d.calcourse);return;}
+  if('cbcsave' in d&&CALC){calCourseSave();return;}
   if(d.cbkk&&CALB){calBookRead();CALB.k=d.cbkk;calBookSheet();return;}
   if('cbksave' in d&&CALB){calBookRead();const c=cById(CALB.cid);if(!c){toast('Выберите клиента');return;}if(!CALB.d){toast('Укажите дату');return;}const moved=!!CALB.ref,S=moved?calSource(CALB.ref):null;
     if(moved&&(!S||S.c!==c)){toast('Не нашли прежнюю запись');return;}
-    if(S)Object.assign(S.src,{k:CALB.k,dt:CALB.d,d:0,t:CALB.t,note:CALB.note,auto:0});else c.book={k:CALB.k,dt:CALB.d,t:CALB.t,note:CALB.note};
-    if(S){delete S.src.done;delete S.src.doneAt;delete S.src.cancel;delete S.src.cancelAt;}cabSave();closeSheet();toast((moved?'Запись перенесена: ':'Записано: ')+c.name+', '+fD(CALB.d)+(CALB.t?' в '+CALB.t:''));calGo(Object.assign({},state,{cd:CALB.d}));CALB=null;return;}
+    if(S)Object.assign(S.src,{k:CALB.k,dt:CALB.d,d:0,t:CALB.t,note:CALB.note,auto:0});else if(c.book&&c.book.dt&&!c.book.done&&!c.book.cancel){c.events=(c.events||[]).concat({id:uid(),group:'',k:CALB.k,dt:CALB.d,t:CALB.t,note:CALB.note});}else c.book={k:CALB.k,dt:CALB.d,t:CALB.t,note:CALB.note};
+    if(S){delete S.src.done;delete S.src.doneAt;delete S.src.cancel;delete S.src.cancelAt;}cabSave();closeSheet();toast((moved?(CALB.course?'Событие изменено: ':'Запись перенесена: '):'Записано: ')+c.name+', '+fD(CALB.d)+(CALB.t?' в '+CALB.t:''));calGo(Object.assign({},state,{cd:CALB.d}));CALB=null;return;}
   if(d.calics){calIcsAsk(d.calics);return;}
   if('calupd' in d){closeSheet();openExt('https://gru-pro.ru/');return;}
   if('calicsfile' in d&&CALE){const E=CALE;closeSheet();shareFile('KLAPP-'+E.d+'.ics','text/calendar',btoa(unescape(encodeURIComponent(calIcs(E)))),E.title);return;}
   if(d.calicsgo&&CALE){const E=CALE;closeSheet();if(d.calicsgo==='g'){openExt(calGoogle(E));return;}calPhone(E);return;}
 },true);
+document.addEventListener('input',e=>{if(CALC&&e.target&&e.target.closest&&e.target.closest('#fmtm')&&/^cbc-/.test(e.target.id||''))calCoursePreview();});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-calhome]');if(!b)return;e.preventDefault();go({tab:'cab',view:'cab',cv:'cal'});});
 window.__klappCal={events:(a,b)=>calEvents(a,b),ics:ref=>{const E=calEv(ref);return E?calIcs(E):''},google:ref=>{const E=calEv(ref);return E?calGoogle(E):''},phone:ref=>{const E=calEv(ref);return E?calPhone(E):Promise.resolve();}};

@@ -62,7 +62,7 @@ function vsText(E,tpl){const first=String(E.c.name||'').trim().split(/\s+/)[0]||
 /* .ics для клиента: его взгляд — «Визит к косметологу», место — ваш адрес */
 function vsIcs(E){const who=(QZS.name||'').trim(),sal=(PRO.salon||'').trim(),remote=vsRemote(E),g=remote?'':vsGeo(),point=remote?null:(vsGeoPoint(PRO.map)||vsPointCache(vsGeoAddr()));
   const t=calIcs({c:E.c,d:E.d,t:E.t,title:(vsKind(E)==='визит'?'Визит к косметологу':vsKind(E)[0].toUpperCase()+vsKind(E).slice(1))+(sal?' · '+sal:who?' · '+who:''),
-    desc:[remote?'Формат: дистанционно':'',who?'Косметолог: '+who:'',PRO.phone?'Телефон: '+PRO.phone:'',g?(point?'Маршрут в Яндекс Карты: ':'Яндекс Карты: ')+g:''].filter(Boolean).join('\n'),url:g,geo:point});
+    desc:[remote?'Формат: дистанционно':'',E.course?'Событие курса: '+E.course.seq+' из '+E.course.total:'',who?'Косметолог: '+who:'',PRO.phone?'Телефон: '+PRO.phone:'',g?(point?'Маршрут в Яндекс Карты: ':'Яндекс Карты: ')+g:''].filter(Boolean).join('\n'),url:g,geo:point});
   const a=remote?'':vsAddr();return a?t.replace('\r\nSUMMARY:','\r\nLOCATION:'+icsEsc(a)+'\r\nSUMMARY:'):t;}
 let VSE=null;
 function vsSheet(ref){const E=calEv(ref);if(!E){toast('Не нашли запись');return;}VSE=E;const d=crmDigits(E.c.phone),remote=vsRemote(E);
@@ -77,9 +77,10 @@ function vsTplSheet(){const remote=vsRemote(VSE);sheet(`<b>Шаблон сооб
 /* блок «Запланировано» в карте клиента */
 function vsPlanned(c){const t=todayS(),E=calEvents(t,addD(t,370)),L=[];
   Object.keys(E).sort().forEach(d=>E[d].forEach(e=>{if(e.c===c&&e.act==='ics')L.push(Object.assign({d},e));}));
-  if(!L.length)return `<div class="grp">Запланировано</div><p class="snote" style="padding:0 20px 4px">Следующего визита нет. Запишите клиента из календаря или отметьте «следующий визит» в конце визита.</p><div class="cbtns" style="padding-top:6px"><button class="btn ghost sm" data-calbook="${esc(c.id)}">${I.plus} Записать</button></div>`;
+  const actions=`<div class="cbtns" style="padding-top:6px"><button class="btn ghost sm" data-calbook="${esc(c.id)}">${I.plus} Ещё запись</button><button class="btn ghost sm" data-calcourse="${esc(c.id)}">${I.plus} Записать на курс</button></div>`;
+  if(!L.length)return `<div class="grp">Запланировано</div><p class="snote" style="padding:0 20px 4px">Будущих записей нет. Добавьте одну запись или сразу весь курс с нужным интервалом.</p>`+actions;
   return `<div class="grp">Запланировано · ${L.length}</div>`+L.map(e=>`<div class="vsp"><div class="tx"><b>${esc(fD(e.d))}${e.t?' · '+esc(e.t):''}</b><span>${esc(e.sub)}</span></div>
-   <div class="vspb"><button class="btn red sm" data-vsopen="${esc(e.ref)}">Отправить клиенту</button><button class="btn ghost sm" data-calics="${esc(e.ref)}">В мой календарь</button></div></div>`).join('');}
+   <div class="vspb"><button class="btn red sm" data-vsopen="${esc(e.ref)}">Отправить клиенту</button><button class="btn ghost sm" data-calmove="${esc(e.ref)}">Изменить</button><button class="btn ghost sm" data-calics="${esc(e.ref)}">В мой календарь</button></div></div>`).join('')+actions;}
 VIEWS.cclient=(_v=>function(s){const h=_v.apply(this,arguments);const c=cById(s.id);if(!c||typeof calEvents!=='function')return h;
   const k='<div class="grp">Визиты · ';const i=h.indexOf(k);return i<0?h+vsPlanned(c):h.slice(0,i)+vsPlanned(c)+h.slice(i);})(VIEWS.cclient);
 /* в окне «В календарь телефона» — ещё и «Отправить клиенту» */

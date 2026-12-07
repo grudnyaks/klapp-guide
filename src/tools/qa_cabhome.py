@@ -1,8 +1,11 @@
 """4.64: кабинет по чек-листу Сергея — порядок главного экрана, «Пора напомнить» по клиенту, «Сегодня» свёрнуто,
 «Мой месяц» в начале месяца, один вход в визит, анамнез из прошлого визита, набор и препараты в одном поле, без аппаратной диагностики.
 Запуск: python3 tools/qa_cabhome.py URL tools/qa_seed.js"""
-import sys, json
+import sys, json, base64, datetime, tempfile, os
 from playwright.sync_api import sync_playwright
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 URL, SEED = sys.argv[1], open(sys.argv[2]).read()
 ACC = json.dumps({'k': 's1', 'i': 'QA0001', 'n': 'Мария Петрова', 's': 'Клиника', 'd': '2026-11-01', 'e': '9999-12-31', 'st': 2, 'r': 'c', 'c': 'KP1.x.y', 't': '2026-11-01'})
 NAV = "s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
@@ -12,19 +15,34 @@ fails = []
 def ok(c, m, extra=''):
     print(('✓ ' if c else '✗ ') + m + ('' if c else '  ← ' + str(extra)[:300]))
     if not c: fails.append(m)
-def start(p, fake=None):
+def start(p, fake=None, app_url=URL, access=ACC):
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 360, 'height': 1600})
     # Внешняя сеть заблокирована; при запуске по HTTP разрешён только локальный каталог приложения.
-    base = URL.rsplit('/', 1)[0] + '/' if URL.startswith('http') else ''
+    base = app_url.rsplit('/', 1)[0] + '/' if app_url.startswith('http') else ''
     pg.route('http*://**', lambda r: r.continue_() if base and r.request.url.startswith(base) else r.abort())
     if fake: pg.add_init_script("(()=>{const T=new Date('%s').getTime(),R=Date,o=R.now();class D extends R{constructor(...a){super(...(a.length?a:[T+(R.now()-o)]));}static now(){return T+(R.now()-o);}};window.Date=D;})()" % fake)
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(URL); pg.wait_for_timeout(800); pg.evaluate(SEED)
+    pg.goto(app_url); pg.wait_for_timeout(800); pg.evaluate(SEED)
     # Дата курса относительная: блок «Пора пригласить» не должен исчезать с возрастом общего QA-сидера.
     pg.evaluate("""()=>{const C=JSON.parse(localStorage.getItem('klapp-cab-v1')),c=C.clients.find(x=>x.id==='c2'),d=new Date();d.setDate(d.getDate()-8);c.visits[0].date=d.toISOString().slice(0,10);localStorage.setItem('klapp-cab-v1',JSON.stringify(C));}""")
-    pg.evaluate(f"localStorage.setItem('klapp-acc',{json.dumps(ACC)});localStorage.setItem('klapp-stat',JSON.stringify({{ok:0}}));localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"')"); pg.reload(); pg.wait_for_function(READY, timeout=15000)
+    pg.evaluate(f"localStorage.setItem('klapp-acc',{json.dumps(access)});localStorage.setItem('klapp-stat',JSON.stringify({{ok:0}}));localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"')"); pg.reload(); pg.wait_for_function(READY, timeout=15000)
     pg.evaluate("()=>document.querySelectorAll('.fmtm,.celeb,#onb').forEach(e=>e.remove())")
     return b, pg, errs
+
+# Закрытый блок куратора проверяем с настоящей подписью временным тестовым ключом, не меняя рабочий код.
+def curator_fixture():
+    assert URL.startswith('file://'), 'Для проверки куратора нужен file:// URL собранного приложения'
+    key=ec.generate_private_key(ec.SECP256R1()); pub=key.public_key().public_numbers()
+    b64=lambda b:base64.urlsafe_b64encode(b).rstrip(b'=').decode()
+    payload={'v':1,'k':'s1','i':'QACUR98','n':'Куратор QA','s':'','d':datetime.date.today().isoformat(),'e':'9999-12-31','r':'k'}
+    body=b64(json.dumps(payload,ensure_ascii=False,separators=(',',':')).encode())
+    r,s=decode_dss_signature(key.sign(('KP1.'+body).encode(),ec.ECDSA(hashes.SHA256())))
+    code='KP1.'+body+'.'+b64(r.to_bytes(32,'big')+s.to_bytes(32,'big'))
+    html=open(URL[7:],encoding='utf-8').read(); mark="const ACC_KEYS={s1:{x:'"; i=html.index(mark); j=html.index('}}',i)
+    html=html[:i]+"const ACC_KEYS={s1:{x:'%s',y:'%s'}}"%(b64(pub.x.to_bytes(32,'big')),b64(pub.y.to_bytes(32,'big')))+html[j+2:]
+    path=os.path.join(tempfile.mkdtemp(),'cabhome-curator.html');open(path,'w',encoding='utf-8').write(html)
+    return 'file://'+path,json.dumps(dict(payload,c=code,t=datetime.date.today().isoformat()),ensure_ascii=False)
+CURATOR_URL,CURATOR_ACC=curator_fixture()
 with sync_playwright() as p:
     b, pg, errs = start(p)
     pg.evaluate(NAV, {'tab': 'cab', 'view': 'cab'})
@@ -46,7 +64,7 @@ with sync_playwright() as p:
     if ncl > 3:
         pg.click('[data-chmdall="1"]'); pg.wait_for_timeout(300); ok(pg.locator('.chm-due').count() == ncl, '«Ещё N клиентов» раскрывает всех')
     first = pg.locator('.chm-due').first
-    ok(first.locator('[data-rebuy]').count() >= 1 and first.locator('[data-pedit]').count() == 0 and first.locator('[data-oq]').count() == 0, 'на виду только «Написать» и «Докупил»')
+    ok(first.locator('[data-rebuy]').count() >= 1 and first.locator('[data-pedit]').count() == 0 and first.locator('[data-oq]').count() == 0, 'на виду только «Написать» и «Повторная покупка»')
     pg.locator('.chm-due').first.locator('[data-chmmenu]').first.click(); pg.wait_for_timeout(250)
     t = pg.inner_text('#fmtm')
     ok('Изменить назначение' in t and 'Карта клиента' in t, '«⋯» — изменить, в заказ, карта', t)
@@ -143,6 +161,20 @@ with sync_playwright() as p:
     pg.reload();pg.wait_for_function(READY,timeout=15000);pg.evaluate(NAV,{'tab':'cab','view':'cquick','cid':'c1'});pg.wait_for_timeout(300)
     ok(pg.input_value('#v-note')=='','сохранённый быстрый визит не восстанавливается повторно как черновик')
     ok(not errs, 'без ошибок JS', errs); b.close()
+    # 4.98: нейтральный блок «Как говорить с клиентом» не создаёт горизонтальную прокрутку.
+    b, pg, errs = start(p, app_url=CURATOR_URL, access=CURATOR_ACC)
+    ok(pg.evaluate("()=>__klappAcc.role()")=='k', 'тестовый доступ куратора принят')
+    pg.evaluate(NAV, {'tab':'cab','view':'cclient','id':'c1'}); pg.wait_for_timeout(400)
+    ok(pg.locator('.grp', has_text='Как говорить с клиентом').count()==1 and 'Как с ней говорить' not in pg.inner_text('#main'), 'нейтральный заголовок «Как говорить с клиентом»')
+    ok(pg.locator('.skl-pt button').count()==4, 'в карте четыре компактные кнопки стиля общения')
+    for width, zoom in [(320,1),(360,1.25),(360,1.4),(390,1.4)]:
+        pg.set_viewport_size({'width':width,'height':1000})
+        pg.evaluate("z=>localStorage.setItem('klapp-fs',JSON.stringify({z}))", zoom)
+        pg.reload(); pg.wait_for_function(READY, timeout=15000)
+        pg.evaluate(NAV, {'tab':'cab','view':'cclient','id':'c1'}); pg.wait_for_timeout(350)
+        size=pg.evaluate("""()=>{const m=document.querySelector('#main'),g=document.querySelector('.skl-pt'),de=document.scrollingElement,B=[...g.querySelectorAll('button')].map(b=>{const r=b.getBoundingClientRect();return {l:r.left,r:r.right,w:r.width,h:r.height}}),r=g.getBoundingClientRect();return {vw:innerWidth,doc:de.scrollWidth,main:m.scrollWidth,client:m.clientWidth,grid:getComputedStyle(g).display,left:r.left,right:r.right,B}}""")
+        ok(size['doc']<=width+1 and size['main']<=size['client']+1 and size['left']>=0 and size['right']<=width+1 and all(x['l']>=0 and x['r']<=width+1 and x['w']>50 and x['h']<70 for x in size['B']), f'карта без горизонтального сдвига: {width}px, шрифт ×{zoom}', size)
+    ok(not errs, 'без ошибок JS при проверке адаптивности карты', errs); b.close()
     b, pg, errs = start(p, '2026-12-02T10:00:00')
     pg.evaluate(NAV, {'tab': 'cab', 'view': 'cab'})
     try: pg.wait_for_selector('details.chm-tdy', state='attached', timeout=15000)

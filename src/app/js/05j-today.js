@@ -1,9 +1,10 @@
 /* ---------- 4.52: кабинет косметолога — «Сегодня», «давно не были», уход → «Мой заказ», телефон в быстрой записи и из контактов,
    автокопия раз в неделю в память приложения. Префикс tdy. Решение Сергея 18.11 (разбор, раздел «Кабинет»). ---------- */
 /* «Давно не были»: последний визит дольше обычного интервала ×1,5 (не меньше 35 дней), без будущей записи, не писали 30 дней */
-function tdyLapsed(){const t=todayS(),out=[];
+function tdyLapsed(){const t=todayS(),out=[],booked=new Set();
+  try{Object.values(calEvents(t,addD(t,3700))).flat().forEach(e=>{if(e.act==='ics')booked.add(e.c.id);});}catch(e){}
   CAB.clients.forEach(c=>{const vs=(c.visits||[]).map(v=>v.date).filter(Boolean).sort();if(!vs.length)return;
-    if(c.book&&c.book.dt&&!c.book.done&&!c.book.cancel&&c.book.dt>=t)return;
+    if(booked.has(c.id))return;
     const last=vs[vs.length-1],gaps=[];for(let i=1;i<vs.length;i++)gaps.push(dDiff(vs[i-1],vs[i]));
     gaps.sort((a,b)=>a-b);const med=gaps.length?gaps[Math.floor(gaps.length/2)]:30,lim=Math.max(35,Math.round(med*1.5)),days=dDiff(last,t);
     if(days<lim||days>365)return;if(crmLast(c,'back',null,30))return;
@@ -12,7 +13,7 @@ function tdyLapsed(){const t=todayS(),out=[];
   return out.sort((a,b)=>b.days-a.days);}
 function tdyHTML(){if(!CAB.clients.length)return '';const t=todayS();let E=[];try{E=(calEvents(t,t)[t]||[]);}catch(e){}
   const vis=E.filter(e=>e.k==='v'||e.k==='c'),bd=E.filter(e=>e.k==='bd'),lap=tdyLapsed();
-  if(!vis.length&&!bd.length&&!lap.length)return `<div class="tdy"><div class="tdyh"><b>Сегодня</b><span>${esc(fD(t))}</span></div><p class="snote" style="margin:0">Записей и дел нет — можно пригласить клиенток или заняться заказом.</p><button class="btn ghost sm" data-calhome>Открыть календарь</button></div>`;
+  if(!vis.length&&!bd.length&&!lap.length)return `<div class="tdy"><div class="tdyh"><b>Сегодня</b><span>${esc(fD(t))}</span></div><p class="snote" style="margin:0">Записей и дел нет — можно пригласить клиентов или заняться заказом.</p><button class="btn ghost sm" data-calhome>Открыть календарь</button></div>`;
   const row=(c,sub,btn)=>`<div class="tdyr"><button class="tx" data-cl="${esc(c.id)}"><span class="nm">${esc(c.name)}</span><span class="sb">${esc(sub)}</span></button>${btn}</div>`;
   return `<div class="tdy"><div class="tdyh"><b>Сегодня</b><span>${esc(fD(t))}</span></div>
    ${vis.length?`<p class="tdyg">Визиты · ${vis.length}</p>`+vis.map(e=>row(e.c,(e.t?e.t+' · ':'')+e.sub,e.act==='ics'?`<button class="btn ghost sm" data-calmanage="${esc(e.ref)}">${e.k==='c'?'Чек-ап':'Запись'}</button>`:`<button class="btn ghost sm" data-vshare="${esc(e.ref)}">Итоги</button>`)).join(''):''}
@@ -27,7 +28,7 @@ function tdyHTML(){if(!CAB.clients.length)return '';const t=todayS();let E=[];tr
   const nm=crmFirst(c),hi=nm?nm+', здравствуйте!':'Здравствуйте!',sg=proSign()?'\n\n'+proSign():'';
   return {soft:`${hi} Давно не виделись — как ваша кожа, как дела? Если захотите освежить уход или просто посоветоваться, я на связи.${sg}`,
     use:`${hi} С последнего визита прошло время — самое удобное, чтобы оценить кожу и поправить домашний уход под сезон. Записать вас на короткий осмотр?${sg}`,
-    visit:`${hi} Соскучилась по вам! Приглашаю на уход — подберу процедуру под то, что сейчас нужно коже. Какой день вам удобен?${sg}`};};}
+    visit:`${hi} С удовольствием приглашаю вас на уход — подберу процедуру под то, что сейчас нужно коже. Какой день вам удобен?${sg}`};};}
 /* заголовок окна для «back» и кнопка «В Мой заказ» для напоминания о средстве */
 {const _m=crmMsg;crmMsg=function(cid,kind,ref){_m.apply(this,arguments);
   try{const st=document.querySelector('#fmtm .fmtc > b');if(kind==='back'&&st)st.textContent='Пригласить снова';

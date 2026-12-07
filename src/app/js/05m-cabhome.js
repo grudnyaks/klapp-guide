@@ -9,7 +9,7 @@ function cabTopList(list,dueBy,s){
   const top=list.slice().sort((a,b)=>chmAct(a)<chmAct(b)?1:-1).slice(0,5);
   return clientRows(top,dueBy)+`<button class="chm-more" data-chmall="1">Все клиенты · ${list.length} — по алфавиту</button>`;}
 
-/* «Пора напомнить»: одна карточка на клиента, на виду «Написать» и «Докупил», остальное — в «⋯» */
+/* «Пора напомнить»: одна карточка на клиента, на виду «Написать» и «Повторная покупка», остальное — в «⋯» */
 function cabDueHTML(due,s){
   const by=new Map();due.forEach(x=>{if(!by.has(x.c.id))by.set(x.c.id,{c:x.c,L:[]});by.get(x.c.id).L.push(x);});
   const G=[...by.values()],lim=s.dall?G.length:3;
@@ -19,7 +19,7 @@ function cabDueHTML(due,s){
     return `<div class="chm-due"><div class="chm-dh"><button class="tx" data-cl="${esc(c.id)}"><b>${esc(c.name)}</b><span>${ttl}${e?' · написали '+fD(e.d)+(e.r==='no'?', нет ответа':''):''}</span></button>
       <button class="btn ${e?'ghost':'red'} sm" data-crmmsg="${esc(c.id)}|remind|${esc(ids)}">${e?'Ещё раз':'Написать'}</button></div>
       ${L.map(({pl,k})=>`<div class="chm-pr"><button class="nm" data-item="${esc(k.p._id)}">${nice(k.p.name)}</button><div class="chm-r"><span class="sb"><i class="chm-bar"><u class="${k.due?'due':''}" style="width:${Math.round(k.used*100)}%"></u></i><b class="${k.due?'due':''}">${left(k)}</b></span>
-        <button class="btn ghost sm" data-rebuy="${esc(c.id)}|${esc(pl.id)}" aria-label="Докупил">${I.check} Докупил</button><button class="chm-dots" data-chmmenu="${esc(c.id)}|${esc(pl.id)}" aria-label="Ещё действия">⋯</button></div></div>`).join('')}</div>`;};
+        <button class="btn ghost sm" data-rebuy="${esc(c.id)}|${esc(pl.id)}" aria-label="Повторная покупка">${I.check} Повторная покупка</button><button class="chm-dots" data-chmmenu="${esc(c.id)}|${esc(pl.id)}" aria-label="Ещё действия">⋯</button></div></div>`).join('')}</div>`;};
   return `<div class="grp">Пора напомнить · ${G.length} ${plural(G.length,'клиент','клиента','клиентов')}</div>`+G.slice(0,lim).map(card).join('')
     +(G.length>3?`<button class="chm-more" data-chmdall="${s.dall?0:1}">${s.dall?'Свернуть':'Ещё '+(G.length-3)+' '+plural(G.length-3,'клиент','клиента','клиентов')}</button>`:'');}
 
