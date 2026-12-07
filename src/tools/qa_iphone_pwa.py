@@ -13,6 +13,10 @@ from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 import datetime,base64
 
 URL=sys.argv[1];SEED=Path(sys.argv[2]).read_text();bad=[]
+# Необязательный третий аргумент позволяет Actions выполнять Chromium и WebKit параллельно.
+# Без аргумента локальный запуск по-прежнему выполняет весь набор проверок.
+ENGINE=sys.argv[3] if len(sys.argv)>3 else ''
+assert ENGINE in ('','chromium','webkit'),ENGINE
 IOS_UA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
 KEY=ec.generate_private_key(ec.SECP256R1());PN=KEY.public_key().public_numbers()
 def b64(b): return base64.urlsafe_b64encode(b).rstrip(b'=').decode()
@@ -107,15 +111,16 @@ def android_test(engine):
   c.close()
 
 with sync_playwright() as p:
-  chromium=p.chromium.launch();webkit=p.webkit.launch()
-  layout(chromium,'iPhone-14-Pro',393,852,59,34,True,True)
-  layout(webkit,'WebKit-iPhone-14-Pro',393,852,59,34,True,True)
   models=[('iPhone-15',393,852,59,34),('iPhone-16',393,852,62,34),('iPhone-17',402,874,62,34),('iPhone-17-Pro-Max',440,956,62,34),('iPhone-18-Pro',402,874,62,34),('iPhone-18-Pro-Max',440,956,62,34)]
-  for label,w,h,top,bottom in models:
-    layout(chromium,label,w,h,top,bottom,False,True)
-    layout(webkit,'WebKit-'+label,w,h,top,bottom,False,True)
-  share_test(chromium,'Chromium');share_test(webkit,'WebKit')
-  fallback_test(webkit);android_test(chromium)
-  chromium.close();webkit.close()
+  if ENGINE in ('','chromium'):
+    chromium=p.chromium.launch()
+    layout(chromium,'iPhone-14-Pro',393,852,59,34,True,True)
+    for label,w,h,top,bottom in models:layout(chromium,label,w,h,top,bottom,False,True)
+    share_test(chromium,'Chromium');android_test(chromium);chromium.close()
+  if ENGINE in ('','webkit'):
+    webkit=p.webkit.launch()
+    layout(webkit,'WebKit-iPhone-14-Pro',393,852,59,34,True,True)
+    for label,w,h,top,bottom in models:layout(webkit,'WebKit-'+label,w,h,top,bottom,False,True)
+    share_test(webkit,'WebKit');fallback_test(webkit);webkit.close()
 print('ИТОГ: всё чисто' if not bad else 'ИТОГ: '+str(len(bad))+' ✗')
 sys.exit(1 if bad else 0)

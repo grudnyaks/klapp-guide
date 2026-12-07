@@ -1,6 +1,7 @@
 name: Выпуск
 
-# Одна сборка → один общий артефакт → четыре параллельные QA-группы → APK → сверка → публикация.
+# Одна сборка → один общий артефакт → независимые QA-группы и APK параллельно → сверка → публикация.
+# Публикация ждёт все проверки; APK собирается сразу после build и не стоит в очереди за QA.
 # Ручная «Генеральная репетиция» выполняет весь контур, но не запускает задание публикации.
 on:
   push:
@@ -139,8 +140,8 @@ jobs:
           python3 tools/qa_411.py "$URL" tools/qa_seed.js
           python3 tools/qa_413.py "$URL" tools/qa_seed.js
 
-  qa_cabinet:
-    name: QA · кабинет, клиенты и роли
+  qa_roles:
+    name: QA · доступ, роли и команды
     needs: build
     runs-on: ubuntu-24.04
     env:
@@ -166,16 +167,41 @@ jobs:
           python3 tools/qa_access.py "$URL"
           python3 tools/qa_mgr.py "$URL"
           python3 tools/qa_home_roles.py "$URL"
-          python3 tools/qa_calendar.py "$URL" tools/qa_seed.js
-          python3 tools/qa_today.py "$URL" tools/qa_seed.js
-          python3 tools/qa_memo.py "$URL" tools/qa_seed.js
-          python3 tools/qa_lasts.py "$URL" tools/qa_seed.js
-          python3 tools/qa_cabhome.py "$URL" tools/qa_seed.js
           python3 tools/qa_acc_tamper.py "$URL"
           python3 tools/qa_generator.py
           python3 tools/qa_regions.py "$URL"
           python3 tools/qa_contacts.py "$URL" tools/qa_seed.js
           python3 tools/qa_team.py "$URL" tools/qa_seed.js
+
+  qa_clients:
+    name: QA · клиенты, записи и календарь
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      URL: file://${{ github.workspace }}/_out/klapp-guide.html
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: klapp-build-${{ github.run_id }}
+          path: .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Сверка общего артефакта
+        run: sha256sum -c _out/build-sha256.txt
+      - name: Chromium
+        run: |
+          pip install playwright==1.62.0 cryptography==43.0.3
+          python3 -m playwright install --with-deps chromium
+      - name: Все проверки группы
+        working-directory: src
+        run: |
+          python3 tools/qa_calendar.py "$URL" tools/qa_seed.js
+          python3 tools/qa_today.py "$URL" tools/qa_seed.js
+          python3 tools/qa_memo.py "$URL" tools/qa_seed.js
+          python3 tools/qa_lasts.py "$URL" tools/qa_seed.js
+          python3 tools/qa_cabhome.py "$URL" tools/qa_seed.js
 
   qa_academy:
     name: QA · каталог, обучение и ступени
@@ -205,17 +231,11 @@ jobs:
           python3 tools/qa_reels.py "$URL" tools/qa_seed.js
           python3 tools/qa_mschool.py "$URL" tools/qa_seed.js
           python3 tools/qa_brandpdf.py "$URL" tools/qa_seed.js
-          python3 tools/qa_block5.py "$URL"
-          python3 tools/qa_kitcard.py "$URL" tools/qa_seed.js
           python3 tools/qa_skinshooter.py "$URL"
           python3 tools/qa_advent.py "$URL" tools/qa_seed.js
-          python3 tools/qa_cards.py "$URL" tools/qa_seed.js
-          python3 tools/qa_feat.py "$URL" tools/qa_seed.js
-          python3 tools/qa_my.py "$URL" tools/qa_seed.js glass
-          python3 tools/qa_clicks.py "$URL"
 
-  qa_visual:
-    name: QA · визуал, безопасность и WebKit
+  qa_catalog:
+    name: QA · каталог, карточки и ступени
     needs: build
     runs-on: ubuntu-24.04
     env:
@@ -231,21 +251,101 @@ jobs:
           python-version: '3.12'
       - name: Сверка общего артефакта
         run: sha256sum -c _out/build-sha256.txt
-      - name: Chromium и WebKit
+      - name: Chromium
         run: |
           pip install playwright==1.62.0 cryptography==43.0.3
-          python3 -m playwright install --with-deps chromium webkit
+          python3 -m playwright install --with-deps chromium
+      - name: Все проверки группы
+        working-directory: src
+        run: |
+          python3 tools/qa_block5.py "$URL"
+          python3 tools/qa_kitcard.py "$URL" tools/qa_seed.js
+          python3 tools/qa_cards.py "$URL" tools/qa_seed.js
+          python3 tools/qa_feat.py "$URL" tools/qa_seed.js
+          python3 tools/qa_my.py "$URL" tools/qa_seed.js glass
+          python3 tools/qa_clicks.py "$URL"
+
+  qa_visual:
+    name: QA · визуал и безопасность
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      URL: file://${{ github.workspace }}/_out/klapp-guide.html
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: klapp-build-${{ github.run_id }}
+          path: .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Сверка общего артефакта
+        run: sha256sum -c _out/build-sha256.txt
+      - name: Chromium
+        run: |
+          pip install playwright==1.62.0 cryptography==43.0.3
+          python3 -m playwright install --with-deps chromium
       - name: Все проверки группы
         working-directory: src
         run: |
           python3 tools/qa_overlap.py "$URL" tools/qa_seed.js
-          python3 tools/qa_iphone_pwa.py "$URL" tools/qa_seed.js
           python3 tools/qa_sec.py "$URL"
           python3 tools/qa_themes.py "$GITHUB_WORKSPACE/_out/klapp-guide.html" tools/qa_seed.js
 
+  qa_pwa_chromium:
+    name: QA · iPhone PWA в Chromium
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      URL: file://${{ github.workspace }}/_out/klapp-guide.html
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: klapp-build-${{ github.run_id }}
+          path: .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Сверка общего артефакта
+        run: sha256sum -c _out/build-sha256.txt
+      - name: Chromium
+        run: |
+          pip install playwright==1.62.0 cryptography==43.0.3
+          python3 -m playwright install --with-deps chromium
+      - name: Все проверки группы
+        working-directory: src
+        run: python3 tools/qa_iphone_pwa.py "$URL" tools/qa_seed.js chromium
+
+  qa_pwa_webkit:
+    name: QA · iPhone PWA в WebKit
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      URL: file://${{ github.workspace }}/_out/klapp-guide.html
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: klapp-build-${{ github.run_id }}
+          path: .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Сверка общего артефакта
+        run: sha256sum -c _out/build-sha256.txt
+      - name: WebKit
+        run: |
+          pip install playwright==1.62.0 cryptography==43.0.3
+          python3 -m playwright install --with-deps webkit
+      - name: Все проверки группы
+        working-directory: src
+        run: python3 tools/qa_iphone_pwa.py "$URL" tools/qa_seed.js webkit
+
   apk:
     name: APK и сверка версий
-    needs: [qa_smoke, qa_cabinet, qa_academy, qa_visual]
+    needs: build
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -305,7 +405,7 @@ jobs:
 
   publish:
     name: Публикация сайта, OTA и APK
-    needs: apk
+    needs: [apk, qa_smoke, qa_roles, qa_clients, qa_academy, qa_catalog, qa_visual, qa_pwa_chromium, qa_pwa_webkit]
     if: ${{ !inputs.rehearsal }}
     runs-on: ubuntu-24.04
     steps:
@@ -368,7 +468,7 @@ jobs:
 
   cleanup:
     name: Уборка временных артефактов
-    needs: [build, qa_smoke, qa_cabinet, qa_academy, qa_visual, apk, publish, ios]
+    needs: [build, qa_smoke, qa_roles, qa_clients, qa_academy, qa_catalog, qa_visual, qa_pwa_chromium, qa_pwa_webkit, apk, publish, ios]
     if: always()
     runs-on: ubuntu-24.04
     permissions:
