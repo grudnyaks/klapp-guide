@@ -10,6 +10,8 @@ GAP = """()=>{const m=document.querySelector('main');m.scrollTop=m.scrollHeight;
  return Math.round(m.getBoundingClientRect().bottom-pb.getBoundingClientRect().bottom);}"""
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844})
+    # Локальную сборку проверяем без подмены её ещё не опубликованным сетевым контентом.
+    pg.route('http*://**', lambda r: r.abort())
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     login(pg, 'c', 'Анна'); pg.evaluate(SEED); pg.reload(); pg.wait_for_timeout(1300)
     pg.evaluate("()=>document.querySelectorAll('.fmtm,.celeb,#onb').forEach(e=>e.remove())")
@@ -38,12 +40,26 @@ with sync_playwright() as p:
             norm = lambda x: x.replace('\xa0', ' ').replace('\u202f', ' ')
             exp = [{'d': norm(s['desc']), 'h': norm(s['how'])} for s in k['steps']]
             got = [{'d': norm(x['d']), 'h': norm(x['h'])} for x in got]
-            chk(f'{kid}: описания и инструкции разделены, zoom={zoom}', got == exp, {'expected': exp[:1], 'got': got[:1]})
+            diff = [{'step': i + 1, 'expected': e, 'got': g} for i, (e, g) in enumerate(zip(exp, got)) if e != g]
+            chk(f'{kid}: описания и инструкции разделены, zoom={zoom}', got == exp, diff[:2])
             sw = pg.evaluate("document.documentElement.scrollWidth")
             chk(f'{kid}: нет горизонтального переполнения, zoom={zoom}', sw <= width, (sw, width))
             if kid == 'kit:834' and zoom == 1.4: pg.screenshot(path='/tmp/kitcard-834-big.png', full_page=True)
     pg.evaluate("()=>{document.querySelector('main').style.zoom=1}"); pg.set_viewport_size({'width': 390, 'height': 844})
-    pg.evaluate("()=>{const b=[...document.querySelectorAll('[data-item]')];return 1}"); pg.evaluate(NAV, {'tab': 'catalog', 'view': 'item', 'id': 'pro:' + pro0}); pg.wait_for_timeout(500)
+    # Связи исправленных активов с конкретными компонентами INCI: подсветка и переход в карточку компонента.
+    comp_ids = {c['n']: c['id'] for c in _d['comps']}
+    active_components = [
+        ('kit:834', 1, 'SOY ISOFLAVONES'), ('kit:516', 2, 'MACROCYSTIS PYRIFERA (KELP) EXTRACT'),
+        ('kit:507', 0, 'GLUCONIC ACID'), ('kit:507', 0, 'HYDROGENATED JOJOBA OIL'),
+        ('kit:307', 2, 'RETINOL'), ('kit:307', 3, 'CITRUS UNSHIU PEEL EXTRACT'),
+        ('kit:307', 4, 'RETINOL'), ('kit:C2016', 0, 'ALUMINA'),
+        ('kit:660', 0, 'ARGANIA SPINOSA SHELL POWDER'), ('kit:660', 2, 'AVENA STRIGOSA SEED EXTRACT')]
+    for kid, si, cn in active_components:
+        k = next(k for k_id, k in allkits if k_id == kid)
+        open_kit(kid, k)
+        loc = pg.locator('.step').nth(si).locator(f'[data-c="{comp_ids[cn]}"]')
+        chk(f'{kid}: шаг {si + 1}, {cn} связан с ключевым активом', loc.count() == 1 and 'k' in (loc.get_attribute('class') or '').split(), loc.count())
+    pg.evaluate(NAV, {'tab': 'catalog', 'view': 'item', 'id': 'pro:' + pro0}); pg.wait_for_timeout(500)
     chk('карточка препарата: под панелью нет пустого поля', abs(pg.evaluate(GAP)) <= 2, pg.evaluate(GAP))
     chk('без ошибок JS', not errs, errs)
     b.close()

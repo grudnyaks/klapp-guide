@@ -3,7 +3,7 @@ d=json.load(open('data3.json'))
 C={c['id']:c for c in d['comps']}
 FAM=[(r'LIMONENE|CITRAL|CITRUS .*OIL|LITSEA',"цитрусовый"),(r'LINALOOL|LINALYL|LAVANDULA',"свежий лавандово-цветочный"),(r'CITRONELLOL|GERANIOL|ROSA |PELARGONIUM|GERANYL',"розовый"),
  (r'HEXYL CINNAMAL|AMYL CINNAMAL|HYDROXYCITRONELLAL|BUTYLPHENYL|CARBOXALDEHYDE|FARNESOL|JASMIN',"цветочный (жасмин, ландыш)"),(r'IONONE',"пудровый фиалковый"),
- (r'COUMARIN|VANILLIN|ANIS',"сладкий ванильный"),(r'EUGENOL|CINNAMAL$|CINNAMYL|CINNAMATE',"тёплый пряный"),(r'TETRAMETHYL ACETYL|SCLAREOLIDE|CEDRUS|SANTALUM',"древесно-амбровый"),
+ (r'COUMARIN|VANILLIN|(?<![A-Z-])ANIS',"сладкий ванильный"),(r'EUGENOL|CINNAMAL$|CINNAMYL|\bCINNAMATE\b',"тёплый пряный"),(r'TETRAMETHYL ACETYL|SCLAREOLIDE|CEDRUS|SANTALUM',"древесно-амбровый"),
  (r'MENTHA|MENTHOL|MENTHYL',"мятный"),(r'TERPINEOL|PINUS .*OIL|EUCALYPTUS',"свежий хвойный")]
 COL={'42090':'голубой','19140':'жёлтый','15985':'оранжевый','16035':'красный','77491':'красный','77492':'жёлтый','77499':'чёрный','77288':'зелёный','73360':'розово-красный','16255':'розовый','26100':'красный','60725':'фиолетовый','75810':'зелёный','77007':'синий','14700':'красный','17200':'розовый','47005':'жёлтый','61570':'зелёный','40800':'оранжевый','77891':'белый','75470':'красный'}
 def org(p):
@@ -37,7 +37,8 @@ def org(p):
     fam=[]
     for rx,w in FAM:
         if any(re.search(rx,x) for x in names) and w not in fam: fam.append(w)
-    if fr or fam: A=('Отдушка: '+', '.join(fam[:3])) if fam else 'Отдушка: мягкий ненавязчивый аромат'
+    if fr: A='Отдушка: '+(', '.join(fam[:3]) if fam else 'мягкий ненавязчивый аромат')
+    elif fam: A='Аромат компонентов: '+', '.join(fam[:3])
     else: A='Без отдушки — лёгкий собственный запах компонентов'
     # feel
     F=[]
@@ -111,7 +112,7 @@ for key,ps in groups.items():
 def apply(o,ov):
     for k in ('tex','aroma','feel','fin'):
         if k in ov: o[k]=ov[k]
-    if 'col' in ov: o['col']='оттенок: '+ov['col']
+    if 'col' in ov: o['col']=('оттенок: '+ov['col']) if ov['col'] else ''
     if 'fin_add' in ov: o['fin']=o['fin'].rstrip('.')+', '+ov['fin_add']
     if 'feel_add' in ov: o['feel']=o['feel'].rstrip('.')+'; '+ov['feel_add']
     if 'aroma_add' in ov: o['aroma']=o['aroma'].rstrip('.')+', '+ov['aroma_add']
