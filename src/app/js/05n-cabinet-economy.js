@@ -1,12 +1,11 @@
 /* ---------- Калькулятор экономики кабинета ----------
-   Самостоятельный финансовый сценарий внизу обеих вкладок кабинета.
+   Самостоятельный финансовый сценарий внизу всех основных ролевых кабинетов.
    Не связан с обучением, оценкой общения, нормами продаж или записями клиентов. */
 const CABECON_KEY='klapp-cab-economy-v1';
 const CABECON_DEF={clients:12,set:2490,share:15,lift:20,days:5};
 const CABECON_LIMIT={clients:[0,10000],set:[0,1000000],share:[0,100],lift:[0,500],days:[1,31]};
 const cabEconFmt=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(Number.isFinite(Number(n))?Number(n):0);
 function cabEconLoad(){const v=Object.assign({},CABECON_DEF);try{const x=JSON.parse(localStorage.getItem(CABECON_KEY)||'null');if(x&&typeof x==='object')Object.keys(v).forEach(k=>{const n=Number(x[k]);if(Number.isFinite(n))v[k]=Math.max(CABECON_LIMIT[k][0],Math.min(CABECON_LIMIT[k][1],n));});}catch(e){}return v;}
-const cabEconOk=()=>!(typeof mbOnly==='function'&&mbOnly())&&!(typeof isBrand==='function'&&isBrand())&&!(typeof isDemo==='function'&&isDemo());
 function cabEconMath(v){const cur=v.clients*v.set*v.days*12,more=v.clients*(v.set*v.share/100)*v.days*12,sell=more*(1+v.lift/100),total=cur+sell;return {cur,more,sell,total,diff:total-cur};}
 function cabEconHTML(){const v=cabEconLoad(),m=cabEconMath(v),open=LS('klapp-cab-economy-open',false)===true;
   const field=(k,label,min,max,step,unit)=>`<label class="cabecon-f"><span>${label}</span><input type="range" data-cabecon="${k}" min="${min}" max="${max}" step="${step}" value="${v[k]}" aria-label="${label}"><output id="ce-v-${k}">${cabEconFmt(v[k])} ${unit}</output></label>`;
@@ -26,6 +25,6 @@ function cabEconPaint(){const box=document.getElementById('cabecon');if(!box)ret
   const mx=Math.max(m.cur,m.sell,1);[['cur',m.cur],['sell',m.sell],['total',m.total]].forEach(([k,n])=>{const bar=document.getElementById('ce-bar-'+k),num=document.getElementById('ce-bar-'+k+'-n');if(bar)bar.style.height=Math.max(3,n/mx*100)+'%';if(num)num.textContent=cabEconFmt(n);});}
 document.addEventListener('input',e=>{if(e.target&&e.target.matches&&e.target.matches('[data-cabecon]'))cabEconPaint();});
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='cabecon')LSset('klapp-cab-economy-open',e.target.open);},true);
-/* Последняя обёртка добавляет один блок после содержимого любой вкладки кабинета. */
-{const _cab=VIEWS.cab;VIEWS.cab=function(s){const h=_cab.apply(this,arguments);return cabEconOk()?h+cabEconHTML():h;};}
+/* Последняя обёртка добавляет один блок после содержимого любого основного кабинета. */
+{const _cab=VIEWS.cab;VIEWS.cab=function(s){const h=_cab.apply(this,arguments);return h+cabEconHTML();};}
 window.__klappCabEcon={calc:cabEconMath,defaults:()=>Object.assign({},CABECON_DEF)};

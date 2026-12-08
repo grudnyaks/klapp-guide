@@ -1,11 +1,33 @@
-"""Калькулятор экономики кабинета: обе вкладки, пересчёт, сохранение и мобильная вёрстка.
+"""Калькулятор экономики: все ролевые кабинеты, обе вкладки косметолога, сохранение и мобильная вёрстка.
 Запуск: python3 tools/qa_cabinet_economy.py URL tools/qa_seed.js"""
-import sys, json
+import sys, json, base64, tempfile, os
 from playwright.sync_api import sync_playwright
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
 URL=sys.argv[1]
 SEED=open(sys.argv[2]).read()
-ACC=json.dumps({'k':'s1','i':'QA0001','n':'Мария Петрова','s':'Клиника','d':'2026-11-01','e':'9999-12-31','st':2,'r':'c','c':'KP1.x.y','t':'2026-11-01'})
+B64=lambda b:base64.urlsafe_b64encode(b).rstrip(b'=').decode()
+KEY=ec.generate_private_key(ec.SECP256R1())
+PN=KEY.public_key().public_numbers()
+
+def account(role):
+    payload={'v':1,'k':'s1','i':'QA0001','n':'Тестовая роль','s':'QA','d':'2026-11-01','e':'9999-12-31','st':2}
+    if role!='c':payload['r']=role
+    if role=='t':payload['tr']=1
+    p=B64(json.dumps(payload,ensure_ascii=False,separators=(',',':')).encode())
+    r,s=decode_dss_signature(KEY.sign(('KP1.'+p).encode(),ec.ECDSA(hashes.SHA256())))
+    code=f"KP1.{p}.{B64(r.to_bytes(32,'big')+s.to_bytes(32,'big'))}"
+    return {'k':'s1','i':'QA0001','n':'Тестовая роль','s':'QA','d':'2026-11-01','e':'9999-12-31','st':2,'r':role if role!='c' else '','c':code,'t':'2026-11-01'}
+
+# Локальная копия с тестовым открытым ключом: роли проходят штатную проверку подписи.
+SRC=URL[len('file://'):] if URL.startswith('file://') else URL
+html=open(SRC,encoding='utf-8').read()
+a="const ACC_KEYS={s1:{x:'";i0=html.index(a);i1=html.index('}}',i0)
+html=html[:i0]+"const ACC_KEYS={s1:{x:'%s',y:'%s'}}"%(B64(PN.x.to_bytes(32,'big')),B64(PN.y.to_bytes(32,'big')))+html[i1+2:]
+tmp=os.path.join(tempfile.mkdtemp(),'cabecon.html');open(tmp,'w',encoding='utf-8').write(html)
+URL='file://'+tmp
 NAV="s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
 fails=[]
 
@@ -22,7 +44,7 @@ def start(p,width):
     pg.route('http*://**',lambda r:r.abort())
     pg.goto(URL,wait_until='domcontentloaded')
     pg.evaluate(SEED)
-    pg.evaluate(f"""()=>{{localStorage.setItem('klapp-acc',{json.dumps(ACC)});localStorage.setItem('klapp-stat',JSON.stringify({{ok:0}}));localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.removeItem('klapp-cab-economy-v1');localStorage.removeItem('klapp-cab-economy-open');}}""")
+    pg.evaluate(f"""()=>{{localStorage.setItem('klapp-acc',{json.dumps(account('c'))});localStorage.setItem('klapp-stat',JSON.stringify({{ok:0}}));localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.removeItem('klapp-cab-economy-v1');localStorage.removeItem('klapp-cab-economy-open');}}""")
     pg.reload()
     pg.wait_for_function("()=>window.__klappCabEcon&&document.querySelector('#tabs [data-tab]')")
     pg.evaluate("()=>document.querySelectorAll('.fmtm,.celeb,#onb,#acc').forEach(e=>e.remove())")
@@ -31,6 +53,16 @@ def start(p,width):
 def nav(pg,state):
     pg.evaluate(NAV,state)
     pg.wait_for_timeout(250)
+
+def set_role(pg,role,view_as=None):
+    pg.evaluate("""({acc,viewAs})=>{
+      localStorage.setItem('klapp-acc',JSON.stringify(acc));
+      if(viewAs)localStorage.setItem('klapp-viewas',JSON.stringify({r:viewAs,st:0,rg:0}));else localStorage.removeItem('klapp-viewas');
+    }""",{'acc':account(role),'viewAs':view_as})
+    pg.reload(wait_until='domcontentloaded')
+    pg.wait_for_function("()=>window.__klappCabEcon&&window.__klappAcc")
+    pg.evaluate("()=>document.querySelectorAll('.fmtm,.celeb,#onb,#acc,#accw').forEach(e=>e.remove())")
+    nav(pg,{'tab':'cab','view':'cab'})
 
 def set_range(pg,key,value):
     loc=pg.locator(f'[data-cabecon="{key}"]')
@@ -74,7 +106,31 @@ with sync_playwright() as p:
     pg.click('#cabecon > summary');set_range(pg,'days',7)
     nav(pg,{'tab':'cab','view':'cab','cv':''})
     ok(pg.input_value('[data-cabecon="days"]')=='7','значения общие для клиентов и календаря')
-    ok(not errs,'без ошибок JS',errs)
+
+    role_names={'c':'косметолог','m':'менеджер','p':'партнёр','r':'региональный менеджер','b':'бренд-менеджер','t':'тренер','k':'куратор'}
+    role_titles={'c':'Кабинет косметолога','m':'Кабинет менеджера','p':'Кабинет партнёра','r':'Кабинет регионального менеджера','b':'Кабинет бренд-менеджера','t':'Кабинет косметолога','k':'Кабинет косметолога'}
+    for role,name in role_names.items():
+        set_role(pg,role)
+        pg.wait_for_selector('#cabecon')
+        ok(pg.evaluate("()=>__klappAcc.role()")==role and role_titles[role].lower() in pg.inner_text('#main').lower(),f'{name}: открыт собственный ролевой кабинет')
+        ok(pg.locator('#cabecon').count()==1,f'{name}: ровно один калькулятор')
+        ok(pg.evaluate("()=>document.getElementById('main').lastElementChild?.id")=='cabecon',f'{name}: калькулятор — последний элемент кабинета')
+        ok(pg.input_value('[data-cabecon="days"]')=='7',f'{name}: сохранённые значения общие с другими ролями')
+        bounds=pg.evaluate("""()=>{const r=document.getElementById('cabecon').getBoundingClientRect();return {left:r.left,right:r.right,width:innerWidth,overflow:document.documentElement.scrollWidth-innerWidth};}""")
+        ok(bounds['left']>=0 and bounds['right']<=bounds['width']+1 and bounds['overflow']<=1,f'{name}: мобильная вёрстка без горизонтального переполнения',bounds)
+        pg.locator('#cabecon').screenshot(path=f'/tmp/cabecon-role-{role}.png')
+
+    set_role(pg,'k','m')
+    pg.wait_for_selector('#cabecon')
+    ok(pg.evaluate("()=>__klappAcc.role()")=='m' and pg.locator('#vabar').count()==1,'куратор: включено представление менеджера')
+    ok(pg.locator('#cabecon').count()==1 and pg.evaluate("()=>document.getElementById('main').lastElementChild?.id")=='cabecon','куратор: калькулятор остаётся одним последним блоком после переключения представления')
+    ok(pg.input_value('[data-cabecon="days"]')=='7','куратор: переключение представления сохраняет параметры')
+
+    pg.evaluate("""()=>{localStorage.removeItem('klapp-acc');localStorage.removeItem('klapp-viewas');localStorage.removeItem('klapp-grace');}""")
+    pg.reload(wait_until='domcontentloaded');pg.wait_for_function("()=>window.__klappCabEcon&&window.__klappAcc")
+    nav(pg,{'tab':'cab','view':'cab'})
+    ok(pg.evaluate("()=>__klappAcc.mode()")=='demo' and pg.locator('#cabecon').count()==0,'демо: кабинет остаётся закрытым, права не расширены')
+    ok(not errs,'без ошибок JS во всех ролевых кабинетах',errs)
     b.close()
 
     for width in (320,360,390):
