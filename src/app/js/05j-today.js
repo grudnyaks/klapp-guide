@@ -81,7 +81,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   try{closeSheet();}catch(_){const x=document.querySelector('[data-sheetx]');if(x)x.click();}
   if(TDYB){TDYB.disabled=true;TDYB.textContent='В «Моём заказе» ✓';}toast(`В «Мой заказ»: ${q} шт.`);});
 /* --- автокопия: раз в неделю в память приложения (только приложение на телефоне), хранятся 4 последние --- */
-function bkPayload(){return JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),auto:1,clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,mb:MB,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},school:(typeof sklExport==='function'?sklExport():null),team:(typeof TEAM!=='undefined'?TEAM:null),recent:LS('klapp-recent',[]),cph:CPH,
+function bkPayload(){return JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),auto:1,clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,mb:MB,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},team:(typeof TEAM!=='undefined'?TEAM:null),recent:LS('klapp-recent',[]),cph:CPH,
   prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',345),fs:FS,card:cardStyle(),hints:HINTS,onb:LS('klapp-onb',null)}});}
 async function bkAuto(){try{const cap=await window.__cap;if(!cap||!cap.FS)return;
   const has=CAB.clients.length>0||(typeof MB!=='undefined'&&MB.cos.length>0);if(!has)return;

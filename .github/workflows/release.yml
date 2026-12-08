@@ -166,8 +166,6 @@ jobs:
         run: |
           python3 tools/qa_access.py "$URL"
           python3 tools/qa_mgr.py "$URL"
-          python3 tools/qa_school_studio.py "$URL"
-          python3 tools/qa_school_profile.py "$URL"
           python3 tools/qa_home_roles.py "$URL"
           python3 tools/qa_acc_tamper.py "$URL"
           python3 tools/qa_generator.py
@@ -204,6 +202,7 @@ jobs:
           python3 tools/qa_memo.py "$URL" tools/qa_seed.js
           python3 tools/qa_lasts.py "$URL" tools/qa_seed.js
           python3 tools/qa_cabhome.py "$URL" tools/qa_seed.js
+          python3 tools/qa_cabinet_economy.py "$URL" tools/qa_seed.js
 
   qa_academy:
     name: QA · каталог, обучение и ступени

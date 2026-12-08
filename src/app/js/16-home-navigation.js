@@ -192,7 +192,6 @@ VIEWS.academy=function(s){
   const learning=['tests','cards','honors','coll'].includes(am);
   let body;
   if(am==='crew'&&typeof teamOk==='function'&&teamOk()) body=VIEWS.crew(s);
-  else if(am==='school'&&sklOk()) body=VIEWS.skl(s);
   else if(am==='trainer'&&isTrainer()) body=VIEWS.trainer(s);
   else if(am==='cards') body=VIEWS.cards(Object.assign({},s,{embed:1}));
   else if(am==='honors'||am==='coll') body=`<div class="ahons">${VIEWS.honors({embed:1})}<div id="a-coll" class="ahcoll">${VIEWS.coll(Object.assign({},s,{embed:1}))}</div></div>`;
@@ -201,7 +200,7 @@ VIEWS.academy=function(s){
   else body=VIEWS.tests(s);
   if(state.tab==='academy') setTop('',false); else setTop('Академия',true);
   setTimeout(()=>{document.querySelectorAll('.aseg').forEach(sg=>{const a=sg.querySelector('[aria-selected="true"]');if(a)sg.scrollLeft=Math.max(0,a.offsetLeft-(sg.clientWidth-a.offsetWidth)/2);});},0);
-  const main=[['tests','Обучение'],['edu','Семинары'],['brand','О бренде'],...(LOYALTY_UI?[['path',inProgram()?'Мой путь':'Программа лояльности']]:[]),...(isTrainer()?[['trainer','Тренерская']]:[]),...(typeof teamOk==='function'&&teamOk()?[['crew','Команда']]:[]),...(sklOk()?[['school','Школа']]:[]),['author','✦']];
+  const main=[['tests','Обучение'],['edu','Семинары'],['brand','О бренде'],...(LOYALTY_UI?[['path',inProgram()?'Мой путь':'Программа лояльности']]:[]),...(isTrainer()?[['trainer','Тренерская']]:[]),...(typeof teamOk==='function'&&teamOk()?[['crew','Команда']]:[]),['author','✦']];
   const segs=`<div class="seg stk aseg aseg-main" role="tablist" aria-label="Разделы Академии">${main.map(([k,l])=>`<button role="tab" aria-selected="${k==='tests'?learning:(am===k||(k==='edu'&&am==='team'))}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
   if(VIEWS.academy._am!==requested){if(VIEWS.academy._am!==undefined)QDX=null;VIEWS.academy._am=requested;}
   if(!learning)return segs+body;

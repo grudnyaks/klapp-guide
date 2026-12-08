@@ -222,7 +222,7 @@ function vBlockRef(id,html){const w=document.getElementById(id);if(!w)return;con
 /* 4.41: домашний уход — назначен (сам, если в этот день добавлены средства) и приобретён: да / позже / нет. Для всех косметологов */
 const vHn=(d,c)=>d.hn||((c&&(c.plans||[]).some(p=>p.start===d.date))?'y':'');
 function vHcBlock(d,c){const hn=vHn(d,c);const seg=(a,L,cur)=>`<div class="fsz stsg" role="group">${L.map(([k,l])=>`<button data-${a}="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
-  return `<div class="vhc vcare" id="vhcw"><div class="vcare-head"><span class="vfc-k">Итог визита</span><b>Домашний уход</b></div>${sklOk()?`<div class="vcare-hint">${sklVisitHint(c)}</div>`:''}<div class="vhr"><span>Уход назначен в этом визите?</span>${seg('vhn',[['y','да'],['n','нет']],hn)}</div>${hn==='y'?`<div class="vhr"><span>Клиент приобрёл?</span>${seg('vhb',[['y','да'],['l','позже'],['n','нет']],d.hc)}</div>`:''}${!d.hn&&hn==='y'?'<p class="snote" style="margin:0">Назначение отмечено автоматически: в этот визит добавлены средства.</p>':''}</div>`;}
+  return `<div class="vhc vcare" id="vhcw"><div class="vcare-head"><span class="vfc-k">Итог визита</span><b>Домашний уход</b></div><div class="vhr"><span>Уход назначен в этом визите?</span>${seg('vhn',[['y','да'],['n','нет']],hn)}</div>${hn==='y'?`<div class="vhr"><span>Клиент приобрёл?</span>${seg('vhb',[['y','да'],['l','позже'],['n','нет']],d.hc)}</div>`:''}${!d.hn&&hn==='y'?'<p class="snote" style="margin:0">Назначение отмечено автоматически: в этот визит добавлены средства.</p>':''}</div>`;}
 /* 4.41: следующий визит — вместо заметок в карточке клиента; 4.95: автоматический дистанционный чек-ап */
 const vNxDate=(d,nx)=>nx.dt||(nx.d?iso(new Date(new Date(d+'T12:00:00').getTime()+nx.d*864e5)):'');
 function vProcDays(d){const other=(d.other||[]).join(' ')+' '+String(d.otherNote||'');if(/ботулин/i.test(other))return 14;
@@ -248,7 +248,7 @@ let VDRAFT=null;
 /* 4.97: незавершённый визит переживает перезапуск. Храним один активный черновик отдельно от сохранённых визитов;
    подробный и быстрый сценарии различаются флагом quick, поэтому один не подменяет другой при восстановлении. */
 const VDRAFT_KEY='klapp-visit-draft-v1';
-const VDRAFT_FIELDS=['date','sym','proc','note','proto','kit','other','otherNote','anam','stl','diag','hc','hn','q','nx','rec','memo','pq','step','quick','anamFrom','waitProto','consult'];
+const VDRAFT_FIELDS=['date','sym','proc','note','proto','kit','other','otherNote','anam','stl','diag','hc','hn','q','nx','rec','memo','pq','step','quick','anamFrom','waitProto'];
 let VDRAFT_T=0;
 function vDraftClear(){clearTimeout(VDRAFT_T);try{localStorage.removeItem(VDRAFT_KEY);}catch(e){}}
 function vDraftSave(){clearTimeout(VDRAFT_T);if(!VDRAFT||!VDRAFT.cid)return;try{localStorage.setItem(VDRAFT_KEY,JSON.stringify({v:1,cid:VDRAFT.cid,vid:VDRAFT.vid||'',quick:!!VDRAFT.quick,savedAt:Date.now(),data:VDRAFT}));}catch(e){}}
@@ -256,7 +256,7 @@ function vDraftTouch(){if(!VDRAFT)return;clearTimeout(VDRAFT_T);VDRAFT_T=setTime
 function vDraftRead(cid,vid,quick,base){try{const o=JSON.parse(localStorage.getItem(VDRAFT_KEY)||'null');if(!o||o.v!==1||o.cid!==cid||(o.vid||'')!==(vid||'')||!!o.quick!==!!quick||!o.data||typeof o.data!=='object'||Array.isArray(o.data))return null;
     const d=Object.assign({},base);VDRAFT_FIELDS.forEach(k=>{if(Object.prototype.hasOwnProperty.call(o.data,k))d[k]=o.data[k];});
     ['sym','proc','other','memo'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=base[k]||[];});
-    ['anam','stl','diag','q','nx','consult'].forEach(k=>{if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]=base[k]||{};});
+    ['anam','stl','diag','q','nx'].forEach(k=>{if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]=base[k]||{};});
     ['date','note','proto','kit','otherNote','hc','hn','rec','pq','anamFrom'].forEach(k=>{if(typeof d[k]!=='string')d[k]=base[k]||'';});
     d.cid=cid;d.vid=vid||'';d.quick=quick?1:0;d.step=[1,2,3].includes(+d.step)?+d.step:1;d.pq='';d.waitProto=0;d._restored=1;return d;
   }catch(e){return null;}}
@@ -384,7 +384,7 @@ async function doShare(text){
   try{await navigator.clipboard.writeText(text);toast('Назначение скопировано');}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Назначение скопировано');}catch(_){}t.remove();}
 }
 async function doExport(){BK.last=Date.now();BK.snooze=0;LSset('klapp-backup',BK);syncNotifs();setTimeout(()=>render(false),800);
-  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,mb:MB,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},school:(typeof sklExport==='function'?sklExport():null),team:(typeof TEAM!=='undefined'?TEAM:null),memos:(typeof MEMO!=='undefined'?MEMO:[]),recent:LS('klapp-recent',[]),cph:CPH,
+  const data=JSON.stringify({app:'klapp-guide',v:2,saved:new Date().toISOString(),clients:CAB.clients,protocols:PROTOS,my:MY,favorites:favs,tests:QZS,order:ORD,daily:DQ,cards:FC,seen:[...SEEN],advent:ADV,pro:PRO,prophoto:PROPH||'',mgr:MGR,mb:MB,compare:CMP,schemes:SCHX,mysch:MYS,path:PTH,trainer:{done:TRN.done},team:(typeof TEAM!=='undefined'?TEAM:null),memos:(typeof MEMO!=='undefined'?MEMO:[]),recent:LS('klapp-recent',[]),cph:CPH,
     prefs:{theme:TH,ui:UIX,hue:LS('klapp-ui-hue',345),fs:FS,card:cardStyle(),hints:HINTS,onb:LS('klapp-onb',null)}},null,1);
   const name='klapp-guide-backup-'+todayS()+'.json';
   const cap=await window.__cap;
@@ -416,7 +416,6 @@ function doImport(file){
       const mergeDone=(dst,src)=>{if(src&&typeof src==='object')Object.keys(src).forEach(k=>{if(typeof src[k]==='string'&&k.length<200&&!dst[k])dst[k]=src[k].slice(0,20);});};
       if(o.path&&typeof o.path==='object'){mergeDone(PTH.done,o.path.done);pthSave();}
       if(o.trainer&&typeof o.trainer==='object'){mergeDone(TRN.done,o.trainer.done);trnSave();}
-      if(o.school&&typeof sklImport==='function')sklImport(o.school);   /* «Код доверия»: прогресс, маршрут и аттестация — аддитивно */
       if(o.team&&typeof o.team==='object'&&typeof TEAM!=='undefined'){Object.assign(TEAM.les,o.team.les||{});for(const k in (o.team.q||{}))TEAM.q[k]=Math.max(TEAM.q[k]||0,+o.team.q[k]||0);if(!TEAM.start&&o.team.start)TEAM.start=o.team.start;teamSave();}   /* 4.57: обучение команды — в копии */
       if(Array.isArray(o.memos)&&typeof MEMO!=='undefined'){o.memos.forEach(m=>{if(m&&typeof m.t==='string'&&typeof m.x==='string'&&!MEMO.some(z=>z.id===m.id))MEMO.push({id:String(m.id||uid()).slice(0,40),t:m.t.slice(0,80),x:m.x.slice(0,3000)});});memoSave();}   /* 4.59: свои памятки */
       if(Array.isArray(o.mysch)){const have=new Set(MYS.map(x=>x.title));mysClean(o.mysch).forEach(x=>{if(!have.has(x.title)&&!(D.schemes||[]).some(b=>b.title===x.title)){MYS.push(x);have.add(x.title);}});mysSave();}
@@ -478,9 +477,8 @@ function cabClick(d,b){
   if(d.vsave){const c=cById(d.vsave); if(!c) return true; c.visits=c.visits||[];VDRAFT.q=VDRAFT.q||{};VDRAFT.memo=VDRAFT.memo||[];VDRAFT.nx=VDRAFT.nx||{};vAutoNext(VDRAFT);
     const prev=VDRAFT.vid?c.visits.find(x=>x.id===VDRAFT.vid):null;
     const v={id:VDRAFT.vid||uid(),date:VDRAFT.date||todayS(),sym:[...VDRAFT.sym],proc:[...VDRAFT.proc],note:(VDRAFT.note||'').trim(),proto:VDRAFT.proto||'',kit:VDRAFT.kit||'',other:[...VDRAFT.other],otherNote:(VDRAFT.otherNote||'').trim(),anam:VDRAFT.anam,stl:VDRAFT.stl,diag:VDRAFT.diag,hn:vHn(VDRAFT,c),hc:vHn(VDRAFT,c)==='y'?VDRAFT.hc||'':'',q:vQClean(VDRAFT),nx:VDRAFT.nx&&(VDRAFT.nx.k||VDRAFT.nx.d||VDRAFT.nx.dt)?Object.assign({},VDRAFT.nx):null,rec:(VDRAFT.rec||'').trim(),memo:(VDRAFT.memo||[]).filter(m=>m&&m.x)};
-    const consult=typeof sklpCleanVisit==='function'?sklpCleanVisit(VDRAFT.consult):null;if(consult&&sklpHas(consult))v.consult=consult;else if(prev&&prev.consult)v.consult=prev.consult;
     if(prev&&visitResult(prev)){v.result=prev.result;v.resultAt=prev.resultAt||'';}
-    try{if(v.hc||v.hn==='n')statEv('уход',v.hn==='n'?'не назначен':v.hc==='y'?'приобретён':v.hc==='l'?'приобретёт позже':'не приобретён');if(sklOk()){sklAct('visit');if(v.hc)sklAct('hc');}}catch(e){}
+    try{if(v.hc||v.hn==='n')statEv('уход',v.hn==='n'?'не назначен':v.hc==='y'?'приобретён':v.hc==='l'?'приобретёт позже':'не приобретён');}catch(e){}
     const i=c.visits.findIndex(x=>x.id===v.id); if(i>=0) c.visits[i]=v; else c.visits.push(v);
     VDRAFT=null; vDraftClear(); cabSave(); buzz(20); toast('Визит сохранён'); history.back(); if(d.vsend){setTimeout(()=>askFormat(visitJob(c,v)),250);} return true;}
   if(d.vdel){const [cid,vid]=d.vdel.split('|'); const c=cById(cid); if(c){const i=c.visits.findIndex(x=>x.id===vid);const v=c.visits[i];c.visits.splice(i,1);if(VDRAFT&&VDRAFT.cid===cid&&VDRAFT.vid===vid)vDraftClear();VDRAFT=null;cabSave();history.back();undoToast('Визит удалён',()=>{c.visits.splice(i,0,v);cabSave();render(false);});} return true;}

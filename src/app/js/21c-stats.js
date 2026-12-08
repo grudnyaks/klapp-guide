@@ -33,7 +33,6 @@ try{
 }catch(e){}
 const STS={t0:Date.now()};
 function statEv(t,d){
-  try{if(typeof sklOnEv==='function')sklOnEv(t,d);}catch(e){}   // локальные подсказки школы не зависят от отправки статистики
   if(!statOn())return;const detail=statDetail(t,d);if(detail===null)return;
   STQ.push([new Date().toISOString(),t,detail]);if(STQ.length>400)STQ=STQ.slice(-400);LSset(STAT_Q,STQ);if(STQ.length>=25)statSend();
 }

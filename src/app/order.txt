@@ -16,10 +16,7 @@ css/14-game.css
 css/15-designs.css
 css/16-status.css
 css/17-mgr.css
-css/18-school.css
-css/18b-school-studio.css
-css/18c-school-method.css
-css/18d-school-profile.css
+css/18-cabinet-economy.css
 css/19-calendar.css
 shell/boot.html
 js/01-index.js
@@ -42,6 +39,7 @@ js/05j-today.js
 js/05k-visit-send.js
 js/05l-memo.js
 js/05m-cabhome.js
+js/05n-cabinet-economy.js
 js/06-tests.js
 js/07-compare.js
 js/07b-alt.js
@@ -67,10 +65,6 @@ js/18-procedure-feedback.js
 js/19-glow.js
 js/19b-game.js
 js/19c-gen.js
-js/19d-school.js
-js/19d-school-studio.js
-js/19e-school-method.js
-js/19f-school-profile.js
 js/19e-reels.js
 js/20-content-update.js
 js/20b-code-update.js

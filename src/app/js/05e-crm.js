@@ -36,7 +36,7 @@ function crmTexts(c,kind,ref){const nm=crmFirst(c),hi=nm?nm+', здравств�
 let CRMM=null;
 function crmMsg(cid,kind,ref){const c=cById(cid);if(!c)return;const T=crmTexts(c,kind,ref);if(!T){toast('Не удалось собрать сообщение');return;}
   CRMM={cid,kind,ref:ref||'',tone:LS('klapp-crm-tone','soft'),T};if(!T[CRMM.tone])CRMM.tone='soft';const d=crmDigits(c.phone);
-  sheet(`<b>${kind==='consult'?'Согласованный контакт':kind==='remind'?'Напомнить о средстве':kind==='hc'?'Спросить о коже':kind==='bd'?'Поздравить с днём рождения':'Пригласить на процедуру'}</b><p class="snote" style="margin:-4px 0 6px">${esc(c.name)} · текст можно поправить перед отправкой.</p>
+  sheet(`<b>${kind==='remind'?'Напомнить о средстве':kind==='hc'?'Спросить о коже':kind==='bd'?'Поздравить с днём рождения':'Пригласить на процедуру'}</b><p class="snote" style="margin:-4px 0 6px">${esc(c.name)} · текст можно поправить перед отправкой.</p>
    <div class="fsz stsg" role="group" aria-label="Тон">${CRM_TONES.map(([k,l])=>`<button data-crmtone="${k}" aria-pressed="${CRMM.tone===k}">${l}</button>`).join('')}</div>
    <textarea id="crmtxt" class="crmtxt" rows="7">${esc(T[CRMM.tone])}</textarea>
    ${d?`<button class="btn red" data-crmsend="wa">Отправить в WhatsApp</button><button class="btn" data-crmsend="tg">Открыть Telegram</button>`:'<p class="snote">Телефон клиента не указан — отправьте удобным способом.</p>'}

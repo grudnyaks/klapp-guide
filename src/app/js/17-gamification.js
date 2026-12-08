@@ -40,7 +40,6 @@ function xpInfo(){
   xp+=collection().filter(c=>c.done).length*30;
   xp+=Object.keys(ADV.done||{}).length*10;   /* 4.75: +10 опыта за окошко адвента */
   try{xp+=crmXP();}catch(e){}
-  try{if(typeof sklXP==='function')xp+=sklXP();}catch(e){}   /* 4.38: «Код доверия» */   /* 4.29: опыт за работу с клиентами */
   let st={n:'Новичок',i:0};try{st=stepNow();}catch(e){}
   let ti=-1;XP_TIERS.forEach((t,i)=>{if(xp>=t.xp)ti=i;});
   let gi=0;XP_GRADES.forEach((g,i)=>{if(xp>=g.xp)gi=i;});
