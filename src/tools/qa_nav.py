@@ -57,18 +57,20 @@ with sync_playwright() as p:
   chk('«Что нового»: нет повторов на разных ступенях и после разных версий',not dup,dup[:5])
   pg.evaluate("localStorage.setItem('klapp-featqa','9')")
   latest101=['Визит — компактнее и спокойнее','Свой препарат — в любом шаге протокола','Итоги визита — аккуратнее']
-  expected=['Исправления и доработки',*latest101,'Общее приглашение — без личной приписки','Ещё больше заботы о вас']
+  latest102=['Кнопки и поля — заметнее','Удаление отдельной записи','Итог визита — яснее']
+  # Показываются не более четырёх содержательных пунктов: три новости 4.102 и первая 4.101.
+  expected=['Исправления и доработки',*latest102,latest101[0],'Ещё больше заботы о вас']
   allnew=W('4.89')
-  chk('после 4.89 показываются свежие доработки кабинета и приглашения',allnew==expected,allnew)
+  chk('после 4.89 показываются свежие доработки кабинета и календаря',allnew==expected,allnew)
   pg.evaluate("localStorage.setItem('klapp-featqa','2')")
   fresh=W('4.89')
   chk('после 4.89 на ступени 2 доступны все общие новости',fresh==expected,fresh)
   latest=W('4.91')
-  chk('при обновлении с 4.91 показываются свежие новости до 4.101',latest==expected,latest)
+  chk('при обновлении с 4.91 показываются свежие новости до 4.102',latest==expected,latest)
   after92=W('4.92')
   chk('при обновлении с 4.92 показываются новые возможности кабинета',after92==expected,after92)
   after93=W('4.93')
-  chk('при обновлении с 4.93 показываются свежие новости до 4.101',after93==expected,after93)
+  chk('при обновлении с 4.93 показываются свежие новости до 4.102',after93==expected,after93)
   after94=W('4.94')
   chk('при обновлении с 4.94 показываются четыре свежие новости',after94==expected,after94)
   after95=W('4.95')
@@ -76,16 +78,18 @@ with sync_playwright() as p:
   after96=W('4.96')
   chk('при обновлении с 4.96 показываются четыре свежие новости',after96==expected,after96)
   after97=W('4.97')
-  chk('при обновлении с 4.97 показываются новости до 4.101',after97==expected,after97)
+  chk('при обновлении с 4.97 показываются новости до 4.102',after97==expected,after97)
   after98=W('4.98')
-  chk('при обновлении с 4.98 показываются новости 4.100–4.101',after98==expected,after98)
+  chk('при обновлении с 4.98 показываются новости до 4.102',after98==expected,after98)
   after99=W('4.99')
-  chk('при обновлении с 4.99 показываются приглашение и новый кабинет',after99==expected,after99)
+  chk('при обновлении с 4.99 показываются свежие доработки кабинета',after99==expected,after99)
   after100=W('4.100')
-  only101=['Исправления и доработки',*latest101,'Ещё больше заботы о вас']
-  chk('при обновлении с 4.100 показываются только доработки кабинета 4.101',after100==only101,after100)
+  chk('при обновлении с 4.100 показываются четыре свежие новости',after100==expected,after100)
+  only102=['Исправления и доработки',*latest102,'Ещё больше заботы о вас']
+  after101=W('4.101')
+  chk('при обновлении с 4.101 показываются только новости 4.102',after101==only102,after101)
   current=W()
-  chk('в текущих новостях видны доработки кабинета 4.101',current==expected,current)
+  chk('в текущих новостях видны доработки кабинета 4.102',current==expected,current)
   chk('закрытые карточки и награды не попадают в новости на ступени 2','Тесты и награды' not in current,current)
   chk('закрытая игра не попадает в новости на ступени 2','Адвент-календарь щедрее' not in current,current)
   pg.evaluate("()=>{const s={tab:'home',view:'settings'};history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}");pg.wait_for_timeout(300)
@@ -94,7 +98,7 @@ with sync_playwright() as p:
   chk('окно «Что нового» показывает тот же список без дублей',shown==current,(shown,current))
   pg.locator('.fmtm [data-sheetx]').click();pg.evaluate("localStorage.setItem('klapp-seen-ver','\"4.89\"')");pg.reload();pg.wait_for_timeout(1200)
   auto=[x.replace('\xa0',' ') for x in pg.locator('.fmtm .wnl b').all_inner_texts()]
-  chk('при обновлении с 4.89 окно открывается автоматически с доступными новостями до 4.101',auto==fresh,auto)
+  chk('при обновлении с 4.89 окно открывается автоматически с доступными новостями до 4.102',auto==fresh,auto)
   chk('ошибок JS нет',not errs,errs[:2])
   b.close()
 print('ИТОГ:', 'всё чисто' if not bad else 'СБОИ: '+str(len(bad)));sys.exit(1 if bad else 0)

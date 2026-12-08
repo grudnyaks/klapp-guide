@@ -53,6 +53,25 @@ function sklsRoute(){sklsEnsure();return SKLS_PRESET[SKL.preset]||SKLS_PRESET.st
 function sklsProgress(){const ids=sklsActiveIds(),L=sklAll().filter(l=>ids.has(l.id)),done=L.filter(l=>SKL.done[l.id]).length;return {L,done,total:L.length,ok:L.length>0&&done===L.length};}
 function sklsCertState(){const p=sklsProgress(),e=SKL.exam||sklsCleanExam();return {p,e,ok:p.ok&&e.passed};}
 const sklsFiction=()=>`<div class="skls-fiction"><b>Учебная ситуация</b><span>Алина — вымышленный клиент. Сценарий не связан с Кабинетом и не использует данные реальных людей.</span></div>`;
+/* Короткое объяснение доступно прямо при выборе, без смены маршрута или перехода со страницы. */
+function sklsInfoSheet(kind,id){
+ if(!sklOk())return;let title='',kicker='',desc='',body='';
+ if(kind==='preset'){
+  const r=SKLS_PRESET[id];if(!r)return;title=r.t;kicker='авторский маршрут KLAPP';desc=r.s;
+  const n=sklsActiveIdsFor(r).size,C=(r.C||[]).map(x=>SKLS_BY_ID[x]).filter(Boolean);
+  body=`<div class="skls-infofact"><b>${n}</b><span>${plural(n,'уникальный урок','уникальных урока','уникальных уроков')} · повторы засчитываются один раз</span></div>
+   ${C.length?`<div class="skl-g">Что входит</div><div class="skls-infolist">${C.map(c=>`<div><span>${esc(SKLS_KIND[c.kind])}</span><b>${esc(c.t)}</b><small>${esc(c.s)}</small></div>`).join('')}</div>`:''}
+   <p class="snote">Маршрут определяет набор уроков и порядок обучения. Сам по себе он не меняет кабинет: связь с клиентами и визитами включается отдельно в настройке «Профиль консультации».</p>`;
+ }else{
+  const c=SKLS_BY_ID[id];if(!c)return;title=c.t;kicker=SKLS_KIND[c.kind];desc=c.s;
+  const L=c.L.map(x=>{const [m,l]=sklLes(x);return l?{m,l}:null;}).filter(Boolean);
+  body=`<div class="skls-infofact"><b>${L.length}</b><span>${plural(L.length,'урок','урока','уроков')} в этой части маршрута</span></div>
+   <div class="skl-g">Что будете практиковать</div><ol class="skls-infolessons">${L.map(x=>`<li><b>${esc(x.l.t)}</b><small>${esc(x.m.t)}</small></li>`).join('')}</ol>
+   <p class="snote">Это учебный компонент маршрута. Выбор можно изменить до сохранения; уже пройденные уроки и опыт не исчезнут.</p>`;
+ }
+ const m=sheet(`<span class="skl-k">${esc(kicker)}</span><b class="wnt">${esc(title)}</b><p class="skls-infolead">${esc(desc)}</p>${body}<button class="btn skl-btn" data-sheetx>Понятно</button>`);
+ const dlg=m&&m.querySelector('.fmtc');if(dlg){dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-label','Подробнее: '+title);}
+}
 function sklsRouteCard(){
  const r=sklsRoute(),p=sklsProgress(),e=SKL.exam,pct=p.total?Math.round(p.done/p.total*100):0;
  return `<section class="skls-route"><span class="skl-k">ваш маршрут</span><h2>${esc(r.t)}</h2><p>${esc(r.s)}</p>
@@ -78,17 +97,17 @@ function sklsMain(){
  <button class="skl-cert ${cert.ok?'ok':''}" data-sklscert><span class="skl-k">обучение + аттестация</span><b>Сертификат «Код доверия»</b><small>${cert.ok?'Оба результата подтверждены — открыть и поделиться':(cert.p.ok?'Обучение завершено. Осталась аттестация.':'Пройдено '+p.done+' из '+p.total+' уроков маршрута · аттестация '+(cert.e.passed?'пройдена':'не пройдена'))}</small></button>
  <div class="skl-g">Практика</div><div class="skl-tiles">
   <button data-sklgo="dlg"><span class="skl-k">тренажёр · вымышленные люди</span><b>Диалог с клиентом</b><small>${SKL_P.length} сценариев · шкала доверия</small></button>
-  <button data-sklgo="calc"><span class="skl-k">калькулятор</span><b>Доход кабинета</b><small>сколько приносит домашний уход</small></button>
-  <button data-sklgo="conv"><span class="skl-k">моя конверсия</span><b>${sklConv().pct==null?'—':sklConv().pct+'%'}</b><small>визитов с приобретённым уходом</small></button>
+  <button data-sklgo="calc"><span class="skl-k">калькулятор</span><b>Экономика кабинета</b><small>финансовый сценарий, не мера доверия</small></button>
+  <button data-sklgo="conv"><span class="skl-k">мои отметки</span><b>${sklConv().pct==null?'—':sklConv().pct+'%'}</b><small>описание практики, не норматив</small></button>
   <button data-sklgo="types"><span class="skl-k">стиль общения</span><b>4 подхода</b><small>что говорить разным клиентам</small></button>
  </div><button class="skls-classic" data-sklslegacy>Классическая версия и откат</button>`;
 }
 
 VIEWS.sklsedit=function(){if(!sklOk())return '';sklsEnsure();setTop('Мой маршрут',true);
  if(!SKLS_DRAFT){const r=sklsRoute(),C=r.id==='custom'?SKL.custom:{framework:(r.C||[]).find(id=>SKLS_BY_ID[id]?.kind==='framework')||'fw-consult',decisions:(r.C||[]).filter(id=>SKLS_BY_ID[id]?.kind==='decision'),skills:[]};SKLS_DRAFT=sklsCleanCustom(C);}
- const d=SKLS_DRAFT,choice=(c,on,attr)=>`<button class="skls-pick ${on?'on':''}" data-${attr}="${c.id}" aria-pressed="${on}"><span><b>${esc(c.t)}</b><small>${esc(c.s)}</small></span><i>${on?'✓':''}</i></button>`;
- return `<div class="sklw skls-setup">${sklHead('мой маршрут','Настроить под себя','Сначала выберите готовый пресет. Если он не подходит, соберите свой микс ниже — оба пути равнозначны.')}
- <div class="skls-presets">${SKLS_PRESETS.filter(r=>!r.custom&&!r.all).map(r=>`<button class="skls-preset ${SKL.preset===r.id?'on':''}" data-sklspreset="${r.id}"><b>${esc(r.t)}</b><small>${esc(r.s)}</small><span>${sklsActiveIdsFor(r).size} уроков</span></button>`).join('')}</div>
+ const d=SKLS_DRAFT,choice=(c,on,attr)=>`<div class="skls-choice"><button class="skls-pick ${on?'on':''}" data-${attr}="${c.id}" aria-pressed="${on}"><span><b>${esc(c.t)}</b><small>${esc(c.s)}</small></span><i>${on?'✓':''}</i></button><button class="skls-more" data-sklsinfo="component:${c.id}" aria-label="Подробнее: ${esc(c.t)}">Подробнее</button></div>`;
+ return `<div class="sklw skls-setup">${sklHead('мой маршрут','Настроить под себя','Сначала выберите готовый пресет. Кнопка «Подробнее» только открывает описание и ничего не меняет. Если пресет не подходит, соберите свой микс ниже.')}
+ <div class="skls-presets">${SKLS_PRESETS.filter(r=>!r.custom&&!r.all).map(r=>`<div class="skls-presetwrap"><button class="skls-preset ${SKL.preset===r.id?'on':''}" data-sklspreset="${r.id}"><b>${esc(r.t)}</b><small>${esc(r.s)}</small><span>${sklsActiveIdsFor(r).size} уроков</span></button><button class="skls-more" data-sklsinfo="preset:${r.id}" aria-label="Подробнее: ${esc(r.t)}">Подробнее</button></div>`).join('')}</div>
  <div class="skl-g">Конструктор своего микса</div><p class="skl-hint">Один полный каркас обязателен. Модели решений и микро-навыки можно комбинировать; повторяющиеся уроки засчитываются один раз.</p>
  <details class="skls-build" open><summary><span>1. Полный каркас</span><small>один</small></summary>${SKLS_FRAMEWORKS.map(c=>choice(c,d.framework===c.id,'sklsfw')).join('')}</details>
  <details class="skls-build"><summary><span>2. Модели решений</span><small>${d.decisions.length} выбрано</small></summary>${SKLS_DECISIONS.map(c=>choice(c,d.decisions.includes(c.id),'sklsdm')).join('')}</details>
@@ -103,11 +122,11 @@ VIEWS.skllib=function(){if(!sklOk())return '';sklsEnsure();setTop('Вся биб
  ${SKL_M.map(m=>`<details class="skls-build"><summary><span>${esc(m.t)}</span><small>${m.L.filter(l=>SKL.done[l.id]).length}/${m.L.length}</small></summary>${m.L.map(l=>`<button class="skl-les ${SKL.done[l.id]?'ok':''}" data-skll="${l.id}"><span class="skl-n">${ids.has(l.id)?'•':'○'}</span><span class="skl-tx"><b>${esc(l.t)}</b><small>${ids.has(l.id)?'в активном маршруте':'только в библиотеке'}${SKL.done[l.id]?' · пройден':''}</small></span>${I.go}</button>`).join('')}</details>`).join('')}</div>`;};
 
 const SKLS_EXAM_BANK=[
- {q:'Алина впервые в кабинете и говорит: «Не знаю, с чего начать. Просто хочу, чтобы коже было комфортнее». Что вы сделаете первым?',o:['Покажу три новинки, чтобы ей было проще выбрать','Спрослю, что именно беспокоит и какой уход она использует сейчас','Сразу предложу самый универсальный крем'],a:1,w:'Открытый вопрос помогает назвать задачу словами клиента. До этого рекомендация будет предположением.'},
- {q:'После подбора Алина говорит: «Мне дорого». Какой ответ лучше продолжит разговор?',o:['«Понимаю, это вложение. Дорого по сравнению с чем — или смущает вся сумма сразу?»','«Тогда возьмите, пока действует скидка»','«Уход действительно качественный, поэтому он столько стоит»'],a:0,w:'Сначала признаём чувство и уточняем сомнение. Скидка и спор до выяснения причины не решают возражение.'},
- {q:'Алина говорит: «У меня дома уже всё есть». Ваш следующий шаг?',o:['Объяснить, чем её средства хуже','Предложить заменить весь уход одновременно','Предложить посмотреть текущий уход и вместе решить, что оставить'],a:2,w:'Проверка текущего ухода уважает выбор клиента. Иногда лучший результат — убрать лишнее, а не добавить покупку.'},
- {q:'Алина согласна попробовать одно средство. Как завершить назначение?',o:['Дать короткую схему применения и договориться, когда вместе проверить результат','Просто упаковать средство, чтобы не перегружать её словами','Добавить ещё два средства, пока она настроена на покупку'],a:0,w:'Понятный письменный план и дата контроля помогают применять назначение и спокойно скорректировать его.'},
- {q:'Через неделю Алина пишет: «Пока не вижу результата, наверное, ничего не помогает». Как ответить?',o:['«Нужно просто ждать, всё обязательно получится»','«Понимаю разочарование. Расскажите, как применяете и какие ощущения; проверим план и сроки»','«Тогда лучше сразу перейти на более сильное средство»'],a:1,w:'Не обещаем результат автоматически: уточняем применение и ощущения, затем корректируем план по фактам.'}
+ {q:'Алина впервые в кабинете и говорит: «Не знаю, с чего начать. Просто хочу, чтобы коже было комфортнее». Что вы сделаете первым?',o:['Покажу три новинки, чтобы ускорить выбор','Спрошу, что сейчас беспокоит и какой уход уже используется','Предложу универсальный крем, не уточняя задачу'],a:1,w:'Сначала выясняем запрос, текущий уход и ограничения. До этого рекомендация была бы предположением.'},
+ {q:'После подбора Алина говорит: «Мне дорого». Какой ответ лучше продолжит разговор?',o:['«Понимаю, сумма имеет значение. Можно обсудить более простой план, отложить решение или пока ничего не менять»','«Тогда возьмите, пока действует скидка»','«Качественный уход не может стоить дешевле»'],a:0,w:'Признаём значимость бюджета и предлагаем варианты без давления. Скидка или спор не заменяют свободный выбор.'},
+ {q:'Алина говорит: «У меня дома уже всё есть». Ваш следующий шаг?',o:['Объяснить, чем её средства хуже','Предложить заменить весь уход одновременно','Предложить вместе разобрать текущий уход и решить, что оставить без изменений'],a:2,w:'Разбор текущего ухода уважает выбор клиента. Иногда лучший итог — ничего не добавлять или убрать лишнее.'},
+ {q:'Алина согласна попробовать одно средство. Как завершить назначение?',o:['Дать короткую схему применения и договориться, как оценить переносимость и когда пересмотреть план','Просто упаковать средство, чтобы не перегружать её словами','Добавить ещё два средства, пока она настроена на покупку'],a:0,w:'Понятный план помогает применять средство. Ожидаемый результат не гарантируем, а способ пересмотра обсуждаем заранее.'},
+ {q:'Через неделю Алина пишет: «Пока не вижу результата, наверное, ничего не помогает». Как ответить?',o:['«Нужно просто ждать, всё обязательно получится»','«Понимаю разочарование. Расскажите, как применяете средство и что чувствуете. Вместе решим, нужно ли менять план»','«Тогда лучше сразу перейти на более сильное средство»'],a:1,w:'Не обещаем результат автоматически: уточняем применение и ощущения, затем решаем, нужен ли пересмотр плана.'}
 ];
 function sklsExamIntro(){const e=SKL.exam;return `${sklsFiction()}<div class="skls-examintro"><span class="skl-k">5 ситуаций · 80% для успеха</span><h2>Аттестация отдельна от уроков</h2><p>Выберите ответ, получите объяснение и переходите к следующей ситуации. Результат сохраняется только после завершения. Можно пересдать.</p>${e.attempts.length?`<p class="skls-best">Лучший результат: <b>${e.best}%</b> · попыток: ${e.attempts.length}</p>`:''}<button class="btn skl-btn" data-skls-exam-start>Начать аттестацию</button></div>`;}
 function sklsExamFinish(){const d=SKLS_EXAM_DRAFT,score=Math.round(d.answers.filter((a,i)=>a===SKLS_EXAM_BANK[i].a).length/SKLS_EXAM_BANK.length*100),passed=score>=80;
@@ -148,6 +167,7 @@ function sklsPickSync(b,single){const root=b.closest('.skls-build');if(!root)ret
 sklClick=function(d,b){
  if('sklsstd' in d){if(!sklOk())return true;sklsEnsure();SKL.preset='standard';SKLS_DRAFT=null;sklSave();toast('Стандартный маршрут сохранён');go({tab:'academy',view:'academy',am:'school'});return true;}
  if('sklsedit' in d){if(!sklOk())return true;SKLS_DRAFT=null;go({tab:'academy',view:'sklsedit'});return true;}
+ if(d.sklsinfo){if(!sklOk())return true;const i=d.sklsinfo.indexOf(':');if(i>0)sklsInfoSheet(d.sklsinfo.slice(0,i),d.sklsinfo.slice(i+1));return true;}
  if(d.sklspreset){if(!sklOk())return true;sklsEnsure();if(SKLS_PRESET[d.sklspreset]&&!SKLS_PRESET[d.sklspreset].custom){SKL.preset=d.sklspreset;SKLS_DRAFT=null;sklSave();toast('Маршрут применён');go({tab:'academy',view:'academy',am:'school'});}return true;}
  if(d.sklscomp){if(!sklOk())return true;go({tab:'academy',view:'sklcomp',id:d.sklscomp});return true;}
  if('sklslib' in d){if(!sklOk())return true;go({tab:'academy',view:'skllib'});return true;}

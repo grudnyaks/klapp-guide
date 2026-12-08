@@ -296,3 +296,21 @@ details.vhc.vdrop .vd-body{padding:12px 14px 14px}
 .vcare .stsg button{min-width:44px;min-height:44px}
 @media (max-width:359px){.vcare .vhr{align-items:flex-start}.vcare .stsg{flex:1 1 150px}.vd-opt{padding-left:10px;padding-right:10px}}
 @media (prefers-reduced-motion:reduce){.vd-a{transition:none}}
+
+/* Контраст рабочих контролов: граница видна до нажатия, в том числе на белом и в светлых «Стекле»/«Авроре». */
+:root{--control-line:#777772}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--control-line:#777773}}
+:root[data-theme="dark"]{--control-line:#777773}
+.btn.ghost,:root[data-ui] .btn.ghost{border-color:var(--control-line)}
+.fsz button,:root[data-ui] .fsz button{border-color:var(--control-line);background:var(--card)}
+.fsz button[aria-pressed="true"],:root[data-ui] .fsz button[aria-pressed="true"]{border-color:var(--ink)}
+.field input,.field select,.field textarea,.vf textarea,.vf select,.vf input,.vsel,.gsearch input,.crmtxt{border:1.5px solid var(--control-line)}
+:root[data-ui] .field input,:root[data-ui] .field select,:root[data-ui] .field textarea,:root[data-ui] .gsearch input{border:1.5px solid var(--control-line)}
+.vqr input,.vqr select{border:1.5px solid var(--control-line)}
+.vstl button{border-color:var(--control-line)}.vstl button[aria-pressed="true"]{border-color:var(--red)}
+.vd-opt{border-color:var(--control-line)}
+.vd-check{width:26px;height:26px;border:2px solid var(--control-line);background:var(--card,var(--paper))}
+.vd-opt[aria-pressed="true"] .vd-check{border-color:var(--red)}
+.vdrop,.vhc,.vsp{border-color:var(--control-line)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vd-opt{border-color:var(--line)}}
+:root[data-theme="dark"] .vd-opt{border-color:var(--line)}

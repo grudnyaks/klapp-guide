@@ -222,7 +222,7 @@ function vBlockRef(id,html){const w=document.getElementById(id);if(!w)return;con
 /* 4.41: домашний уход — назначен (сам, если в этот день добавлены средства) и приобретён: да / позже / нет. Для всех косметологов */
 const vHn=(d,c)=>d.hn||((c&&(c.plans||[]).some(p=>p.start===d.date))?'y':'');
 function vHcBlock(d,c){const hn=vHn(d,c);const seg=(a,L,cur)=>`<div class="fsz stsg" role="group">${L.map(([k,l])=>`<button data-${a}="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
-  return `<div class="vhc vcare" id="vhcw"><div class="vcare-head"><span class="vfc-k">Итог визита</span><b>Домашний уход</b></div>${sklOk()?`<div class="vcare-hint">${sklVisitHint(c)}</div>`:''}<div class="vhr"><span>Назначен</span>${seg('vhn',[['y','да'],['n','нет']],hn)}</div>${hn==='y'?`<div class="vhr"><span>Приобретён</span>${seg('vhb',[['y','да'],['l','позже'],['n','нет']],d.hc)}</div>`:''}${!d.hn&&hn==='y'?'<p class="snote" style="margin:0">«Назначен» отмечен сам: сегодня добавлены средства.</p>':''}</div>`;}
+  return `<div class="vhc vcare" id="vhcw"><div class="vcare-head"><span class="vfc-k">Итог визита</span><b>Домашний уход</b></div>${sklOk()?`<div class="vcare-hint">${sklVisitHint(c)}</div>`:''}<div class="vhr"><span>Уход назначен в этом визите?</span>${seg('vhn',[['y','да'],['n','нет']],hn)}</div>${hn==='y'?`<div class="vhr"><span>Клиент приобрёл?</span>${seg('vhb',[['y','да'],['l','позже'],['n','нет']],d.hc)}</div>`:''}${!d.hn&&hn==='y'?'<p class="snote" style="margin:0">Назначение отмечено автоматически: в этот визит добавлены средства.</p>':''}</div>`;}
 /* 4.41: следующий визит — вместо заметок в карточке клиента; 4.95: автоматический дистанционный чек-ап */
 const vNxDate=(d,nx)=>nx.dt||(nx.d?iso(new Date(new Date(d+'T12:00:00').getTime()+nx.d*864e5)):'');
 function vProcDays(d){const other=(d.other||[]).join(' ')+' '+String(d.otherNote||'');if(/ботулин/i.test(other))return 14;
@@ -248,7 +248,7 @@ let VDRAFT=null;
 /* 4.97: незавершённый визит переживает перезапуск. Храним один активный черновик отдельно от сохранённых визитов;
    подробный и быстрый сценарии различаются флагом quick, поэтому один не подменяет другой при восстановлении. */
 const VDRAFT_KEY='klapp-visit-draft-v1';
-const VDRAFT_FIELDS=['date','sym','proc','note','proto','kit','other','otherNote','anam','stl','diag','hc','hn','q','nx','rec','memo','pq','step','quick','anamFrom','waitProto'];
+const VDRAFT_FIELDS=['date','sym','proc','note','proto','kit','other','otherNote','anam','stl','diag','hc','hn','q','nx','rec','memo','pq','step','quick','anamFrom','waitProto','consult'];
 let VDRAFT_T=0;
 function vDraftClear(){clearTimeout(VDRAFT_T);try{localStorage.removeItem(VDRAFT_KEY);}catch(e){}}
 function vDraftSave(){clearTimeout(VDRAFT_T);if(!VDRAFT||!VDRAFT.cid)return;try{localStorage.setItem(VDRAFT_KEY,JSON.stringify({v:1,cid:VDRAFT.cid,vid:VDRAFT.vid||'',quick:!!VDRAFT.quick,savedAt:Date.now(),data:VDRAFT}));}catch(e){}}
@@ -256,7 +256,7 @@ function vDraftTouch(){if(!VDRAFT)return;clearTimeout(VDRAFT_T);VDRAFT_T=setTime
 function vDraftRead(cid,vid,quick,base){try{const o=JSON.parse(localStorage.getItem(VDRAFT_KEY)||'null');if(!o||o.v!==1||o.cid!==cid||(o.vid||'')!==(vid||'')||!!o.quick!==!!quick||!o.data||typeof o.data!=='object'||Array.isArray(o.data))return null;
     const d=Object.assign({},base);VDRAFT_FIELDS.forEach(k=>{if(Object.prototype.hasOwnProperty.call(o.data,k))d[k]=o.data[k];});
     ['sym','proc','other','memo'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=base[k]||[];});
-    ['anam','stl','diag','q','nx'].forEach(k=>{if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]=base[k]||{};});
+    ['anam','stl','diag','q','nx','consult'].forEach(k=>{if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]=base[k]||{};});
     ['date','note','proto','kit','otherNote','hc','hn','rec','pq','anamFrom'].forEach(k=>{if(typeof d[k]!=='string')d[k]=base[k]||'';});
     d.cid=cid;d.vid=vid||'';d.quick=quick?1:0;d.step=[1,2,3].includes(+d.step)?+d.step:1;d.pq='';d.waitProto=0;d._restored=1;return d;
   }catch(e){return null;}}
@@ -478,6 +478,7 @@ function cabClick(d,b){
   if(d.vsave){const c=cById(d.vsave); if(!c) return true; c.visits=c.visits||[];VDRAFT.q=VDRAFT.q||{};VDRAFT.memo=VDRAFT.memo||[];VDRAFT.nx=VDRAFT.nx||{};vAutoNext(VDRAFT);
     const prev=VDRAFT.vid?c.visits.find(x=>x.id===VDRAFT.vid):null;
     const v={id:VDRAFT.vid||uid(),date:VDRAFT.date||todayS(),sym:[...VDRAFT.sym],proc:[...VDRAFT.proc],note:(VDRAFT.note||'').trim(),proto:VDRAFT.proto||'',kit:VDRAFT.kit||'',other:[...VDRAFT.other],otherNote:(VDRAFT.otherNote||'').trim(),anam:VDRAFT.anam,stl:VDRAFT.stl,diag:VDRAFT.diag,hn:vHn(VDRAFT,c),hc:vHn(VDRAFT,c)==='y'?VDRAFT.hc||'':'',q:vQClean(VDRAFT),nx:VDRAFT.nx&&(VDRAFT.nx.k||VDRAFT.nx.d||VDRAFT.nx.dt)?Object.assign({},VDRAFT.nx):null,rec:(VDRAFT.rec||'').trim(),memo:(VDRAFT.memo||[]).filter(m=>m&&m.x)};
+    const consult=typeof sklpCleanVisit==='function'?sklpCleanVisit(VDRAFT.consult):null;if(consult&&sklpHas(consult))v.consult=consult;else if(prev&&prev.consult)v.consult=prev.consult;
     if(prev&&visitResult(prev)){v.result=prev.result;v.resultAt=prev.resultAt||'';}
     try{if(v.hc||v.hn==='n')statEv('уход',v.hn==='n'?'не назначен':v.hc==='y'?'приобретён':v.hc==='l'?'приобретёт позже':'не приобретён');if(sklOk()){sklAct('visit');if(v.hc)sklAct('hc');}}catch(e){}
     const i=c.visits.findIndex(x=>x.id===v.id); if(i>=0) c.visits[i]=v; else c.visits.push(v);

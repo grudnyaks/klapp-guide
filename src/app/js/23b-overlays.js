@@ -32,6 +32,7 @@ function ovlDecorate(m){
   m.addEventListener('touchend',ev=>{const t=ev.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Date.now()-t0>700)return;
     if((dy>90&&sc<=0&&Math.abs(dx)<dy)||(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*1.6))ovlClose(m);},{passive:true});
 }
+document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;const top=ovlTop();if(!top)return;ev.preventDefault();ovlClose(top);});
 new MutationObserver(()=>{
   const top=ovlTop();
   document.body.classList.toggle('ovl',!!top);

@@ -81,18 +81,28 @@ function vsSheet(ref){const E=calEv(ref);if(!E){toast('Не нашли запи�
   if(remote)return;const long=vsGeoLong(),old=long?vsGeoCache(long):'';if(long)vsShortGeo().then(u=>{const ta=$('#vstxt');if(!ta||VSE!==E)return;let v=ta.value;if(old&&u!==old)v=v.split(old).join(u);if(u!==long)v=v.split(long).join(u);ta.value=v;});}
 function vsTplSheet(){const remote=vsRemote(VSE);sheet(`<b>Шаблон сообщения о записи</b><p class="snote" style="margin:-4px 0 6px">Подставится само: {имя} {дата} {время} {визит} {адрес} {примечание} {геометка} {я}. ${remote?'Это шаблон дистанционного чек-апа: строки с {адрес} и {геометка} всегда удаляются, а в файл календаря добавляется отметка «Формат: дистанционно» без места.':'Строка с {адрес} исчезнет, если адрес не указан. {примечание} — отдельный текст из Настроек; в исходном шаблоне его нет, добавьте маркер сами, если приписку нужно отправлять. В построении маршрута он не участвует. {геометка} — короткая ссылка на Яндекс Карты. Для подтверждённых координат откроется маршрут от текущего положения; если точный адрес не удалось проверить — поиск адреса. Без интернета останется обычная длинная ссылка, без адреса и координат строка исчезнет.'}</p>
    <textarea id="vstpl" class="crmtxt" rows="8">${esc(remote?vsTplCheck():vsTpl())}</textarea><button class="btn red" data-vstplsave>Сохранить</button><button class="btn ghost" data-vstpl0>Вернуть исходный</button><button class="cx2" data-sheetx>Отмена</button>`);}
+/* Удаляется только выбранная запись KLAPP. Визиты, назначения, остальной курс и календарь телефона не затрагиваются. */
+function vsDeleteAsk(ref){const E=calEv(ref),S=calSource(ref);if(!E||!S){toast('Не нашли запись');return;}
+ const origin=S.w==='nx'?'Источник: следующий контакт после последнего визита.':S.w==='event'&&S.src.group?`Источник: событие курса ${S.src.seq} из ${S.src.total}. Остальные события курса сохранятся.`:S.w==='event'?'Источник: отдельное событие клиента.':'Источник: отдельная запись клиента.';
+ sheet(`<b>Удалить запись?</b><p class="snote" style="margin:-4px 0 6px">${esc(E.c.name)} · ${esc(fD(E.d))}${E.t?' · '+esc(E.t):' · время не указано'}<br>${esc(E.title)}</p><p class="snote">${esc(origin)}</p><p class="snote">Исчезнет только эта запись из календаря KLAPP. Визиты, назначения, другие записи и события, уже добавленные в календарь телефона, останутся без изменений.</p><button class="btn red" data-vsdelok="${esc(ref)}">Удалить только эту запись</button><button class="cx2" data-sheetx>Оставить</button>`);}
+function vsDelete(ref){if(!calSource(ref)||!calEv(ref)){closeSheet();toast('Запись уже не активна');return;}
+ /* Источник у ref разный: последний визит, карточка клиента или событие курса.
+    Общий calCancelDo скрывает только его и восстанавливает через Undo. */
+ calCancelDo(ref);}
 /* блок «Запланировано» в карте клиента */
 function vsPlanned(c){const t=todayS(),E=calEvents(t,addD(t,370)),L=[];
   Object.keys(E).sort().forEach(d=>E[d].forEach(e=>{if(e.c===c&&e.act==='ics')L.push(Object.assign({d},e));}));
   const actions=`<div class="cbtns" style="padding-top:6px"><button class="btn ghost sm" data-calbook="${esc(c.id)}">${I.plus} Ещё запись</button><button class="btn ghost sm" data-calcourse="${esc(c.id)}">${I.plus} Записать на курс</button></div>`;
   if(!L.length)return `<div class="grp">Запланировано</div><p class="snote" style="padding:0 20px 4px">Будущих записей нет. Добавьте одну запись или сразу весь курс с нужным интервалом.</p>`+actions;
-  return `<div class="grp">Запланировано · ${L.length}</div>`+L.map(e=>`<div class="vsp"><div class="tx"><b>${esc(fD(e.d))}${e.t?' · '+esc(e.t):''}</b><span>${esc(e.sub)}</span></div>
-   <div class="vspb"><button class="btn red sm" data-vsopen="${esc(e.ref)}">Отправить клиенту</button><button class="btn ghost sm" data-calmove="${esc(e.ref)}">Изменить</button><button class="btn ghost sm" data-calics="${esc(e.ref)}">В мой календарь</button></div></div>`).join('')+actions;}
+  return `<div class="grp">Запланировано · ${L.length}</div>`+L.map(e=>`<div class="vsp"><div class="tx"><b>${esc(fD(e.d))}${e.t?' · '+esc(e.t):' · время не указано'}</b><span>${esc(e.sub)}</span></div>
+   <div class="vspb"><button class="btn red sm" data-vsopen="${esc(e.ref)}">Отправить клиенту</button><button class="btn ghost sm" data-calmove="${esc(e.ref)}">Изменить</button><button class="btn ghost sm" data-calics="${esc(e.ref)}">В мой календарь</button><button class="btn ghost sm danger" data-vsdel="${esc(e.ref)}">Удалить</button></div></div>`).join('')+actions;}
 VIEWS.cclient=(_v=>function(s){const h=_v.apply(this,arguments);const c=cById(s.id);if(!c||typeof calEvents!=='function')return h;
   const k='<div class="grp">Визиты · ';const i=h.indexOf(k);return i<0?h+vsPlanned(c):h.slice(0,i)+vsPlanned(c)+h.slice(i);})(VIEWS.cclient);
 /* в окне «В календарь телефона» — ещё и «Отправить клиенту» */
 {const _a=calIcsAsk;calIcsAsk=function(ref){_a(ref);const m=document.querySelector('#fmtm .cx2');if(m&&CALE)m.insertAdjacentHTML('beforebegin',`<button class="btn ghost" data-vsopen="${esc(ref)}">Отправить клиенту</button>`);};}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vsopen],[data-vssend],[data-vstpl],[data-vstplsave],[data-vstpl0]');if(!b)return;e.preventDefault();const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vsopen],[data-vsdel],[data-vsdelok],[data-vssend],[data-vstpl],[data-vstplsave],[data-vstpl0]');if(!b)return;e.preventDefault();const d=b.dataset;
+  if(d.vsdel){vsDeleteAsk(d.vsdel);return;}
+  if(d.vsdelok){vsDelete(d.vsdelok);return;}
   if(d.vsopen){vsSheet(d.vsopen);return;}
   if('vstpl' in d){vsTplSheet();return;}
   if('vstplsave' in d){const v=($('#vstpl')||{}).value||'',remote=vsRemote(VSE);LSset(remote?'klapp-vs-check-tpl':'klapp-vs-tpl',v.trim()||(remote?VS_TPL_CHECK:VS_TPL0));toast('Шаблон сохранён');closeSheet();return;}

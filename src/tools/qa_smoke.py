@@ -23,7 +23,8 @@ def chk(name,cond,extra=''):
 with sync_playwright() as p:
   b=p.chromium.launch();c=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True);pg=c.new_page();pg.set_default_timeout(8000)
   errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
-  pg.goto(U)
+  pg.route('http*://**',lambda r:r.abort())
+  pg.goto(U,wait_until='domcontentloaded',timeout=30000)
   if SEED: pg.evaluate(SEED)
   pg.evaluate("()=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');localStorage.setItem('klapp-onb','\"9.9\"');localStorage.setItem('klapp-seen-ver','\"9.9\"');localStorage.setItem('klapp-intro-day',new Date().toISOString().slice(0,10))}");pg.reload();pg.wait_for_timeout(1000)
   pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
