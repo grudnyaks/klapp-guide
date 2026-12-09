@@ -1,45 +1,32 @@
-/* ---------- Калькулятор экономики кабинета ----------
-   Простое сравнение «сейчас / другой сценарий» внизу всех основных ролевых кабинетов.
+/* ---------- Калькулятор экономики домашнего ухода ----------
+   Первоначальный расчёт «Кода доверия» внизу всех основных ролевых кабинетов.
    Не связан с обучением, оценкой общения, нормами продаж или записями клиентов. */
-const CABECON_KEY='klapp-cab-economy-v2';
-const CABECON_DEF={procs:60,set:2490,care:4500,now:15,next:40};
-const CABECON_LIMIT={procs:[0,10000],set:[0,1000000],care:[0,1000000],now:[0,100],next:[0,100]};
-const cabEconFmt=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(Number.isFinite(Number(n))?Number(n):0);
-const cabEconSigned=n=>(n>0?'+':n<0?'−':'')+cabEconFmt(Math.abs(n))+' ₽';
-function cabEconLoad(){const v=Object.assign({},CABECON_DEF);try{const x=JSON.parse(localStorage.getItem(CABECON_KEY)||'null');if(x&&typeof x==='object')Object.keys(v).forEach(k=>{const n=Number(x[k]);if(Number.isFinite(n))v[k]=Math.max(CABECON_LIMIT[k][0],Math.min(CABECON_LIMIT[k][1],n));});}catch(e){}return v;}
-function cabEconMath(v){
- const procedures=v.procs*v.set,
-       careNow=v.procs*v.now/100*v.care,
-       careNext=v.procs*v.next/100*v.care,
-       current=procedures+careNow,
-       scenario=procedures+careNext,
-       diff=scenario-current;
- return {procedures,careNow,careNext,current,scenario,currentYear:current*12,scenarioYear:scenario*12,diff,diffYear:diff*12};
-}
-function cabEconLegacy(){try{return !!localStorage.getItem('klapp-cab-economy-v1')&&!localStorage.getItem(CABECON_KEY);}catch(e){return false;}}
-function cabEconHTML(){const v=cabEconLoad(),m=cabEconMath(v),open=LS('klapp-cab-economy-open',false)===true;
- const number=(k,label,unit,step)=>`<label class="cabecon-f"><span>${label}</span><div class="cabecon-in"><input type="number" inputmode="numeric" data-cabecon="${k}" min="${CABECON_LIMIT[k][0]}" max="${CABECON_LIMIT[k][1]}" step="${step}" value="${v[k]}" aria-label="${label}"><i>${unit}</i></div></label>`;
- const percent=(k,label)=>`<label class="cabecon-f"><span>${label}</span><input type="range" data-cabecon="${k}" min="0" max="100" step="1" value="${v[k]}" aria-label="${label}"><output id="ce-v-${k}">${cabEconFmt(v[k])}%</output></label>`;
- return `<details class="cabecon" id="cabecon"${open?' open':''}><summary><span class="cabecon-k">Сейчас / другой сценарий</span><span class="cabecon-t">Экономика кабинета</span><span class="cabecon-s">Пять понятных параметров и только нужные результаты</span></summary><div class="cabecon-body">
-  <div class="cabecon-top"><p class="cabecon-note">Сравните валовую выручку от процедур и домашнего ухода. Это ориентировочный сценарий, а не план продаж или обещание дохода.</p><button type="button" class="cabecon-help" data-cabecon-help aria-haspopup="dialog">Как считать</button></div>
-  ${cabEconLegacy()?'<p class="cabecon-migrate">Калькулятор стал проще. Прежние параметры имели другой смысл, поэтому не перенесены: проверьте пять значений ниже.</p>':''}
-  <div class="cabecon-fields">${number('procs','Процедур в месяц','шт.',1)}${number('set','Средний чек процедуры','₽',10)}${number('care','Средний чек домашнего ухода','₽',10)}${percent('now','Сейчас уход приобретают')}${percent('next','В другом сценарии приобретают')}</div>
-  <div class="cabecon-out"><div><span class="cabecon-k">Сейчас · месяц</span><b id="ce-current">${cabEconFmt(m.current)} ₽</b><small>процедуры и текущий уход</small></div><div class="hl"><span class="cabecon-k">Другой сценарий · месяц</span><b id="ce-scenario">${cabEconFmt(m.scenario)} ₽</b><small>процедуры и сценарный уход</small></div></div>
-  <div class="cabecon-big"><span class="cabecon-k">Разница в выручке</span><div class="cabecon-diff"><div><small>В месяц</small><output id="ce-diff" aria-live="polite">${cabEconSigned(m.diff)}</output></div><div><small>В год</small><output id="ce-diff-year">${cabEconSigned(m.diffYear)}</output></div></div></div>
-  <details class="cabecon-more"><summary>Подробный расчёт</summary><div class="cabecon-detail"><div><span>Процедуры · месяц</span><b id="ce-procedures">${cabEconFmt(m.procedures)} ₽</b></div><div><span>Уход сейчас · месяц</span><b id="ce-care-now">${cabEconFmt(m.careNow)} ₽</b></div><div><span>Уход в сценарии · месяц</span><b id="ce-care-next">${cabEconFmt(m.careNext)} ₽</b></div><div><span>Сейчас · год</span><b id="ce-current-year">${cabEconFmt(m.currentYear)} ₽</b></div><div><span>Другой сценарий · год</span><b id="ce-scenario-year">${cabEconFmt(m.scenarioYear)} ₽</b></div></div><p>Доля ухода считается от числа процедур за месяц. Повторный визит того же клиента входит в это число как ещё одна процедура.</p></details>
-  <p class="cabecon-foot">Показана только валовая выручка: расходы, налоги, скидки, себестоимость и повторные покупки не учитываются. Значения сохраняются только на этом устройстве.</p>
+const CABECON_DEF={n:40,p:15,g:40,c:4500,m:30};
+const CABECON_CF=[
+ ['n','Клиентов в месяц',5,200,5,''],
+ ['p','Сейчас покупают уход, %',0,100,5,'%'],
+ ['g','Цель, %',0,100,5,'%'],
+ ['c','Средний чек домашнего ухода, ₽',1000,20000,500,' ₽'],
+ ['m','Ваш доход с продажи, %',5,60,5,'%']
+];
+const cabEconFmt=n=>Math.round(Number.isFinite(Number(n))?Number(n):0).toLocaleString('ru-RU')+' ₽';
+function cabEconRoot(){try{const x=JSON.parse(localStorage.getItem('klapp-skl')||'null');return x&&typeof x==='object'&&!Array.isArray(x)?x:{};}catch(e){return {};}}
+function cabEconLoad(){const v=Object.assign({},CABECON_DEF),x=cabEconRoot().calc;if(x&&typeof x==='object')CABECON_CF.forEach(([k,,min,max])=>{const n=Number(x[k]);if(Number.isFinite(n))v[k]=Math.max(min,Math.min(max,n));});return v;}
+function cabEconSave(v){try{const root=cabEconRoot();root.calc=Object.assign({},v);localStorage.setItem('klapp-skl',JSON.stringify(root));}catch(e){}}
+function cabEconMath(C){const now=C.n*C.p/100*C.c,goal=C.n*C.g/100*C.c,inc=x=>x*C.m/100,k=Math.max(0,Math.round((C.g-C.p)/100*C.n));return {now,goal,incomeNow:inc(now),incomeGoal:inc(goal),diffYear:Math.max(0,inc(goal-now)*12),k};}
+function cabEconOut(C){const m=cabEconMath(C);return `<div class="skl-out"><div><span class="skl-k">сейчас в месяц</span><b id="ce-income-now">${cabEconFmt(m.incomeNow)}</b><small>оборот <span id="ce-turnover-now">${cabEconFmt(m.now)}</span></small></div><div class="hl"><span class="skl-k">с целью</span><b id="ce-income-goal">${cabEconFmt(m.incomeGoal)}</b><small>оборот <span id="ce-turnover-goal">${cabEconFmt(m.goal)}</span></small></div></div>
+ <div class="skl-big"><span class="skl-k">разница за год</span><b id="ce-diff-year">+${cabEconFmt(m.diffYear)}</b><small>это <span id="ce-clients">${m.k}</span> ${plural(m.k,'клиент','клиента','клиентов')} в месяц, которым вы просто расскажете о домашнем уходе</small></div>`;}
+function cabEconHTML(){const C=cabEconLoad(),open=LS('klapp-cab-economy-open',false)===true;
+ return `<details class="cabecon" id="cabecon"${open?' open':''}><summary><span class="cabecon-k">калькулятор</span><span class="cabecon-t">Экономика домашнего ухода</span><span class="cabecon-s">Подставьте свои цифры и оцените варианты. Это финансовый расчёт, а не норма продаж или показатель доверия.</span></summary><div class="cabecon-body">
+  <button type="button" class="cabecon-help" data-cabecon-help aria-haspopup="dialog">Как считать</button>
+  ${CABECON_CF.map(([k,l,min,max,st,suf])=>`<label class="skl-f"><span>${l}</span><input type="range" min="${min}" max="${max}" step="${st}" value="${C[k]}" data-sklcalc="${k}" aria-label="${l}"><b id="sklv-${k}">${(+C[k]).toLocaleString('ru-RU')}${suf}</b></label>`).join('')}
+  <div id="sklout">${cabEconOut(C)}</div>
  </div></details>`;}
-function cabEconRead(){const v=cabEconLoad();document.querySelectorAll('[data-cabecon]').forEach(el=>{const k=el.dataset.cabecon,n=Number(el.value);if(Number.isFinite(n))v[k]=Math.max(CABECON_LIMIT[k][0],Math.min(CABECON_LIMIT[k][1],n));});return v;}
-function cabEconPaint(){const box=document.getElementById('cabecon');if(!box)return;const v=cabEconRead(),m=cabEconMath(v);try{localStorage.setItem(CABECON_KEY,JSON.stringify(v));}catch(e){}
- ['now','next'].forEach(k=>{const el=document.getElementById('ce-v-'+k);if(el)el.textContent=cabEconFmt(v[k])+'%';});
- const ids={procedures:'ce-procedures',careNow:'ce-care-now',careNext:'ce-care-next',current:'ce-current',scenario:'ce-scenario',currentYear:'ce-current-year',scenarioYear:'ce-scenario-year'};Object.keys(ids).forEach(k=>{const el=document.getElementById(ids[k]);if(el)el.textContent=cabEconFmt(m[k])+' ₽';});
- const diff=document.getElementById('ce-diff'),diffYear=document.getElementById('ce-diff-year');if(diff)diff.textContent=cabEconSigned(m.diff);if(diffYear)diffYear.textContent=cabEconSigned(m.diffYear);
- const legacy=box.querySelector('.cabecon-migrate');if(legacy)legacy.remove();
-}
-function cabEconHelp(){if(typeof sheet!=='function')return;const m=sheet(`<b>Как работает калькулятор</b><div class="cabecon-help-body"><p>Сравните два ориентировочных варианта: текущую работу и другой сценарий с иной долей клиентов, выбравших домашний уход.</p><ol><li>Укажите число процедур в месяц и их средний чек.</li><li>Укажите средний чек домашнего ухода в рублях.</li><li>Выберите, после какой доли процедур клиенты приобретают уход сейчас и в сравниваемом сценарии.</li></ol><div class="cabecon-example"><span>Пример</span><p>100 процедур × 2 500 ₽ = <b>250 000 ₽</b>.</p><p>Если после 20% процедур клиенты выбрали уход за 3 000 ₽, уход добавит <b>60 000 ₽</b>. Всего — <b>310 000 ₽ в месяц</b>.</p><p>При доле 30% получится 340 000 ₽: разница — <b>30 000 ₽ в месяц</b> или <b>360 000 ₽ в год</b>.</p></div><p>Для простоты доля ухода считается от числа процедур. Если клиент приходит повторно, каждый визит с процедурой входит в общее число.</p><p>Это не норма продаж и не обещание дохода. Расходы, налоги, скидки, себестоимость и повторные покупки не учитываются. Введённые значения никуда не отправляются.</p></div><button type="button" class="btn ghost" data-sheetx>Понятно</button>`);const c=m.querySelector('.fmtc');if(c)c.setAttribute('aria-label','Как работает калькулятор экономики');}
-document.addEventListener('input',e=>{if(e.target&&e.target.matches&&e.target.matches('[data-cabecon]'))cabEconPaint();});
+function cabEconHelp(){if(typeof sheet!=='function')return;const m=sheet(`<b>Как работает калькулятор</b><div class="cabecon-help-body"><p>Калькулятор оценивает ваш доход от продажи домашнего ухода сейчас и при выбранной цели.</p><ol><li><b>Клиентов в месяц.</b> Укажите, скольким клиентам вы можете предложить домашний уход.</li><li><b>Сейчас покупают уход, %.</b> Например, если из 40 клиентов уход покупают 6, укажите 15%.</li><li><b>Цель, %.</b> Выберите долю покупок, к которой хотите прийти.</li><li><b>Средний чек домашнего ухода.</b> Сумма покупки ухода одним клиентом.</li><li><b>Ваш доход с продажи, %.</b> Укажите, какая часть стоимости ухода является вашим доходом. Например, при продаже за 5 000 ₽ ваш доход составляет 1 500 ₽ — это 30%.</li></ol><div class="cabecon-example"><span>Пример с исходными значениями</span><p>40 клиентов × 15% × 4 500 ₽ = <b>27 000 ₽ оборота</b>.</p><p>27 000 ₽ × 30% = <b>8 100 ₽ вашего дохода в месяц</b>.</p><p>При цели 40% доход составит <b>21 600 ₽ в месяц</b>. Разница — <b>162 000 ₽ за год</b>.</p></div><p>Учитывается только домашний уход: процедуры в расчёт не входят. Это ориентировочная оценка, а не норма продаж или обещание дохода. Введённые значения сохраняются только на этом устройстве.</p></div><button type="button" class="btn ghost" data-sheetx>Понятно</button>`);const c=m.querySelector('.fmtc');if(c)c.setAttribute('aria-label','Как работает калькулятор экономики домашнего ухода');}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!('sklcalc' in t.dataset))return;const k=t.dataset.sklcalc,f=CABECON_CF.find(x=>x[0]===k);if(!f)return;const C=cabEconLoad();C[k]=Math.max(f[2],Math.min(f[3],+t.value));cabEconSave(C);
+ const v=document.getElementById('sklv-'+k);if(v)v.textContent=(+t.value).toLocaleString('ru-RU')+f[5];const o=document.getElementById('sklout');if(o)o.innerHTML=cabEconOut(C);});
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-cabecon-help]'):null;if(b){e.preventDefault();cabEconHelp();}});
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='cabecon')LSset('klapp-cab-economy-open',e.target.open);},true);
 /* Последняя обёртка добавляет один блок после содержимого любого основного кабинета. */
 {const _cab=VIEWS.cab;VIEWS.cab=function(s){const h=_cab.apply(this,arguments);return h+cabEconHTML();};}
-window.__klappCabEcon={calc:cabEconMath,defaults:()=>Object.assign({},CABECON_DEF)};
+window.__klappCabEcon={calc:cabEconMath,defaults:()=>Object.assign({},CABECON_DEF),load:cabEconLoad};

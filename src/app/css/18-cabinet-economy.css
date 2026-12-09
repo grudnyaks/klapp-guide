@@ -1,5 +1,5 @@
-/* Калькулятор экономики — простое сравнение «сейчас / другой сценарий» внизу кабинета. */
-.cabecon{--ce-bg:#0e0d0c;--ce-panel:#191715;--ce-gold:#cfae6b;--ce-line:rgba(207,174,107,.25);--ce-text:#efe8dc;--ce-muted:#aaa094;margin:24px 16px 30px;overflow:hidden;border:1px solid var(--ce-line);border-radius:24px;background:radial-gradient(120% 80% at 100% 0,rgba(207,174,107,.16),transparent 60%),var(--ce-bg);color:var(--ce-text);box-shadow:0 12px 32px rgba(0,0,0,.12)}
+/* Первоначальный калькулятор экономики домашнего ухода внизу кабинета. */
+.cabecon{--ce-bg:#0e0d0c;--ce-panel:#191715;--ce-gold:#cfae6b;--ce-line:rgba(207,174,107,.25);--ce-text:#efe8dc;--ce-muted:#9c9286;margin:24px 16px 30px;overflow:hidden;border:1px solid var(--ce-line);border-radius:24px;background:radial-gradient(120% 80% at 100% 0,rgba(207,174,107,.16),transparent 60%),var(--ce-bg);color:var(--ce-text);box-shadow:0 12px 32px rgba(0,0,0,.12)}
 .cabecon>summary{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;align-items:center;min-height:104px;padding:22px 20px;cursor:pointer;list-style:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .cabecon>summary::-webkit-details-marker{display:none}
 .cabecon>summary::after{content:'+';grid-column:2;grid-row:1/4;align-self:center;width:34px;height:34px;border:1px solid var(--ce-line);border-radius:50%;color:var(--ce-gold);font:300 25px/31px Jost,sans-serif;text-align:center}
@@ -8,45 +8,29 @@
 .cabecon-k{grid-column:1;color:var(--ce-gold);font:10px/1.4 'Roboto Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
 .cabecon-t{grid-column:1;color:#fff;font:400 24px/1.15 Jost,sans-serif;letter-spacing:-.02em}
 .cabecon-s{grid-column:1;color:var(--ce-muted);font-size:12px;line-height:1.4}
-.cabecon-body{padding:0 20px 22px;border-top:1px solid var(--ce-line)}
-.cabecon-top{display:flex;align-items:flex-start;gap:12px;margin:16px 0 18px}
-.cabecon-note{flex:1;margin:0;color:var(--ce-muted);font-size:12px;line-height:1.5}
-.cabecon-help{flex:none;min-height:44px;padding:8px 12px;border:1px solid var(--ce-line);border-radius:12px;background:rgba(207,174,107,.08);color:var(--ce-gold);font:500 12px/1.2 Jost,sans-serif;cursor:pointer}
-.cabecon-help:focus-visible,.cabecon-more>summary:focus-visible{outline:2px solid var(--ce-gold);outline-offset:2px}
-.cabecon-migrate{margin:0 0 16px;padding:12px 14px;border-left:3px solid var(--ce-gold);border-radius:4px 12px 12px 4px;background:rgba(207,174,107,.1);color:var(--ce-text);font-size:12px;line-height:1.5}
-.cabecon-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
-.cabecon-f{display:block;min-width:0;margin:0}
-.cabecon-f>span{display:block;min-height:32px;margin-bottom:5px;color:var(--ce-muted);font-size:12px;line-height:1.35}
-.cabecon-f>input[type=range]{display:block;width:100%;min-width:0;height:40px;margin:0;accent-color:var(--ce-gold)}
-.cabecon-f>output{display:block;margin-top:2px;color:#fff;font:400 15px/1.4 'Roboto Mono',monospace}
-.cabecon-in{display:flex;align-items:center;width:100%;height:44px;border:1px solid var(--ce-line);border-radius:12px;background:var(--ce-panel)}
-.cabecon-in:focus-within{outline:2px solid var(--ce-gold);outline-offset:1px}
-.cabecon-f .cabecon-in input{display:block;flex:1;width:100%;min-width:0;height:42px;margin:0;padding:0 4px 0 12px;border:0;outline:0;background:transparent;color:#fff;font:400 16px/1 'Roboto Mono',monospace}
-.cabecon-in i{flex:none;padding-right:12px;color:var(--ce-muted);font:normal 12px/1 Jost,sans-serif}
-.cabecon-out{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
-.cabecon-out>div{padding:14px;border-radius:16px;background:var(--ce-panel)}
-.cabecon-out b{display:block;margin:6px 0 2px;color:#fff;font:400 18px/1.25 'Roboto Mono',monospace;overflow-wrap:anywhere}
-.cabecon-out small{color:var(--ce-muted);font-size:11px;line-height:1.4}
-.cabecon-out .hl{background:rgba(207,174,107,.14)}
-.cabecon-big{margin-top:8px;padding:18px;border-radius:20px;background:linear-gradient(135deg,#e8cf95,#b8913f);color:#141210}
-.cabecon-big .cabecon-k{color:#3a2c12}
-.cabecon-diff{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
-.cabecon-diff>div{min-width:0}
-.cabecon-big output{display:block;margin:3px 0 0;font:400 clamp(19px,5.4vw,25px)/1.15 Jost,sans-serif;letter-spacing:-.035em;white-space:nowrap}
-.cabecon-big small{font-size:12px;line-height:1.4}
-.cabecon-more{margin-top:10px;border:1px solid var(--ce-line);border-radius:16px;background:rgba(255,255,255,.02)}
-.cabecon-more>summary{padding:14px 16px;color:var(--ce-gold);font-size:13px;cursor:pointer}
-.cabecon-detail{padding:0 14px}
-.cabecon-detail>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--ce-line)}
-.cabecon-detail span{color:var(--ce-muted);font-size:12px;line-height:1.35}
-.cabecon-detail b{flex:none;color:#fff;font:400 13px/1.35 'Roboto Mono',monospace;overflow-wrap:anywhere}
-.cabecon-more p{margin:6px 14px 14px;color:var(--ce-muted);font-size:11px;line-height:1.5}
-.cabecon-foot{margin:14px 0 0;color:var(--ce-muted);font-size:11px;line-height:1.5}
-.cabecon-help-body{--ce-gold:#9a742f;color:inherit;font-size:14px;line-height:1.55}
+.cabecon-body{padding:18px 20px 22px;border-top:1px solid var(--ce-line)}
+.cabecon .skl-f{display:block;margin:0 0 16px}
+.cabecon .skl-f>span{display:block;margin-bottom:6px;color:var(--ce-muted);font-size:13px;line-height:1.35}
+.cabecon .skl-f>input{display:block;width:100%;height:40px;margin:0;accent-color:var(--ce-gold)}
+.cabecon .skl-f>b{display:block;margin-top:2px;color:#fff;font:400 16px/1.4 'Roboto Mono',monospace}
+.cabecon .skl-out{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.cabecon .skl-out>div{min-width:0;padding:14px;border-radius:16px;background:var(--ce-panel)}
+.cabecon .skl-k{display:block;color:var(--ce-gold);font:10.5px/1.4 'Roboto Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+.cabecon .skl-out b{display:block;margin:6px 0 2px;color:#fff;font:400 clamp(14px,4.6vw,18px)/1.25 'Roboto Mono',monospace;white-space:nowrap}
+.cabecon .skl-out small{color:var(--ce-muted);font-size:11.5px;line-height:1.4}
+.cabecon .skl-out small span{white-space:nowrap}
+.cabecon .skl-out .hl{background:rgba(207,174,107,.14)}
+.cabecon .skl-big{margin-top:8px;padding:20px 18px;border-radius:20px;background:linear-gradient(135deg,#e8cf95,#b8913f);color:#141210}
+.cabecon .skl-big .skl-k{color:#3a2c12}
+.cabecon .skl-big b{display:block;margin:6px 0 4px;font:300 clamp(27px,9vw,38px)/1.15 Jost,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.cabecon .skl-big small{font-size:13px;line-height:1.4}
+.cabecon-help{display:block;min-height:44px;margin:0 0 16px auto;padding:8px 14px;border:1px solid var(--ce-line);border-radius:12px;background:rgba(207,174,107,.08);color:var(--ce-gold);font:500 12px/1.2 Jost,sans-serif;cursor:pointer}
+.cabecon-help:focus-visible{outline:2px solid var(--ce-gold);outline-offset:2px}
+.cabecon-help-body{color:inherit;font-size:14px;line-height:1.55}
 .cabecon-help-body p{margin:10px 0}
 .cabecon-help-body ol{margin:12px 0;padding-left:22px}
 .cabecon-help-body li+li{margin-top:7px}
 .cabecon-example{margin:14px 0;padding:14px;border:1px solid rgba(128,128,128,.25);border-radius:16px;background:rgba(128,128,128,.07)}
-.cabecon-example>span{color:var(--ce-gold);font:10px/1.4 'Roboto Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+.cabecon-example>span{color:#9a742f;font:10px/1.4 'Roboto Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
 .cabecon-example p{margin:7px 0}
-@media(max-width:380px){.cabecon{margin-left:12px;margin-right:12px;border-radius:20px}.cabecon>summary{padding:19px 16px}.cabecon-body{padding:0 16px 19px}.cabecon-t{font-size:21px}.cabecon-top{display:block}.cabecon-help{margin-top:10px}.cabecon-fields{grid-template-columns:1fr}.cabecon-f>span{min-height:0}.cabecon-big{padding:16px}.cabecon-diff{grid-template-columns:1fr;gap:10px}.cabecon-big output{font-size:25px}.cabecon-out b{font-size:16px}.cabecon-detail>div{display:block}.cabecon-detail b{display:block;margin-top:4px}}
+@media(max-width:380px){.cabecon{margin-left:12px;margin-right:12px;border-radius:20px}.cabecon>summary{padding:19px 16px}.cabecon-body{padding:16px 16px 19px}.cabecon-t{font-size:21px}.cabecon .skl-out>div{padding:12px 10px}.cabecon .skl-big{padding:18px 16px}}
