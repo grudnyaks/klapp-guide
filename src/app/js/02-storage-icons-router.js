@@ -1,5 +1,4 @@
 /* ---------- storage (favourites) ---------- */
-const LOYALTY_UI=false; /* программа и её ступени скрыты; подписанные данные и внутренняя механика сохраняются */
 let favs=[];
 try{favs=JSON.parse(localStorage.getItem('klapp-favs')||'[]')||[];}catch(e){favs=[];}
 const saveFavs=()=>{try{localStorage.setItem('klapp-favs',JSON.stringify(favs));}catch(e){}};

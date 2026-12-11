@@ -1,4 +1,4 @@
-"""4.31: кабинет менеджера/партнёра/куратора (база, заказы, ступени, ожидания, сводка). Основа — qa_access.
+"""Кабинет менеджера/партнёра/куратора: база, заказы, оборот, ожидания и региональный план.
 Прежний текст: 4.12: проверка доступа по коду (условия, код, пробный режим, переходный период, срок, стоп-лист, подделка).
 Ключи — одноразовые, создаются здесь же: в копию приложения подставляется тестовый открытый ключ.
 Запуск: python3 tools/qa_access.py file:///…/klapp-guide.html"""
@@ -86,9 +86,10 @@ with sync_playwright() as p:
     # новый косметолог
     pg.click('[data-mbnew]'); pg.wait_for_timeout(300)
     pg.fill('#mbf-n', 'Мария Петрова'); pg.fill('#mbf-salon', 'Клиника «Эстетика»'); pg.fill('#mbf-city', 'Тюмень'); pg.fill('#mbf-phone', '+7 900 111-22-33'); pg.fill('#mbf-code', 'K0412')
-    pg.select_option('#mbf-st', '1'); pg.click('[data-mbsave]'); pg.wait_for_timeout(500)
+    chk('форма косметолога без выбора прежней ступени', pg.locator('#mbf-st').count() == 0)
+    pg.click('[data-mbsave]'); pg.wait_for_timeout(500)
     chk('карточка косметолога открылась', pg.evaluate("()=>history.state.view") == 'mgrc' and 'Мария Петрова' in pg.inner_text('#main'))
-    chk('калькулятор: до ступени «Специалист»', 'Специалист' in pg.inner_text('.mbcalc') and '90' in pg.inner_text('.mbcalc'), pg.inner_text('.mbcalc')[:200])
+    chk('калькулятор: оборот без цели «Специалист»', 'Оборот за квартал' in pg.inner_text('.mbcalc') and 'Специалист' not in pg.inner_text('.mbcalc'), pg.inner_text('.mbcalc')[:200])
     # разбор заказа
     P = pg.evaluate("t=>__klappMb.parse(t)", ORDER)
     chk('разбор: 2 позиции, код и косметолог найден', len(P['items']) == 2 and P['items'][0] == ['1825', 2] and P['from']['code'] == 'K0412' and bool(P['cid']), str(P)[:300])
@@ -96,16 +97,17 @@ with sync_playwright() as p:
     pg.click('[data-mbpaste]'); pg.wait_for_timeout(400); pg.fill('#mbp', ORDER); pg.click('[data-mbpgo]'); pg.wait_for_timeout(400)
     chk('форма заказа: позиции показаны', pg.locator('.mbits div').count() == 2)
     pg.fill('#mbo-sum', '80000'); pg.wait_for_timeout(200)
-    chk('калькулятор в форме: осталось 10 000', '10 000' in T_(pg,'#mbo-calc'), pg.inner_text('#mbo-calc'))
+    chk('калькулятор в форме: только оборот 80 000', '80 000' in T_(pg,'#mbo-calc') and '10 000' not in T_(pg,'#mbo-calc') and 'специалист' not in T_(pg,'#mbo-calc'), pg.inner_text('#mbo-calc'))
     pg.click('[data-mbosave]'); pg.wait_for_timeout(500)
-    chk('после заказа: оборот 80 000 и 10 000 до ступени', '80 000' in T_(pg,'.mbcalc') and '10 000' in T_(pg,'.mbcalc'), pg.inner_text('.mbcalc')[:200])
+    chk('после заказа: оборот 80 000 без расчёта ступени', '80 000' in T_(pg,'.mbcalc') and '10 000' not in T_(pg,'.mbcalc') and 'специалист' not in T_(pg,'.mbcalc'), pg.inner_text('.mbcalc')[:200])
     chk('связь отмечена заказом', 'заказ' in pg.inner_text('#main'))
     # неделя и сегменты
-    pg.evaluate("()=>{const M=__klappMb.get();M.cos.push({id:'zz1',n:'Анна Давно',add:'2026-01-10',last:'2026-09-01',st:0,log:[],orders:[{id:'o1',d:'2026-06-01',sum:5000},{id:'o2',d:'2026-07-01',sum:5000}]});__klappMb.set(M);}")
+    pg.evaluate("()=>{const M=__klappMb.get();M.cos.push({id:'zz1',n:'Анна Давно',add:'2026-01-10',last:'2026-09-01',log:[],orders:[{id:'o1',d:'2026-06-01',sum:5000},{id:'o2',d:'2026-07-01',sum:5000}]});__klappMb.set(M);}")
     W = pg.evaluate("()=>__klappMb.week()")
-    chk('неделя: «на пороге» и «давно без связи»', ['Мария Петрова', 'edge'] in W and any(x[0] == 'Анна Давно' for x in W), str(W))
+    chk('неделя: без программного edge, «давно без связи» сохранено', all(x[1] != 'edge' for x in W) and any(x[0] == 'Анна Давно' for x in W), str(W))
     pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
     chk('блок «Неделя менеджера»', 'неделя менеджера' in T_(pg,'#main'))
+    chk('у обычного менеджера нет сегмента «Близко к плану»', pg.locator('[data-mbseg="edge"]').count() == 0)
     pg.click('[data-mbseg="sleep"]'); pg.wait_for_timeout(300)
     chk('сегмент «Уснувшие»: только Анна', pg.locator('#mblist .mbrow').count() == 1 and 'Анна Давно' in pg.inner_text('#mblist'))
     pg.click('[data-mbseg="all"]'); pg.wait_for_timeout(300); pg.fill('#mbq', 'эстет'); pg.wait_for_timeout(400)
@@ -135,21 +137,20 @@ with sync_playwright() as p:
     # партнёр
     e = login(pg, 'p', 'Пётр Партнёр'); pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
     chk('партнёр: «Кабинет партнёра»', 'Кабинет партнёра' in pg.inner_text('#main'))
-    # куратор: два кабинета
+    # куратор: предпросмотр ролей без прежних видов косметолога
     e = login(pg, 'k', 'Катя Куратор'); pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
-    chk('куратор: «Смотреть как» на все роли и кабинет косметолога', pg.locator('.vaw [data-viewas]').count() == 10 and pg.locator('.vaw [data-viewst]').count() == 0 and pg.evaluate("()=>!document.querySelector('details.vaw').open") and 'Кабинет косметолога' in pg.inner_text('#main'))
-    # 4.41: «Смотреть как» — каждая роль, свои базы, полоса возврата
+    chk('куратор: «Смотреть как» — себя и шесть ролей', pg.locator('.vaw [data-viewas]').count() == 7 and pg.locator('.vaw [data-viewst]').count() == 0 and pg.evaluate("()=>!document.querySelector('details.vaw').open") and 'Кабинет косметолога' in pg.inner_text('#main'))
     for r_, title_ in (('m','Кабинет менеджера'),('p','Кабинет партнёра'),('r','Кабинет регионального менеджера'),('b','Кабинет бренд-менеджера'),('t','Кабинет косметолога'),('c','Кабинет косметолога')):
         pg.evaluate("()=>document.querySelectorAll('details.vaw').forEach(d=>d.open=true)"); pg.click(f'.vaw [data-viewas="{r_}"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
         pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
         pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
         chk(f'смотреть как {r_}: «{title_}» и полоса', title_.lower() in T_(pg, '#main') and pg.locator('#vabar').count() == 1, T_(pg,'#main')[:120])
-    pg.evaluate("()=>document.querySelectorAll('details.vaw').forEach(d=>d.open=true)"); pg.click('.vaw [data-viewas="cp"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
+    # Старый сохранённый cp со ступенью нормализуется в обычный предпросмотр.
+    pg.evaluate("()=>localStorage.setItem('klapp-viewas',JSON.stringify({r:'cp',st:3}))"); pg.reload(); pg.wait_for_timeout(1200)
     pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
     pg.click('[data-tab="cab"]'); pg.wait_for_timeout(400)
-    pg.click('#vabar'); pg.wait_for_timeout(400); pg.click('#fmtm [data-viewst="3"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
-    pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
-    chk('в общей программе: ступень III в ярлыке', 'Общая · III' in pg.inner_text('#vabar') and 'ступень III' in (pg.get_attribute('#vabar','aria-label') or ''))
+    va = pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-viewas'))")
+    chk('старый cp со st=3 становится обычным косметологом', pg.evaluate("()=>__klappAcc.role()") == 'c' and va and va.get('r') == 'c' and 'st' not in va and pg.locator('#vabar').count() == 1 and pg.locator('[data-viewst]').count() == 0, va)
     pg.click('#vabar'); pg.wait_for_timeout(400); pg.click('#fmtm [data-viewas="-"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(900)
     pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
     chk('вернулся к куратору: полосы нет', pg.locator('#vabar').count() == 0 and pg.evaluate("()=>localStorage.getItem('klapp-viewas')") is None)

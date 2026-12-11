@@ -140,7 +140,7 @@ with sync_playwright() as p:
   chk('переключатель обучения: Тесты, Карточки, Награды',pg.locator('.learnsw [data-am]').all_inner_texts()==['Тесты','Карточки','Награды'])
   chk('прежнее «Обучение» переименовано в «Семинары»',pg.locator('.aseg-main [data-am="edu"]').inner_text()=='Семинары')
   chk('доски почёта нет на странице тестов',pg.locator('.ahons .awboard').count()==0)
-  chk('production: программа лояльности скрыта из Академии',pg.locator('.aseg-main [data-am="path"]').count()==0)
+  chk('Академия не содержит программы и «Моего пути»',pg.locator('.aseg-main [data-am="path"],[data-pthgo],[data-pthk],[data-loyal]').count()==0 and 'программа лояльности' not in pg.inner_text('#main').lower())
   chk('описание и поле имени убраны с основного экрана тестов',pg.locator('#qz-name').count()==0 and pg.locator('[data-hopen]').count()==0)
   order=pg.evaluate("()=>[...document.querySelectorAll('#main .qhero[data-qstart],#main .qcard[data-qstart]')].map(e=>e.dataset.qstart)")
   chk('порядок: гранд-тест, три больших, затем линии',order[:4]==['global','cat:home','cat:pro','cat:kit'] and all(x.startswith('line:') for x in order[4:]),order[:6])

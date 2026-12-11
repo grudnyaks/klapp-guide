@@ -39,7 +39,7 @@ document.addEventListener('click',e=>{
   if(altClick(d,b)) return;
   if(schClick(d,b)) return;
   if(mysClick(d)) return;
-  if(pthClick(d)) return; if(trnClick(d)) return;
+  if(trnClick(d)) return;
   if(cmpClick(d,b)) return;
   if(protoClick(d,b)) return;
   if(orderClick(d,b)) return;

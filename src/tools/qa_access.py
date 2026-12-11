@@ -16,9 +16,11 @@ pn = KEY.public_key().public_numbers()
 TODAY = datetime.date.today()
 D = lambda n: (TODAY + datetime.timedelta(days=n)).isoformat()
 
-def code(i='T3ST01', n='Иванова Анна', s='Салон «Тест»', e=None, k='s1', key=KEY, st=None, o=None, tr=None, ml=None):
+def code(i='T3ST01', n='Иванова Анна', s='Салон «Тест»', e=None, k='s1', key=KEY, st=None, rg=None, np=None, o=None, tr=None, ml=None):
     pl = {'v': 1, 'k': k, 'i': i, 'n': n, 's': s, 'd': TODAY.isoformat(), 'e': e or D(90)}
     if st: pl['st'] = st
+    if rg: pl['rg'] = rg
+    if np: pl['np'] = np
     if o: pl['o'] = o
     if tr: pl['tr'] = 1
     if ml: pl['ml'] = ml
@@ -35,10 +37,8 @@ assert 'REV001' in h
 import re as _re
 h, _nst = _re.subn(r'"stats":\{"url":"[^"]*"\}', '"stats":{"url":"https://script.google.com/macros/s/QA/exec"}', h, count=1)
 assert _nst == 1
-# В рабочей сборке лояльность скрыта. Включаем её только во временной копии,
-# чтобы продолжить проверять подписанные ступени, подписи и внутреннюю механику.
-assert 'const LOYALTY_UI=false;' in h, 'production-сборка должна скрывать программу лояльности'
-h = h.replace('const LOYALTY_UI=false;', 'const LOYALTY_UI=true;', 1)
+# Удалённая механика не должна возвращаться даже скрытым переключателем.
+assert 'LOYALTY_UI' not in h and '__klappPath' not in h
 tmp = os.path.join(tempfile.mkdtemp(), 'acc.html'); open(tmp, 'w', encoding='utf-8').write(h)
 T = 'file://' + tmp
 
@@ -179,39 +179,48 @@ with sync_playwright() as p:
     chk('VIP-код работает и через 60 лет', pg.evaluate("()=>__klappAcc.mode()") == 'full')
     pg.click('[data-tab="catalog"]'); pg.wait_for_timeout(300); pg.click('[data-open="settings"]'); pg.wait_for_timeout(400)
     chk('в настройках «действует бессрочно»', 'действует бессрочно' in pg.inner_text('.accst').lower())
-    # 9. 4.14: ступень программы в коде — «Мой путь», подпись, аттестация
+    # 9. Старый подписанный код принимается, но прежние поля не материализуются.
     fresh(pg); pg.click('[data-accterms]'); pg.wait_for_timeout(500)
-    e = enter(pg, code(i='ST2X01', st=2, o=62000))
+    e = enter(pg, code(i='ST2X01', st=2, rg=1, np=1, o=62000))
     pg.wait_for_timeout(500); pg.evaluate("()=>{localStorage.setItem('klapp-onb',JSON.stringify('9.9'));const o=document.getElementById('onb');if(o)o.remove();}")
-    chk('код со ступенью принят', e == '' and pg.evaluate("()=>__klappPath.now().n") == 'Специалист', e)
-    chk('подпись: «Специалист KLAPP · код №»', 'Специалист KLAPP' in pg.evaluate("()=>__klappAcc.tag()"))
-    pg.evaluate("s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}", {'tab': 'academy', 'view': 'academy', 'am': 'path'}); pg.wait_for_timeout(500)
+    ac = pg.evaluate("()=>__klappAcc.get()")
+    chk('старый st/rg/np/o-код принят как обычный косметолог', e == '' and pg.evaluate("()=>__klappAcc.role()") == 'c', e)
+    chk('ACC очищен от st, rg, np и o', ac and all(k not in ac for k in ('st','rg','np','o')), ac)
+    tag = pg.evaluate("()=>__klappAcc.tag()").lower()
+    chk('подпись доступа без прежней ступени и региона', 'специалист' not in tag and 'регион' not in tag, tag)
+    nav = "s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
+    pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'path'}); pg.wait_for_timeout(500)
     tx = pg.inner_text('main').replace('\u00a0', ' ').replace('\u202f', ' ')
-    chk('«Мой путь»: цель «Профессионал», порог 170 000, без остатка оборота (4.15.5)', 'чтобы стать «профессионал»' in tx.lower() and '170 000 ₽' in tx and '62 000' not in tx and pg.locator('.altbar').count() == 0, tx[:300])
-    pg.evaluate("s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}", {'tab': 'academy', 'view': 'academy', 'am': 'tests'}); pg.wait_for_timeout(500)
-    chk('плашка статуса в «Обучении» — «Специалист»', 'Специалист' in pg.inner_text('.st'))
-    pg.evaluate("s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}", {'tab': 'academy', 'view': 'academy', 'am': 'path'}); pg.wait_for_timeout(500)
-    # 4.15.6: подпись в заказе и отчётах менеджеру — имя, салон, ступень, код
+    chk('старый адрес am=path ведёт в обычные тесты', pg.locator('.learnsw [data-am="tests"][aria-selected="true"]').count() == 1 and pg.locator('[data-pthgo],[data-pthk],[data-loyal]').count() == 0 and 'программа лояльности' not in tx.lower(), tx[:300])
+    chk('XP-плашка показывает ступень опыта', 'Ученик' in pg.inner_text('.st'), pg.inner_text('.st'))
     sg = pg.evaluate("()=>__klappAcc.sign()"); ot = pg.evaluate("()=>__klappAcc.order()")
-    chk('подпись менеджеру: «…, специалист, код доступа №ST2X01»', sg.endswith(', специалист, код доступа №ST2X01') and sg.startswith('Иванова Анна'), sg)
-    chk('заказ: «От: …специалист, код доступа №»', ('От: ' + sg) in ot, ot[-200:])
-    pg.locator('[data-pthk]').first.click(); pg.wait_for_timeout(300)
-    chk('отметка обучения сохраняется', len(pg.evaluate("()=>__klappPath.done()")) == 1)
-    pg.click('[data-qstart="att:3"]'); pg.wait_for_timeout(500)
-    chk('аттестация на «Профессионал» — 40 вопросов', pg.evaluate("()=>history.state.view") == 'quiz' and '/ 40' in pg.inner_text('main').replace('из 40', '/ 40') or 'из 40' in pg.inner_text('main'), pg.inner_text('main')[:120])
-    fresh(pg, "()=>{localStorage.setItem('klapp-terms','1');localStorage.setItem('klapp-grace','2099-12-31');}")
-    chk('без кода — «Новичок», ступень не присвоена', pg.evaluate("()=>{const s=__klappPath.now();return s.n+'|'+s.set}") == 'Новичок|false')
-    # генератор: ступень и оборот
-    g.select_option('#m', '3'); g.fill('#n', 'Ирина Тест'); g.select_option('#st', '4'); g.click('#go'); g.wait_for_timeout(800)
-    gm = g.input_value('#msg')
-    chk('генератор: ступень в сообщении', 'Ступень в программе развития KLAPP: Эксперт' in gm, gm[:200])
+    chk('подпись менеджеру содержит имя и код без ступени', sg.startswith('Иванова Анна') and sg.endswith('код доступа №ST2X01') and 'специалист' not in sg.lower(), sg)
+    chk('заказ использует очищенную подпись', ('От: ' + sg) in ot, ot[-200:])
+    pg.locator('[data-stinfo]').first.click(); pg.wait_for_timeout(300)
+    chk('окно опыта сохраняет четыре ступени и секретные статусы', pg.locator('.st-ladder .st-step').count() == 4 and 'Секретный статус' in pg.inner_text('.fmtc'), pg.inner_text('.fmtc')[:300])
+    pg.evaluate("()=>{const m=document.getElementById('fmtm');if(m)m.remove();}")
+    pg.evaluate(nav, {'tab': 'home', 'view': 'settings'}); pg.wait_for_timeout(500)
+    stx = pg.inner_text('main').lower()
+    chk('настройки доступа без региона и ступени', 'код №st2x01' in stx and 'региональная программа' not in stx and 'ступень программы' not in stx, stx[:300])
+    pg.evaluate(nav, {'tab':'cab','view':'cab'}); pg.wait_for_timeout(500)
+    pg.evaluate("()=>{window.confirm=()=>true;localStorage.setItem('klapp-path',JSON.stringify({done:{old:'своя отметка'}}));}")
+    old_backup = json.dumps({'app':'klapp-guide','v':2,'clients':[],'path':{'done':{'old':'из копии','other':'01.01.2026'}}}, ensure_ascii=False).encode()
+    pg.locator('[data-cimport]').set_input_files({'name':'old.json','mimeType':'application/json','buffer':old_backup})
+    pg.wait_for_timeout(600)
+    chk('старый path из копии игнорируется без очистки localStorage', pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-path')).done.old") == 'своя отметка' and pg.evaluate("()=>typeof window.__klappPath") == 'undefined')
+    # Новый код генератора тоже не содержит прежние поля.
+    g.select_option('#role', 'c'); g.select_option('#m', '3'); g.fill('#n', 'Ирина Тест'); g.click('#go'); g.wait_for_timeout(800)
+    gm = g.input_value('#msg'); gc = re.search(r'KP1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+', gm).group(0)
+    pp = gc.split('.')[1]; gp = json.loads(base64.urlsafe_b64decode(pp + '=' * (-len(pp) % 4)))
+    chk('генератор: новый код без r, rg, st и np', all(k not in gp for k in ('r','rg','st','np')) and 'Ступень' not in gm and 'региональная программа' not in gm.lower(), gp)
     fresh(pg); pg.click('[data-accterms]'); pg.wait_for_timeout(500); e = enter(pg, gm)
-    chk('код из генератора: Эксперт, без оборота', pg.evaluate("()=>{const a=__klappAcc.get();return a&&a.st+'|'+(a.o===undefined)}") == '4|true' and g.locator('#o').count() == 0, e)
+    ac = pg.evaluate("()=>__klappAcc.get()")
+    chk('новый код генератора открывает очищенный доступ', e == '' and ac and all(k not in ac for k in ('st','rg','np','o')), e)
     # 10. 4.15: Тренерская — код тренера, поздравление, ссылка на архив; без тренерского кода раздела нет
     nav = "s=>{history.pushState(s,'');dispatchEvent(new PopStateEvent('popstate',{state:s}));}"
     chk('обычный код — «Тренерской» нет', pg.evaluate("()=>__klappTrainer.on()") is False)
     fresh(pg); pg.click('[data-accterms]'); pg.wait_for_timeout(500)
-    e = enter(pg, code(i='TRN001', st=4, tr=1, ml='https://drive.google.com/file/d/XYZ/view'))
+    e = enter(pg, code(i='TRN001', tr=1, ml='https://drive.google.com/file/d/XYZ/view'))
     pg.wait_for_timeout(500); pg.evaluate("()=>{localStorage.setItem('klapp-onb',JSON.stringify('9.9'));const o=document.getElementById('onb');if(o)o.remove();}")
     chk('код тренера принят', e == '' and pg.evaluate("()=>__klappTrainer.on()") is True, e)
     pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'tests'}); pg.wait_for_timeout(900)
@@ -232,24 +241,24 @@ with sync_playwright() as p:
     pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'honors'}); pg.wait_for_timeout(1500)
     chk('3200 XP — «Мастер» на плашке и праздник', 'МАСТЕР' in pg.inner_text('.st').upper() and pg.locator('.celeb').count() == 1, pg.inner_text('.st'))
     pg.evaluate("()=>document.querySelectorAll('.celeb').forEach(e=>e.remove())")
-    pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'path'}); pg.wait_for_timeout(800)
+    pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'tests'}); pg.wait_for_timeout(800)
     chk('праздник не повторяется', pg.locator('.celeb').count() == 0)
     pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'honors'}); pg.wait_for_timeout(500)
     pg.click('.st'); pg.wait_for_timeout(500)
     stx = pg.inner_text('.fmtc')
     chk('карта: Мастер получен, следующий — секретный', 'Мастер KLAPP' in stx and 'Секретный статус' in stx and 'Амбассадор' not in stx, stx[-300:])
     # генератор: тренер
-    g.fill('#n', 'Тренер Тест'); g.select_option('#role', 't'); g.select_option('#st', '1'); g.click('#go'); g.wait_for_timeout(800)
+    g.fill('#n', 'Тренер Тест'); g.select_option('#role', 't'); g.click('#go'); g.wait_for_timeout(800)
     gm = g.input_value('#msg')
     chk('генератор: тренерская строка в сообщении', 'Тренерская' in gm, gm[:300])
     fresh(pg); pg.click('[data-accterms]'); pg.wait_for_timeout(500); e = enter(pg, gm)
     chk('код тренера из генератора: tr и ссылка', pg.evaluate("()=>{const a=__klappAcc.get();return a&&a.tr+'|'+a.ml.slice(0,24)}") == '1|https://drive.google.com', e)
     # 4.22: роли — менеджер без программы: «Программа лояльности», «Поделиться» у кабинетного препарата, подпись
-    g.fill('#n', 'Менеджер Тест'); g.select_option('#role', 'm'); g.select_option('#st', '0'); g.click('#go'); g.wait_for_timeout(800)
+    g.fill('#n', 'Менеджер Тест'); g.select_option('#role', 'm'); g.click('#go'); g.wait_for_timeout(800)
     gm = g.input_value('#msg')
     chk('генератор: роль в сообщении, без строки ступени', 'Роль: менеджер' in gm and 'Ступень в программе' not in gm, gm[:300])
     fresh(pg); pg.click('[data-accterms]'); pg.wait_for_timeout(500); e = enter(pg, gm)
-    rv=pg.evaluate("()=>__klappAcc.role()+'|'+__klappAcc.program()+'|'+JSON.stringify(__klappAcc.get())"); chk('код менеджера: r=m, не в программе', rv.startswith('m|false'), str(e)+' '+rv)
+    rv=pg.evaluate("()=>__klappAcc.role()+'|'+JSON.stringify(__klappAcc.get())"); chk('код менеджера: r=m, без прежних полей', rv.startswith('m|') and all(('\"'+k+'\"') not in rv for k in ('st','rg','np','o')), str(e)+' '+rv)
     chk('подпись «менеджер KLAPP»', 'менеджер KLAPP' in pg.evaluate("()=>__klappAcc.tag()"))
     # 4.30: менеджер делится кабинетным препаратом — карточка и сторис с подписью «ваш менеджер»
     pg.evaluate("()=>{localStorage.setItem('klapp-pro',JSON.stringify({salon:'Тест',phone:'+7 900 000-00-00',link:'@test'}));}")
@@ -258,8 +267,8 @@ with sync_playwright() as p:
         d=pg.evaluate("async f=>{const id=__klappStory.items('^pro:')[0];const c=await __klappStory.rec(id,{fmt:f,style:'classic',note:''});return c?c.toDataURL('image/jpeg',.7):''}", fmt)
         chk('менеджер: '+fmt+' кабинетного препарата', d.startswith('data:'))
         if d: open('/tmp/mgr_'+fmt+'.jpg','wb').write(base64.b64decode(d.split(',')[1]))
-    pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'path'}); pg.wait_for_timeout(700)
-    lt=pg.locator('[data-am="path"]').inner_text().strip(); chk('вкладка «Программа лояльности» вместо «Моего пути»', lt == 'Программа лояльности' and 'ступени программы' in pg.inner_text('main').lower(), lt+' | '+pg.inner_text('main')[:200])
+    pg.evaluate(nav, {'tab': 'academy', 'view': 'academy', 'am': 'tests'}); pg.wait_for_timeout(700)
+    chk('у менеджера нет удалённых вкладок Академии', pg.locator('[data-am="path"],[data-pthgo],[data-loyal]').count() == 0 and 'программа лояльности' not in pg.inner_text('main').lower(), pg.inner_text('main')[:200])
     pg.evaluate(nav, {'tab': 'catalog', 'view': 'item', 'id': 'pro:830'}); pg.wait_for_timeout(700)
     chk('менеджер: «Поделиться» у кабинетного препарата', pg.locator('.pbar [data-recsh="pro:830"]').count() == 1)
     pg.evaluate(nav, {'tab': 'home', 'view': 'home'}); pg.wait_for_timeout(600)

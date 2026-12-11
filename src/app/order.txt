@@ -59,7 +59,6 @@ js/15-awards.js
 js/15b-hidden.js
 js/16-home-navigation.js
 js/17-gamification.js
-js/17b-path.js
 js/17c-trainer.js
 js/18-procedure-feedback.js
 js/19-glow.js

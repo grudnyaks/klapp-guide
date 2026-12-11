@@ -180,8 +180,8 @@ function buildQuiz(scope,n){
   if(out.length<n){for(const g of gens){if(out.length>=n)break;const q=g();if(!q||seen.has(q.q))continue;seen.add(q.q);out.push(q);}}
   return out;
 }
-function scopeTitle(sc){if(/^team:L\d+$/.test(sc)&&typeof MS_L!=='undefined'){const l=MS_L.find(x=>x.id===sc.slice(5));if(l)return 'Школа · '+l.t;}if(sc==='team:t1')return 'Адаптация · итоговый тест';if(sc==='team:t3')return 'Продажи и сервис · итоговый тест';if(/^att:[2-4]$/.test(sc))return 'Аттестация на ступень «'+STEPS[+sc.slice(4)-1].n+'»';if(sc==='global')return 'Глобальный тест по ассортименту';if(sc==='cat:home')return 'Домашний уход';if(sc==='cat:pro')return 'Профессиональные препараты';if(sc==='cat:kit')return 'Процедурные наборы';const L=byId[sc.slice(5)];return L?'Линия '+L.name:'Тест';}
-const SCOPE_N={'team:t1':8,'team:t3':8,'team:L1':5,'team:L2':5,'team:L3':5,'team:L4':5,'team:L5':5,'team:L6':5,'team:L7':5,'team:L8':5,'team:L9':5,'team:L10':5,global:50,'cat:home':30,'cat:pro':30,'cat:kit':30,'att:2':30,'att:3':40,'att:4':50};   /* 4.14: аттестация на ступень программы */
+function scopeTitle(sc){if(/^team:L\d+$/.test(sc)&&typeof MS_L!=='undefined'){const l=MS_L.find(x=>x.id===sc.slice(5));if(l)return 'Школа · '+l.t;}if(sc==='team:t1')return 'Адаптация · итоговый тест';if(sc==='team:t3')return 'Продажи и сервис · итоговый тест';if(sc==='global')return 'Глобальный тест по ассортименту';if(sc==='cat:home')return 'Домашний уход';if(sc==='cat:pro')return 'Профессиональные препараты';if(sc==='cat:kit')return 'Процедурные наборы';const L=byId[sc.slice(5)];return L?'Линия '+L.name:'Тест';}
+const SCOPE_N={'team:t1':8,'team:t3':8,'team:L1':5,'team:L2':5,'team:L3':5,'team:L4':5,'team:L5':5,'team:L6':5,'team:L7':5,'team:L8':5,'team:L9':5,'team:L10':5,global:50,'cat:home':30,'cat:pro':30,'cat:kit':30};
 const best=sc=>{const a=QZS.att.filter(x=>x.scope===sc);return a.length?Math.max(...a.map(x=>x.pct)):null;};
 const grade=p=>p>=90?'Эксперт по ассортименту':p>=75?'Уверенное знание':p>=55?'Хорошая база':'Есть над чем поработать';
 let QZ=null;
@@ -235,7 +235,7 @@ VIEWS.qres=function(s){
    <p class="qg" id="qgrade" style="${s.anim?'opacity:0':''}">${grade(a.pct)}</p>
    ${(()=>{const aw=awardOf(a.scope,a.pct);if(aw)return `<div class="qaw" style="${s.anim?'opacity:0':''}">${awSVG(aw.kind,aw.rank,64)}<span>${KINDN[aw.kind]} · ${RANKN[aw.rank]}</span></div>`;if(a.pct===0)return `<div class="qaw" style="${s.anim?'opacity:0':''}">${awSVG('zero','',56)}<span>Номинация «${JOKES.zero.n}»</span></div>`;if(a.pct<20)return `<div class="qaw" style="${s.anim?'opacity:0':''}">${awSVG('low','',56)}<span>Номинация «${JOKES.low.n}»</span></div>`;return '';})()}
    <p class="qs">${a.correct} из ${a.total} верно · ${m?m+' мин ':''}${sc} с${QZS.name?' · '+esc(QZS.name):''}</p>
-   <div class="qbtns"><button class="btn wh" data-qsend="${a.id}">${/^att:/.test(a.scope)?'Отправить отчёт '+qzTo():'Отправить '+qzTo()}</button><button class="btn wo" data-qstart="${a.scope}">Пройти ещё раз</button>${/^team:/.test(a.scope)?'<button class="btn wo" data-teamback>К трекам</button>':''}</div>
+   <div class="qbtns"><button class="btn wh" data-qsend="${a.id}">Отправить ${qzTo()}</button><button class="btn wo" data-qstart="${a.scope}">Пройти ещё раз</button>${/^team:/.test(a.scope)?'<button class="btn wo" data-teamback>К трекам</button>':''}</div>
   </section>
   ${a.qs?`<div class="grp">Спорные вопросы${Object.keys(a.disp||{}).length?' · отмечено '+Object.keys(a.disp).length:''}</div>
    <p class="snote" style="padding:0 20px">Если в вопросе, на ваш взгляд, ошибка или подходит несколько ответов — отметьте его. Отметки уйдут ${qzTo()} вместе с результатом.</p>
@@ -282,7 +282,7 @@ async function sendResult(id){
   const text=`KLAPP Pro — результат теста\n${mgrSign()?mgrSign()+'\n':''}${a.title}: ${a.pct}% (${a.correct} из ${a.total})\n${grade(a.pct)} · ${new Date(a.date).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} · время ${m?m+' мин ':''}${s} с${a.wrong.length?'\nОшибки: '+a.wrong.length:''}`;
   const dk=Object.keys(a.disp||{}).sort((x,y)=>x-y);
   const dtext=dk.length&&a.qs?'\n\nСпорные вопросы ('+dk.length+'):\n'+dk.map(i=>{const q=a.qs[i];return `${+i+1}. ${q.q}\n   ответ: ${q.o[q.a]||'—'}; верно по тесту: ${q.o[q.c]}${a.disp[i]?'\n   комментарий: '+a.disp[i]:''}`;}).join('\n'):'';
-  const full=text+(/^att:/.test(a.scope)&&typeof pthLines==='function'?'\n\n'+pthLines().slice(2).join('\n'):'')+dtext;   /* 4.15: аттестация — сразу с отчётом по пути */
+  const full=text+''+dtext;
   const canvas=await resultImage(a);
   const cap=await window.__cap;
   if(cap&&cap.FS&&cap.SH){try{const b64=canvas.toDataURL('image/png').split(',')[1];const r=await cap.FS.writeFile({path:'klapp-test-'+a.pct+'.png',data:b64,directory:'CACHE'});await cap.SH.share({title:'Результат теста',text:full,files:[r.uri]});return;}catch(e){console.warn(e);}}

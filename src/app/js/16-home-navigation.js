@@ -129,12 +129,11 @@ function dailyHTML(){const n=dayN();
   const pool=GL.filter(g=>!g.base&&g.d&&g._key.size);const g=pool[(n*104729)%pool.length];if(!g)return '';
   return `<button class="daily ing" data-g="${g.id}"><span class="dk">Ингредиент дня</span><b>${esc(g.n)}</b><small>${esc(D.gcats[g.c])} · в ${g._key.size} ${plural(g._key.size,'препарате','препаратах','препаратах')}</small><span class="dd">${nice(cut(g.d,190))}</span></button>`;}
 function dayLine(){const d=new Date();const n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return LINES[n%LINES.length];}
-/* 4.22: предложение на главной — по роли и участию в программе */
-/* 4.28: предложения на главной из листа «Предложения» — по датам, роли, ступени; можно скрыть крестиком */
+/* Предложения на главной из листа «Предложения» — по датам и роли; можно скрыть крестиком. */
 const offKey=o=>String(o.t||'')+'|'+String(o.from||'');
-function offersOn(){const L=(D.offers||[]);if(!L.length)return [];const td=todayS(),X=LS('klapp-offx',[]);let r='',prog=false,st=0;
-  try{r=accRole()||'';prog=inProgram();st=+((ACC&&ACC.st)||0);}catch(e){}
-  const ok=w=>w==='all'||(w==='demo'&&!r)||(w===r)||(w==='prog'&&prog)||(w==='noprog'&&!!r&&!prog)||(/^s[1-4]$/.test(w)&&prog&&st===+w.slice(1));
+function offersOn(){const L=(D.offers||[]);if(!L.length)return [];const td=todayS(),X=LS('klapp-offx',[]);let r='';
+  try{r=accRole()||'';}catch(e){}
+  const ok=w=>w==='all'||(w==='demo'&&!r)||w===r;
   return L.filter(o=>(!o.from||o.from<=td)&&(!o.to||o.to>=td)&&(o.who||['all']).some(ok)&&!X.includes(offKey(o))).slice(0,2);}
 function offersHTML(){return offersOn().map(o=>{const u=String(o.u||'').trim(),it=u&&!/^https?:/i.test(u)?(itemById['home:'+u]||itemById['pro:'+u]||itemById['kit:'+u]||null):null;
   const act=/^https?:\/\//i.test(u)?`<a class="btn red sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(o.b||'Подробнее')}</a>`:it?`<button class="btn red sm" data-item="${esc(it._id)}">${esc(o.b||'Посмотреть')}</button>`:'';
@@ -144,10 +143,7 @@ function roleOffer0(r){
   const card=(attr,b,t)=>`<button class="ocard ro" ${attr}><span class="tx"><b>${b}</b><span>${t}</span></span>${I.go}</button>`;
   if(r==='t'||r==='k')return card('data-am2="trainer"','Тренерская','Школа тренера, регламенты семинаров и материалы для занятий');
   if(r==='m'||r==='p'||r==='r')return card('data-tab="catalog"','Делитесь и кабинетными препаратами',`В карточке препарата для кабинета — «Поделиться»: фирменная картинка или PDF для ${r==='r'?'ваших дистрибьюторов':'ваших косметологов'}`);
-  if(LOYALTY_UI&&!inProgram())return card('data-am2="path"','Программа лояльности KLAPP','Скидки на заказы, подарки и обучение — посмотрите ступени и условия');
-  if(!LOYALTY_UI)return '';
-  const st=stepNow(),nx=stepSet()[st.i+1];
-  return nx?card('data-am2="path"',`Мой путь: до «${esc(nx.n)}»`,'Обучение, аттестация и оборот — что уже сделано и что осталось'):'';}
+  return '';}
 VIEWS.home=function(){
   setTop('',false);
   const due=cabDueCount(), dl=dayLine(), bg=best('global');
@@ -158,7 +154,7 @@ VIEWS.home=function(){
   const MO=typeof mbOnly==='function'&&mbOnly(),MR=MO?mbRole():'',BR=isBrand();
   const qa=BR?brandTiles(DAY):MO?mbHomeTiles(MR,DAY):[['vnew','Новый визит',I.cab,'клиент и диагностика'],['oopen','Мой заказ',I.plus,ORD.items.length?ordCount()+' '+plural(ordCount(),'позиция','позиции','позиций'):'список для менеджера'],[DAY.attr,DAY.t,DAY.ic,DAY.sub],...(typeof featOn==='function'&&!featOn('cal')?[['tab="pick"','Подбор',I.search,'уход по состоянию кожи']]:[]),['calhome','Календарь',I.bell,(()=>{try{const t=todayS(),E=(calEvents(t,t)[t]||[]),v=E.filter(e=>e.k==='v').length,o=E.length-v;return v?'сегодня '+v+' '+plural(v,'визит','визита','визитов'):o?'сегодня '+o+' '+plural(o,'дело','дела','дел'):'записи и напоминания';}catch(e){return 'записи и напоминания';}})()]];   /* 4.51: вместо «Сравнения» (оно — из карточки) */
   {const ci=qa.findIndex(x=>x[0]==='calhome');if(ci>=0&&typeof featOn==='function'&&!featOn('cal'))qa.splice(ci,1);}   /* 4.76: календарь — в «обновлениях»; на его месте «Подбор» */
-  return accBanner()+`<section class="hhead"><p class="hi">${hi}${(()=>{const n=QZS.name||(ACC&&accMode()==='full'&&ACC.n)||'';return n?', '+esc(n.split(' ')[0]):'';})()} · <button class="lvchip" data-am2="path">${esc(xpInfo().level)}</button></p><h1>KLAPP Pro</h1>
+  return accBanner()+`<section class="hhead"><p class="hi">${hi}${(()=>{const n=QZS.name||(ACC&&accMode()==='full'&&ACC.n)||'';return n?', '+esc(n.split(' ')[0]):'';})()} · <button class="lvchip" data-stinfo>${esc(xpInfo().grade)}</button></p><h1>KLAPP Pro</h1>
    <button class="hsearch" data-open="search">${I.search}<span>Препарат, актив${BR?' или состояние кожи':', состояние кожи или '+(MO?(MR==='r'?'дистрибьютор':'косметолог'):'клиент')}</span></button></section>
    ${contentBanner()}
    <div class="qgrid">${qa.map(([k,t,ic,sub])=>`<button class="qa" data-${k}>${ic}<b>${t}</b><span>${esc(sub)}</span></button>`).join('')}</div>
@@ -169,7 +165,7 @@ VIEWS.home=function(){
    ${rec.length?`<div class="grp">Недавно смотрели</div><div class="hscroll">${rec.map(p=>`<button class="hcard" data-item="${esc(p._id)}"><span class="hph">${PH[p._id]?`<img src="${PH[p._id]}" alt="" loading="lazy">`:''}</span><b>${p._f==='kit'?'«'+esc(p.sub)+'»':nice(p.name)}</b><span>${esc(p._l.name)}</span></button>`).join('')}</div>`:''}
    ${fv.length?`<div class="grp">Избранное</div>${fv.map(prow).join('')}<div class="cbtns" style="padding-top:8px"><button class="btn ghost sm" data-open="saved">Всё избранное</button></div>`:''}
    <div class="grp">Академия</div>
-   <button class="ocard alt" data-tab="academy"><span class="tx"><b>${esc(xpInfo().level)} · ${xpInfo().xp} XP</b><span>${(()=>{try{if(!featOn('cards'))return bg!==null?'Большой тест '+bg+'%':'Тесты, вопрос дня и обучение';const n=fcQueue().length;return (n?n+' '+plural(n,'карточка','карточки','карточек')+' на сегодня':'Карточки на сегодня повторены')+(bg!==null?' · большой тест '+bg+'%':' · большой тест ждёт вас');}catch(e){return 'Тесты, карточки, награды и семинары';}})()}</span></span>${I.go}</button>
+   <button class="ocard alt" data-tab="academy"><span class="tx"><b>${esc(xpInfo().grade)} · ${xpInfo().xp} XP</b><span>${(()=>{try{if(!featOn('cards'))return bg!==null?'Большой тест '+bg+'%':'Тесты, вопрос дня и обучение';const n=fcQueue().length;return (n?n+' '+plural(n,'карточка','карточки','карточек')+' на сегодня':'Карточки на сегодня повторены')+(bg!==null?' · большой тест '+bg+'%':' · большой тест ждёт вас');}catch(e){return 'Тесты, карточки, награды и семинары';}})()}</span></span>${I.go}</button>
    <div class="hfoot"><button data-open="settings">${I.gear}<span>Настройки</span></button><button data-open="help">${I.bulb}<span>Как пользоваться</span></button></div>
    <p class="foot">KLAPP Pro · версия __VER__</p>`;
 };
@@ -188,19 +184,18 @@ VIEWS.catalog=function(s){
 };
 /* академия */
 VIEWS.academy=function(s){
-  s=s||{};const requested=s.am||'tests',am=(!LOYALTY_UI&&requested==='path')?'tests':requested;setTimeout(trnCheckHi,0);
+  s=s||{};const requested=s.am||'tests',am=requested==='path'?'tests':requested;setTimeout(trnCheckHi,0);
   const learning=['tests','cards','honors','coll'].includes(am);
   let body;
   if(am==='crew'&&typeof teamOk==='function'&&teamOk()) body=VIEWS.crew(s);
   else if(am==='trainer'&&isTrainer()) body=VIEWS.trainer(s);
   else if(am==='cards') body=VIEWS.cards(Object.assign({},s,{embed:1}));
   else if(am==='honors'||am==='coll') body=`<div class="ahons">${VIEWS.honors({embed:1})}<div id="a-coll" class="ahcoll">${VIEWS.coll(Object.assign({},s,{embed:1}))}</div></div>`;
-  else if(am==='path'&&LOYALTY_UI) body=inProgram()?VIEWS.path(s):VIEWS.loyal(s);
   else if(am==='edu'||am==='brand'||am==='author'||am==='team') body=VIEWS.brand(Object.assign({},s,{mode:am,embed:1}));
   else body=VIEWS.tests(s);
   if(state.tab==='academy') setTop('',false); else setTop('Академия',true);
   setTimeout(()=>{document.querySelectorAll('.aseg').forEach(sg=>{const a=sg.querySelector('[aria-selected="true"]');if(a)sg.scrollLeft=Math.max(0,a.offsetLeft-(sg.clientWidth-a.offsetWidth)/2);});},0);
-  const main=[['tests','Обучение'],['edu','Семинары'],['brand','О бренде'],...(LOYALTY_UI?[['path',inProgram()?'Мой путь':'Программа лояльности']]:[]),...(isTrainer()?[['trainer','Тренерская']]:[]),...(typeof teamOk==='function'&&teamOk()?[['crew','Команда']]:[]),['author','✦']];
+  const main=[['tests','Обучение'],['edu','Семинары'],['brand','О бренде'],...(isTrainer()?[['trainer','Тренерская']]:[]),...(typeof teamOk==='function'&&teamOk()?[['crew','Команда']]:[]),['author','✦']];
   const segs=`<div class="seg stk aseg aseg-main" role="tablist" aria-label="Разделы Академии">${main.map(([k,l])=>`<button role="tab" aria-selected="${k==='tests'?learning:(am===k||(k==='edu'&&am==='team'))}" data-am="${k}" ${k==='author'?'class="egg" aria-label="От автора"':''}>${l}</button>`).join('')}</div>`;
   if(VIEWS.academy._am!==requested){if(VIEWS.academy._am!==undefined)QDX=null;VIEWS.academy._am=requested;}
   if(!learning)return segs+body;

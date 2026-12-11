@@ -40,11 +40,9 @@ function xpInfo(){
   xp+=collection().filter(c=>c.done).length*30;
   xp+=Object.keys(ADV.done||{}).length*10;   /* 4.75: +10 опыта за окошко адвента */
   try{xp+=crmXP();}catch(e){}
-  let st={n:'Новичок',i:0};try{st=stepNow();}catch(e){}
   let ti=-1;XP_TIERS.forEach((t,i)=>{if(xp>=t.xp)ti=i;});
   let gi=0;XP_GRADES.forEach((g,i)=>{if(xp>=g.xp)gi=i;});
-  const prog=(()=>{try{return inProgram();}catch(e){return false;}})();
-  return {xp,level:prog?st.n:XP_GRADES[gi].n,step:st.n,prog,li:st.i,ti,xt:ti>=0?XP_TIERS[ti].n:'',nextT:XP_TIERS[ti+1]||null,gi,grade:XP_GRADES[gi].n,nextG:XP_GRADES[gi+1]||null};
+  return {xp,ti,xt:ti>=0?XP_TIERS[ti].n:'',nextT:XP_TIERS[ti+1]||null,gi,grade:XP_GRADES[gi].n,nextG:XP_GRADES[gi+1]||null};
 }
 /* 4.15: скрытые статусы знаний — только за опыт в приложении, отдельно от ступени программы.
    Пока не достигнут — имя скрыто («Секретный статус»). Первый раз — праздник и запись в «Секретных наградах». */
@@ -62,7 +60,22 @@ function stGem(li){const u='stg'+li;const C=[['#ffffff','#efe8de','#cfc4b6'],['#
   return `<svg class="st-gem" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".55" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient></defs>
    <path d="M20 3 L34 13 L29 35 L11 35 L6 13 Z" fill="url(#${u})" stroke="${C[2]}" stroke-width="1"/><path d="M20 3 L24 14 L20 35 L16 14 Z M6 13 H34" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>
    ${li>=4?'<path d="M31 5l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#fff"/>':''}</svg>`;}
-/* 4.14: levelHTML и stInfo — в 17b-path.js (статус = ступень программы развития KLAPP) */
+/* Плашка и справка опыта: независимый путь знаний в приложении. */
+function levelHTML(){
+  const x=xpInfo(),g0=XP_GRADES[x.gi].xp,pc=x.nextG?Math.round((x.xp-g0)/(x.nextG.xp-g0)*100):100;
+  setTimeout(xpTierCheck,0);
+  return `<div class="st-wrap"><button class="st st-l${Math.min(3,x.gi)} st-xpl" data-stinfo aria-label="Опыт: ${esc(x.grade)}. Путь опыта">
+   ${stGem(Math.min(3,x.gi))}<span class="st-tx"><small>Опыт в приложении</small><b>${esc(x.grade)}</b><span class="st-sub"><span class="st-xp">${x.xp} XP</span> · <span>${x.nextG?'до «'+esc(x.nextG.n)+'» — '+(x.nextG.xp-x.xp)+' XP':'высшая ступень опыта'}</span></span><span class="xpbar" aria-hidden="true"><i style="width:${Math.max(3,pc)}%"></i></span>${x.xt?`<span class="st-xt st-xt${x.ti}">★ ${esc(x.xt.replace(' KLAPP',''))}</span>`:''}</span>
+   <span class="st-i" aria-hidden="true">?</span></button></div>`;
+}
+function stInfo(){const x=xpInfo();
+  sheet(`<p class="wnk">Путь опыта</p><b class="wnt">Четыре ступени — от ученика до виртуоза</b>
+   <div class="st-ladder">${XP_GRADES.map((g,i)=>`<div class="st-step ${i===x.gi?'cur':i<x.gi?'done':''}"><span class="st-sw st-l${Math.min(3,i)}"></span><span class="st-sn"><b>${esc(g.n)}</b><small>${g.xp?'от '+g.xp+' XP':'старт'}</small></span>${i===x.gi?'<em>вы здесь</em>':i<x.gi?'<em class="ok">✓</em>':''}</div>`).join('')}</div>
+   <p class="wnk" style="margin-top:14px">Статусы знаний</p>
+   <div class="st-hid">${XP_TIERS.map((t,i)=>{const got=x.xp>=t.xp,show=got||i<=x.ti+1;return show?`<div class="st-step ${got?'done':''}"><span class="st-sw st-x${i}"></span><span class="st-sn"><b>${got?esc(t.n):'Секретный статус'}</b><small>${got?'получен':'откроется на '+t.xp+' XP · у вас '+x.xp}</small></span>${got?'<em class="ok">★</em>':'<em>?</em>'}</div>`:'';}).join('')}</div>
+   <p class="st-note">Опыт (XP) начисляется за тесты, вопрос дня, карточки, коллекцию линий и советы. Он показывает ваши знания и прогресс в приложении.</p>
+   <button class="btn ghost" data-sheetx>Закрыть</button>`);
+}
 /* --- коллекция линий --- */
 function collection(){return LINES.map(L=>{const ids=[...L.pro,...L.home,...L.kits].map(i=>i._id);const seen=ids.filter(id=>SEEN.has(id)).length;const b=best('line:'+L.id);const passed=b!==null&&b>=75;
   const p=Math.round(((ids.length?seen/ids.length:1)*0.5+(passed?0.5:0))*100);return {L,ids:ids.length,seen,b,passed,p,done:p>=100};});}

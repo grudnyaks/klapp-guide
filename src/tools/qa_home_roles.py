@@ -1,4 +1,4 @@
-"""4.31: кабинет менеджера/партнёра/куратора (база, заказы, ступени, ожидания, сводка). Основа — qa_access.
+"""Главная и роли: менеджер, региональный, партнёр, бренд и предпросмотр косметолога.
 Прежний текст: 4.12: проверка доступа по коду (условия, код, пробный режим, переходный период, срок, стоп-лист, подделка).
 Ключи — одноразовые, создаются здесь же: в копию приложения подставляется тестовый открытый ключ.
 Запуск: python3 tools/qa_access.py file:///…/klapp-guide.html"""
@@ -146,7 +146,7 @@ with sync_playwright() as p:
     pg.click('.qgrid [data-genset="ann"]'); pg.wait_for_timeout(600)
     chk('бренд: генератор — только анонс', pg.evaluate("()=>history.state.view") == 'gen' and pg.locator('[data-genk="cert"]').count() == 0)
     pg.click('[data-tab="cab"]'); pg.wait_for_timeout(500)
-    chk('бренд: кабинет бренд-менеджера, «Смотреть как» — себя и 4 варианта', 'Кабинет бренд-менеджера' in pg.inner_text('#main') and pg.locator('.vaw [data-viewas]').count() == 5 and pg.locator('.vaw [data-viewst]').count() == 0)
+    chk('бренд: кабинет, «Смотреть как» — себя и один косметолог', 'Кабинет бренд-менеджера' in pg.inner_text('#main') and pg.locator('.vaw [data-viewas]').count() == 2 and pg.locator('.vaw [data-viewst]').count() == 0)
     # 4.49: спецификация препаратов — кнопка и корректная книга Excel
     chk('бренд: кнопка «Спецификация препаратов»', pg.locator('[data-specx]').count() == 1)
     b64 = pg.evaluate("""async()=>{const T=__klappSpec.tables();const b=__klappSpec.book();const E=[],DD=JSON.parse(document.getElementById('data').textContent);
@@ -165,6 +165,13 @@ with sync_playwright() as p:
     chk('бренд в режиме просмотра: роль c, реальная — b', pg.evaluate("()=>__klappAcc.role()") == 'c')
     pg.click('#vabar'); pg.wait_for_timeout(400); pg.click('#fmtm [data-viewas="-"]'); pg.wait_for_load_state('load'); pg.wait_for_timeout(1200)
     chk('бренд: вернулся', pg.evaluate("()=>__klappAcc.role()") == 'b' and pg.locator('#vabar').count() == 0)
+    for legacy in ('cp','cpr','cr'):
+        pg.evaluate("r=>localStorage.setItem('klapp-viewas',JSON.stringify({r,st:3}))", legacy); pg.reload(); pg.wait_for_timeout(1200)
+        pg.evaluate("()=>{['onb','fmtm','accw'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove();});}")
+        va = pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-viewas'))")
+        chk(f'бренд: старый {legacy} нормализован в косметолога', pg.evaluate("()=>__klappAcc.role()") == 'c' and va and va.get('r') == 'c' and 'st' not in va and pg.locator('#vabar').count() == 1 and pg.locator('[data-viewst]').count() == 0, va)
+        pg.evaluate("()=>localStorage.removeItem('klapp-viewas')"); pg.reload(); pg.wait_for_timeout(1200)
+        chk(f'бренд: возврат после {legacy}', pg.evaluate("()=>__klappAcc.role()") == 'b' and pg.locator('#vabar').count() == 0)
     pg.evaluate("()=>{localStorage.setItem('klapp-viewas',JSON.stringify({r:'m',st:0}));}"); pg.reload(); pg.wait_for_timeout(1200)
     chk('бренд: «смотреть как менеджер» запрещено', pg.evaluate("()=>__klappAcc.role()") == 'b')
     pg.evaluate("()=>{history.pushState({tab:'home',view:'settings'},'');window.dispatchEvent(new PopStateEvent('popstate',{state:history.state}));}"); pg.wait_for_timeout(400)

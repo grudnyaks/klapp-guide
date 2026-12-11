@@ -85,13 +85,13 @@ function honorsJob(){const h=honors();
   items.unshift(...hidItems());
   XP_TIERS.forEach(t=>{if(QZS.secret&&QZS.secret[t.k])items.unshift({ic:awSVG('crown',t.k==='master'?'gold':'diamond',64),t:t.n,s:'Секретный статус знаний: '+t.xp+' XP'});});
   if(QZS.secret&&QZS.secret.ruby) items.unshift({ic:gerhardSVG(64,'ruby'),t:'Рубиновый Герхард',s:'Сезонная награда: все 24 окошка адвент-календаря'});
-  items.unshift({t:'Статус: '+xpInfo().level,s:xpInfo().xp+' XP · коллекция линий: '+collection().filter(c=>c.done).length+' из '+LINES.length+' · серия вопросов дня: '+streakInfo().cur});
+  items.unshift({t:'Статус: '+xpInfo().grade,s:xpInfo().xp+' XP · коллекция линий: '+collection().filter(c=>c.done).length+' из '+LINES.length+' · серия вопросов дня: '+streakInfo().cur});
   if(QZS.secret&&QZS.secret.gold) items.unshift({ic:gerhardSVG(64,'gold'),t:'Золотой Герхард',s:'Секретная награда: путь от Clean & Active до Exo|Gen пройден'});
   if(QZS.secret&&QZS.secret.gerhard) items.unshift({ic:gerhardSVG(64),t:'Бриллиантовый Герхард',s:'Секретная награда: 100% в большом тесте с первой попытки'});
   const jokes=[];if(h.zero)jokes.push({ic:awSVG('zero','',64),t:JOKES.zero.n+(h.zero>1?' × '+h.zero:''),s:JOKES.zero.d});if(h.low)jokes.push({ic:awSVG('low','',64),t:JOKES.low.n+(h.low>1?' × '+h.low:''),s:JOKES.low.d});
   return {doc:1,title:'Доска почёта',file:'klapp-nagrady-'+todayS(),short:'Мои награды KLAPP Pro',
    text:`KLAPP Pro — доска почёта${mgrSign()?'\n'+mgrSign():''}\n\n`+(items.map(i=>i.ic?`• ${i.t}:\n   ${i.s}`:`${i.t} · ${i.s}\n`).join('\n')||'Наград пока нет')+(jokes.length?'\n\nОсобые номинации: '+jokes.map(j=>j.t).join(', '):''),
-   canvas:()=>drawSheet({kicker:'Доска почёта',title:QZS.name||'Специалист KLAPP',sub:`Наград: ${h.list.length} · пройдено тестов: ${QZS.att.length}`,sections:[{h:'Награды',items:items},{h:'Особые номинации',items:jokes}],foot:'KLAPP Pro · тесты на понимание ассортимента: составы, активы, эффекты, подбор.'})};}
+   canvas:()=>drawSheet({kicker:'Доска почёта',title:QZS.name||'Косметолог KLAPP',sub:`Наград: ${h.list.length} · пройдено тестов: ${QZS.att.length}`,sections:[{h:'Награды',items:items},{h:'Особые номинации',items:jokes}],foot:'KLAPP Pro · тесты на понимание ассортимента: составы, активы, эффекты, подбор.'})};}
 
 /* ---------- секретные награды и праздничные анимации ---------- */
 QZS.secret=QZS.secret||{};
