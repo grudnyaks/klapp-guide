@@ -26,13 +26,15 @@ function giftHTML(){const L=GP.m==='task'?PROMO.byTask:PROMO.byCase;const i=Math
 function gRef(r){if(!r)return null;if(r.startsWith('set:'))return {attr:`data-glowset="${r.slice(4)}"`,set:gSet(r.slice(4))};if(r.startsWith('line:'))return {attr:`data-line="${r.slice(5)}"`,line:byId[r.slice(5)]};const p=itemById[r];return p?{attr:`data-item="${esc(r)}"`,p}:null;}
 
 /* Постоянный раздел после последней буквы каталога. Не зависит от promoOn(). */
+function limitedProgress(){const ids=GIFTS.map(x=>x._id),n=ids.filter(id=>SEEN.has(id)).length;return {ids,n,p:n/(ids.length||1)};}
+function limitedSeenHTML(){const z=limitedProgress();return `<p class="lseen"><span class="lsr" style="--p:${z.p.toFixed(3)}"></span>${z.n===z.ids.length?'Все карточки коллекции просмотрены':`Просмотрено ${z.n} из ${z.ids.length}`}<span class="lsn">· просмотренные отмечены красной галочкой</span></p>`;}
 function limitedCatalogRows(){
   if(!PROMO)return '';
-  return `<div class="letter limited-letter" id="L-limited"><b>Лимитированная коллекция</b><em>${GIFTS.length} ${plural(GIFTS.length,'набор','набора','наборов')}</em></div>${GIFTS.map(prow).join('')}`;
+  const z=limitedProgress();return `<div class="limited-letter" id="L-limited"><button class="row${z.n?' lp':''}${z.n&&z.n===z.ids.length?' lpf':''}" data-limited${z.n?` style="--p:${z.p.toFixed(3)}"`:''} aria-label="Лимитированная коллекция: просмотрено ${z.n} из ${z.ids.length}"><span class="tx"><span class="nm">Лимитированная коллекция</span><span class="sb">${GIFTS.length} ${plural(GIFTS.length,'подарочный набор','подарочных набора','подарочных наборов')} · без теста</span></span><span class="mx"><s></s><s></s><s class="r on"></s></span></button></div>`;
 }
 VIEWS.limited=function(){
   setTop('Лимитированная коллекция',true);
-  return `<section class="intro"><h1>Лимитированная коллекция</h1><p>${GIFTS.length} подарочных наборов. В каждой карточке — описание, состав с переходами к препаратам, эффекты и для кого подходит набор.</p></section>${GIFTS.map(prow).join('')}`;
+  return `<section class="lhead"><p class="kick">Подарочные наборы</p><h1>Лимитированная коллекция</h1><p>${GIFTS.length} подарочных наборов. В каждой карточке — описание, состав с переходами к препаратам, эффекты и для кого подходит набор.</p>${limitedSeenHTML()}</section>${GIFTS.map(prow).join('')}`;
 };
 function giftComp(x){
   const R=gRef(x.ref),vol=x.v?`<span>${esc(x.v)}</span>`:'';
@@ -100,6 +102,7 @@ function glowClick(d,b){
 
 window.__klappLimited={
   ids:()=>GIFTS.map(x=>x._id),
+  progress:()=>limitedProgress(),
   model:id=>{const p=itemById[id];if(!p||!p._set)return null;const st=p._set;return {name:st.name,items:st.items.length,ideal:st.ideal.length,arg:st.arg};},
   refs:()=>[...document.querySelectorAll('#a-set [data-item],#a-set [data-line]')].map(b=>b.dataset.item?!!itemById[b.dataset.item]:!!byId[b.dataset.line]),
   expired:()=>{const old=[PROMO.from,PROMO.until];PROMO.from='2000-01-01';PROMO.until='2000-01-02';const r={off:!promoOn(),banner:glowBanner()==='',catalog:limitedCatalogRows(),search:glowSearch('1349'),order:oResults('1349')};PROMO.from=old[0];PROMO.until=old[1];return r;},

@@ -36,7 +36,7 @@ function rlSetFont(x,f){x.font=f;const m=f.match(/(\d+(?:\.\d+)?)px/);rlLS(x,/Ro
 async function reelModel(id,o){o=o||{};await fontsReady();
   const R=recData(id);if(!R||(R.kind!=='home'&&R.kind!=='kit'&&R.kind!=='glow'))return null;const p=itemById[id];
   if(R.kind==='kit')return reelKitModel(id,o,R,p);
-  if(R.kind==='glow')return reelGiftModel(id,o,R,p);
+  if(R.kind==='glow'||R.limited)return reelGiftModel(id,o,R,p);
   let img=null;if(PH[id]){try{const im=new Image();im.src=PH[id];await im.decode();img=im;}catch(e){}}
   const sd=await sigData(),sg=sd.sign||{};
   let hook=rlShort(o.hook,90);if(!hook){const d=rlShort(R.desc,120,1);if(d&&d.length>=18)hook=d;}
@@ -56,14 +56,17 @@ async function reelKitModel(id,o,R,p){let img=null;if(PH[id]){try{const im=new I
   const when=[p.time,p.course?'курс '+p.course:'',p.freq].filter(Boolean).join(' · ');
   return {id,kit:1,R:Object.assign({},R,{name:kitLblT(p),line:'Процедурный набор',vol:p._l&&p._l.name||''}),img,tint:storyTint(img),st:o.st||REEL().st,hook,acts:st,how:res.join('. '),howT:'Результат',when,
     who:(sg.name||sg.salon||'').trim(),cont:storyAll(sg),photo:sd.photo||null,role:signRole(),L:{}};}
-/* 4.71: рождественская коллекция — подарочный набор: фраза → коробка → что в наборе → как применять → «Подарите уход к празднику» */
+/* Подарочный набор: фраза → коробка → состав и эффект → как применять и для кого → подпись. */
 async function reelGiftModel(id,o,R,p){let img=null;if(PH[id]){try{const im=new Image();im.src=PH[id];await im.decode();img=im;}catch(e){}}
-  const sd=await sigData(),sg=sd.sign||{};
-  let hook=rlShort(o.hook,90);if(!hook)hook=rlShort(R.arg,120,1)||rlShort(R.desc,120,1)||R.name;
-  const acts=(R.items||[]).slice(0,4).map(i=>({k:'В наборе',n:rlShort(i.t,60),t:i.v||''}));
-  let until='';try{until=gUntil();}catch(e){}
-  return {id,kit:1,R:Object.assign({},R,{name:R.name,line:'Рождественская коллекция',vol:R.line||'KLAPP'}),img,tint:storyTint(img),st:o.st||REEL().st,hook,acts,how:rlShort(R.how,170),howT:'Как применять',
-    when:until?'коллекция — до '+until:'',cta:'Подарите уход к празднику',who:(sg.name||sg.salon||'').trim(),cont:storyAll(sg),photo:sd.photo||null,role:signRole(),L:{}};}
+  const sd=await sigData(),sg=sd.sign||{},items=(R.items||[]).filter(i=>i&&i.t),effects=R.effects||[],ideal=R.ideal||[];
+  let hook=rlShort(o.hook,90);if(!hook)hook=rlShort(R.arg||effects[0],120,1)||rlShort(R.desc,120,1)||R.name;
+  const acts=items.slice(0,2).map(i=>({k:'В наборе',n:rlShort(i.t,80),t:i.v||''}));
+  if(effects[0])acts.push({k:'Эффект',n:rlShort(effects[0],110),t:items.length>2?rlShort('Ещё в наборе: '+items.slice(2).map(i=>i.t).join(' · '),110):''});
+  if(ideal[0]&&acts.length<3)acts.push({k:'Для кого',n:rlShort(ideal[0],100),t:rlShort(ideal[1],90)});
+  while(acts.length<3)acts.push({k:'О наборе',n:rlShort(R.desc,100)||R.name,t:''});
+  const how=rlShort(R.how||R.use||R.desc,170),when=rlShort(ideal[0]||R.desc,110);
+  return {id,kit:1,R:Object.assign({},R,{name:R.name,line:R.shortLine||R.line||'KLAPP',vol:'Подарочный набор'}),img,tint:storyTint(img),st:o.st||REEL().st,hook,acts:acts.slice(0,3),how,howT:'Как применять',
+    when,cta:'Подарите уход KLAPP',who:(sg.name||sg.salon||'').trim(),cont:storyAll(sg),photo:sd.photo||null,role:signRole(),L:{}};}
 /* --- анимация --- */
 const rlE=u=>u<=0?0:u>=1?1:u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 const rlSeg=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));

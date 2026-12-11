@@ -28,6 +28,15 @@ with sync_playwright() as p:
     # наборы: модель для всех 13, шаги и курс
     r = pg.evaluate("""async()=>{const o=[];for(const id of __klappStory.items('^kit:')){const M=await __klappReel.model(id,{});if(!M||!M.kit||M.acts.length<2||!M.when||!M.hook)o.push(id);}return o}""")
     ok(not r, 'рилс для всех процедурных наборов: ' + ', '.join(r))
+    # Подарочные наборы: собственные полные сцены вместо пустых «активов» и применения.
+    r = pg.evaluate("""async()=>{const bad=[],c=document.createElement('canvas');c.width=270;c.height=480;const x=c.getContext('2d'),orig=x.fillText.bind(x);let seen=[];
+      x.fillText=function(t,...a){seen.push(String(t));return orig(t,...a)};
+      for(const id of __klappStory.items('^gift:'))for(const st of ['clean','glass','cherry','edit']){const M=await __klappReel.model(id,{st});
+        if(!M||!M.kit||M.acts.length!==3||M.acts.some(a=>!a.n)||!M.how||!M.when||!M.hook||M.R.line!==M.R.shortLine){bad.push({id,st,why:'model'});continue;}
+        for(const t of [1,3.8,5.2,6.4,7.8,9.4,11.4,13.8]){seen=[];__klappReel.draw(M,t,c);const txt=seen.filter(s=>s.trim());
+          if(txt.length<5||txt.some(s=>s.includes('Лимитированная коллекция')))bad.push({id,st,t,n:txt.length,txt});}}
+      return bad.slice(0,12);}""")
+    ok(not r, 'все 16 подарочных наборов: 4 стиля, содержательный текст в каждой сцене: ' + json.dumps(r, ensure_ascii=False))
     # 4.89: кадры всех сцен, 4 стиля + фактические шрифты, регистр и трекинг на canvas
     r = pg.evaluate("""async()=>{const c=document.createElement('canvas');c.width=270;c.height=480;let n=0,seen=[];
       const orig=CanvasRenderingContext2D.prototype.fillText;

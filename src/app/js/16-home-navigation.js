@@ -208,7 +208,7 @@ VIEWS.academy=function(s){
   const sw=`<div class="calsw learnsw" role="tablist" aria-label="Обучение">${learn.map(([k,l])=>`<button role="tab" aria-selected="${am===k||(k==='honors'&&am==='coll')}" data-am="${k}">${l}</button>`).join('')}</div>`;
   const first=hint('learning','Обучение','Здесь собраны тесты, карточки повторения и награды. Начните с теста по линии — медаль открывается от 75%, засчитывается лучший результат. В карточках «Помню» откладывает повтор, «Не помню» возвращает карточку скорее. Награды и коллекция линий растут вместе с вашими результатами.');
   const qd=am==='tests'?`<div class="qdwrap">${qdHTML()}</div>`:'';
-  return segs+first+levelHTML()+sw+body+qd;
+  return segs+first+levelHTML()+sw+qd+body;
 };
 /* назначить клиенту из карточки */
 function assignSheet(pid){let m=document.getElementById('fmtm');if(m)m.remove();m=document.createElement('div');m.id='fmtm';m.className='fmtm';

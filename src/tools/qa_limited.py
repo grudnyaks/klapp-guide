@@ -39,12 +39,19 @@ with sync_playwright() as p:
 
     expired = pg.evaluate("()=>__klappLimited.expired()")
     chk('после акции сезонный баннер скрыт', expired['off'] and expired['banner'])
-    chk('после акции каталог, поиск и заказ сохраняют набор', all('gift:1349' in expired[k] or '1349' in expired[k] for k in ('catalog', 'search', 'order')), expired.keys())
+    chk('после акции каталог сохраняет свёрнутую коллекцию', 'data-limited' in expired['catalog'] and 'data-item="gift:1349"' not in expired['catalog'])
+    chk('после акции поиск и заказ сохраняют набор', all('gift:1349' in expired[k] or '1349' in expired[k] for k in ('search', 'order')), expired.keys())
 
     pg.evaluate(NAV, {'tab': 'catalog', 'view': 'catalog'})
     pg.wait_for_timeout(300)
-    chk('после алфавита есть «Лимитированная коллекция»', pg.locator('.limited-letter b').inner_text() == 'Лимитированная коллекция')
-    chk('в каталоге все 16 наборов', pg.locator('#main [data-item^="gift:"]').count() == 16)
+    chk('после алфавита есть свёрнутая «Лимитированная коллекция»', pg.locator('.limited-letter [data-limited] .nm').inner_text() == 'Лимитированная коллекция')
+    chk('каталог не раскрывает наборы до перехода', pg.locator('#main [data-item^="gift:"]').count() == 0)
+    chk('у коллекции нет теста', pg.locator('.limited-letter [data-qstart]').count() == 0)
+    pg.locator('.limited-letter [data-limited]').click();pg.wait_for_timeout(250)
+    chk('внутри коллекции все 16 наборов', pg.locator('#main [data-item^="gift:"]').count() == 16)
+    chk('индикатор показывает 0 из 16', 'Просмотрено 0 из 16' in pg.locator('.lseen').inner_text())
+    chk('на экране коллекции нет теста', pg.locator('.lhead [data-qstart]').count() == 0)
+    pg.evaluate(NAV, {'tab': 'catalog', 'view': 'catalog'});pg.wait_for_timeout(200)
     chk('раздел находится после последней буквы', pg.evaluate("()=>{const a=[...document.querySelectorAll('.alpha .letter')].pop(),b=document.querySelector('.limited-letter');return !!(a&&b&&(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING));}"))
     over = pg.evaluate("()=>Math.max(document.documentElement.scrollWidth,document.querySelector('#main').scrollWidth)-innerWidth")
     chk('каталог без горизонтального переполнения', over <= 1, over)
@@ -55,7 +62,7 @@ with sync_playwright() as p:
     pg.screenshot(path=os.path.join(out, 'limited-catalog.png'))
 
     ids = pg.evaluate("()=>__klappLimited.ids()")
-    for gid in ids:
+    for seen_n, gid in enumerate(ids, 1):
         pg.evaluate(NAV, {'tab': 'catalog', 'view': 'item', 'id': gid})
         pg.wait_for_timeout(90)
         model = pg.evaluate("id=>Object.assign(__klappLimited.model(id),{refs:__klappLimited.refs()})", gid)
@@ -66,6 +73,14 @@ with sync_playwright() as p:
         chk(gid + ': нет широких сезонных разделов', all(x not in pg.locator('#main').inner_text() for x in ('Добавьте к покупке', 'Как предложить клиенту', 'Подбор подарка', 'Связка с кабинетом')))
         over = pg.evaluate("()=>Math.max(document.documentElement.scrollWidth,document.querySelector('#main').scrollWidth)-innerWidth")
         chk(gid + ': карточка без горизонтального переполнения', over <= 1, over)
+        chk(gid + ': просмотр сохранён в прогрессе', pg.evaluate('()=>__klappLimited.progress().n') == seen_n)
+
+    pg.evaluate(NAV, {'tab': 'catalog', 'view': 'catalog'});pg.wait_for_timeout(200)
+    chk('после всех просмотров рамка заполнена', pg.locator('.limited-letter [data-limited]').evaluate("e=>e.classList.contains('lpf')&&getComputedStyle(e).getPropertyValue('--p').trim()==='1.000'"))
+    pg.reload();pg.wait_for_timeout(1200);pg.evaluate(NAV, {'tab': 'catalog', 'view': 'catalog'});pg.wait_for_timeout(200)
+    chk('полный прогресс сохраняется после перезагрузки', pg.locator('.limited-letter [data-limited]').evaluate("e=>e.classList.contains('lpf')") and pg.evaluate('()=>__klappLimited.progress().n') == 16)
+    pg.evaluate(NAV, {'tab': 'catalog', 'view': 'limited'});pg.wait_for_timeout(200)
+    chk('все наборы отмечены просмотренными', pg.locator('#main [data-item^="gift:"].seen').count() == 16 and 'Все карточки коллекции просмотрены' in pg.locator('.lseen').inner_text())
 
     pg.evaluate(NAV, {'tab': 'catalog', 'view': 'item', 'id': 'gift:1349'})
     pg.wait_for_timeout(200)
@@ -87,6 +102,12 @@ with sync_playwright() as p:
 
     model = pg.evaluate("()=>__klappStory.data('gift:1349')")
     chk('отправка использует обычную модель рекомендации', model['kind'] == 'home' and model['limited'] and model['line'] == 'Лимитированная коллекция' and 'coll' not in model and 'box' not in model and len(model['items']) == 2 and len(model['effects']) == 1 and len(model['ideal']) == 3, model)
+    poster = pg.evaluate("""async()=>{const bad=[],cuts=window.__stCut=[],orig=CanvasRenderingContext2D.prototype.fillText;let seen=[];
+      CanvasRenderingContext2D.prototype.fillText=function(t,...a){seen.push(String(t));return orig.call(this,t,...a)};
+      try{for(const id of __klappLimited.ids()){seen=[];const R=__klappStory.data(id),c=await __klappStory.story(id,{style:'poster'}),words=R.shortLine.toUpperCase().split(/\\s+/);
+        if(!words.every(w=>seen.includes(w))||seen.some(t=>t.includes('ЛИМИТИРОВАННАЯ'))||c.width<1080||c.height*9!==c.width*16)bad.push({id,words,w:c.width,h:c.height,seen:seen.slice(0,15)});}}finally{CanvasRenderingContext2D.prototype.fillText=orig}
+      return {bad,cuts};}""")
+    chk('Постер всех 16 наборов использует короткое название линии без переполнения', not poster['bad'] and not poster['cuts'], poster)
     imgs = {st: samples(pg, '1349', st) for st in ('classic', 'cream', 'night')}
     chk('все три выбранных стиля реально рисуются', all(v and v['w'] >= 1080 and v['h'] >= 1350 for v in imgs.values()), imgs)
     chk('Классика, Крем и Ночь дают разное оформление', len({str(v['p']) for v in imgs.values()}) == 3)

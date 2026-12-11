@@ -76,7 +76,7 @@ async function drawStory(S){await fontsReady();
     setF('500 18px Jost');LSp('3px');x.fillStyle=accent;x.fillText(roleK,TX,l2?Y+40:Y+56);LSp('0px');
     if(l2){setF('500 32px Jost');x.fillStyle=ink;x.fillText(lines(l1,'500 32px Jost',mw,1)[0]||'',TX,Y+82);setF('400 28px Jost');x.fillStyle=accent;x.fillText(lines(l2,'400 28px Jost',mw,1)[0]||'',TX,Y+120);}
     else{setF('500 34px Jost');x.fillStyle=who?ink:accent;x.fillText(lines(l1,'500 34px Jost',mw,1)[0]||'',TX,Y+100);}};
-  const R=Object.assign({},S.R||{}),T=S.tip||{};if(R.kind==='kit'&&R.sub)R.name=R.sub;
+  const R=Object.assign({},S.R||{}),T=S.tip||{},showLine=R.shortLine||R.line;if(R.kind==='kit'&&R.sub)R.name=R.sub;
   /* 4.30: длинное название — линия (или тип средства) на одной строке, имя препарата на другой */
   const nmT=(f,w)=>{const n=cl(R.name);if(wrap(n,f,w).length<=1)return n;const L=cl(R.line);
     if(L&&n.toLowerCase().indexOf(L.toLowerCase()+' ')===0)return n.slice(0,L.length)+'\n'+n.slice(L.length+1);const i=n.indexOf('«');return i>0?n.slice(0,i).trim()+'\n'+n.slice(i):n;};
@@ -124,10 +124,10 @@ async function drawStory(S){await fontsReady();
       const HL=[];const fitW=(t,f)=>{setF(f);LSp('-6px');const w=x.measureText(t).width;LSp('0px');return w;};let sz=270;
       if(pct){const word=cl(a0.n).replace(/\d+[.,]?\d*\s?%/,'').split(/[\s(,]/).filter(Boolean)[0].toUpperCase().replace(/[^A-ZА-ЯЁ0-9-]/g,'');
         if(fitW(word,'600 270px Jost')<=W-40)HL.push(word);else{const h=Math.ceil(word.length/2);HL.push(word.slice(0,h),word.slice(h));}HL.push(pct.replace(/\s/,''));}
-      else String(R.line||'KLAPP').toUpperCase().split(/\s+/).filter(Boolean).slice(0,3).forEach(w=>HL.push(w));   /* без процента — название линии, по слову на строку */
+      else String(showLine||'KLAPP').toUpperCase().split(/\s+/).filter(Boolean).slice(0,3).forEach(w=>HL.push(w));   /* без процента — короткое название линии, по слову на строку */
       while(sz>120&&Math.max(...HL.map(l=>fitW(l,'600 '+sz+'px Jost')))>W-40)sz-=10;HL.forEach((l,i)=>{setF('600 '+sz+'px Jost');LSp('-6px');x.fillStyle=RED;x.fillText(l,-14,40+sz*.84*(i+1));LSp('0px');});
       const top=60+sz*.84*HL.length;fit(R.img,190,top,700,Math.max(360,1300-top),'rgba(0,0,0,.12)');
-      let y=1330;y+=txt(nmT('600 58px Jost',IW).toUpperCase(),'600 58px Jost','#111',60,P-18,y,IW,{max:2})+14;mono([R.line,'klapp skin care science'].filter(Boolean).join(' · '),20,'#111',P-18,y+24);
+      let y=1330;y+=txt(nmT('600 58px Jost',IW).toUpperCase(),'600 58px Jost','#111',60,P-18,y,IW,{max:2})+14;mono([showLine,'klapp skin care science'].filter(Boolean).join(' · '),20,'#111',P-18,y+24);
       const av=1630-(y+50)-44,fh=note?fitT([note],IW-60,av,[30,27,24,22]):fitT(hookC(),IW-60,av,[30,27,24,22]);if(fh){const hh=fh.n*fh.lh+44;x.fillStyle='#111';x.fillRect(P-18,y+50,IW+36,hh);txt(fh.t,fh.f,'#fff',fh.lh,P+12,y+72,IW-60);}
       pill('#fff','#111','#111',RED,sig);return c;}
     if(st==='classic'){x.fillStyle=RED;x.fillRect(0,0,W,H);const g=x.createRadialGradient(W*.1,H*.95,10,W*.1,H*.95,1200);g.addColorStop(0,'rgba(120,12,6,.38)');g.addColorStop(1,'rgba(120,12,6,0)');x.fillStyle=g;x.fillRect(0,0,W,H);

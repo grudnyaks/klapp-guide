@@ -1,8 +1,10 @@
-"""4.66: рилс — текст не заходит на банку: все препараты и наборы, каждые 0,1 с, пересечение текста с непрозрачными пикселями фото.
-Запуск (долго, ~3 мин на стиль): python3 tools/qa_reels_overlap.py clean; список id — /tmp/rl_ids.json (см. скрипт в 00_KONTEKST)."""
-import json,sys
+"""Рилс — текст не заходит на фото: все препараты и наборы, каждые 0,1 с.
+Запуск (долго): python3 tools/qa_reels_overlap.py clean [URL] [qa_seed.js]."""
+import json,sys,os
 from playwright.sync_api import sync_playwright
-U='file:///home/claude/klapp-guide/_out/klapp-guide.html';SEED=open('/home/claude/klapp-guide/src/tools/qa_seed.js').read()
+ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+U=sys.argv[2] if len(sys.argv)>2 else 'file://'+os.path.join(ROOT,'_out','klapp-guide.html')
+SEED=open(sys.argv[3] if len(sys.argv)>3 else os.path.join(ROOT,'src','tools','qa_seed.js'),encoding='utf-8').read()
 ACC=json.dumps({'k':'s1','i':'QA0001','n':'Мария Петрова','s':'Клиника','d':'2026-11-01','e':'9999-12-31','st':2,'r':'c','c':'KP1.x.y','t':'2026-11-01'})
 JS=r"""async ([ids,st])=>{const out=[];const S=0.25;
  const c=document.createElement('canvas');c.width=270;c.height=480;const x=c.getContext('2d',{willReadFrequently:true});
@@ -26,8 +28,7 @@ JS=r"""async ([ids,st])=>{const out=[];const S=0.25;
 with sync_playwright() as p:
   b=p.chromium.launch();pg=b.new_page(viewport={'width':400,'height':800});pg.route('http*://**',lambda r:r.abort())
   pg.goto(U);pg.wait_for_timeout(800);pg.evaluate(SEED);pg.evaluate(f"localStorage.setItem('klapp-acc',{json.dumps(ACC)})");pg.reload();pg.wait_for_timeout(1500)
-  ids=pg.evaluate("()=>{const r=[];document.querySelectorAll('x').forEach(()=>{});return null}")
-  ids=json.load(open('/tmp/rl_ids.json'))
+  ids=pg.evaluate("()=>__klappStory.items('^(home|kit|gift):')")
   st=sys.argv[1] if len(sys.argv)>1 else 'clean'
   res=[]
   for i in range(0,len(ids),10):

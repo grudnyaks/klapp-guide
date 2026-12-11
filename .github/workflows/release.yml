@@ -262,6 +262,7 @@ jobs:
           python3 tools/qa_block5.py "$URL"
           python3 tools/qa_kitcard.py "$URL" tools/qa_seed.js
           python3 tools/qa_cards.py "$URL" tools/qa_seed.js
+          python3 tools/qa_limited.py "$URL" tools/qa_seed.js
           python3 tools/qa_feat.py "$URL" tools/qa_seed.js
           python3 tools/qa_my.py "$URL" tools/qa_seed.js glass
           python3 tools/qa_clicks.py "$URL"
