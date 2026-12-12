@@ -73,10 +73,10 @@ with sync_playwright() as p:
     ok('Реакция' not in t, 'заметки для себя не уходят клиенту')
     if OUT:
         open(OUT + '/visit.jpg', 'wb').write(base64.b64decode(r['url'].split(',')[1]))
-    # фамилия: переключатель в окне отправки
+    # В клиентской памятке остаются только имя, рекомендации и выбранные памятки; фамилии и отдельного переключателя нет.
     pg.evaluate(NAV, {'tab': 'cab', 'view': 'cclient', 'id': 'c1'}); pg.wait_for_timeout(400)
     pg.evaluate("id=>{const b=document.createElement('button');b.dataset.vshare='c1|'+id;document.querySelector('#main').appendChild(b);b.click();}", v['id']); pg.wait_for_timeout(500)
-    ok(pg.locator('[data-rfpart="fam"]').count() == 1 and pg.locator('[data-rfpart="memo"]').count() == 1 and pg.locator('[data-rfpart="rec"]').count() == 1, 'в окне отправки — «Рекомендации», «Памятка», «Фамилия»')
+    ok(pg.locator('[data-rfpart="fam"]').count() == 0 and pg.locator('[data-rfpart="memo"]').count() == 1 and pg.locator('[data-rfpart="rec"]').count() == 1, 'в окне отправки — «Рекомендации» и «Памятка», без переключателя фамилии')
     ok(not errs, 'без ошибок JS: ' + '; '.join(errs[:3]))
     b.close()
 print('ИТОГ: всё работает' if not fails else f'ИТОГ: ошибок — {len(fails)}')

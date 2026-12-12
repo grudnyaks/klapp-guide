@@ -31,6 +31,7 @@ with sync_playwright() as p:
     errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(URL); pg.wait_for_timeout(800); pg.evaluate(SEED)
     pg.evaluate(f"localStorage.setItem('klapp-acc',{json.dumps(ACC)});localStorage.setItem('klapp-fs','1.25')")
+    pg.evaluate("()=>{const q=JSON.parse(localStorage.getItem('klapp-quiz-v1'));q.gm={best:17,plays:4,seen:1,mute:true,vibrate:false};localStorage.setItem('klapp-quiz-v1',JSON.stringify(q));}")
     pg.reload(); pg.wait_for_timeout(1400)
     pg.evaluate("()=>document.querySelectorAll('.fmtm,.celeb,#onb').forEach(e=>e.remove())")
     pg.add_init_script("""window.__shared=[];
@@ -40,17 +41,30 @@ with sync_playwright() as p:
       Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
       const td=HTMLCanvasElement.prototype.toDataURL;HTMLCanvasElement.prototype.toDataURL=function(type,q){const s=td.call(this,type,q);if(type==='image/png')window.__lastPng=s.split(',')[1];if(type==='image/jpeg'&&q===0.94)window.__lastPdfJpg=s.split(',')[1];return s;};""")
 
+    pg.evaluate(NAV, {'tab':'cab','view':'cclient','id':'c1'}); pg.wait_for_timeout(300)
+    pg.locator('[data-vask="c1"]').click(); pg.locator('[data-vrepeat="c1"]').click(); pg.wait_for_timeout(300)
+    pg.fill('#v-note','Сохранить заметку быстрого визита')
+    pg.locator('[data-vqedit="2"]').click(); pg.wait_for_timeout(350)
+    ok('Процедура' in pg.locator('.wiz .on').inner_text() and pg.locator('#prq').count()==1, 'повторный визит: верхняя кнопка открывает именно процедуру')
+    ok(pg.input_value('#v-note')=='Сохранить заметку быстрого визита' and 'Морской коллаген' in pg.inner_text('#procs') and pg.locator('[data-vq="o:Массаж лица|d"]').count()==1, 'при переходе сохраняются заметка, набор и выполненные действия')
+    ok(not errs, 'переход к процедуре происходит без ошибок JS', errs[:3])
+
     open_visit(pg)
     auto = pg.evaluate("async()=>await __klappSheet('visit','c1','v1')")
     ok('итоги визита' in auto['text'].lower() and len(auto['text'])>100, 'автоматический итог строится')
-    ok(pg.locator('[data-rfpart]').count()==3 and pg.locator('[data-visedit]').count()==1, 'автоматический режим: части и кнопка редактирования')
+    ok(auto['text'].startswith('Анна, итоги визита') and 'Анна Смирнова' not in auto['text'], 'автоматический итог сразу содержит только имя, без фамилии')
+    ok(pg.locator('[data-rfpart]').count()==2 and pg.locator('[data-rfpart="fam"]').count()==0 and pg.locator('[data-visedit]').count()==1, 'автоматический режим: нужные части, без переключателя фамилии')
     pg.click('[data-visedit]'); pg.wait_for_timeout(250)
     ok(pg.input_value('#visit-edit')==auto['text'], 'редактор открывает автоматический текст')
     ok(pg.evaluate("()=>{const r=document.querySelector('.fmtc').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth}"), 'редактор помещается на узком экране с крупным шрифтом')
+    pg.click('[data-vissave]'); pg.wait_for_timeout(450)
+    unchanged=pg.evaluate("async()=>await __klappSheet('visit','c1','v1')")
+    ok(unchanged['url']==auto['url'], 'автоматический и сохранённый без правок вариант имеют одинаковое оформление')
+    pg.click('[data-visedit]'); pg.wait_for_timeout(200)
     if OUT: pg.screenshot(path=str(OUT/'visit-editor.png'))
 
     pg.fill('#visit-edit','   '); pg.click('[data-vissave]'); pg.wait_for_timeout(200)
-    ok('result' not in stored_visit(pg) and pg.locator('#visit-edit').count()==1, 'пустой итог не сохраняется')
+    ok(stored_visit(pg).get('result')==auto['text'] and pg.locator('#visit-edit').count()==1, 'пустой итог не заменяет сохранённый текст')
     custom='Итоги визита:\n• Кожа спокойная, покраснение уменьшилось.\n\nДомашний уход:\n• Утром — очищение и крем.\n• Вечером — только назначенные средства.\n\nСледующий визит: через 21 день.\nПРОВЕРОЧНАЯ РЕДАКЦИЯ 482.'
     pg.fill('#visit-edit',custom); pg.click('[data-vissave]'); pg.wait_for_timeout(500)
     v=stored_visit(pg)
@@ -90,14 +104,27 @@ with sync_playwright() as p:
     with pg.expect_download() as dl:
         pg.locator('[data-cexport]').first.click()
     download=dl.value
-    backup=json.loads(Path(download.path()).read_text())
+    backup_path=download.path()
+    backup=json.loads(Path(backup_path).read_text())
     bv=next(x for c in backup['clients'] if c['id']=='c1' for x in c['visits'] if x['id']=='v1')
     ok(bv.get('result')==custom and bv.get('resultAt')==v.get('resultAt'), 'резервная копия содержит правку и время сохранения')
 
     pg.evaluate(NAV,{'tab':'cab','view':'cvisit','cid':'c1','vid':'v1'}); pg.wait_for_timeout(400)
+    pg.click('[data-vstep="2"]'); pg.wait_for_timeout(250)
+    drug_sel='[data-vq="o:Массаж лица|d"]'
+    ok(pg.locator(drug_sel).count()==1, 'в строке выполненного есть поле названия препарата')
+    pg.fill(drug_sel,'Массажное масло KLAPP')
+    pg.fill('[data-vq="o:Массаж лица|n"]','5')
+    pg.select_option('[data-vq="o:Массаж лица|u"]','мл')
+    ok(pg.evaluate("()=>{const R=document.querySelector('[data-vq=\"o:Массаж лица|d\"]').getBoundingClientRect(),N=document.querySelector('[data-vq=\"o:Массаж лица|n\"]').getBoundingClientRect();return R.top<N.top&&R.left>=0&&R.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth}"), 'название находится перед количеством и не вызывает горизонтальную прокрутку')
+    if OUT: pg.screenshot(path=str(OUT/'visit-drug-name.png'),full_page=True)
     pg.click('[data-vstep="3"]'); pg.wait_for_timeout(250)
     pg.click('.wnav [data-vsave]'); pg.wait_for_timeout(550)
-    ok(stored_visit(pg).get('result')==custom, 'повторное сохранение визита не теряет редакцию')
+    sv=stored_visit(pg)
+    ok(sv.get('result')==custom, 'повторное сохранение визита не теряет редакцию')
+    ok(sv.get('q',{}).get('o:Массаж лица',{}).get('d')=='Массажное масло KLAPP' and sv.get('q',{}).get('o:Массаж лица',{}).get('n')=='5', 'название и количество препарата сохранены в визите')
+    pg.evaluate(NAV,{'tab':'cab','view':'cvisit','cid':'c1','vid':'v1'}); pg.wait_for_timeout(350); pg.click('[data-vstep="2"]'); pg.wait_for_timeout(200)
+    ok(pg.input_value(drug_sel)=='Массажное масло KLAPP' and pg.input_value('[data-vq="o:Массаж лица|n"]')=='5', 'название и количество восстанавливаются при повторном открытии')
 
     open_visit(pg); pg.click('[data-visedit]'); pg.wait_for_timeout(200)
     ok(pg.input_value('#visit-edit')==custom, 'редактор повторно открывает сохранённый текст')
@@ -108,7 +135,18 @@ with sync_playwright() as p:
     # После повторного сохранения vAutoNext мог изменить автоматический итог; проверяем содержательно, не побайтово с устаревшим снимком.
     auto_restored=restored['text']!=custom and 'ПРОВЕРОЧНАЯ РЕДАКЦИЯ 482' not in restored['text'] and 'Анна, итоги визита' in restored['text'] and 'Выполнено:' in restored['text']
     ok(auto_restored and restored['url']!=edited['url'], 'текст и изображение полностью вернулись к автоматическому варианту',f"auto={auto_restored} image_changed={restored['url']!=edited['url']}")
-    ok(pg.locator('[data-rfpart]').count()>=3, 'после сброса снова доступны переключатели частей',pg.locator('#fmtm').inner_text()[:500])
+    txt=restored['text'];di=txt.find('Массажное масло KLAPP');qi=txt.find('5 мл',di)
+    ok(di>=0 and qi>di, 'в итогах клиенту название препарата стоит перед количеством и единицами')
+    ok(pg.locator('[data-rfpart]').count()>=2 and pg.locator('[data-rfpart="fam"]').count()==0, 'после сброса доступны части без устаревшей фамилии',pg.locator('#fmtm').inner_text()[:500])
+
+    ok(backup['tests']['gm']=={'best':17,'plays':4,'seen':1,'mute':True,'vibrate':False}, 'резервная копия содержит настройки звука и вибрации игры')
+    pg.evaluate("()=>{const q=JSON.parse(localStorage.getItem('klapp-quiz-v1'));q.gm={best:0,plays:0,seen:0,mute:false,vibrate:true};localStorage.setItem('klapp-quiz-v1',JSON.stringify(q));}")
+    pg.reload(); pg.wait_for_timeout(1200)
+    pg.evaluate(NAV,{'tab':'home','view':'settings'}); pg.wait_for_timeout(350)
+    pg.once('dialog',lambda d:d.accept())
+    pg.set_input_files('[data-cimport]',str(backup_path)); pg.wait_for_timeout(700)
+    restored_gm=pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-quiz-v1')).gm")
+    ok(restored_gm.get('best')==17 and restored_gm.get('mute') is True and restored_gm.get('vibrate') is False, 'импорт восстанавливает рекорд, звук и отдельную вибрацию',restored_gm)
     ok(not errs,'без ошибок JS',errs[:3])
     b.close()
 print('ИТОГ: всё работает' if not fails else f'ИТОГ: ошибок — {len(fails)}')

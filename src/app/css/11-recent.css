@@ -94,7 +94,7 @@
 /* 4.41: визит — «Выполнено» для клиента, домашний уход, следующий визит */
 .vq{padding:8px 0;border-top:1px solid var(--line,#e4e4e2)}.vq:first-child{border-top:0}.vq b{display:block;font-weight:500;font-size:14px;margin-bottom:6px}
 .vqr{display:flex;gap:6px}.vqr input,.vqr select{min-width:0;flex:1;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit}
-.vqr input[data-vq$="|n"]{flex:0 0 76px}.vqr select{flex:0 0 72px}
+.vqr input[data-vq$="|d"]{flex:1 1 100%}.vqr input[data-vq$="|n"]{flex:0 0 76px}.vqr select{flex:0 0 72px}
 .vqr{flex-wrap:wrap}.vqz{display:flex;gap:6px;flex:1 1 100%;min-width:0}.vqz input{flex:1;min-width:0}.vqz .btn{flex:0 0 auto;margin:0}
 .vnote textarea{min-height:190px;resize:vertical}
 #v-rec{min-height:96px;resize:vertical}

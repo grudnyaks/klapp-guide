@@ -40,7 +40,9 @@ const calDots=L=>`<span class="caldt">${[...new Set(L.map(e=>e.k))].map(k=>`<i c
 function calWrap(s,head,grid,E,sel,from,to,mode){const t=todayS(),L=E[sel]||[];
   const step=mode==='week'?7:0;
   const btn=e=>e.act==='vshare'?`<button class="btn ghost sm" data-vshare="${esc(e.ref)}">Итоги</button>`:e.act==='ics'?`<button class="btn ghost sm" data-calmanage="${esc(e.ref)}">${e.k==='c'?'Чек-ап':'Запись'}</button>`:`<button class="btn ghost sm" data-crmmsg="${esc(e.ref)}">${e.k==='bd'?'Поздравить':'Написать'}</button>`;
-  const day=`<div class="grp">${esc(fD(sel))}${sel===t?' · сегодня':''}</div>`+(L.length?L.map(e=>`<div class="calit"><i class="ck-${e.k}"></i><span class="calt">${esc(e.t||'—')}</span><button class="tx" data-cl="${esc(e.c.id)}"><span class="nm">${esc(e.c.name)}</span><span class="sb">${esc(e.sub)}</span></button>${btn(e)}</div>`).join(''):`<p class="snote calfree">${sel<t?'В этот день ничего не было.':'Свободный день — можно записать клиента.'}</p>`);
+  const row=e=>{const del=e.act==='ics'?`<button class="caldel" data-vsdel="${esc(e.ref)}" tabindex="-1" aria-hidden="true" aria-label="Удалить запись: ${esc(e.c.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg><span>Удалить</span></button>`:'';
+    return `<div class="calswipe" data-calswipe="${esc(e.ref)}">${del}<div class="calit"><i class="ck-${e.k}"></i><span class="calt">${esc(e.t||'—')}</span><button class="tx" data-cl="${esc(e.c.id)}"><span class="nm">${esc(e.c.name)}</span><span class="sb">${esc(e.sub)}</span></button>${btn(e)}</div></div>`;};
+  const day=`<div class="grp">${esc(fD(sel))}${sel===t?' · сегодня':''}</div>`+(L.length?L.map(row).join(''):`<p class="snote calfree">${sel<t?'В этот день ничего не было.':'Свободный день — можно записать клиента.'}</p>`);
   return `<div class="calw"><div class="calh"><button class="calnav" data-calnav="-1" aria-label="Назад">‹</button><b>${head}</b><button class="calnav" data-calnav="1" aria-label="Вперёд">›</button>
      <div class="fsz stsg calm" role="group" aria-label="Вид"><button data-calm="week" aria-pressed="${mode==='week'}">Неделя</button><button data-calm="month" aria-pressed="${mode==='month'}">Месяц</button></div></div>
    ${grid}
@@ -48,6 +50,17 @@ function calWrap(s,head,grid,E,sel,from,to,mode){const t=todayS(),L=E[sel]||[];
    ${sel!==t?`<div class="cbtns" style="padding:2px 0 0"><button class="btn ghost sm" data-cald="${t}">Сегодня</button></div>`:''}
    ${day}
    ${CAB.clients.length?`<div class="cbtns" style="padding-top:10px"><button class="btn red" data-calbook="${sel>=t?sel:t}">+ Записать на ${esc(fD(sel>=t?sel:t))}</button><button class="btn ghost" data-calcourse="${sel>=t?sel:t}">Записать на курс</button></div>`:`<p class="snote">Добавьте первого клиента — и календарь заполнится сам из визитов и назначений.</p>`}</div>`;}
+/* Свайп записи влево открывает корзину; вертикальный жест остаётся прокруткой. */
+(function(){let G=null,suppress=null;const W=88;
+  const set=(w,x,anim=true)=>{if(!w)return;const row=w.querySelector('.calit'),del=w.querySelector('.caldel'),open=x<=-W/2;if(row){row.style.transition=anim?'transform .18s ease':'none';row.style.transform=x?'translateX('+x+'px)':'';}w.classList.toggle('open',open);if(del){del.tabIndex=open?0:-1;del.setAttribute('aria-hidden',open?'false':'true');}};
+  const closeAll=except=>main.querySelectorAll('.calswipe.open').forEach(w=>{if(w!==except)set(w,0);});
+  main.addEventListener('touchstart',e=>{if(e.touches.length!==1){G=null;return;}const t=e.touches[0],w=e.target.closest&&e.target.closest('.calswipe');closeAll(w);if(!w||!w.querySelector('.caldel')){G=null;return;}const open=w.classList.contains('open');G={w,sx:t.clientX,sy:t.clientY,base:open?-W:0,x:open?-W:0,mode:''};},{passive:true});
+  main.addEventListener('touchmove',e=>{if(!G||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-G.sx,dy=t.clientY-G.sy;if(!G.mode){if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){G.mode='v';return;}if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)G.mode='h';else return;}if(G.mode!=='h')return;e.preventDefault();G.x=Math.max(-W,Math.min(0,G.base+dx));set(G.w,G.x,false);},{passive:false});
+  main.addEventListener('touchend',e=>{if(!G)return;const g=G;G=null;if(g.mode!=='h')return;set(g.w,Math.abs(g.x)>=W/2?-W:0);suppress=g.w;setTimeout(()=>{if(suppress===g.w)suppress=null;},0);},{passive:true});
+  main.addEventListener('touchcancel',()=>{if(G)set(G.w,G.base);G=null;},{passive:true});
+  main.addEventListener('click',e=>{const w=e.target.closest&&e.target.closest('.calswipe');if(suppress&&w===suppress){e.preventDefault();e.stopPropagation();suppress=null;return;}const open=main.querySelector('.calswipe.open');if(open&&w===open&&!e.target.closest('.caldel')){e.preventDefault();e.stopPropagation();set(open,0);}else closeAll(w);},true);
+  window.addEventListener('popstate',()=>{G=null;suppress=null;closeAll(null);});
+})();
 /* запись из календаря — тот же «следующий визит», только без нового визита */
 let CALB=null;
 function calBook(d,cid){CALB={ref:'',d,cid:cid||'',k:'proc',t:'',note:''};calBookSheet();}

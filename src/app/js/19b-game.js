@@ -12,7 +12,11 @@ const gmA=(c,a)=>{const p=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return `rg
 /* «Стекло»: обводка — чистый цвет линии, заливка капли — тот же цвет, разбавленный белым; полоса прогресса — те же цвета */
 const GM_RING=GM_AC,GM_TINT=GM_AC.map(c=>gmMix('#FFFFFF',c,.42)),GM_BG=GM_TINT;
 const GM_TOP=GM_CHAIN.length-1, GM_SPAWN=5;
-QZS.gm=QZS.gm||{best:0,seen:0,plays:0,mute:false};
+QZS.gm=QZS.gm||{best:0,seen:0,plays:0,mute:false,vibrate:true};
+/* Вибрация отключается отдельно от звука и только для этой игры. Выбор хранится в QZS.gm и входит в резервную копию. */
+const gmVibOn=()=>QZS.gm.vibrate!==false;
+function gmVib(p){if(gmVibOn())buzz(p);}
+function gmVibSync(){const on=gmVibOn(),label='Вибрация: '+(on?'включена':'выключена');document.querySelectorAll('[data-gmvib]').forEach(b=>{b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',label);b.title=label;const ic=b.querySelector('.gm-vib-ic');if(ic)ic.textContent=on?'📳':'📴';const tx=b.querySelector('.gm-vib-tx');if(tx)tx.textContent=label;});}
 let GM=null;
 const gmItem=lv=>itemById[GM_CHAIN[lv]];
 const gmName=lv=>{const it=gmItem(lv);return it?it._l.name+' · '+it.name:'';};
@@ -25,7 +29,7 @@ function gmImgs(){if(GM_IMG)return GM_IMG;GM_IMG=GM_CHAIN.map(id=>{const im=new 
 (function(){let t=0,sx=0,sy=0,el=null;
   const stop=()=>{clearTimeout(t);t=0;if(el)el.classList.remove('gm-hold');el=null;};
   document.addEventListener('pointerdown',e=>{const im=e.target.closest&&e.target.closest('[data-gmh]');if(!im||(typeof featOn==='function'&&!featOn('game')))return;stop();el=im;sx=e.clientX;sy=e.clientY;im.classList.add('gm-hold');
-    t=setTimeout(()=>{const x=el;stop();if(x){buzz(30);gmOpen();}},900);},{passive:true});
+    t=setTimeout(()=>{const x=el;stop();if(x){gmVib(30);gmOpen();}},900);},{passive:true});
   document.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-sx,e.clientY-sy)>12)stop();},{passive:true});
   ['pointerup','pointercancel','scroll'].forEach(k=>document.addEventListener(k,()=>{if(t)stop();},{passive:true,capture:true}));
   document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-gmh]'))e.preventDefault();});
@@ -42,9 +46,9 @@ function gmOpen(){
   const fly=[];for(let k=0;k<24;k++){const lv=k%GM_CHAIN.length,id=GM_CHAIN[lv];if(!PH[id])continue;const a=(k*137.5)%360*Math.PI/180,d=38+((k*53)%26);
     fly.push(`<img class="gm-fly" src="${PH[id]}" alt="" style="--dx:${(Math.cos(a)*d).toFixed(1)}vmax;--dy:${(Math.sin(a)*d).toFixed(1)}vmax;--dl:${(k*55)}ms;--rt:${((k*47)%30)-15}deg">`);}
   el.innerHTML=`<div class="gm-warp">${fly.join('')}</div>
-   <div class="gm-title"><p class="gm-k">Секретная игра</p><h2>Лаборатория Клаппа</h2><p class="gm-d">Соединяйте два одинаковых препарата — получится следующий. Пятнадцать ступеней: от Clean & Active до Exo|Gen.</p>${QZS.gm.best?`<p class="gm-rec">Ваш рекорд: <b>${QZS.gm.best}</b></p>`:''}${!gmLock().open?`<div class="gm-lock"><p class="gm-lk">Откроется после тестов по линиям</p><p class="gm-ln"><b>${gmLock().n}</b> из ${gmLock().need}</p><div class="gm-lbar"><i style="width:${Math.round(100*gmLock().n/gmLock().need)}%"></i></div><p class="gm-d">Пройдите тесты по половине линий хотя бы на бронзу (75%) — и лаборатория откроется.</p><button class="btn red" data-gmx>Понятно</button></div>`:QZS.gm.save?`<button class="btn red" data-gmcont>Продолжить</button><button class="btn" data-gmplay>Новая игра</button><p class="gm-sv">Сохранена партия · счёт ${QZS.gm.save.score}</p>`:'<button class="btn red" data-gmplay>Играть</button>'}<button class="gm-lnk" data-gmchain>Посмотреть цепочку</button><button class="gm-lnk" data-gmx>Выйти</button></div>
+   <div class="gm-title"><p class="gm-k">Секретная игра</p><h2>Лаборатория Клаппа</h2><p class="gm-d">Соединяйте два одинаковых препарата — получится следующий. Пятнадцать ступеней: от Clean & Active до Exo|Gen.</p>${QZS.gm.best?`<p class="gm-rec">Ваш рекорд: <b>${QZS.gm.best}</b></p>`:''}${!gmLock().open?`<div class="gm-lock"><p class="gm-lk">Откроется после тестов по линиям</p><p class="gm-ln"><b>${gmLock().n}</b> из ${gmLock().need}</p><div class="gm-lbar"><i style="width:${Math.round(100*gmLock().n/gmLock().need)}%"></i></div><p class="gm-d">Пройдите тесты по половине линий хотя бы на бронзу (75%) — и лаборатория откроется.</p><button class="btn red" data-gmx>Понятно</button></div>`:QZS.gm.save?`<button class="btn red" data-gmcont>Продолжить</button><button class="btn" data-gmplay>Новая игра</button><p class="gm-sv">Сохранена партия · счёт ${QZS.gm.save.score}</p>`:'<button class="btn red" data-gmplay>Играть</button>'}<button class="gm-lnk" data-gmvib aria-pressed="${gmVibOn()}"><span class="gm-vib-tx">Вибрация: ${gmVibOn()?'включена':'выключена'}</span></button><button class="gm-lnk" data-gmchain>Посмотреть цепочку</button><button class="gm-lnk" data-gmx>Выйти</button></div>
    <div class="gm-game" hidden>
-    <div class="gm-bar"><button class="gm-ic" data-gmx aria-label="Закрыть">✕</button><div class="gm-sc"><small>Счёт</small><b id="gm-s">0</b><small class="gm-rc">рекорд <span id="gm-b">${QZS.gm.best||0}</span></small></div><div class="gm-nx"><small>Дальше</small><canvas id="gm-n" width="108" height="108"></canvas></div><button class="gm-zp" data-gmzap aria-label="Заряды">⚡ <b id="gm-z">${gmCharges().left}</b></button><button class="gm-ic" data-gmmute aria-label="Звук">${QZS.gm.mute?'🔇':'🔊'}</button></div>
+    <div class="gm-bar"><button class="gm-ic" data-gmx aria-label="Закрыть">✕</button><div class="gm-sc"><small>Счёт</small><b id="gm-s">0</b><small class="gm-rc">рекорд <span id="gm-b">${QZS.gm.best||0}</span></small></div><div class="gm-nx"><small>Дальше</small><canvas id="gm-n" width="108" height="108"></canvas></div><button class="gm-zp" data-gmzap aria-label="Заряды">⚡ <b id="gm-z">${gmCharges().left}</b></button><button class="gm-ic" data-gmvib aria-label="Вибрация: ${gmVibOn()?'включена':'выключена'}" aria-pressed="${gmVibOn()}" title="Вибрация"><span class="gm-vib-ic" aria-hidden="true">${gmVibOn()?'📳':'📴'}</span></button><button class="gm-ic" data-gmmute aria-label="Звук">${QZS.gm.mute?'🔇':'🔊'}</button></div>
     <div class="gm-box"><canvas id="gm-c"></canvas><div class="gm-msg" id="gm-m" aria-live="polite"></div></div>
     <button class="gm-strip" data-gmchain aria-label="Цепочка препаратов">${GM_CHAIN.map((id,lv)=>`<i class="${lv<=Math.max(QZS.gm.seen,GM_SPAWN-1)?'on':''}" style="--bg:${GM_BG[lv]};--rg:${GM_RING[lv]}">${PH[id]&&lv<=Math.max(QZS.gm.seen,GM_SPAWN-1)?`<img src="${PH[id]}" alt="">`:'?'}</i>`).join('')}</button>
    </div>`;
@@ -98,10 +102,10 @@ function gmBoost(k){
     const cut=GM.top+GM.H*.28,keep=GM.bodies.filter(b=>b.y-b.r>cut);
     GM.bodies.filter(b=>b.y-b.r<=cut).forEach(b=>GM.fx.push({x:b.x,y:b.y,r:b.r*1.2,t:0,d:.5,c:GM_RING[b.lv]}));
     GM.bodies=keep;GM.ended=false;GM.over=0;GM.grace=2;GM.revived=(GM.revived||0)+1;GM.last=performance.now();
-    const e=document.querySelector('.gm-end');if(e)e.remove();gmMsg('<b>Второй шанс!</b> Верхний слой убран');buzz(30);gmSave();return;}
+    const e=document.querySelector('.gm-end');if(e)e.remove();gmMsg('<b>Второй шанс!</b> Верхний слой убран');gmVib(30);gmSave();return;}
   if(GM.ended||!gmSpend(B[2]))return;
-  if(k==='shake'){const W=GM.W;GM.bodies.forEach(b=>{b.px=b.x-(Math.random()-.5)*W*.014;b.py=b.y+W*(.006+Math.random()*.01);b.w=(Math.random()-.5)*.06;});GM.grace=2.5;gmMsg('Стакан встряхнули');buzz([20,30,20]);}
-  if(k==='small'){const gone=GM.bodies.filter(b=>b.lv<GM_SMALL);gone.forEach(b=>GM.fx.push({x:b.x,y:b.y,r:b.r*1.2,t:0,d:.5,c:GM_RING[b.lv]}));GM.bodies=GM.bodies.filter(b=>b.lv>=GM_SMALL);gmMsg(gone.length?`Убрано: ${gone.length} ${plural(gone.length,'банка','банки','банок')}`:'Мелочи в стакане не было');buzz(20);}
+  if(k==='shake'){const W=GM.W;GM.bodies.forEach(b=>{b.px=b.x-(Math.random()-.5)*W*.014;b.py=b.y+W*(.006+Math.random()*.01);b.w=(Math.random()-.5)*.06;});GM.grace=2.5;gmMsg('Стакан встряхнули');gmVib([20,30,20]);}
+  if(k==='small'){const gone=GM.bodies.filter(b=>b.lv<GM_SMALL);gone.forEach(b=>GM.fx.push({x:b.x,y:b.y,r:b.r*1.2,t:0,d:.5,c:GM_RING[b.lv]}));GM.bodies=GM.bodies.filter(b=>b.lv>=GM_SMALL);gmMsg(gone.length?`Убрано: ${gone.length} ${plural(gone.length,'банка','банки','банок')}`:'Мелочи в стакане не было');gmVib(20);}
   const s=document.querySelector('.gm-sheet');if(s)s.remove();GM.paused=false;GM.last=performance.now();gmSave();}
 
 /* ---------- игра ---------- */
@@ -132,12 +136,12 @@ function gmDrop(){
   if(!GM||GM.ended||GM.cool>0)return;const r=GM.R(GM.cur);
   const x=Math.max(r,Math.min(GM.W-r,GM.aim));
   const y=GM.top-r-4;GM.bodies.push({id:++GM.uid,x,y,px:x,py:y-.4,r,lv:GM.cur,age:0,pop:0,a:(Math.random()-.5)*.3,w:0});
-  GM.cur=GM.next;GM.next=gmRand();GM.cool=.42;gmNext();buzz(6);
+  GM.cur=GM.next;GM.next=gmRand();GM.cool=.42;gmNext();gmVib(6);
 }
 function gmNext(){const c=document.getElementById('gm-n');if(!c||!GM)return;const x=c.getContext('2d');x.clearRect(0,0,108,108);x.imageSmoothingQuality='high';gmDisc(x,54,54,39,GM.next,1);}
 function gmScore(){const s=document.getElementById('gm-s'),b=document.getElementById('gm-b');if(s&&GM)s.textContent=GM.score;if(b){b.textContent=Math.max(QZS.gm.best||0,GM?GM.score:0);gmFitRc();}}
 /* 4.9.2: рекорд всегда виден целиком — при крупном шрифте телефона строка сама уменьшается */
-function gmFitRc(){const r=document.querySelector('.gm-rc');if(!r)return;r.style.fontSize='';let f=parseFloat(getComputedStyle(r).fontSize)||11;for(let i=0;i<8&&r.scrollWidth>r.clientWidth+1&&f>7;i++){f-=.75;r.style.fontSize=f+'px';}}
+function gmFitRc(){const r=document.querySelector('.gm-rc');if(!r)return;r.style.removeProperty('font-size');let f=parseFloat(getComputedStyle(r).fontSize)||11;for(let i=0;i<10&&r.scrollWidth>r.clientWidth+1&&f>6;i++){f-=.75;r.style.setProperty('font-size',f+'px','important');}}
 function gmMsg(t,long){const m=document.getElementById('gm-m');if(!m)return;m.innerHTML=t;m.classList.remove('in');void m.offsetWidth;m.classList.add('in');clearTimeout(gmMsg.t);gmMsg.t=setTimeout(()=>m.classList.remove('in'),long?3200:2000);}
 function gmSnd(lv){if(QZS.gm.mute)return;const c=audioCtx();if(!c)return;const t=c.currentTime+.01,f=330*Math.pow(1.0595,lv*2);tone(c,t,f,.16,'sine',.06);tone(c,t+.06,f*1.5,.16,'sine',.035);}
 /* 4.69: внешний вид (now — как было до 4.69; a — тихие; b — стекло; c — матовые, выбран). Стакан и фон в цвет темы, в т.ч. тёмных */
@@ -251,10 +255,10 @@ function gmPhys(h){
   GM.bodies=B.filter(b=>!b.dead);
   merges.forEach(([a,b])=>{
     const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
-    if(a.lv===GM_TOP){GM.score+=gmPts(GM_TOP)*2;GM.fx.push({x,y,r:a.r*1.6,t:0,d:.9,c:'#F2C14E'});gmMsg('Exo|Gen + Exo|Gen — <b>двойное золото!</b>');gmSnd(GM_TOP+2);buzz(40);return;}
+    if(a.lv===GM_TOP){GM.score+=gmPts(GM_TOP)*2;GM.fx.push({x,y,r:a.r*1.6,t:0,d:.9,c:'#F2C14E'});gmMsg('Exo|Gen + Exo|Gen — <b>двойное золото!</b>');gmSnd(GM_TOP+2);gmVib(40);return;}
     const lv=a.lv+1,r=GM.R(lv),vx=((a.x-a.px)+(b.x-b.px))/4;
     GM.bodies.push({id:++GM.uid,x,y,px:x-vx,py:y,r,lv,age:1.2,pop:.55,a:(a.a+b.a)/2,w:0});
-    GM.score+=gmPts(lv);GM.fx.push({x,y,r:r*1.25,t:0,d:.35,c:GM_RING[lv]});gmSnd(lv);buzz(lv>8?20:8);
+    GM.score+=gmPts(lv);GM.fx.push({x,y,r:r*1.25,t:0,d:.35,c:GM_RING[lv]});gmSnd(lv);gmVib(lv>8?20:8);
     if(lv>GM.seen){GM.seen=lv;if(lv>QZS.gm.seen){QZS.gm.seen=lv;qzSave();gmStrip();gmMsg(`Открыто: <b>${esc(gmLine(lv))}</b> · ${nice(gmItem(lv).name)}`,true);}}
     if(lv===GM_TOP)gmGold();
   });
@@ -271,7 +275,7 @@ function gmEnd(){
   if(!GM||GM.ended)return;GM.ended=true;try{statEv('игра','счёт '+GM.score);}catch(e){}QZS.gm.save=null;qzSave();const rec=GM.score>(QZS.gm.best||0);if(rec){QZS.gm.best=GM.score;qzSave();}
   const m=document.createElement('div');m.className='gm-end';
   m.innerHTML=`<p class="gm-k">Игра окончена</p><h3>${GM.score}</h3><p>${rec&&GM.score?'Новый рекорд!':'Рекорд: '+(QZS.gm.best||0)}</p><p class="gm-d">Дальше всего: ${esc(gmLine(GM.seen))}</p>${(()=>{const c=gmCharges().left;return GM.revived>=3?'':`<button class="btn" data-gmboost="revive" ${c<2&&!gmGifts()?'disabled':''}>Второй шанс · ${gmGifts()?'🎁 подарок':'⚡ 2'}</button><p class="gm-sv">${c<2?'Зарядов: '+c+' — их дают за учёбу в Академии':'Зарядов: '+c}</p>`;})()}<button class="btn red" data-gmagain>Ещё раз</button><button class="gm-lnk" data-gmx>Выйти</button>`;
-  document.querySelector('.gm-box').appendChild(m);buzz(30);
+  document.querySelector('.gm-box').appendChild(m);gmVib(30);
 }
 function gmDraw(){
   const g=GM;if(!g)return;const x=g.ctx;x.setTransform(g.dpr,0,0,g.dpr,0,0);x.clearRect(0,0,g.W,g.H);
@@ -295,6 +299,7 @@ function gmClick(d){
   if('gmx' in d){if(history.state&&history.state.gmo)history.back();else gmClose();return true;}
   if('gmzap' in d){gmBoostSheet();return true;}
   if('gmboost' in d){gmBoost(d.gmboost);return true;}
+  if('gmvib' in d){QZS.gm.vibrate=!gmVibOn();qzSave();gmVibSync();if(gmVibOn())gmVib(20);return true;}
   if('gmmute' in d){QZS.gm.mute=!QZS.gm.mute;qzSave();const b=document.querySelector('[data-gmmute]');if(b)b.textContent=QZS.gm.mute?'🔇':'🔊';return true;}
   if('gmchain' in d){if(GM)GM.paused=true;gmChainSheet();return true;}
   if('gmshx' in d){const s=document.querySelector('.gm-sheet');if(s)s.remove();if(GM&&!document.querySelector('.celeb')){GM.paused=false;GM.last=performance.now();}return true;}
@@ -302,4 +307,4 @@ function gmClick(d){
 }
 /* для проверок */
 window.__klappGame={look:k=>{GM_LOOK=k||'c';GM_T=null;},lock:()=>gmLock(),passLines:()=>{LINES.forEach(L=>QZS.att.push({scope:'line:'+L.id,pct:80,correct:8,total:10,ts:Date.now()}));},open:gmOpen,start:gmStart,raw:()=>GM,state:()=>GM&&{n:GM.bodies.length,score:GM.score,ended:GM.ended,seen:GM.seen,jit:Math.max(0,...GM.bodies.map(b=>Math.hypot(b.x-b.px,b.y-b.py))),tilt:Math.max(0,...GM.bodies.map(b=>Math.abs(Math.atan2(Math.sin(b.a),Math.cos(b.a)))))},
-  fit:gmFitRc,charges:gmCharges,gifts:()=>gmGifts(),grant:n=>{QZS.gm.spent=(QZS.gm.spent||0)-n;gmZap();},boost:gmBoost,end:()=>gmEnd(),drop:x=>{if(GM){GM.cool=0;GM.aim=x;gmDrop();}},put:(lv,x,y)=>{if(GM)GM.bodies.push({id:++GM.uid,x,y,px:x,py:y,r:GM.R(lv),rc:GM.R(lv),lv,age:2,pop:1,a:0,w:0});}};
+  fit:gmFitRc,vibration:gmVibOn,charges:gmCharges,gifts:()=>gmGifts(),grant:n=>{QZS.gm.spent=(QZS.gm.spent||0)-n;gmZap();},boost:gmBoost,end:()=>gmEnd(),drop:x=>{if(GM){GM.cool=0;GM.aim=x;gmDrop();}},put:(lv,x,y)=>{if(GM)GM.bodies.push({id:++GM.uid,x,y,px:x,py:y,r:GM.R(lv),rc:GM.R(lv),lv,age:2,pop:1,a:0,w:0});}};

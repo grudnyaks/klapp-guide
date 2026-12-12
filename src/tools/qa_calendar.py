@@ -73,6 +73,29 @@ with sync_playwright() as p:
   chk('запись сохранена и показана на её дне','15:00' in m and 'мезотерапия' in m and pg.evaluate("()=>history.state.cd")==T2,m[-400:])
   chk('новая запись не скрывает прежний чек-ап','11:30' in m and 'Дистанционный чек-ап' in m and pg.evaluate("()=>__klappCal.ics('k1|nx')")!='')
   pg.screenshot(path='/tmp/cal_week.png')
+  # Свайп записи: вертикальная прокрутка не открывает корзину, горизонтальный жест открывает существующее удаление.
+  def cal_swipe(ref,dx,dy):
+    pg.evaluate("""({ref,dx,dy})=>{const w=document.querySelector('[data-calswipe="'+ref+'"]'),r=w.querySelector('.calit').getBoundingClientRect(),x=r.left+r.width*.65,y=r.top+r.height/2;
+      const t=(x,y)=>new Touch({identifier:1,target:w,clientX:x,clientY:y});
+      w.querySelector('.calit').dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[t(x,y)],changedTouches:[t(x,y)]}));
+      w.querySelector('.calit').dispatchEvent(new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[t(x+dx,y+dy)],changedTouches:[t(x+dx,y+dy)]}));
+      w.querySelector('.calit').dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:[t(x+dx,y+dy)]}));}""",{'ref':ref,'dx':dx,'dy':dy})
+    pg.wait_for_timeout(250)
+  cal_swipe('k1|book',4,80)
+  chk('вертикальный жест прокручивает и не открывает удаление',pg.locator('[data-calswipe="k1|book"].open').count()==0 and pg.locator('#fmtm').count()==0)
+  cal_swipe('k1|book',-110,3)
+  chk('сдвигание записи открывает видимую корзину',pg.locator('[data-calswipe="k1|book"].open').count()==1 and pg.get_attribute('[data-calswipe="k1|book"] [data-vsdel]','aria-hidden')=='false' and pg.locator('[data-calswipe="k1|book"] [data-vsdel]').is_visible())
+  chk('свайп не создаёт горизонтальное переполнение',pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"))
+  pg.locator('[data-calswipe="k1|book"] [data-vsdel]').click();pg.wait_for_timeout(150)
+  chk('корзина вызывает общее подтверждение удаления',pg.locator('#fmtm [data-vsdelok="k1|book"]').count()==1)
+  pg.locator('#fmtm [data-vsdelok="k1|book"]').click();pg.wait_for_timeout(250)
+  chk('после свайпа удаляется именно выбранная запись',pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-cab-v1')).clients.find(c=>c.id==='k1').book.cancel")==1)
+  pg.locator('[data-undo]').click();pg.wait_for_timeout(250)
+  chk('удаление после свайпа можно отменить',not pg.evaluate("()=>JSON.parse(localStorage.getItem('klapp-cab-v1')).clients.find(c=>c.id==='k1').book.cancel||''"))
+  pg.evaluate(NAV,{'tab':'cab','view':'cab','cv':'cal','cd':T2});pg.wait_for_timeout(250)
+  cal_swipe('k1|book',-110,3);pg.evaluate(NAV,{'tab':'cab','view':'cab','cv':'cal','cd':T1});pg.wait_for_timeout(200)
+  chk('переход к другому дню сбрасывает открытую корзину',pg.locator('.calswipe.open').count()==0)
+  pg.evaluate(NAV,{'tab':'cab','view':'cab','cv':'cal','cd':T2});pg.wait_for_timeout(200)
   # ics
   ics=pg.evaluate("()=>__klappCal.ics('k1|book')")
   chk('.ics: время, два напоминания',f"DTSTART:{T2.replace('-','')}T150000" in ics and 'TRIGGER:-P1D' in ics and 'TRIGGER:-PT2H' in ics,ics[:300])

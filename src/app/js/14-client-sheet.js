@@ -11,11 +11,10 @@ const careNeutral=c=>hasMy((c.plans||[]).filter(x=>x.status==='active').map(x=>x
 const visitNeutral=(c,v)=>{const pr=v.proto?PROTOS.find(x=>x.id===v.proto):null;return careNeutral(c)||hasMy(v.proc||[])||!!(pr&&protoHasMy(pr));};
 /* 4.41: клиенту — только имя; состояние кожи и заметки остаются в карте */
 const firstName=n=>String(n||'').trim().split(/\s+/)[0]||'';
-/* 4.59: в итогах визита — имя и фамилия (переключатель «Фамилия» в окне отправки); отчество не печатаем */
-const fullName=n=>String(n||'').trim().split(/\s+/).slice(0,2).join(' ');
+/* В итогах визита клиенту — только имя; фамилия и отчество не печатаются. */
 function careJob(c){const nt=careNeutral(c);return {doc:1,title:'Назначение для клиента',file:(nt?'uhod-':'klapp-uhod-')+todayS(),text:shareText(c),short:nt?'Ваш домашний уход':'Ваш домашний уход KLAPP',
   canvas:()=>drawSheet({neutral:nt,kicker:'Ваш домашний уход',title:firstName(c.name),sub:'Средства подобраны под состояние вашей кожи. Вводите новые средства постепенно, днём используйте SPF.',sections:careSections(c),foot:proFoot('Если появится дискомфорт — напишите мне.')})};}
-const vqLine=q=>q?[q.n?q.n+(q.u?' '+q.u:''):'',q.z].filter(Boolean).join(' · '):'';
+const vqLine=q=>q?[q.d?String(q.d).trim():'',q.n?q.n+(q.u?' '+q.u:''):'',q.z].filter(Boolean).join(' · '):'';
 function visitDone(c,v){const q=v.q||{},L=[];
   if(v.kit&&itemById[v.kit])L.push({ph:v.kit,t:'Процедурный набор «'+itemById[v.kit].sub+'»',s:[itemById[v.kit]._l.name,vqLine(q.kit)].filter(Boolean).join(' · ')});
   const pr=v.proto?PROTOS.find(x=>x.id===v.proto):null;if(pr)L.push({t:'Процедура «'+pr.name+'»',s:vqLine(q.proto)});
@@ -29,7 +28,7 @@ function visitJob(c,v){
   const pr=v.proto?PROTOS.find(x=>x.id===v.proto):null;
   const nt=visitNeutral(c,v),done=visitDone(c,v),care=careSections(c),hasCare=care.some(s=>s.items.length),nx=visitNext(v);
   const recL=String(v.rec||'').split(/\n+/).map(x=>x.replace(/^[\s•·\-–—*]+/,'').trim()).filter(Boolean),memos=(v.memo||[]).filter(m=>m&&m.x);
-  const parts=[['done','Выполнено',done.length]].concat(recL.length?[['rec','Рекомендации',recL.length]]:[]).concat(hasCare?[['care','Домашний уход',care.reduce((n,s)=>n+s.items.length,0)]]:[]).concat(memos.length?[['memo','Памятка',memos.length]]:[]).concat(nx?[['next','Следующий визит',1]]:[]).concat(fullName(c.name)!==firstName(c.name)?[['fam','Фамилия',0]]:[]);
+  const parts=[['done','Выполнено',done.length]].concat(recL.length?[['rec','Рекомендации',recL.length]]:[]).concat(hasCare?[['care','Домашний уход',care.reduce((n,s)=>n+s.items.length,0)]]:[]).concat(memos.length?[['memo','Памятка',memos.length]]:[]).concat(nx?[['next','Следующий визит',1]]:[]);
   const job={doc:1,title:'Итоги визита',file:(nt?'vizit-':'klapp-vizit-')+v.date,short:'Итоги визита',parts,off:{},visit:{c,v}};
   job.isEdited=()=>!!visitResult(v);
   const on=k=>!job.off[k];
@@ -38,10 +37,9 @@ function visitJob(c,v){
   const autoText=()=>`${firstName(c.name)}, итоги визита ${fD(v.date)}:\n${on('done')&&done.length?'Выполнено:\n'+done.map(i=>'• '+i.t+(i.s?' — '+i.s:'')).join('\n')+'\n':''}${on('rec')&&recL.length?'\nРекомендации:\n'+recL.map(t=>'• '+t).join('\n')+'\n':''}${on('memo')?memos.map(m=>'\nПамятка · '+m.t+':\n'+memoLines(m)+'\n').join(''):''}${on('next')&&nx?'\nСледующий визит: '+nx.t+(nx.s?', '+nx.s:'')+'\n':''}${careOn()?'\n'+shareText(c):''}`;
   job.textf=()=>visitResult(v)||autoText();
   Object.defineProperty(job,'text',{get:job.textf,enumerable:true});
-  job.canvas=()=>{const edited=visitResult(v);return drawSheet(edited?{neutral:nt,kicker:'Итоги визита · '+fD(v.date),title:'',sub:'',raw:edited,
-      foot:proFoot('Сохраните эту памятку и покажите её на следующем визите.')}
-    :{neutral:nt,kicker:'Итоги визита · '+fD(v.date),title:on('fam')?fullName(c.name):firstName(c.name),sub:'',sections:[{h:'Выполнено',items:on('done')?done:[]}].concat(on('rec')?[{h:'Рекомендации',items:recL.map(t=>({t,p:1}))}]:[]).concat(careOn()?care.map(s=>({h:'Домашний уход · '+s.h.toLowerCase(),items:s.items})):[]).concat(on('memo')?memos.map(m=>({h:'Памятка · '+m.t,items:memoItems(m.x)})):[]).concat(on('next')&&nx?[{h:'Следующий визит',items:[nx]}]:[]),
-      foot:proFoot(careOn()?'Если появится дискомфорт — напишите мне.':'Сохраните эту памятку и покажите её на следующем визите.')});};
+  /* Автоматический и сохранённый текст проходят один и тот же шаблон: имя без фамилии и единая типографика сразу. */
+  job.canvas=()=>drawSheet({neutral:nt,kicker:'Итоги визита · '+fD(v.date),title:'',sub:'',raw:job.text,
+    foot:proFoot('Сохраните эту памятку и покажите её на следующем визите.')});
   return job;
 }
 /* для проверок: картинка бланка */

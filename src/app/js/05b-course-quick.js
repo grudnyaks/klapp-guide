@@ -52,7 +52,7 @@ function cardSummary(c){
 VIEWS.cquick=function(s){
   const c=cById(s.cid);if(!c)return VIEWS.cab({});
   const lv=(c.visits||[]).slice().sort((a,b)=>a.date<b.date?1:-1)[0];if(!lv){VDRAFT=null;return VIEWS.cvisit({cid:c.id});}
-  if(!VDRAFT||VDRAFT.cid!==c.id||VDRAFT.vid!==''||!VDRAFT.quick){const base={cid:c.id,vid:'',date:todayS(),sym:[...(lv.sym||[])],proc:[...(lv.proc||[])],note:'',proto:lv.proto||'',kit:lv.kit||'',other:[...(lv.other||[])],otherNote:lv.otherNote||'',anam:Object.assign({},lv.anam||{}),stl:Object.assign({},lv.stl||{}),diag:{},pq:'',step:1,quick:1};VDRAFT=vDraftRead(c.id,'',1,base)||base;}
+  if(!VDRAFT||VDRAFT.cid!==c.id||VDRAFT.vid!==''||!VDRAFT.quick){const base={cid:c.id,vid:'',date:todayS(),sym:[...(lv.sym||[])],proc:[...(lv.proc||[])],note:'',proto:lv.proto||'',kit:lv.kit||'',other:[...(lv.other||[])],otherNote:lv.otherNote||'',anam:Object.assign({},lv.anam||{}),stl:Object.assign({},lv.stl||{}),diag:{},q:JSON.parse(JSON.stringify(lv.q||{})),nx:{},hc:lv.hc||'',hn:lv.hn||'',rec:lv.rec||'',memo:JSON.parse(JSON.stringify(lv.memo||[])),pq:'',step:1,quick:1};VDRAFT=vDraftRead(c.id,'',1,base)||base;}
   if(VDRAFT._restored){delete VDRAFT._restored;setTimeout(()=>toast('Черновик быстрого визита восстановлен'),0);}
   const d=VDRAFT;setTop(c.name+' · повторный визит',true);
   const kt=d.kit&&itemById[d.kit],kc=kt&&kitCourse(kt),co=clientCourse(c);

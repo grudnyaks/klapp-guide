@@ -197,6 +197,7 @@ jobs:
         working-directory: src
         run: |
           python3 tools/qa_calendar.py "$URL" tools/qa_seed.js
+          python3 tools/qa_visit_edit.py "$URL" tools/qa_seed.js
           python3 tools/qa_today.py "$URL" tools/qa_seed.js
           python3 tools/qa_memo.py "$URL" tools/qa_seed.js
           python3 tools/qa_lasts.py "$URL" tools/qa_seed.js
