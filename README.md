@@ -4,7 +4,7 @@
 
 ## Актуальная версия
 
-Подготовлена **4.109 / code 194**. Минимальная версия APK для OTA — **4.2**. Пакет Android — `ru.klapp.guide`.
+Опубликована и независимо проверена **4.109 / code 194**. Минимальная версия APK для OTA — **4.2**. Пакет Android — `ru.klapp.guide`. Успешный выпуск: [Actions № 48965055442](https://github.com/grudnyaks/klapp-guide/actions/runs/48965055442).
 
 Рабочая сводка и оставшиеся задачи: `00_KONTEKST.md`. Краткая передача проекта: `HANDOFF.md`. Пошаговый выпуск: `INSTRUKCIYA.md`.
 

@@ -10,7 +10,7 @@
 - Публичный сайт, OTA и GitHub Releases: `grudnyaks/klapp-guide_web`.
 - Сайт: `https://app.gru-pro.ru/`.
 - Android package/appId: `ru.klapp.guide`. Его, название пакета и видимость репозиториев не менять без отдельной просьбы.
-- Подготовлен выпуск **4.109 / code 194**, `apk_min=4.2`. До завершения публикации последний подтверждённый публичный выпуск — 4.108/code 193.
+- Опубликован и независимо проверен выпуск **4.109 / code 194**, `apk_min=4.2`. Release-коммит исходников: `14074661b4afb3e8bb67d43adefc558e66ca0728`; Actions: https://github.com/grudnyaks/klapp-guide/actions/runs/48965055442.
 - Технология: модульный vanilla HTML/CSS/JavaScript, Capacitor 7.6.9, Android minSdk 23, compile/target SDK 35. Это не React-проект.
 
 ## 2. Что входит в 4.109
@@ -163,3 +163,12 @@ python3 tools/qa_calendar.py "file:///mnt/agents/work/klapp-tech-stats/_out/klap
 ```
 
 Перед выпуском: поднять версию через `src/tools/set_version.py`, пересобрать со штатными переменными, выполнить `python3 src/tools/set_version.py . --check`, не коммитить generated-файлы и секреты. После Actions отдельно скачать публичные сайт/OTA/APK, сверить байты и SHA-256, математически проверить ECDSA OTA, сравнить HTML внутри APK и запустить официальный `apksigner verify --print-certs`.
+
+Фактическая приёмка 4.109:
+
+- Все обязательные задания Actions № 48965055442 успешны, включая серверный полный QA, Java 21 APK, публикацию и cleanup; iOS пропущена.
+- Публичные сайт и OTA побайтово совпадают; SHA-256 HTML: `2006beda6df40b0b4c7570662e03bd3763810add4e10c64f5a9fac16636f2d14`. Подпись OTA ECDSA P-256/SHA-256 проверена математически.
+- Оба публичных APK побайтово совпадают; размер 10 927 107 байт, SHA-256: `ee2526cb5aea4ad364ab9a19b5ebed763418989c7c72e2e9b277346cb77e9f80`.
+- HTML внутри APK равен публичным сайту и OTA. `aapt`: `ru.klapp.guide`, 4.109/code 194, minSdk 23, targetSdk 35. Официальный `apksigner`: действительные v1/v2; SHA-256 сертификата `19d76977c77bcb9a757df850936f64f11d18a01a9eb457a1c919ebc6455a9d4b`, совпадает с 4.108.
+- `qa_visit_edit.py` и `qa_calendar.py` повторно пройдены на фактически скачанном публичном HTML.
+- Локальный APK не собран из-за JDK 17 без компилятора; это не заменяло серверную сборку. Аппаратная проверка на реальных Android/iPhone не выполнялась.
