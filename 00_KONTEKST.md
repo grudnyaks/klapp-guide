@@ -10,8 +10,8 @@
 - Публичный сайт, OTA и GitHub Releases: `grudnyaks/klapp-guide_web`.
 - Сайт: `https://app.gru-pro.ru/`.
 - Android package/appId: `ru.klapp.guide`. Его, название пакета и видимость репозиториев не менять без отдельной просьбы.
-- Опубликован и независимо проверен выпуск **4.109 / code 194**, `apk_min=4.2`. Release-коммит исходников: `14074661b4afb3e8bb67d43adefc558e66ca0728`; Actions: https://github.com/grudnyaks/klapp-guide/actions/runs/48965055442.
-- Подготовлен к выпуску **4.110 / code 195**: локальный полный QA пройден, публичная приёмка ещё не выполнена.
+- Опубликован и независимо проверен выпуск **4.110 / code 195**, `apk_min=4.2`. Release-коммит исходников: `57d14fb0ea20aaaa0da8a60b0494b52a669585ad`; Actions: https://github.com/grudnyaks/klapp-guide/actions/runs/48975737173; Release: https://github.com/grudnyaks/klapp-guide_web/releases/tag/v4.110.
+- Предыдущий независимо проверенный выпуск — **4.109 / code 194**, Actions № 48965055442.
 - Технология: модульный vanilla HTML/CSS/JavaScript, Capacitor 7.6.9, Android minSdk 23, compile/target SDK 35. Это не React-проект.
 
 ## 2. Что входит в 4.110
@@ -173,4 +173,11 @@ python3 tools/qa_calendar.py "file:///mnt/agents/work/klapp-tech-stats/_out/klap
 - `qa_visit_edit.py` и `qa_calendar.py` повторно пройдены на фактически скачанном публичном HTML.
 - Локальный APK не собран из-за JDK 17 без компилятора; это не заменяло серверную сборку. Аппаратная проверка на реальных Android/iPhone не выполнялась.
 
-Подготовка 4.110: штатная сборка и `set_version.py --check` успешны; все локальные группы release QA пройдены, включая Chromium и WebKit PWA. Промежуточный/полный свайп и четыре режима игры визуально проверены по снимкам экрана, в том числе при крупном шрифте. Публичные сайт, OTA и APK этой версии ещё не приняты.
+Фактическая приёмка 4.110:
+
+- Все обязательные задания Actions № 48975737173 успешны, включая серверный полный QA, APK, публикацию и cleanup; iOS пропущена. Дублирующих release-запусков для коммита `57d14fb0ea20aaaa0da8a60b0494b52a669585ad` нет.
+- Публичные сайт и OTA побайтово совпадают; SHA-256 HTML: `2566b86f62106f303b3afff7553060780845c4dc09e12dbff0256f87e149684d`. Манифест содержит `ver=4.110`, `apk_min=4.2`; подпись OTA ECDSA P-256/SHA-256 проверена математически.
+- Оба публичных APK побайтово совпадают; размер 10 927 414 байт, SHA-256: `86a10a030867e14686dbd76da7e96ed60bf7e5812ce65ae3655296e6bd2db08c`.
+- HTML внутри APK равен публичным сайту и OTA. `aapt`: `ru.klapp.guide`, 4.110/code 195, minSdk 23, targetSdk 35. Официальный `apksigner`: действительные v1/v2; SHA-256 сертификата `19d76977c77bcb9a757df850936f64f11d18a01a9eb457a1c919ebc6455a9d4b`, совпадает с 4.109 и 4.108.
+- `qa_calendar.py`, `qa_smoke.py` и `qa_visit_edit.py` повторно пройдены на фактически скачанном публичном HTML.
+- Локальный полный QA включал Chromium и WebKit PWA. Промежуточный/полный свайп и четыре режима игры визуально проверены по снимкам экрана, в том числе при крупном шрифте. Аппаратная проверка на реальных Android/iPhone не выполнялась.
