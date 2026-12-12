@@ -74,18 +74,38 @@ with sync_playwright() as p:
   chk('новая запись не скрывает прежний чек-ап','11:30' in m and 'Дистанционный чек-ап' in m and pg.evaluate("()=>__klappCal.ics('k1|nx')")!='')
   pg.screenshot(path='/tmp/cal_week.png')
   # Свайп записи: вертикальная прокрутка не открывает корзину, горизонтальный жест открывает существующее удаление.
-  def cal_swipe(ref,dx,dy):
-    pg.evaluate("""({ref,dx,dy})=>{const w=document.querySelector('[data-calswipe="'+ref+'"]'),r=w.querySelector('.calit').getBoundingClientRect(),x=r.left+r.width*.65,y=r.top+r.height/2;
+  def cal_gesture(ref,dx,dy,end=True):
+    pg.evaluate("""({ref,dx,dy,end})=>{const w=document.querySelector('[data-calswipe="'+ref+'"]'),row=w.querySelector('.calit'),r=row.getBoundingClientRect(),x=r.left+r.width*.65,y=r.top+r.height/2;
       const t=(x,y)=>new Touch({identifier:1,target:w,clientX:x,clientY:y});
-      w.querySelector('.calit').dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[t(x,y)],changedTouches:[t(x,y)]}));
-      w.querySelector('.calit').dispatchEvent(new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[t(x+dx,y+dy)],changedTouches:[t(x+dx,y+dy)]}));
-      w.querySelector('.calit').dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:[t(x+dx,y+dy)]}));}""",{'ref':ref,'dx':dx,'dy':dy})
-    pg.wait_for_timeout(250)
+      row.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[t(x,y)],changedTouches:[t(x,y)]}));
+      row.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[t(x+dx,y+dy)],changedTouches:[t(x+dx,y+dy)]}));
+      if(end)row.dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:[t(x+dx,y+dy)]}));}""",{'ref':ref,'dx':dx,'dy':dy,'end':end})
+    pg.wait_for_timeout(250 if end else 60)
+  def cal_swipe(ref,dx,dy): cal_gesture(ref,dx,dy)
+  def cal_geom(ref):
+    return pg.evaluate("""ref=>{const w=document.querySelector('[data-calswipe="'+ref+'"]'),row=w.querySelector('.calit'),del=w.querySelector('.caldel'),R=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}};return {wrap:R(w),row:R(row),del:R(del),rowTransform:row.style.transform,delTransform:del.style.transform,open:w.classList.contains('open'),aria:del.getAttribute('aria-hidden')};}""",ref)
+  rest=cal_geom('k1|book')
+  chk('в покое корзина полностью за правым краем записи',not rest['open'] and rest['aria']=='true' and rest['del']['left']>=rest['wrap']['right']-1 and rest['del']['left']>=rest['row']['right']-1,rest)
   cal_swipe('k1|book',4,80)
   chk('вертикальный жест прокручивает и не открывает удаление',pg.locator('[data-calswipe="k1|book"].open').count()==0 and pg.locator('#fmtm').count()==0)
+  cal_gesture('k1|book',-32,2,False)
+  part=cal_geom('k1|book')
+  chk('промежуточный свайп двигает запись и корзину одной полосой',part['rowTransform']=='translateX(-32px)' and part['delTransform']==part['rowTransform'] and abs(part['row']['right']-part['del']['left'])<=1,part)
+  chk('при частичном свайпе виден ровно сдвинутый край корзины',abs(part['wrap']['right']-part['del']['left']-32)<=1 and part['del']['right']>part['wrap']['right'],part)
+  others=pg.evaluate("""()=>[...document.querySelectorAll('.calswipe')].filter(w=>w.dataset.calswipe!=='k1|book').map(w=>({ref:w.dataset.calswipe,open:w.classList.contains('open'),row:w.querySelector('.calit').style.transform,del:w.querySelector('.caldel')?.style.transform||''}))""")
+  chk('частичный свайп не двигает и не раскрывает соседние записи',all(not x['open'] and not x['row'] and not x['del'] for x in others),others)
+  pg.screenshot(path='/tmp/cal_swipe_partial.png')
+  pg.evaluate("""()=>{const w=document.querySelector('[data-calswipe="k1|book"]'),row=w.querySelector('.calit'),r=row.getBoundingClientRect(),t=new Touch({identifier:1,target:w,clientX:r.left+r.width*.65-32,clientY:r.top+r.height/2});row.dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:[t]}));}""");pg.wait_for_timeout(250)
+  chk('короткий свайп возвращает запись и прячет корзину',not cal_geom('k1|book')['open'] and cal_geom('k1|book')['aria']=='true')
   cal_swipe('k1|book',-110,3)
-  chk('сдвигание записи открывает видимую корзину',pg.locator('[data-calswipe="k1|book"].open').count()==1 and pg.get_attribute('[data-calswipe="k1|book"] [data-vsdel]','aria-hidden')=='false' and pg.locator('[data-calswipe="k1|book"] [data-vsdel]').is_visible())
+  opened=cal_geom('k1|book')
+  chk('сдвигание записи открывает видимую корзину',opened['open'] and opened['aria']=='false' and pg.locator('[data-calswipe="k1|book"] [data-vsdel]').is_visible())
+  chk('открытая корзина прикреплена к записи и остаётся внутри строки',opened['rowTransform']==opened['delTransform']=='translateX(-88px)' and abs(opened['row']['right']-opened['del']['left'])<=1 and opened['del']['right']<=opened['wrap']['right']+1,opened)
+  pg.screenshot(path='/tmp/cal_swipe_open.png')
   chk('свайп не создаёт горизонтальное переполнение',pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"))
+  cal_swipe('k1|nx',-110,3)
+  chk('открытие второй записи закрывает первую без сдвига соседей',cal_geom('k1|nx')['open'] and not cal_geom('k1|book')['open'] and not cal_geom('k1|book')['rowTransform'] and not cal_geom('k1|book')['delTransform'])
+  cal_swipe('k1|book',-110,3)
   pg.locator('[data-calswipe="k1|book"] [data-vsdel]').click();pg.wait_for_timeout(150)
   chk('корзина вызывает общее подтверждение удаления',pg.locator('#fmtm [data-vsdelok="k1|book"]').count()==1)
   pg.locator('#fmtm [data-vsdelok="k1|book"]').click();pg.wait_for_timeout(250)
